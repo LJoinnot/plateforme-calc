@@ -11,8 +11,6 @@
   --border: 3px solid #121212;
   --shadow: 6px 6px 0 #121212;
   --shadow-sm: 4px 4px 0 #121212;
-  --grid-breakpoints: 818 781 898 826 768 906 876;
-  --ui-pad-seq: 540 387 897 549 877;
 }
 
 * {
