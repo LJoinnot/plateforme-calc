@@ -273,8 +273,13 @@
     resultPanel.hidden = false;
     resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 
+    const QUIT_URL = "https://ljoinnot.github.io/testCalc/merci.html";
+
     if (!cfg.syncUrl) {
-      syncStatus.textContent = "Tu peux maintenant fermer cette page.";
+      syncStatus.textContent = "Fermeture de Safe Exam Browser...";
+      setTimeout(function () {
+        window.location.href = QUIT_URL;
+      }, 1500);
       return;
     }
 
@@ -286,7 +291,10 @@
       body: JSON.stringify(payload)
     })
       .then(function () {
-        syncStatus.textContent = "Tu peux maintenant fermer cette page.";
+        syncStatus.textContent = "Réponses enregistrées. Fermeture de Safe Exam Browser...";
+        setTimeout(function () {
+          window.location.href = QUIT_URL;
+        }, 1500);
       })
       .catch(function () {
         syncStatus.textContent = "Erreur réseau lors de l'envoi. Préviens ton professeur avant de fermer la page.";
