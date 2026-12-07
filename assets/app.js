@@ -1,14 +1,15 @@
 (function () {
   "use strict";
 
-  const cfg = window.__uiLayout || { syncUrl: "", colRatios: [] };
-  const bank = Array.isArray(window.__moduleBank) ? window.__moduleBank.slice() : [];
+  const cfg = window.__uiLayout || { syncUrl: "" };
+  const vault = window.__moduleVault || null;
   delete window.__uiLayout;
-  delete window.__moduleBank;
+  delete window.__moduleVault;
 
   const gateScreen = document.getElementById("gate-screen");
   const gateForm = document.getElementById("gate-form");
   const gateInput = document.getElementById("access-code");
+  const gateBtn = document.getElementById("gate-btn");
   const gateError = document.getElementById("gate-error");
 
   const quizShell = document.getElementById("quiz-shell");
@@ -21,30 +22,60 @@
   const resultPanel = document.getElementById("result-panel");
   const syncStatus = document.getElementById("sync-status");
 
+  let bank = [];
   let startTs = 0;
   let timerHandle = null;
   let submitted = false;
 
-  function readCssNums(prop) {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
-    return raw ? raw.split(/\s+/).map(Number) : [];
-  }
-
-  function readMetaNums() {
-    const el = document.querySelector('meta[name="calc-grid-ref"]');
-    if (!el) return [];
-    return el.getAttribute("content").split("-").map(Number);
-  }
-
-  function checkGate(input) {
-    const clean = input.trim().toLowerCase();
-    const expected = readCssNums("--grid-breakpoints");
-    if (clean.length !== expected.length || expected.length === 0) return false;
-    for (let i = 0; i < clean.length; i++) {
-      const v = (clean.charCodeAt(i) * 7) + (i * 19) + 13;
-      if (v !== expected[i]) return false;
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      out[i] = bin.charCodeAt(i);
     }
-    return true;
+    return out;
+  }
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map(function (b) { return b.toString(16).padStart(2, "0"); })
+      .join("");
+  }
+
+  async function unlockVault(password) {
+    if (!vault || !vault.salt || !vault.iv || !vault.ct) {
+      throw new Error("Données chiffrées introuvables.");
+    }
+    const clean = password.trim().toLowerCase();
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(clean),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: base64ToBytes(vault.salt),
+        iterations: vault.iter || 150000,
+        hash: "SHA-256"
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: base64ToBytes(vault.iv) },
+      aesKey,
+      base64ToBytes(vault.ct)
+    );
+    const jsonText = new TextDecoder().decode(plainBuf);
+    return JSON.parse(jsonText);
   }
 
   function shuffle(arr) {
@@ -80,6 +111,7 @@
   }
 
   function renderQuiz() {
+    questionsMount.innerHTML = "";
     const frag = document.createDocumentFragment();
 
     bank.forEach(function (item, idx) {
@@ -110,7 +142,7 @@
         const radio = document.createElement("input");
         radio.type = "radio";
         radio.name = "q_" + idx;
-        radio.value = String(opt.c);
+        radio.value = opt.id;
 
         radio.addEventListener("change", function () {
           optWrap.querySelectorAll(".opt-label").forEach(function (el) {
@@ -138,32 +170,32 @@
     updateProgress();
   }
 
-  function collectMetrics() {
-    const partA = readCssNums("--ui-pad-seq");
-    const partB = readMetaNums();
-    const partC = Array.isArray(cfg.colRatios) ? cfg.colRatios : [];
-    return partA.concat(partB, partC);
-  }
-
-  gateForm.addEventListener("submit", function (e) {
+  gateForm.addEventListener("submit", async function (e) {
     e.preventDefault();
-    if (checkGate(gateInput.value)) {
-      gateError.hidden = true;
+    gateBtn.disabled = true;
+    gateError.hidden = true;
+
+    try {
+      const decrypted = await unlockVault(gateInput.value);
+      bank = shuffle(decrypted);
+      gateInput.value = "";
       gateScreen.hidden = true;
       quizShell.hidden = false;
       renderQuiz();
       startTimer();
-    } else {
+    } catch (_err) {
       gateError.textContent = "Mot de passe incorrect.";
       gateError.hidden = false;
       gateScreen.classList.remove("shake");
       void gateScreen.offsetWidth;
       gateScreen.classList.add("shake");
       gateInput.select();
+    } finally {
+      gateBtn.disabled = false;
     }
   });
 
-  quizForm.addEventListener("submit", function (e) {
+  quizForm.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (submitted) return;
 
@@ -188,7 +220,7 @@
         if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      selections.push(Number(checked.value));
+      selections.push(checked.value);
     }
 
     formError.hidden = true;
@@ -203,15 +235,23 @@
       el.classList.add("locked");
     });
 
-    const refs = collectMetrics();
     let score = 0;
-    const details = [];
+    const rawDetails = [];
 
-    bank.forEach(function (item, i) {
-      const calc = (selections[i] * 13) + (i * 29) + 7;
-      const ok = calc === refs[i];
+    for (let i = 0; i < bank.length; i++) {
+      const item = bank[i];
+      const digest = await sha256Hex(item.id + ":" + selections[i] + ":" + item.s);
+      const ok = digest === item.h;
       if (ok) score++;
-      details.push(item.id + ":" + (ok ? "OK" : "KO"));
+      rawDetails.push({ id: item.id, ok: ok });
+    }
+
+    rawDetails.sort(function (a, b) {
+      return a.id.localeCompare(b.id);
+    });
+
+    const details = rawDetails.map(function (d) {
+      return d.id + ":" + (d.ok ? "OK" : "KO");
     });
 
     const total = bank.length;
