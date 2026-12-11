@@ -1228,6 +1228,7 @@
     gradeAll: gradeAll,
     checkFormat: checkFormat,
     classerFormat: classerFormat,
+    decimalesFormat: decimalesFormat,
     famille: famille,
     rangeCells: rangeCells,
     functionNames: function () { return Object.keys(FUNCS); },

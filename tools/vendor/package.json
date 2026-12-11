@@ -7,7 +7,7 @@
     "bundle": "esbuild entry.js --bundle --format=iife --minify --legal-comments=linked --define:process.env.NODE_ENV='\"production\"' --outfile=../../vendor/univer/univer.js"
   },
   "dependencies": {
-    "@univerjs/preset-sheets-conditional-formatting": "^1.6.3",
+    "@univerjs/preset-sheets-conditional-formatting": "1.6.3",
     "@univerjs/preset-sheets-core": "1.6.3",
     "@univerjs/presets": "1.6.3",
     "react": "18.3.1",

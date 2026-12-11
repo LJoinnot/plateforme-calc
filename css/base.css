@@ -180,3 +180,40 @@ body { overflow-wrap: break-word; }
 .liste-preparation li:last-child { border-bottom: 0; }
 .liste-preparation li span { color: var(--texte-doux, #57606a); }
 .liste-preparation li.fait span { color: var(--succes, #1a7f37); font-weight: 600; }
+
+/* Barre d'outils « Formatage » (comme Calc) */
+.tableur-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: .2rem .4rem; background: var(--tableur-chrome); border-bottom: 1px solid var(--tableur-bordure); }
+.tableur-outil { font: inherit; font-size: .8rem; min-width: 26px; height: 26px; padding: 0 .3rem; display: inline-flex; align-items: center; justify-content: center; gap: 1px; background: transparent; border: 1px solid transparent; border-radius: 3px; color: #222; cursor: default; }
+.tableur-outil:hover:not(:disabled) { background: #dfe6ee; border-color: #b9c2cb; }
+.tableur-outil.actif { background: #cdd8e4; border-color: #8ea3b8; }
+.tableur-outil:disabled { opacity: .45; }
+.tableur-outil small { font-size: .65rem; }
+.tableur-outils select { font: inherit; font-size: .78rem; height: 24px; border: 1px solid #b9c2cb; border-radius: 2px; background: #fff; }
+.tableur-police { width: 9.5rem; max-width: 100%; }
+.tableur-taille { width: 3.6rem; }
+.tableur-outils-sep { width: 1px; height: 20px; background: #c3cad1; margin: 0 .2rem; }
+.tableur-flottant { min-width: 210px; }
+.palette { display: grid; grid-template-columns: repeat(6, 22px); gap: 3px; padding: .35rem .6rem .5rem; }
+.palette-couleur { width: 22px; height: 22px; border: 1px solid #999; border-radius: 2px; padding: 0; cursor: pointer; }
+.palette-couleur:hover { outline: 2px solid var(--accent); }
+.palette-aucun { font: inherit; font-size: .82rem; text-align: left; background: none; border: none; padding: .3rem .9rem; }
+.palette-aucun:hover { background: #dfe6ee; }
+.dialogue-calc fieldset { border: 1px solid var(--bordure); border-radius: 4px; padding: .4rem .6rem; margin: 0; min-width: 0; }
+.dialogue-calc legend { font-weight: 600; font-size: .85rem; }
+.dialogue-calc label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+.mfc-dialogue { display: flex; flex-direction: column; gap: .6rem; }
+.mfc-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.mfc-ligne > * { min-width: 0; }
+.mfc-ligne .champ { width: auto; flex: 1 1 8rem; }
+.mfc-apercu { border: 1px solid #999; padding: .3rem .8rem; min-width: 5rem; text-align: center; }
+.mfc-liste { display: flex; flex-direction: column; gap: .4rem; max-height: 50vh; overflow: auto; }
+.mfc-regle { display: flex; justify-content: space-between; align-items: center; gap: .5rem; border-bottom: 1px solid var(--bordure); padding: .3rem 0; }
+.mfc-regle span { min-width: 0; overflow-wrap: anywhere; }
+.etiquette-format { display: inline-block; font-size: .7rem; padding: 0 .35rem; border-radius: 3px; background: var(--lecon-fond); color: var(--lecon); }
+
+/* Enregistrement dans le classeur */
+.etat-enregistrement { font: inherit; font-size: .78rem; background: rgba(255,255,255,.15); color: inherit; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .15rem .6rem; margin-right: .6rem; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.etat-enregistrement.en-attente { background: var(--avertissement-fond); color: var(--avertissement); border-color: var(--avertissement); font-weight: 600; }
+.attente-envoi { border: 2px solid var(--avertissement); background: var(--avertissement-fond); border-radius: var(--rayon, 8px); padding: .6rem .8rem; margin: .6rem 0; overflow-wrap: anywhere; }
+.attente-envoi p { margin: .3rem 0 0; }
+.etat-sauvegarde { color: var(--texte-doux); }

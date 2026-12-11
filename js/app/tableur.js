@@ -12,6 +12,7 @@
  */
 import { chargerScript, chargerCss, el } from "./outils.js";
 import { FONCTIONS, PAR_NOM, CATEGORIES } from "./fonctions-fr.js";
+import * as F from "./tableur-format.js";
 
 const E = window.CalcEngine;
 let chargement = null;
@@ -50,17 +51,23 @@ export class Tableur {
     const nomFichier = (this.options.fichier || this.options.titre || "Sans nom 1").replace(/[\\/:*?"<>|]/g, "") + ".ods";
     this.titre = el("div", { className: "tableur-titre" }, el("span", { className: "tableur-titre-icone", "aria-hidden": "true" }, "▦"), `${nomFichier} — Tableur`);
     this.menus = this.construireMenus();
+    this.barreOutils = F.construireOutils(this);
     this.barre = this.construireBarre();
     this.zone = el("div", { className: "tableur-univer", id: "zoneTableur" });
     this.statut = el("div", { className: "tableur-statut", id: "barreEtat" },
       el("span", { id: "etatFeuille" }, "Feuille 1 sur 1"), el("span", {}, "Par défaut"), el("span", {}, "Français (Belgique)"),
       el("span", { id: "etatSelection", className: "tableur-statut-calcul" }, "Moyenne : ; Somme : 0"));
-    this.hote.append(this.titre, this.menus, this.barre, this.zone, this.statut);
+    this.hote.append(this.titre, this.menus, this.barreOutils, this.barre, this.zone, this.statut);
+    this.hote.classList.add("barre-integree");
 
     const { univer, univerAPI } = U.createUniver({
       locale: U.LocaleType.FR_FR,
-      locales: { [U.LocaleType.FR_FR]: U.mergeLocales(U.frFR) },
-      presets: [U.UniverSheetsCorePreset({ container: this.zone, formulaBar: false, footer: { menus: false }, ribbonType: "simple" })],
+      locales: { [U.LocaleType.FR_FR]: U.mergeLocales(U.frFR, U.cfFR || {}) },
+      presets: [
+        // Barre d'outils d'Univer masquée : la barre « Formatage » de Calc est reproduite dans tableur-format.js
+        U.UniverSheetsCorePreset({ container: this.zone, header: false, toolbar: false, formulaBar: false, footer: { menus: false, statisticBar: false }, ribbonType: "simple" }),
+        ...(U.UniverSheetsConditionalFormattingPreset ? [U.UniverSheetsConditionalFormattingPreset()] : []),
+      ],
     });
     this.univer = univer;
     this.api = univerAPI;
@@ -74,7 +81,6 @@ export class Tableur {
     window.__tableurCourant = this; // utile pour les tests automatisés
     this.remplir();
     this.brancherEvenements();
-    this.placerBarreSousOutils();
     this.selectionner(this.options.cibles && this.options.cibles[0] || "A1");
     if (this.options.lectureSeule) this.verrouiller(true);
     return this;
@@ -89,7 +95,15 @@ export class Tableur {
       "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), grise("Couper"), grise("Copier"), grise("Coller"), grise("Rechercher et remplacer…")],
       "Affichage": [grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
       "Insertion": [action("Fonction…", "Ctrl+F2", () => this.ouvrirAssistant()), grise("Diagramme…"), grise("Image…"), grise("Commentaire")],
-      "Format": [grise("Cellules…"), grise("Lignes"), grise("Colonnes"), grise("Mise en forme conditionnelle")],
+      "Format": [
+        action("Cellules…", "Ctrl+1", () => F.dialogueFormatCellules(this)),
+        action("Largeur de colonne…", "", () => F.dialogueLargeur(this)),
+        action("Largeur optimale de colonne", "", () => F.largeurOptimale(this)),
+        action("Hauteur de ligne…", "", () => F.dialogueHauteur(this)),
+        action("Fusionner et centrer les cellules", "", () => { const b = document.getElementById("outilFusion"); b && b.click(); }),
+        action("Conditionnel › Condition…", "", () => F.dialogueMfc(this)),
+        action("Conditionnel › Gérer…", "", () => F.dialogueGererMfc(this)),
+      ],
       "Styles": [grise("Gérer les styles")],
       "Feuille": [grise("Insérer des lignes"), grise("Insérer des colonnes"), grise("Supprimer des lignes"), grise("Supprimer des colonnes")],
       "Données": [grise("Trier…"), grise("Filtre automatique"), grise("Validité…")],
@@ -112,7 +126,7 @@ export class Tableur {
         items.forEach((it) => {
           const b = el("button", { type: "button", role: "menuitem", disabled: !!it.grise, title: it.grise ? "Non disponible dans cet exercice" : "" },
             el("span", {}, it.libelle), el("span", { className: "raccourci" }, it.raccourci || ""));
-          if (!it.grise) b.addEventListener("click", () => { fermer(); it.fn(); });
+          if (!it.grise) b.addEventListener("click", () => { fermer(); if (!this.hote.classList.contains("tableur-verrouille")) it.fn(); });
           liste.append(b);
         });
         const r = bouton.getBoundingClientRect(), h = this.hote.getBoundingClientRect();
@@ -144,16 +158,6 @@ export class Tableur {
       el("div", { className: "tableur-saisie-conteneur" }, this.saisie, this.suggestions, this.infobulle));
   }
 
-  /** Place la ligne de saisie juste sous la barre d'outils d'Univer (ordre de Calc). */
-  placerBarreSousOutils() {
-    const essayer = (n) => {
-      const entete = this.zone.querySelector("header");
-      if (entete && entete.parentElement) { entete.after(this.barre); this.hote.classList.add("barre-integree"); return; }
-      if (n > 0) setTimeout(() => essayer(n - 1), 100);
-    };
-    essayer(30);
-  }
-
   /** Les fonctions françaises apparaissent dans les suggestions d'Univer pendant la saisie dans une cellule. */
   enregistrerFonctionsFr() {
     try {
@@ -176,7 +180,7 @@ export class Tableur {
       else if (v && typeof v === "object" && v.d) cell.setValue(E.dateToSerial(...v.d.split("-").map(Number))).setNumberFormat("DD/MM/YYYY");
       else cell.setValue(v);
     }));
-    if (grille.length) this.feuille.getRange(o.row, o.col, 1, grille[0].length).setFontWeight("bold");
+    if (grille.length && !miseEnForme.gras) this.feuille.getRange(o.row, o.col, 1, grille[0].length).setFontWeight("bold");
     Object.entries(largeurs).forEach(([col, w]) => this.feuille.setColumnWidth(E.parseRef(col + "1").col, w));
     (miseEnForme.gras || []).forEach((p) => this.feuille.getRange(p).setFontWeight("bold"));
     Object.keys(FORMATS).forEach((k) => (miseEnForme[k] || []).forEach((p) => this.feuille.getRange(p).setNumberFormat(FORMATS[k])));
@@ -196,6 +200,7 @@ export class Tableur {
       this.zoneNom.value = fin !== this.cellule ? this.cellule + ":" + fin : this.cellule;
       if (document.activeElement !== this.saisie) this.saisie.value = this.contenuFr(this.cellule);
       this.majEtat(s);
+      this.majOutils();
     });
     on(ev.SheetEditChanging, (p) => {
       try {
@@ -263,8 +268,15 @@ export class Tableur {
     });
     this._raccourcis = (e) => {
       if (e.ctrlKey && e.key === "F2" && this.hote.contains(document.activeElement || document.body)) { e.preventDefault(); this.ouvrirAssistant(); }
+      // Raccourcis de mise en forme de Calc quand le tableur a le focus (hors ligne de saisie)
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && this.zone.contains(document.activeElement) && document.activeElement !== this.saisie) {
+        const k = e.key.toLowerCase();
+        const cible = { b: "outilGras", i: "outilItalique", u: "outilSouligne" }[k];
+        if (cible) { e.preventDefault(); e.stopPropagation(); document.getElementById(cible).click(); }
+        if (k === "1") { e.preventDefault(); F.dialogueFormatCellules(this); }
+      }
     };
-    document.addEventListener("keydown", this._raccourcis);
+    document.addEventListener("keydown", this._raccourcis, true);
   }
 
   // ------------------------------------------------------------------ aide à la saisie (ligne de saisie)
@@ -442,8 +454,14 @@ export class Tableur {
   verrouiller(oui) {
     try { this.classeur.setEditable(!oui); } catch (e) { /* version sans permission */ }
     this.saisie.disabled = !!oui;
+    if (this.barreOutils) this.barreOutils.querySelectorAll("button,select").forEach((b) => { b.disabled = !!oui; });
     this.hote.classList.toggle("tableur-verrouille", !!oui);
   }
+
+  // ------------------------------------------------------------------ mise en forme (correction automatique)
+  majOutils() { F.majOutils(this); }
+  lireMiseEnForme() { return F.lireMiseEnForme(this); }
+  appliquerMiseEnForme(m) { F.appliquerMiseEnForme(this, m); }
 
   // ------------------------------------------------------------------ démonstrations animées
   surligner(plage) {
@@ -484,7 +502,8 @@ export class Tableur {
     this.detruit = true;
     if (window.__tableurCourant === this) window.__tableurCourant = null;
     document.removeEventListener("click", this._fermerMenus);
-    document.removeEventListener("keydown", this._raccourcis);
+    document.removeEventListener("keydown", this._raccourcis, true);
+    F.fermerFlottant(this);
     this.ecouteurs.forEach((d) => d && d.dispose && d.dispose());
     try { this.univer.dispose(); } catch (e) { /* ignore */ }
     this.hote.innerHTML = "";
