@@ -32,3 +32,7 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 | Sommatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non : énoncé servi seulement pendant l'épreuve, corrigé jamais envoyé avant publication |
 
 L'ancien quiz théorique (base de départ) est conservé dans [ancien-quiz/](ancien-quiz/).
+
+## ASTRO CMD
+
+Copie d'[AstroCMD](https://github.com/LJoinnot/AstroCMD) (commit bb9205f, 11/12/2026) dans [cmd/](cmd/), en vue de regrouper toutes les plateformes sur un seul site avec un seul login. Le dépôt AstroCMD reste la version utilisée en classe pour l'instant.
