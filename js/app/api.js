@@ -1,5 +1,6 @@
 // api.js — Échanges avec Google Apps Script (contrat : docs/contrat-api.md)
 import { API_URL, API_CONFIGUREE } from "./config.js";
+import { appelerDemo } from "./serveur-demo.js";
 
 export class ErreurApi extends Error {}
 
@@ -9,7 +10,12 @@ export class ErreurApi extends Error {}
  * 3 essais avec attente croissante en cas de coupure réseau ou de serveur saturé.
  */
 export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
-  if (!API_CONFIGUREE) throw new ErreurApi("Le serveur n'est pas encore configuré (voir docs/installation.md).");
+  if (!API_CONFIGUREE) {
+    // Mode démonstration : le vrai code du serveur tourne dans ce navigateur (voir serveur-demo.js)
+    const json = await appelerDemo({ action, ...donnees });
+    if (!json.ok) throw new ErreurApi(json.erreur || "Erreur inconnue");
+    return json;
+  }
   let derniere;
   for (let i = 0; i < essais; i++) {
     try {

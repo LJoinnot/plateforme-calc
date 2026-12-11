@@ -1,0 +1,11 @@
+{
+  "name": "plateforme-calc-tests-navigateur",
+  "private": true,
+  "type": "module",
+  "description": "Tests dans un vrai navigateur (Chrome). Lancer d'abord : node tools/dev-server.js (mode démonstration sur http://localhost:8080/).",
+  "scripts": {
+    "parcours": "node parcours-complet.mjs",
+    "debordements": "node debordements.mjs"
+  },
+  "devDependencies": { "puppeteer-core": "26.1.0" }
+}

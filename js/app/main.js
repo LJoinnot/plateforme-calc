@@ -2,6 +2,7 @@
 import { session } from "./session.js";
 import { appeler, ErreurApi } from "./api.js";
 import { API_CONFIGUREE } from "./config.js";
+import { CODES_DEMO, reinitialiserDemo } from "./serveur-demo.js";
 import { el, chargerJson, notifier } from "./outils.js";
 import { vueAccueil } from "./vues/accueil.js";
 import { vueLecon } from "./vues/lecon.js";
@@ -50,7 +51,11 @@ function vueConnexion() {
     el("p", { className: "sous-titre" }, "Théorie, démonstrations et exercices pour apprendre le tableur pas à pas."),
     el("label", { htmlFor: "champCode" }, "Ton code personnel"),
     champ, erreur, bouton,
-    !API_CONFIGUREE ? el("p", { className: "message-info" }, "Le serveur n'est pas encore configuré : seule la consultation des leçons sera possible après connexion.") : null,
+    !API_CONFIGUREE ? el("div", { className: "bandeau-demo", id: "bandeauDemo" },
+      el("strong", {}, "Mode démonstration"),
+      el("p", {}, "Le serveur Google n'est pas encore relié : la correction automatique tourne dans ce navigateur et les résultats y restent enregistrés."),
+      el("p", {}, "Codes d'essai : élève ", el("code", {}, CODES_DEMO.eleves[0][0]), " ou ", el("code", {}, CODES_DEMO.eleves[1][0]), " · professeur ", el("code", {}, CODES_DEMO.prof)),
+      el("button", { className: "bouton lien", type: "button", onclick: () => { reinitialiserDemo(); notifier("Démonstration remise à zéro.", "succes"); } }, "Remettre la démonstration à zéro")) : null,
   );
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

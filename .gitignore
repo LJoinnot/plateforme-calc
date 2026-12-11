@@ -1,3 +1,4 @@
 node_modules/
 tools/.codes-dev.json
 apps-script/Exercices.gs
+tests/navigateur/captures-*

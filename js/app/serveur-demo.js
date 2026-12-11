@@ -1,0 +1,82 @@
+/*
+ * serveur-demo.js — MODE DÉMONSTRATION (tant que l'URL Apps Script n'est pas configurée).
+ * Exécute le VRAI code du serveur (apps-script/*.gs) dans le navigateur, avec un « classeur »
+ * enregistré dans ce navigateur (localStorage). La correction automatique fonctionne donc
+ * exactement comme en production, mais les résultats ne quittent pas l'ordinateur.
+ * Seuls les exercices d'exemple (publics) sont utilisés. Dès que config.js contient l'URL /exec,
+ * ce mode est désactivé et plus rien de ceci n'est chargé.
+ */
+const CLE = "plateforme-calc:demo:classeur";
+export const CODES_DEMO = { prof: "DEMO-PROF-2026", eleves: [["DEMO-ELV1", "Dupont", "Camille", "3TID"], ["DEMO-ELV2", "Martin", "Léa", "3TID"]] };
+
+let serveur = null;
+
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)) || { feuilles: {}, props: {} }; } catch (e) { return { feuilles: {}, props: {} }; } }
+
+function feuille(etat, nom) {
+  const data = etat.feuilles[nom];
+  const sh = {
+    getLastRow: () => data.length,
+    getLastColumn: () => data.reduce((m, r) => Math.max(m, r.length), 0),
+    appendRow: (row) => { data.push(row.map((v) => (v instanceof Date ? v.toISOString() : v))); return sh; },
+    setFrozenRows: () => sh,
+    clear: () => { data.length = 0; return sh; },
+    getRange: (r, c, nr = 1, nc = 1) => {
+      if (typeof r === "string") { const m = /^([A-Z]+)(\d+)$/.exec(r); c = m[1].charCodeAt(0) - 64; r = Number(m[2]); }
+      const range = {
+        getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => { const v = (data[r - 1 + i] || [])[c - 1 + j]; return v === undefined ? "" : v; })),
+        setValues: (vals) => { for (let i = 0; i < nr; i++) { while (data.length < r + i) data.push([]); for (let j = 0; j < nc; j++) { const v = vals[i][j]; data[r - 1 + i][c - 1 + j] = v instanceof Date ? v.toISOString() : v; } } return range; },
+        setValue: (v) => range.setValues([[v]]),
+        setFormula: () => range,
+        setFontWeight: () => range,
+      };
+      return range;
+    },
+  };
+  return sh;
+}
+
+async function creer() {
+  const sources = await Promise.all(["apps-script/Engine.gs", "apps-script/Exercices.exemple.gs", "apps-script/Code.gs"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.text())));
+  const etat = charger();
+  const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+  const SpreadsheetApp = { getActiveSpreadsheet: () => ({
+    getSheetByName: (n) => (etat.feuilles[n] ? feuille(etat, n) : null),
+    insertSheet: (n) => { etat.feuilles[n] = []; return feuille(etat, n); },
+  }) };
+  const fakes = {
+    SpreadsheetApp,
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in etat.props ? etat.props[k] : null), setProperty: (k, v) => { etat.props[k] = String(v); } }) },
+    ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ t, setMimeType() { return this; }, getContent() { return this.t; } }) },
+    Logger: { log() {} },
+  };
+  // Le moteur est déjà chargé par la page (window.CalcEngine) : on n'exécute que l'exemple d'exercices et Code.gs.
+  const corps = sources[1] + "\n" + sources[2] + "\nreturn { doPost, initialiserClasseur, ecrireConfig, ajouterLigne, lignes };";
+  const api = new Function(...Object.keys(fakes), corps)(...Object.values(fakes));
+  if (!etat.feuilles["Configuration"]) {
+    api.initialiserClasseur();
+    api.ecrireConfig("CodeProfesseur", CODES_DEMO.prof);
+    api.ecrireConfig("UrlSite", location.origin + location.pathname);
+    CODES_DEMO.eleves.forEach(([code, nom, prenom, classe]) => api.ajouterLigne("Élèves", [code, nom, prenom, classe, "OUI", new Date()]));
+    sauver();
+  }
+  return {
+    post(objet) {
+      // Relire le classeur à chaque requête : un autre onglet (le professeur) a pu le modifier
+      const frais = charger();
+      if (frais.feuilles["Configuration"]) { etat.feuilles = frais.feuilles; etat.props = frais.props; }
+      const rep = api.doPost({ postData: { contents: JSON.stringify(objet) } }).getContent();
+      sauver();
+      return JSON.parse(rep);
+    },
+  };
+}
+
+export async function appelerDemo(objet) {
+  if (!serveur) serveur = await creer();
+  await new Promise((ok) => setTimeout(ok, 150)); // petit délai réaliste
+  return serveur.post(objet);
+}
+
+export function reinitialiserDemo() { localStorage.removeItem(CLE); serveur = null; }

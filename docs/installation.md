@@ -1,27 +1,28 @@
 # Installation (≈ 15 minutes, gratuit)
 
-## 1. Le classeur Google et le serveur Apps Script
+## 0. Sans rien installer : le mode démonstration
+
+Tant que l'URL Apps Script n'est pas renseignée, le site fonctionne en **mode démonstration** :
+le vrai code du serveur tourne dans le navigateur, la correction automatique est identique,
+mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV1`, `DEMO-ELV2` (élèves), `DEMO-PROF-2026` (professeur).
+
+## 1. Le classeur Google et le serveur Apps Script (≈ 10 minutes)
 
 1. Crée un **nouveau** Google Sheet (par ex. « Atelier Tableur — Résultats 2026-2027 »).
-   L'ancien classeur (`Résultats - LibreOffice Calc (Test Formatif)`) peut rester tel quel : la nouvelle structure est différente.
 2. Dans ce classeur : **Extensions → Apps Script**.
-3. Crée trois fichiers de script et colle le contenu correspondant du dossier `apps-script/` :
-   - `Code.gs`
-   - `Exercices.gs` : colle le contenu de `Exercices.exemple.gs` (exercices de démonstration), puis remplace-le par tes vraies épreuves (voir la remarque ci-dessous)
-   - `Engine.gs`
-4. Dans **Paramètres du projet**, coche « Afficher le fichier manifeste », ouvre `appsscript.json` et remplace son contenu par celui du dépôt.
-5. Sélectionne la fonction `initialiserClasseur` puis **Exécuter**. Accepte les autorisations (c'est ton propre script).
+3. Efface le contenu de `Code.gs` et colle **tout** le fichier [`apps-script/Plateforme-tout-en-un.gs`](../apps-script/Plateforme-tout-en-un.gs) (un seul copier-coller). Enregistre (icône disquette).
+4. Dans la liste des fonctions en haut, choisis `initialiserClasseur` puis **Exécuter**. Accepte les autorisations (c'est ton propre script ; Google affiche un avertissement « application non validée » : *Paramètres avancés → Accéder au projet*).
    Les onglets sont créés et ton **code professeur** est écrit dans l'onglet `Configuration` (clé `CodeProfesseur`).
-6. **Déployer → Nouveau déploiement → Application Web** :
+5. **Déployer → Nouveau déploiement** → type **Application Web** :
    - Exécuter en tant que : **Moi**
    - Qui a accès : **Tout le monde**
    Copie l'URL qui se termine par `/exec`.
 
-> Chaque fois que tu modifies un fichier `.gs`, fais **Déployer → Gérer les déploiements → Modifier → Nouvelle version**, sinon l'ancienne version reste en ligne.
+> Chaque fois que tu modifies le script, fais **Déployer → Gérer les déploiements → ✏️ → Version : Nouvelle version**, sinon l'ancienne version reste en ligne.
 
 ## 2. Le site (GitHub Pages)
 
-1. Dans `js/app/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
+1. **Envoie-moi simplement l'URL `/exec`** et je fais ce réglage. Ou bien, toi-même : dans `js/app/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
 2. Vérifie dans `Configuration` → `UrlSite` l'adresse du site (elle apparaît dans les messages envoyés aux élèves).
    Par défaut : `https://ljoinnot.github.io/plateforme-calc/`.
 

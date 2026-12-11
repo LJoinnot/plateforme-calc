@@ -146,3 +146,28 @@ main#app { max-width: 1500px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
   .exercice-corps { grid-template-columns: 1fr; }
   .consigne { position: static; max-height: none; }
 }
+
+/* --- Aucun texte ne doit sortir de son cadre (fenêtres, bulles, cartes, tableaux) --- */
+body { overflow-wrap: break-word; }
+.carte, .modale, .notification, .conseil, .indice-texte, .astuce, .piege, .demo-legende, .tableur-suggestions, .tableur-infobulle,
+.tableur-sous-menu, .assistant-detail, .message-acces, .consigne, .bilan { overflow-wrap: anywhere; min-width: 0; }
+.modale { width: min(440px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+.modale.assistant { width: min(760px, calc(100vw - 2rem)); max-width: none; }
+.modale code, .carte code, .conseil code, .assistant-detail code, .consigne code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.assistant-corps > *, .assistant-filtres > *, .exercice-corps > *, .grille-formulaire > *, .raccourcis > *, .theorie > * { min-width: 0; }
+.assistant-detail { overflow: auto; max-height: 300px; }
+.tableur-infobulle { white-space: normal; max-width: 100%; }
+.tableur-suggestions { max-width: 100%; min-width: min(340px, 100%); }
+.tableur-sous-menu { max-width: calc(100% - 1rem); }
+.tableur-sous-menu button span { overflow-wrap: anywhere; }
+.notification { max-width: min(380px, calc(100vw - 2rem)); }
+.defilement-horizontal { overflow-x: auto; max-width: 100%; }
+.tableau td, .tableau th, .tableau-lecon td, .tableau-lecon th { overflow-wrap: anywhere; }
+.message-acces pre { overflow-wrap: anywhere; }
+.utilisateur-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50vw; }
+.tableur-statut { flex-wrap: wrap; }
+.tableur-statut span { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 640px) { .tableur-statut span:not(.tableur-statut-calcul) { display: none; } .tableur-statut .tableur-statut-calcul { margin-left: 0; border-left: none; } }
+
+.bandeau-demo { text-align: left; margin-top: 1rem; padding: .7rem .9rem; border-radius: 8px; background: var(--lecon-fond); border: 1px solid var(--lecon); font-size: .9rem; overflow-wrap: anywhere; }
+.bandeau-demo p { margin: .3rem 0; }

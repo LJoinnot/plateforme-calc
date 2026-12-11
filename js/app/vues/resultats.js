@@ -15,7 +15,7 @@ export async function vueResultats(ctx) {
     corps.append(el("tr", {}, el("td", {}, e.titre), el("td", {}, p ? `${nombre(p.score)} / ${p.max}${p.valide ? " ✔" : ""}` : "—"), el("td", {}, p ? p.essais : "—"), el("td", {}, p && p.indice ? "oui" : "non")));
   }));
   table.append(corps);
-  noeud.append(el("section", { className: "carte" }, el("h2", {}, "Formatif (compte pour la période)"), table));
+  noeud.append(el("section", { className: "carte" }, el("h2", {}, "Formatif (compte pour la période)"), el("div", { className: "defilement-horizontal" }, table)));
 
   const som = el("section", { className: "carte", id: "resultatsSommatif" }, el("h2", {}, "Évaluation sommative"));
   if (!r.publies) som.append(el("p", {}, "Les résultats n'ont pas encore été publiés par ton professeur."));
@@ -26,7 +26,7 @@ export async function vueResultats(ctx) {
     const b = el("tbody");
     s.details.forEach((d) => b.append(el("tr", { className: d.ok ? "ligne-ok" : "ligne-faux" }, el("td", {}, d.cell), el("td", {}, el("code", {}, d.formule || "(vide)")), el("td", {}, d.ok ? "✔" : "✘"), el("td", {}, el("code", {}, d.corrige)))));
     t.append(b);
-    som.append(t);
+    som.append(el("div", { className: "defilement-horizontal" }, t));
   });
   noeud.append(som);
   return { noeud };
