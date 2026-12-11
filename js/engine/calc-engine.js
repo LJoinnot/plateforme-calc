@@ -964,6 +964,244 @@
     return { total: total, max: max, results: results };
   }
 
+  // ==========================================================================
+  // Correction de la MISE EN FORME (formats, gras, alignement, bordures, fusion, largeurs,
+  // mise en forme conditionnelle). L'instantané vient du navigateur (tableur.js : lireMiseEnForme) :
+  // { cellules: { A1: { g, i, s, h, bg, cl, fmt, ret, b: { t, b, l, r } } }, fusions: ["A1:D1"],
+  //   largeurs: { A: 120 }, hauteurs: { "1": 18 }, mfc: [ { plages, type, op, valeurs, style: { bg, cl, g } } ] }
+  // Bordure : 0 = aucune, 1 = fine, 2 = épaisse.
+  // ==========================================================================
+  function rangeCells(plage) {
+    var parts = String(plage).toUpperCase().split(":");
+    var a = parseRef(parts[0]), b = parseRef(parts[1] || parts[0]);
+    var out = [];
+    for (var r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) {
+      var ligne = [];
+      for (var c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++) ligne.push(refName(r, c));
+      out.push(ligne);
+    }
+    return out;
+  }
+
+  function classerFormat(fmt) {
+    var f = String(fmt || "").split(";")[0];
+    if (!f || /general/i.test(f) || f === "@") return "standard";
+    if (/€|\[\$€|EUR/.test(f)) return "monetaire";
+    if (/%/.test(f)) return "pourcent";
+    if (/[dj]{1,4}|y{2,4}|a{2,4}/i.test(f.replace(/"[^"]*"/g, "")) && /[\/.-]/.test(f)) return "date";
+    if (/0[.,]0/.test(f) || /^#?,?#*0$/.test(f) || /#,##0/.test(f)) return "decimal";
+    return "autre";
+  }
+
+  function decimalesFormat(fmt) {
+    var m = /[.,](0+)/.exec(String(fmt || "").split(";")[0].replace(/"[^"]*"/g, ""));
+    return m ? m[1].length : 0;
+  }
+
+  function famille(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "";
+    var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    if (d < 0.08) return l > 0.9 ? "blanc" : l < 0.15 ? "noir" : "gris";
+    var h;
+    if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    if (h < 15 || h >= 330) return "rouge";
+    if (h < 70) return "jaune";
+    if (h < 170) return "vert";
+    if (h < 260) return "bleu";
+    return "violet";
+  }
+
+  function bordEffectif(snap, ref, cote) {
+    var cells = snap.cellules || {};
+    var p = parseRef(ref);
+    var own = cells[ref] && cells[ref].b ? Number(cells[ref].b[cote]) || 0 : 0;
+    var voisin = null, oppose = { t: "b", b: "t", l: "r", r: "l" }[cote];
+    if (cote === "t" && p.row > 0) voisin = refName(p.row - 1, p.col);
+    if (cote === "b") voisin = refName(p.row + 1, p.col);
+    if (cote === "l" && p.col > 0) voisin = refName(p.row, p.col - 1);
+    if (cote === "r") voisin = refName(p.row, p.col + 1);
+    var v = voisin && cells[voisin] && cells[voisin].b ? Number(cells[voisin].b[oppose]) || 0 : 0;
+    return Math.max(own, v);
+  }
+
+  function regleS_applique(regle, x) {
+    var v = regle.valeurs || [];
+    var num = typeof x === "number";
+    var t = x === null || x === undefined ? "" : String(x);
+    switch (regle.type) {
+      case "vide": return t === "";
+      case "nonvide": return t !== "";
+      case "nombre": {
+        if (!num) return false;
+        var a = Number(v[0]), b = Number(v[1]);
+        switch (regle.op) {
+          case "superieur": return x > a;
+          case "superieurEgal": return x >= a;
+          case "inferieur": return x < a;
+          case "inferieurEgal": return x <= a;
+          case "egal": return x === a;
+          case "different": return x !== a;
+          case "entre": return x >= Math.min(a, b) && x <= Math.max(a, b);
+          case "pasEntre": return x < Math.min(a, b) || x > Math.max(a, b);
+        }
+        return false;
+      }
+      case "texte": {
+        var u = t.toLowerCase(), w = String(v[0] === undefined ? "" : v[0]).toLowerCase();
+        switch (regle.op) {
+          case "contient": return u.indexOf(w) >= 0;
+          case "neContientPas": return u.indexOf(w) < 0;
+          case "commence": return u.indexOf(w) === 0;
+          case "finit": return w === "" || u.slice(-w.length) === w;
+          case "egal": return u === w;
+        }
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function styleCorrespond(style, attendu) {
+    style = style || {};
+    var coul = attendu.couleur || "any", sur = attendu.sur || "any";
+    if (coul === "any") return !!(style.bg || style.cl || style.g || style.i || style.s);
+    var okFond = famille(style.bg) === coul, okTexte = famille(style.cl) === coul;
+    if (sur === "fond") return okFond;
+    if (sur === "texte") return okTexte;
+    return okFond || okTexte;
+  }
+
+  function couvre(plagesRegle, cellules) {
+    var dans = {};
+    (plagesRegle || []).forEach(function (p) { rangeCells(p).forEach(function (l) { l.forEach(function (c) { dans[c] = 1; }); }); });
+    return cellules.every(function (c) { return dans[c]; });
+  }
+
+  function verifierMfc(attendu, plage, snap, valeurs) {
+    var cellules = [].concat.apply([], rangeCells(plage));
+    var regles = (snap.mfc || []).filter(function (r) { return couvre(r.plages, cellules); });
+    if (!regles.length) return "Aucune mise en forme conditionnelle ne couvre toute la plage " + plage + ". Sélectionne " + plage + " puis Format › Conditionnel › Condition….";
+    var cond = attendu.condition;
+    var tests = valeurs.slice();
+    (cond.valeurs || []).forEach(function (v) {
+      if (typeof v === "number") tests.push(v - 1, v - 0.01, v, v + 0.01, v + 1);
+      else { tests.push(String(v), "x" + v, v + "x", ""); }
+    });
+    for (var i = 0; i < tests.length; i++) {
+      var x = tests[i];
+      var doit = regleS_applique(cond, x);
+      // Comme dans Calc : la première condition vérifiée s'applique
+      var premiere = null;
+      for (var k = 0; k < regles.length; k++) if (regleS_applique(regles[k], x)) { premiere = regles[k]; break; }
+      var fait = !!premiere && styleCorrespond(premiere.style, attendu);
+      if (doit !== fait) {
+        var aff = typeof x === "number" ? String(x).replace(".", ",") : "« " + x + " »";
+        return doit
+          ? "Avec la valeur " + aff + ", la cellule devrait être mise en évidence" + (attendu.couleur && attendu.couleur !== "any" ? " (en " + attendu.couleur + ")" : "") + ", mais ta règle ne le fait pas. Vérifie la condition (supérieur ou égal ? strictement ?), la valeur et le style."
+          : "Avec la valeur " + aff + ", la cellule ne devrait pas être mise en évidence, mais ta règle le fait. Vérifie la condition et la valeur.";
+      }
+    }
+    return null;
+  }
+
+  var NOMS_FORMAT = { monetaire: "monétaire (€)", pourcent: "pourcentage", decimal: "nombre avec décimales", date: "date", standard: "standard" };
+
+  /** Vérifie une tâche de mise en forme. valeurs = valeurs calculées des cellules de la plage (pour la MFC). */
+  function checkFormat(t, snap, valeurs) {
+    snap = snap || {};
+    var a = t.attendu || {};
+    var cellsMat = rangeCells(t.plage);
+    var cells = [].concat.apply([], cellsMat);
+    var info = function (ref) { return (snap.cellules || {})[ref] || {}; };
+    var pb = [];
+    var premier = function (pred) { for (var i = 0; i < cells.length; i++) if (!pred(cells[i], info(cells[i]))) return cells[i]; return null; };
+    var c;
+    if (a.gras !== undefined && (c = premier(function (r, x) { return !!x.g === !!a.gras; }))) pb.push(a.gras ? "La cellule " + c + " n'est pas en gras (Ctrl+B ou bouton G)." : "La cellule " + c + " ne doit pas être en gras.");
+    if (a.italique !== undefined && (c = premier(function (r, x) { return !!x.i === !!a.italique; }))) pb.push("La cellule " + c + (a.italique ? " n'est pas en italique (Ctrl+I)." : " ne doit pas être en italique."));
+    if (a.souligne !== undefined && (c = premier(function (r, x) { return !!x.s === !!a.souligne; }))) pb.push("La cellule " + c + (a.souligne ? " n'est pas soulignée (Ctrl+U)." : " ne doit pas être soulignée."));
+    if (a.format && (c = premier(function (r, x) { return classerFormat(x.fmt) === a.format; }))) pb.push("La cellule " + c + " n'a pas le format " + NOMS_FORMAT[a.format] + " (actuellement : " + (NOMS_FORMAT[classerFormat(info(c).fmt)] || "autre") + "). Utilise Format › Cellules… ou le bouton de la barre d'outils.");
+    if (a.decimales !== undefined && (c = premier(function (r, x) { return decimalesFormat(x.fmt) === a.decimales; }))) pb.push("La cellule " + c + " doit afficher " + a.decimales + " décimale(s).");
+    if (a.alignement && (c = premier(function (r, x) { return (x.h || "") === a.alignement; }))) pb.push("La cellule " + c + " n'est pas alignée " + ({ centre: "au centre", droite: "à droite", gauche: "à gauche" }[a.alignement]) + ".");
+    if (a.renvoi && (c = premier(function (r, x) { return !!x.ret; }))) pb.push("Active le renvoi à la ligne automatique en " + c + ".");
+    if (a.remplissage !== undefined && (c = premier(function (r, x) {
+      if (a.remplissage === false) return !x.bg || famille(x.bg) === "blanc";
+      if (a.remplissage === true) return !!x.bg && famille(x.bg) !== "blanc";
+      return famille(x.bg) === a.remplissage;
+    }))) pb.push(a.remplissage === false ? "La cellule " + c + " ne doit pas avoir de couleur d'arrière-plan." : "La cellule " + c + " n'a pas la couleur d'arrière-plan demandée" + (typeof a.remplissage === "string" ? " (" + a.remplissage + ")" : "") + ".");
+    if (a.couleurTexte && (c = premier(function (r, x) { return famille(x.cl) === a.couleurTexte; }))) pb.push("Le texte de la cellule " + c + " doit être en " + a.couleurTexte + ".");
+    if (a.fusion) {
+      var p = String(t.plage).toUpperCase();
+      if ((snap.fusions || []).map(function (x) { return String(x).toUpperCase(); }).indexOf(p) < 0) pb.push("Les cellules " + p + " doivent être fusionnées (bouton « Fusionner et centrer »).");
+    }
+    if (a.bordures) {
+      var nbL = cellsMat.length, nbC = cellsMat[0].length, manque = null, trop = null, fin = null;
+      for (var i = 0; i < nbL && !manque && !trop; i++) for (var j = 0; j < nbC && !manque && !trop; j++) {
+        var ref = cellsMat[i][j];
+        var cotes = { t: i === 0, b: i === nbL - 1, l: j === 0, r: j === nbC - 1 };
+        ["t", "b", "l", "r"].forEach(function (k) {
+          if (manque || trop) return;
+          var e = bordEffectif(snap, ref, k), ext = cotes[k];
+          if (a.bordures === "aucune") { if (e && !ext) trop = ref; return; }
+          var requis = a.bordures === "toutes" || ext;
+          if (requis && !e) manque = ref + " (" + { t: "haut", b: "bas", l: "gauche", r: "droite" }[k] + ")";
+          if (ext && a.exterieurEpais && e < 2 && !fin) fin = ref;
+        });
+      }
+      if (manque) pb.push((a.bordures === "toutes" ? "Toutes les cellules de " + t.plage + " doivent avoir une bordure : il en manque en " : "Le contour du tableau " + t.plage + " doit être encadré : il manque une bordure en ") + manque + ".");
+      else if (trop) pb.push("Il ne doit pas y avoir de bordure à l'intérieur de " + t.plage + " (par exemple en " + trop + ").");
+      else if (fin) pb.push("Le contour de " + t.plage + " doit être une bordure épaisse (par exemple en " + fin + ").");
+    }
+    if (a.largeurMin) {
+      var cols = {};
+      cells.forEach(function (r) { cols[r.replace(/[0-9]+/g, "")] = 1; });
+      Object.keys(cols).forEach(function (col) {
+        var w = Number((snap.largeurs || {})[col]) || 0;
+        if (w < a.largeurMin) pb.push("La colonne " + col + " est trop étroite : élargis-la (fais glisser le bord de l'en-tête de colonne, ou Format › Colonnes › Largeur…) jusqu'à au moins " + (Math.round(a.largeurMin / 37.8 * 100) / 100).toString().replace(".", ",") + " cm.");
+      });
+    }
+    if (a.hauteurMin) {
+      var lignesV = {};
+      cells.forEach(function (r) { lignesV[r.replace(/[A-Z]+/g, "")] = 1; });
+      Object.keys(lignesV).forEach(function (ln) {
+        if ((Number((snap.hauteurs || {})[ln]) || 0) < a.hauteurMin) pb.push("La ligne " + ln + " est trop basse : agrandis-la (Format › Lignes › Hauteur…).");
+      });
+    }
+    if (a.mfc) { var m = verifierMfc(a.mfc, t.plage, snap, valeurs || []); if (m) pb.push(m); }
+    return pb;
+  }
+
+  /** Corrige formules ET mise en forme. Tâches de mise en forme : { type: "format", plage, attendu, points }. */
+  function gradeAll(tasks, answers, baseGrid, options) {
+    options = options || {};
+    var formules = tasks.filter(function (t) { return t.type !== "format"; });
+    var formats = tasks.filter(function (t) { return t.type === "format"; });
+    var gf = gradeTasks(formules, answers || {}, baseGrid, options);
+    var parId = {};
+    gf.results.forEach(function (r) { parId[r.id] = r; });
+    // Grille de l'élève pour connaître les valeurs affichées (mise en forme conditionnelle)
+    var grilleEleve = {};
+    Object.keys(baseGrid).forEach(function (k) { grilleEleve[k] = baseGrid[k]; });
+    formules.forEach(function (t) { var a = (answers || {})[t.cell]; if (a !== undefined && a !== null && a !== "") grilleEleve[t.cell] = String(a); });
+    var total = gf.total, max = gf.max;
+    formats.forEach(function (t) {
+      var pts = t.points === undefined ? 1 : t.points;
+      max += pts;
+      var valeurs = [].concat.apply([], rangeCells(t.plage)).map(function (ref) {
+        var v = grilleEleve[ref];
+        if (typeof v === "string" && v.charAt(0) === "=") { var e = evaluate(v, grilleEleve, options); return isError(e) ? "" : e; }
+        return v === undefined ? "" : v;
+      });
+      var pb = checkFormat(t, options.format || {}, valeurs);
+      var ok = pb.length === 0;
+      if (ok) total += pts;
+      parId[t.id] = { id: t.id, type: "format", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["MISE_EN_FORME"], conseils: pb, resume: t.consigne || "Mise en forme", value: ok ? "✔" : "✘" };
+    });
+    return { total: total, max: max, results: tasks.map(function (t) { return parId[t.id]; }) };
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -986,6 +1224,11 @@
     diagnose: diagnose,
     functionsUsed: functionsUsed,
     gradeTasks: gradeTasks,
+    gradeAll: gradeAll,
+    checkFormat: checkFormat,
+    classerFormat: classerFormat,
+    famille: famille,
+    rangeCells: rangeCells,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 

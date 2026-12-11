@@ -51,6 +51,8 @@ function makeSheet(name) {
         setValue: (v) => range.setValues([[v]]),
         setFormula: (f) => range.setValues([[f]]),
         setFontWeight: () => range,
+        setNumberFormat: () => range,
+        setBackground: () => range,
       };
       return range;
     },

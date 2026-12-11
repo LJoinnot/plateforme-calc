@@ -12,14 +12,16 @@ function cleLocale(type, id) {
   return `plateforme-calc:${u ? u.code : "anonyme"}:${type}:${id}`;
 }
 
+// Brouillon = travail en cours sur CE poste (formules + mise en forme), pour ne rien perdre en cas de fermeture.
+// Ce n'est pas la progression : la progression est enregistrée dans le Google Sheet (voir progression ci-dessous).
 export const brouillons = {
-  lire(id) { try { return JSON.parse(localStorage.getItem(cleLocale("brouillon", id))) || null; } catch (e) { return null; } },
-  ecrire(id, reponses) { localStorage.setItem(cleLocale("brouillon", id), JSON.stringify(reponses)); },
+  lire(id) {
+    try {
+      const b = JSON.parse(localStorage.getItem(cleLocale("brouillon", id)));
+      if (!b) return null;
+      return b.reponses ? b : { reponses: b, miseEnForme: null, le: 0 }; // ancien format
+    } catch (e) { return null; }
+  },
+  ecrire(id, reponses, miseEnForme) { localStorage.setItem(cleLocale("brouillon", id), JSON.stringify({ reponses, miseEnForme: miseEnForme || null, le: Date.now() })); },
   effacer(id) { localStorage.removeItem(cleLocale("brouillon", id)); },
-};
-
-// Progression locale (leçons vues, entraînements réussis : sans enjeu, non envoyés au serveur)
-export const progresLocal = {
-  lire(id) { return localStorage.getItem(cleLocale("progres", id)); },
-  ecrire(id, etat) { localStorage.setItem(cleLocale("progres", id), etat); },
 };

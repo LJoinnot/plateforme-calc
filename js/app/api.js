@@ -2,7 +2,9 @@
 import { API_URL, API_CONFIGUREE } from "./config.js";
 import { appelerDemo } from "./serveur-demo.js";
 
-export class ErreurApi extends Error {}
+export class ErreurApi extends Error {
+  constructor(message, { reseau = false } = {}) { super(message); this.reseau = reseau; }
+}
 
 /**
  * Envoie une requête POST en text/plain (requête « simple » : pas de pré-vérification CORS,
@@ -35,5 +37,5 @@ export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
       await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
     }
   }
-  throw new ErreurApi("Connexion au serveur impossible. Vérifie ta connexion Internet puis réessaie. (" + (derniere && derniere.message) + ")");
+  throw new ErreurApi("Connexion au serveur impossible. Vérifie ta connexion Internet puis réessaie. (" + (derniere && derniere.message) + ")", { reseau: true });
 }

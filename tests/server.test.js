@@ -40,9 +40,16 @@ t("énoncé sans corrigé", () => {
   assert.ok(!JSON.stringify(enonce).includes("ref"));
   assert.ok(!JSON.stringify(enonce).includes("D6*G3"));
 });
+t("sauvegarde de la copie en cours et reprise", () => {
+  assert.strictEqual(gas.post({ action: "sommatif.sauver", code: eleve, exId: "S1", reponses: { D2: "=B2*C2" }, miseEnForme: { cellules: { A1: { g: 1 } } } }).enregistre, true);
+  assert.strictEqual(gas.post({ action: "sommatif.sauver", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3" } }).enregistre, true);
+  assert.strictEqual(gas.rows("Brouillons").length, 1);
+  const b = gas.post({ action: "sommatif.ouvrir", code: eleve }).brouillon;
+  assert.strictEqual(b.reponses.D3, "=B3*C3");
+});
 t("rendre : aucun score renvoyé", () => {
   const r = gas.post({ action: "sommatif.rendre", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=500;D6*0,1;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" }, journal: { sortiesOnglet: 2, collages: 0 } });
-  assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).sort(), ["message", "ok"]);
+  assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).sort(), ["enregistre", "message", "ok"]);
   const row = gas.rows("Sommatif")[0];
   assert.strictEqual(row[6], 12); assert.strictEqual(row[7], 15); assert.strictEqual(row[13], 2);
 });
@@ -68,6 +75,35 @@ t("énoncés formatifs identiques", () => {
   }
 });
 t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "js", "engine", "calc-engine.js"), "utf8"))));
+t("formatif : un renvoi du même envoi n'est enregistré qu'une fois", () => {
+  const avant = gas.rows("Formatif").length;
+  const req = { action: "formatif.soumettre", code: imp.messages[1].code, exId: "calc-01-f2", reponses: { D2: "=SI(B2<C2;\"Commander\";\"OK\")" }, idEnvoi: "abc-123" };
+  const r1 = gas.post(req), r2 = gas.post(req);
+  assert.strictEqual(gas.rows("Formatif").length, avant + 1);
+  assert.strictEqual(r1.essai, 1); assert.strictEqual(r2.essai, 1); assert.strictEqual(r2.enregistre, true);
+});
+t("progression dans le classeur", () => {
+  const e2 = imp.messages[1].code;
+  const r = gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-l1", type: "lecon", etat: "vue", idEnvoi: "p1" });
+  gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-l1", type: "lecon", etat: "vue", idEnvoi: "p1" });
+  gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-e1", type: "entrainement", etat: "reussi", score: 2, max: 2, idEnvoi: "p2" });
+  assert.strictEqual(r.activites["calc-01-l1"].etat, "vue");
+  assert.strictEqual(gas.rows("Progression").length, 2);
+  const c = gas.post({ action: "connexion", code: e2 });
+  assert.strictEqual(c.activites["calc-01-e1"].etat, "reussi");
+  assert.strictEqual(gas.post({ action: "progression.enregistrer", code: e2, exId: "x", type: "pirate", etat: "vue" }).ok, false);
+});
+t("export bulletin", () => {
+  const b = gas.post({ action: "admin.bulletin", code: prof });
+  assert.ok(b.entetes.includes("P1 formatif (%)") || b.periodes.length === 4);
+  assert.strictEqual(b.lignes.length, 2);
+  const camille = b.lignes.find(l => l[2] === "Camille");
+  assert.strictEqual(camille[b.entetes.indexOf("Moyenne sommatif (/20)")], 16);
+  const iP = b.entetes.findIndex(h => / formatif \(%\)$/.test(h) && camille[b.entetes.indexOf(h)] !== "");
+  assert.ok(iP >= 0, "une période contient les formatifs");
+  assert.strictEqual(gas.post({ action: "admin.bulletin", code: eleve }).ok, false);
+  assert.strictEqual(gas.run("genererBulletin"), 2);
+});
 // Formatifs : chaque corrigé obtient tous les points, une copie vide aucun ; le sommatif repose sur eux
 t("corrigés formatifs complets", () => {
   const E = gas.context.CalcEngine;

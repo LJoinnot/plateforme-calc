@@ -1,6 +1,6 @@
 // vues/lecon.js — Théorie + démonstration animée rejouée dans le vrai tableur
 import { el, chargerJson } from "../outils.js";
-import { progresLocal } from "../session.js";
+import { progression } from "../progression.js";
 import { Tableur, attendre } from "../tableur.js";
 
 export async function vueLecon(id, ctx) {
@@ -44,13 +44,12 @@ export async function vueLecon(id, ctx) {
         case "recopier": await tableur.recopier(pas.depuis, pas.jusqua); await attendre(2600); break;
       }
     }
-    progresLocal.ecrire(id, "vue");
     bouton.disabled = false; bouton.textContent = "↻ Rejouer la démonstration";
     enCours = false;
   }
   bouton.addEventListener("click", jouer);
   noeud.append(el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + lecon.demo.titre), el("div", { className: "actions" }, bouton), legende, hote));
   noeud.append(el("div", { className: "actions fin-lecon" }, suite));
-  progresLocal.ecrire(id, "vue");
+  progression.marquer(id, "lecon", "vue").catch(() => {});
   return { noeud, quitter() { arret = true; if (tableur) tableur.detruire(); } };
 }

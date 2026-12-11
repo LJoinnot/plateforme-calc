@@ -3,7 +3,9 @@ import { session } from "./session.js";
 import { appeler, ErreurApi } from "./api.js";
 import { API_CONFIGUREE } from "./config.js";
 import { CODES_DEMO, reinitialiserDemo } from "./serveur-demo.js";
-import { el, chargerJson, notifier } from "./outils.js";
+import { el, chargerJson, notifier, confirmer } from "./outils.js";
+import { fileEnvoi } from "./file-envoi.js";
+import { progression } from "./progression.js";
 import { vueAccueil } from "./vues/accueil.js";
 import { vueLecon } from "./vues/lecon.js";
 import { vueExercice } from "./vues/exercice.js";
@@ -27,20 +29,49 @@ export const contexte = {
     if (!u || u.role !== "eleve") return;
     const r = await appeler("connexion", { code: u.code });
     u.progression = r.progression || {};
+    u.activites = r.activites || {};
     session.set(u);
   },
   naviguer(hash) { location.hash = hash; },
 };
 
+// Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
+const indicateur = el("button", { className: "etat-enregistrement", type: "button", id: "etatEnregistrement", title: "État de l'enregistrement dans le classeur" });
+indicateur.addEventListener("click", () => fileEnvoi.relancer());
+let desabonner = null;
+function majIndicateur(etat) {
+  indicateur.classList.toggle("en-attente", etat.attente > 0);
+  if (!etat.attente) { indicateur.textContent = "✔ Tout est enregistré"; return; }
+  const s = etat.prochainEssai ? Math.max(0, Math.round((etat.prochainEssai - Date.now()) / 1000)) : 0;
+  indicateur.textContent = etat.enCours ? `⏳ Envoi en cours (${etat.attente})…` : `⏳ ${etat.attente} envoi(s) en attente · nouvel essai ${s ? "dans " + s + " s" : "imminent"} (cliquer pour réessayer)`;
+}
+setInterval(() => { if (!fileEnvoi.vide()) majIndicateur(fileEnvoi.etat()); }, 1000);
+
+async function deconnecter() {
+  if (!fileEnvoi.vide()) {
+    const ok = await confirmer("Des réponses ne sont pas encore enregistrées", "Si tu te déconnectes maintenant, elles resteront sur ce PC et partiront à ta prochaine connexion ici. Il vaut mieux attendre que l'indicateur affiche « Tout est enregistré ».", "Se déconnecter quand même");
+    if (!ok) return;
+  }
+  session.clear();
+  if (location.hash) location.hash = ""; else route();
+fileEnvoi.relancer();
+}
+
 function afficherEntete(u) {
   const zone = document.getElementById("utilisateur");
   zone.innerHTML = "";
+  if (desabonner) { desabonner(); desabonner = null; }
   if (!u) return;
+  if (u.role === "eleve") { zone.append(indicateur); desabonner = fileEnvoi.abonner(majIndicateur); }
   zone.append(
     el("span", { className: "utilisateur-nom" }, u.role === "prof" ? "Espace enseignant" : `${u.prenom} ${u.nom} · ${u.classe}`),
-    el("button", { className: "bouton lien", type: "button", id: "boutonDeconnexion", onclick: () => { session.clear(); if (location.hash) location.hash = ""; else route(); } }, "Se déconnecter"),
+    el("button", { className: "bouton lien", type: "button", id: "boutonDeconnexion", onclick: () => deconnecter() }, "Se déconnecter"),
   );
 }
+
+window.addEventListener("envoi-confirme", (e) => notifier(`${libelleLisible(e.detail.item.libelle)} : enregistré dans le classeur ✔`, "succes"));
+window.addEventListener("envoi-refuse", (e) => notifier(`${libelleLisible(e.detail.item.libelle)} : refusé par le serveur (${e.detail.erreur.message})`, "erreur"));
+function libelleLisible(l) { return String(l).startsWith("progression:") ? "Progression" : l; }
 
 function vueConnexion() {
   const champ = el("input", { id: "champCode", className: "champ-code", placeholder: "XXXX-XXXX", autocomplete: "off", spellcheck: false, maxLength: 20, "aria-label": "Code personnel" });
@@ -63,7 +94,8 @@ function vueConnexion() {
     bouton.disabled = true; bouton.textContent = "Connexion…";
     try {
       const r = await appeler("connexion", { code: champ.value });
-      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {} });
+      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {} });
+      fileEnvoi.relancer(); // envois restés en attente sur ce PC lors d'une session précédente
       const cible = r.role === "prof" ? "#/prof" : "#/accueil";
       if (location.hash === cible) route(); else location.hash = cible;
     } catch (err) {
@@ -110,3 +142,4 @@ async function route() {
 window.addEventListener("hashchange", route);
 window.addEventListener("unhandledrejection", (e) => { if (e.reason instanceof ErreurApi) notifier(e.reason.message, "erreur"); });
 route();
+fileEnvoi.relancer();

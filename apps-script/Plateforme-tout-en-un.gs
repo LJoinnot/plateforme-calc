@@ -969,6 +969,244 @@
     return { total: total, max: max, results: results };
   }
 
+  // ==========================================================================
+  // Correction de la MISE EN FORME (formats, gras, alignement, bordures, fusion, largeurs,
+  // mise en forme conditionnelle). L'instantané vient du navigateur (tableur.js : lireMiseEnForme) :
+  // { cellules: { A1: { g, i, s, h, bg, cl, fmt, ret, b: { t, b, l, r } } }, fusions: ["A1:D1"],
+  //   largeurs: { A: 120 }, hauteurs: { "1": 18 }, mfc: [ { plages, type, op, valeurs, style: { bg, cl, g } } ] }
+  // Bordure : 0 = aucune, 1 = fine, 2 = épaisse.
+  // ==========================================================================
+  function rangeCells(plage) {
+    var parts = String(plage).toUpperCase().split(":");
+    var a = parseRef(parts[0]), b = parseRef(parts[1] || parts[0]);
+    var out = [];
+    for (var r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) {
+      var ligne = [];
+      for (var c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++) ligne.push(refName(r, c));
+      out.push(ligne);
+    }
+    return out;
+  }
+
+  function classerFormat(fmt) {
+    var f = String(fmt || "").split(";")[0];
+    if (!f || /general/i.test(f) || f === "@") return "standard";
+    if (/€|\[\$€|EUR/.test(f)) return "monetaire";
+    if (/%/.test(f)) return "pourcent";
+    if (/[dj]{1,4}|y{2,4}|a{2,4}/i.test(f.replace(/"[^"]*"/g, "")) && /[\/.-]/.test(f)) return "date";
+    if (/0[.,]0/.test(f) || /^#?,?#*0$/.test(f) || /#,##0/.test(f)) return "decimal";
+    return "autre";
+  }
+
+  function decimalesFormat(fmt) {
+    var m = /[.,](0+)/.exec(String(fmt || "").split(";")[0].replace(/"[^"]*"/g, ""));
+    return m ? m[1].length : 0;
+  }
+
+  function famille(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "";
+    var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    if (d < 0.08) return l > 0.9 ? "blanc" : l < 0.15 ? "noir" : "gris";
+    var h;
+    if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    if (h < 15 || h >= 330) return "rouge";
+    if (h < 70) return "jaune";
+    if (h < 170) return "vert";
+    if (h < 260) return "bleu";
+    return "violet";
+  }
+
+  function bordEffectif(snap, ref, cote) {
+    var cells = snap.cellules || {};
+    var p = parseRef(ref);
+    var own = cells[ref] && cells[ref].b ? Number(cells[ref].b[cote]) || 0 : 0;
+    var voisin = null, oppose = { t: "b", b: "t", l: "r", r: "l" }[cote];
+    if (cote === "t" && p.row > 0) voisin = refName(p.row - 1, p.col);
+    if (cote === "b") voisin = refName(p.row + 1, p.col);
+    if (cote === "l" && p.col > 0) voisin = refName(p.row, p.col - 1);
+    if (cote === "r") voisin = refName(p.row, p.col + 1);
+    var v = voisin && cells[voisin] && cells[voisin].b ? Number(cells[voisin].b[oppose]) || 0 : 0;
+    return Math.max(own, v);
+  }
+
+  function regleS_applique(regle, x) {
+    var v = regle.valeurs || [];
+    var num = typeof x === "number";
+    var t = x === null || x === undefined ? "" : String(x);
+    switch (regle.type) {
+      case "vide": return t === "";
+      case "nonvide": return t !== "";
+      case "nombre": {
+        if (!num) return false;
+        var a = Number(v[0]), b = Number(v[1]);
+        switch (regle.op) {
+          case "superieur": return x > a;
+          case "superieurEgal": return x >= a;
+          case "inferieur": return x < a;
+          case "inferieurEgal": return x <= a;
+          case "egal": return x === a;
+          case "different": return x !== a;
+          case "entre": return x >= Math.min(a, b) && x <= Math.max(a, b);
+          case "pasEntre": return x < Math.min(a, b) || x > Math.max(a, b);
+        }
+        return false;
+      }
+      case "texte": {
+        var u = t.toLowerCase(), w = String(v[0] === undefined ? "" : v[0]).toLowerCase();
+        switch (regle.op) {
+          case "contient": return u.indexOf(w) >= 0;
+          case "neContientPas": return u.indexOf(w) < 0;
+          case "commence": return u.indexOf(w) === 0;
+          case "finit": return w === "" || u.slice(-w.length) === w;
+          case "egal": return u === w;
+        }
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function styleCorrespond(style, attendu) {
+    style = style || {};
+    var coul = attendu.couleur || "any", sur = attendu.sur || "any";
+    if (coul === "any") return !!(style.bg || style.cl || style.g || style.i || style.s);
+    var okFond = famille(style.bg) === coul, okTexte = famille(style.cl) === coul;
+    if (sur === "fond") return okFond;
+    if (sur === "texte") return okTexte;
+    return okFond || okTexte;
+  }
+
+  function couvre(plagesRegle, cellules) {
+    var dans = {};
+    (plagesRegle || []).forEach(function (p) { rangeCells(p).forEach(function (l) { l.forEach(function (c) { dans[c] = 1; }); }); });
+    return cellules.every(function (c) { return dans[c]; });
+  }
+
+  function verifierMfc(attendu, plage, snap, valeurs) {
+    var cellules = [].concat.apply([], rangeCells(plage));
+    var regles = (snap.mfc || []).filter(function (r) { return couvre(r.plages, cellules); });
+    if (!regles.length) return "Aucune mise en forme conditionnelle ne couvre toute la plage " + plage + ". Sélectionne " + plage + " puis Format › Conditionnel › Condition….";
+    var cond = attendu.condition;
+    var tests = valeurs.slice();
+    (cond.valeurs || []).forEach(function (v) {
+      if (typeof v === "number") tests.push(v - 1, v - 0.01, v, v + 0.01, v + 1);
+      else { tests.push(String(v), "x" + v, v + "x", ""); }
+    });
+    for (var i = 0; i < tests.length; i++) {
+      var x = tests[i];
+      var doit = regleS_applique(cond, x);
+      // Comme dans Calc : la première condition vérifiée s'applique
+      var premiere = null;
+      for (var k = 0; k < regles.length; k++) if (regleS_applique(regles[k], x)) { premiere = regles[k]; break; }
+      var fait = !!premiere && styleCorrespond(premiere.style, attendu);
+      if (doit !== fait) {
+        var aff = typeof x === "number" ? String(x).replace(".", ",") : "« " + x + " »";
+        return doit
+          ? "Avec la valeur " + aff + ", la cellule devrait être mise en évidence" + (attendu.couleur && attendu.couleur !== "any" ? " (en " + attendu.couleur + ")" : "") + ", mais ta règle ne le fait pas. Vérifie la condition (supérieur ou égal ? strictement ?), la valeur et le style."
+          : "Avec la valeur " + aff + ", la cellule ne devrait pas être mise en évidence, mais ta règle le fait. Vérifie la condition et la valeur.";
+      }
+    }
+    return null;
+  }
+
+  var NOMS_FORMAT = { monetaire: "monétaire (€)", pourcent: "pourcentage", decimal: "nombre avec décimales", date: "date", standard: "standard" };
+
+  /** Vérifie une tâche de mise en forme. valeurs = valeurs calculées des cellules de la plage (pour la MFC). */
+  function checkFormat(t, snap, valeurs) {
+    snap = snap || {};
+    var a = t.attendu || {};
+    var cellsMat = rangeCells(t.plage);
+    var cells = [].concat.apply([], cellsMat);
+    var info = function (ref) { return (snap.cellules || {})[ref] || {}; };
+    var pb = [];
+    var premier = function (pred) { for (var i = 0; i < cells.length; i++) if (!pred(cells[i], info(cells[i]))) return cells[i]; return null; };
+    var c;
+    if (a.gras !== undefined && (c = premier(function (r, x) { return !!x.g === !!a.gras; }))) pb.push(a.gras ? "La cellule " + c + " n'est pas en gras (Ctrl+B ou bouton G)." : "La cellule " + c + " ne doit pas être en gras.");
+    if (a.italique !== undefined && (c = premier(function (r, x) { return !!x.i === !!a.italique; }))) pb.push("La cellule " + c + (a.italique ? " n'est pas en italique (Ctrl+I)." : " ne doit pas être en italique."));
+    if (a.souligne !== undefined && (c = premier(function (r, x) { return !!x.s === !!a.souligne; }))) pb.push("La cellule " + c + (a.souligne ? " n'est pas soulignée (Ctrl+U)." : " ne doit pas être soulignée."));
+    if (a.format && (c = premier(function (r, x) { return classerFormat(x.fmt) === a.format; }))) pb.push("La cellule " + c + " n'a pas le format " + NOMS_FORMAT[a.format] + " (actuellement : " + (NOMS_FORMAT[classerFormat(info(c).fmt)] || "autre") + "). Utilise Format › Cellules… ou le bouton de la barre d'outils.");
+    if (a.decimales !== undefined && (c = premier(function (r, x) { return decimalesFormat(x.fmt) === a.decimales; }))) pb.push("La cellule " + c + " doit afficher " + a.decimales + " décimale(s).");
+    if (a.alignement && (c = premier(function (r, x) { return (x.h || "") === a.alignement; }))) pb.push("La cellule " + c + " n'est pas alignée " + ({ centre: "au centre", droite: "à droite", gauche: "à gauche" }[a.alignement]) + ".");
+    if (a.renvoi && (c = premier(function (r, x) { return !!x.ret; }))) pb.push("Active le renvoi à la ligne automatique en " + c + ".");
+    if (a.remplissage !== undefined && (c = premier(function (r, x) {
+      if (a.remplissage === false) return !x.bg || famille(x.bg) === "blanc";
+      if (a.remplissage === true) return !!x.bg && famille(x.bg) !== "blanc";
+      return famille(x.bg) === a.remplissage;
+    }))) pb.push(a.remplissage === false ? "La cellule " + c + " ne doit pas avoir de couleur d'arrière-plan." : "La cellule " + c + " n'a pas la couleur d'arrière-plan demandée" + (typeof a.remplissage === "string" ? " (" + a.remplissage + ")" : "") + ".");
+    if (a.couleurTexte && (c = premier(function (r, x) { return famille(x.cl) === a.couleurTexte; }))) pb.push("Le texte de la cellule " + c + " doit être en " + a.couleurTexte + ".");
+    if (a.fusion) {
+      var p = String(t.plage).toUpperCase();
+      if ((snap.fusions || []).map(function (x) { return String(x).toUpperCase(); }).indexOf(p) < 0) pb.push("Les cellules " + p + " doivent être fusionnées (bouton « Fusionner et centrer »).");
+    }
+    if (a.bordures) {
+      var nbL = cellsMat.length, nbC = cellsMat[0].length, manque = null, trop = null, fin = null;
+      for (var i = 0; i < nbL && !manque && !trop; i++) for (var j = 0; j < nbC && !manque && !trop; j++) {
+        var ref = cellsMat[i][j];
+        var cotes = { t: i === 0, b: i === nbL - 1, l: j === 0, r: j === nbC - 1 };
+        ["t", "b", "l", "r"].forEach(function (k) {
+          if (manque || trop) return;
+          var e = bordEffectif(snap, ref, k), ext = cotes[k];
+          if (a.bordures === "aucune") { if (e && !ext) trop = ref; return; }
+          var requis = a.bordures === "toutes" || ext;
+          if (requis && !e) manque = ref + " (" + { t: "haut", b: "bas", l: "gauche", r: "droite" }[k] + ")";
+          if (ext && a.exterieurEpais && e < 2 && !fin) fin = ref;
+        });
+      }
+      if (manque) pb.push((a.bordures === "toutes" ? "Toutes les cellules de " + t.plage + " doivent avoir une bordure : il en manque en " : "Le contour du tableau " + t.plage + " doit être encadré : il manque une bordure en ") + manque + ".");
+      else if (trop) pb.push("Il ne doit pas y avoir de bordure à l'intérieur de " + t.plage + " (par exemple en " + trop + ").");
+      else if (fin) pb.push("Le contour de " + t.plage + " doit être une bordure épaisse (par exemple en " + fin + ").");
+    }
+    if (a.largeurMin) {
+      var cols = {};
+      cells.forEach(function (r) { cols[r.replace(/[0-9]+/g, "")] = 1; });
+      Object.keys(cols).forEach(function (col) {
+        var w = Number((snap.largeurs || {})[col]) || 0;
+        if (w < a.largeurMin) pb.push("La colonne " + col + " est trop étroite : élargis-la (fais glisser le bord de l'en-tête de colonne, ou Format › Colonnes › Largeur…) jusqu'à au moins " + (Math.round(a.largeurMin / 37.8 * 100) / 100).toString().replace(".", ",") + " cm.");
+      });
+    }
+    if (a.hauteurMin) {
+      var lignesV = {};
+      cells.forEach(function (r) { lignesV[r.replace(/[A-Z]+/g, "")] = 1; });
+      Object.keys(lignesV).forEach(function (ln) {
+        if ((Number((snap.hauteurs || {})[ln]) || 0) < a.hauteurMin) pb.push("La ligne " + ln + " est trop basse : agrandis-la (Format › Lignes › Hauteur…).");
+      });
+    }
+    if (a.mfc) { var m = verifierMfc(a.mfc, t.plage, snap, valeurs || []); if (m) pb.push(m); }
+    return pb;
+  }
+
+  /** Corrige formules ET mise en forme. Tâches de mise en forme : { type: "format", plage, attendu, points }. */
+  function gradeAll(tasks, answers, baseGrid, options) {
+    options = options || {};
+    var formules = tasks.filter(function (t) { return t.type !== "format"; });
+    var formats = tasks.filter(function (t) { return t.type === "format"; });
+    var gf = gradeTasks(formules, answers || {}, baseGrid, options);
+    var parId = {};
+    gf.results.forEach(function (r) { parId[r.id] = r; });
+    // Grille de l'élève pour connaître les valeurs affichées (mise en forme conditionnelle)
+    var grilleEleve = {};
+    Object.keys(baseGrid).forEach(function (k) { grilleEleve[k] = baseGrid[k]; });
+    formules.forEach(function (t) { var a = (answers || {})[t.cell]; if (a !== undefined && a !== null && a !== "") grilleEleve[t.cell] = String(a); });
+    var total = gf.total, max = gf.max;
+    formats.forEach(function (t) {
+      var pts = t.points === undefined ? 1 : t.points;
+      max += pts;
+      var valeurs = [].concat.apply([], rangeCells(t.plage)).map(function (ref) {
+        var v = grilleEleve[ref];
+        if (typeof v === "string" && v.charAt(0) === "=") { var e = evaluate(v, grilleEleve, options); return isError(e) ? "" : e; }
+        return v === undefined ? "" : v;
+      });
+      var pb = checkFormat(t, options.format || {}, valeurs);
+      var ok = pb.length === 0;
+      if (ok) total += pts;
+      parId[t.id] = { id: t.id, type: "format", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["MISE_EN_FORME"], conseils: pb, resume: t.consigne || "Mise en forme", value: ok ? "✔" : "✘" };
+    });
+    return { total: total, max: max, results: tasks.map(function (t) { return parId[t.id]; }) };
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -991,6 +1229,11 @@
     diagnose: diagnose,
     functionsUsed: functionsUsed,
     gradeTasks: gradeTasks,
+    gradeAll: gradeAll,
+    checkFormat: checkFormat,
+    classerFormat: classerFormat,
+    famille: famille,
+    rangeCells: rangeCells,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 
@@ -1150,14 +1393,24 @@ var ONGLETS = {
   SOMMATIF: "Sommatif",
   SYNTHESE: "Synthèse",
   JOURNAL: "Journal",
+  PROGRESSION: "Progression",
+  BROUILLONS: "Brouillons",
+  PERIODES: "Périodes",
+  BULLETIN: "Bulletin",
 };
 
 var ENTETES = {};
 ENTETES[ONGLETS.CONFIG] = ["Clé", "Valeur", "Description"];
 ENTETES[ONGLETS.ELEVES] = ["Code", "Nom", "Prénom", "Classe", "Actif", "Créé le"];
-ENTETES[ONGLETS.FORMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Exercice", "Essai", "Score", "Max", "Indice", "Validé", "Détail"];
-ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail"];
+ENTETES[ONGLETS.FORMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Exercice", "Essai", "Score", "Max", "Indice", "Validé", "Détail", "Id envoi"];
+ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi"];
 ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
+ENTETES[ONGLETS.PROGRESSION] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Activité", "Type", "État", "Score", "Max", "Id envoi"];
+ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en forme (JSON)", "Mis à jour"];
+ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
+
+// Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
+var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
 
 var CONFIG_DEFAUT = [
   ["CodeProfesseur", "", "Code d'accès enseignant (généré automatiquement, à garder secret)"],
@@ -1211,6 +1464,8 @@ var ACTIONS = {
   "connexion": actionConnexion,
   "formatif.soumettre": actionFormatifSoumettre,
   "formatif.indice": actionFormatifIndice,
+  "progression.enregistrer": actionProgressionEnregistrer,
+  "sommatif.sauver": actionSommatifSauver,
   "sommatif.etat": actionSommatifEtat,
   "sommatif.ouvrir": actionSommatifOuvrir,
   "sommatif.rendre": actionSommatifRendre,
@@ -1219,6 +1474,7 @@ var ACTIONS = {
   "admin.config": actionAdminConfig,
   "admin.eleves.importer": actionAdminElevesImporter,
   "admin.eleves.messages": actionAdminElevesMessages,
+  "admin.bulletin": actionAdminBulletin,
 };
 
 // ============================================================================
@@ -1249,6 +1505,17 @@ function lignes(nom) {
 function ajouterLigne(nom, valeurs) {
   onglet(nom).appendRow(valeurs);
 }
+
+/** Envoi déjà enregistré ? (le navigateur renvoie le même identifiant tant qu'il n'a pas reçu de confirmation) */
+function ligneEnvoi(nom, col, idEnvoi) {
+  if (!idEnvoi) return null;
+  var id = String(idEnvoi);
+  var data = lignes(nom);
+  for (var i = data.length - 1; i >= 0; i--) if (String(data[i][col]) === id) return data[i];
+  return null;
+}
+
+function idEnvoiPropre(v) { return String(v || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64); }
 
 function avecVerrou(fn) {
   var verrou = LockService.getScriptLock();
@@ -1338,7 +1605,7 @@ function formaterCode(c) { return c.length === 8 ? c.slice(0, 4) + "-" + c.slice
 function actionConnexion(req) {
   var u = exigerEleve(req);
   var reponse = { ok: true, role: u.role, prenom: u.prenom, nom: u.nom, classe: u.classe };
-  if (u.role === "eleve") reponse.progression = progressionFormatif(u.code);
+  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); }
   return reponse;
 }
 
@@ -1357,9 +1624,53 @@ function progressionFormatif(code) {
   return p;
 }
 
+// Leçons vues et entraînements (sans enjeu) : meilleur état par activité
+function progressionActivites(code) {
+  var p = {};
+  lignes(ONGLETS.PROGRESSION).forEach(function (l) {
+    if (normaliserCode(l[1]) !== code) return;
+    var id = String(l[5]);
+    var e = p[id] || { type: String(l[6]), etat: "", score: 0, max: 0 };
+    var etat = String(l[7]);
+    if (etat === "reussi" || !e.etat || (e.etat === "vue" && etat !== "vue")) e.etat = e.etat === "reussi" ? "reussi" : etat;
+    e.score = Math.max(e.score, Number(l[8]) || 0);
+    e.max = Math.max(e.max, Number(l[9]) || 0);
+    p[id] = e;
+  });
+  return p;
+}
+
+function actionProgressionEnregistrer(req) {
+  var u = exigerEleve(req);
+  var exId = String(req.exId || "");
+  var type = String(req.type || "");
+  var etat = String(req.etat || "");
+  if (!/^[A-Za-z0-9-]{2,40}$/.test(exId) || ["lecon", "entrainement"].indexOf(type) < 0 || ["vue", "commence", "reussi"].indexOf(etat) < 0) {
+    throw new ErreurUtilisateur("Progression invalide.");
+  }
+  if (u.role !== "eleve") return { ok: true, enregistre: false };
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
+  return avecVerrou(function () {
+    if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
+      ajouterLigne(ONGLETS.PROGRESSION, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, exId, type, etat,
+        Math.max(0, Number(req.score) || 0), Math.max(0, Number(req.max) || 0), idEnvoi]);
+    }
+    return { ok: true, enregistre: true, activites: progressionActivites(u.code) };
+  });
+}
+
+function nettoyerMiseEnForme(m) {
+  // Instantané de la mise en forme envoyé par le navigateur (voir tableur.js lireMiseEnForme) : taille bornée.
+  if (!m || typeof m !== "object") return {};
+  var txt = JSON.stringify(m);
+  if (txt.length > 60000) throw new ErreurUtilisateur("Mise en forme trop volumineuse.");
+  return JSON.parse(txt);
+}
+
 function nettoyerReponses(reponses, taches) {
   var propres = {};
   taches.forEach(function (t) {
+    if (!t.cell) return;
     var v = reponses && reponses[t.cell];
     propres[t.cell] = v === undefined || v === null ? "" : String(v).slice(0, 500);
   });
@@ -1372,9 +1683,12 @@ function actionFormatifSoumettre(req) {
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
   var reponses = nettoyerReponses(req.reponses, ex.taches);
   var grille = CalcEngine.gridFromRows(ex.grille, ex.origine || "A1");
-  var correction = CalcEngine.gradeTasks(ex.taches, reponses, grille, { variants: 3, seed: graine(req.exId) });
+  var correction = CalcEngine.gradeAll(ex.taches, reponses, grille, { variants: 3, seed: graine(req.exId), format: nettoyerMiseEnForme(req.miseEnForme) });
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
 
   return avecVerrou(function () {
+    var deja = u.role === "eleve" ? ligneEnvoi(ONGLETS.FORMATIF, COL.FORMATIF_ID, idEnvoi) : null;
+    if (deja) return reponseFormatif(correction, Number(deja[7]) || 0, String(deja[10]).toUpperCase() === "OUI", Number(deja[6]) || 1, 0);
     var prog = progressionFormatif(u.code)[req.exId] || { essais: 0, indice: false, valide: false, score: 0 };
     var cfg = lireConfig();
     var penalite = prog.indice ? Number(String(cfg.PenaliteIndice || "0.5").replace(",", ".")) : 0;
@@ -1385,21 +1699,26 @@ function actionFormatifSoumettre(req) {
     if (u.role === "eleve") {
       ajouterLigne(ONGLETS.FORMATIF, [
         new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, essai, score, correction.max,
-        prog.indice ? "OUI" : "NON", valide ? "OUI" : "NON", detailCorrection(correction),
+        prog.indice ? "OUI" : "NON", valide ? "OUI" : "NON", detailCorrection(correction), idEnvoi,
       ]);
     }
-    return {
-      ok: true,
-      score: score,
-      max: correction.max,
-      valide: valide,
-      essai: essai,
-      penalite: valide ? penalite : 0,
-      resultats: correction.results.map(function (r) {
-        return { cell: r.cell, ok: r.ok, points: r.points, max: r.max, valeur: r.value, conseils: r.conseils };
-      }),
-    };
+    return reponseFormatif(correction, score, valide, essai, valide ? penalite : 0);
   });
+}
+
+function reponseFormatif(correction, score, valide, essai, penalite) {
+  return {
+    ok: true,
+    enregistre: true,
+    score: score,
+    max: correction.max,
+    valide: valide,
+    essai: essai,
+    penalite: penalite,
+    resultats: correction.results.map(function (r) {
+      return { cell: r.cell, ok: r.ok, points: r.points, max: r.max, valeur: r.value, conseils: r.conseils, type: r.type || "formule" };
+    }),
+  };
 }
 
 function actionFormatifIndice(req) {
@@ -1478,8 +1797,43 @@ function actionSommatifOuvrir(req) {
     origine: s.origine || "A1",
     mise_en_forme: s.mise_en_forme || {},
     largeurs: s.largeurs || {},
-    taches: s.taches.map(function (t) { return { id: t.id, cell: t.cell, consigne: t.consigne, points: t.points || 2 }; }),
+    taches: s.taches.map(function (t) { return { id: t.id, cell: t.cell, type: t.type || "formule", plage: t.plage, consigne: t.consigne, points: t.points || 2 }; }),
+    brouillon: u.role === "eleve" ? lireBrouillon(u.code, exId) : null,
   };
+}
+
+function lireBrouillon(code, exId) {
+  var data = lignes(ONGLETS.BROUILLONS);
+  for (var i = 0; i < data.length; i++) {
+    if (normaliserCode(data[i][0]) === code && String(data[i][1]) === exId) {
+      try { return { reponses: JSON.parse(data[i][2] || "{}"), miseEnForme: JSON.parse(data[i][3] || "{}"), le: data[i][4] }; } catch (e) { return null; }
+    }
+  }
+  return null;
+}
+
+// Sauvegarde régulière de la copie en cours dans le classeur (reprise après une coupure ou sur un autre PC).
+function actionSommatifSauver(req) {
+  var u = exigerEleve(req);
+  var exId = String(req.exId || "");
+  var s = SOMMATIFS[exId];
+  if (!s) throw new ErreurUtilisateur("Épreuve inconnue.");
+  if (u.role !== "eleve") return { ok: true, enregistre: false };
+  if (copieRendue(u.code, exId)) return { ok: true, enregistre: false, dejaRendu: true };
+  var reponses = JSON.stringify(nettoyerReponses(req.reponses, s.taches));
+  var mef = JSON.stringify(nettoyerMiseEnForme(req.miseEnForme));
+  return avecVerrou(function () {
+    var sh = onglet(ONGLETS.BROUILLONS);
+    var data = lignes(ONGLETS.BROUILLONS);
+    for (var i = 0; i < data.length; i++) {
+      if (normaliserCode(data[i][0]) === u.code && String(data[i][1]) === exId) {
+        sh.getRange(i + 2, 3, 1, 3).setValues([[reponses, mef, new Date()]]);
+        return { ok: true, enregistre: true };
+      }
+    }
+    ajouterLigne(ONGLETS.BROUILLONS, [formaterCode(u.code), exId, reponses, mef, new Date()]);
+    return { ok: true, enregistre: true };
+  });
 }
 
 function actionSommatifRendre(req) {
@@ -1495,10 +1849,11 @@ function actionSommatifRendre(req) {
   if (!debutIso) throw new ErreurUtilisateur("Épreuve non commencée.");
   var reponses = nettoyerReponses(req.reponses, s.taches);
   var grille = CalcEngine.gridFromRows(s.grille, s.origine || "A1");
-  var correction = CalcEngine.gradeTasks(s.taches, reponses, grille, { variants: 3, seed: graine(exId) });
+  var correction = CalcEngine.gradeAll(s.taches, reponses, grille, { variants: 3, seed: graine(exId), format: nettoyerMiseEnForme(req.miseEnForme) });
   var journal = req.journal || {};
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecVerrou(function () {
-    if (copieRendue(u.code, exId)) return { ok: true, message: "Ta copie avait déjà été reçue." };
+    if (copieRendue(u.code, exId)) return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
     var fin = new Date();
     var debut = new Date(debutIso);
     var note20 = Math.round(correction.total / correction.max * 200) / 10;
@@ -1506,10 +1861,10 @@ function actionSommatifRendre(req) {
     ajouterLigne(ONGLETS.SOMMATIF, [
       fin, formaterCode(u.code), u.nom, u.prenom, u.classe, exId, correction.total, correction.max, note20, note10,
       debut, fin, Math.round((fin - debut) / 600) / 100, Number(journal.sortiesOnglet) || 0, Number(journal.collages) || 0,
-      detailCorrection(correction),
+      detailCorrection(correction), idEnvoi,
     ]);
     // Aucun score n'est renvoyé à l'élève.
-    return { ok: true, message: "Ta copie a bien été reçue par ton professeur." };
+    return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
   });
 }
 
@@ -1517,7 +1872,7 @@ function actionResultats(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
   var publies = String(cfg.PublierResultats).toUpperCase() === "OUI";
-  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), sommatif: [] };
+  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [] };
   if (!publies) return rep;
   lignes(ONGLETS.SOMMATIF).forEach(function (l) {
     if (normaliserCode(l[1]) !== u.code) return;
@@ -1528,7 +1883,7 @@ function actionResultats(req) {
       exId: String(l[5]), titre: s ? s.titre : String(l[5]), score: l[6], max: l[7], note20: l[8], note10: l[9],
       details: detail.map(function (d) {
         var t = s ? s.taches.filter(function (x) { return x.cell === d.c; })[0] : null;
-        return { cell: d.c, ok: d.ok, formule: d.f, valeur: d.v, corrige: t ? t.ref : "" };
+        return { cell: d.c, ok: d.ok, formule: d.f, valeur: d.v, corrige: t ? (t.ref || t.corrige || "") : "" };
       }),
     });
   });
@@ -1660,6 +2015,123 @@ function messagesPour(liste) {
   });
 }
 
+
+// ============================================================================
+// Export pour le bulletin
+// ============================================================================
+// Formatif d'une période : pour chaque classe, les formatifs « travaillés » pendant la période sont ceux
+// qu'au moins un élève de la classe a envoyés entre Début et Fin. Pour chacun, on garde le meilleur score
+// de l'élève dans la période (0 s'il n'a rien envoyé). Résultat = total des meilleurs scores / total des max.
+// Sommatif : note /20 de chaque épreuve rendue, puis la moyenne des épreuves.
+function lirePeriodes() {
+  return lignes(ONGLETS.PERIODES).filter(function (l) { return l[0] && l[1] && l[2]; }).map(function (l) {
+    var debut = l[1] instanceof Date ? l[1] : new Date(l[1]);
+    var fin = l[2] instanceof Date ? l[2] : new Date(l[2]);
+    fin = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate(), 23, 59, 59);
+    return { nom: String(l[0]), debut: debut, fin: fin };
+  });
+}
+
+function calculerBulletin(filtreClasse) {
+  var periodes = lirePeriodes();
+  var eleves = lignes(ONGLETS.ELEVES).filter(function (l) {
+    return String(l[4]).toUpperCase() !== "NON" && (!filtreClasse || String(l[3]).toLowerCase() === String(filtreClasse).toLowerCase());
+  });
+  var formatif = lignes(ONGLETS.FORMATIF);
+  var sommatif = lignes(ONGLETS.SOMMATIF);
+  var epreuves = [];
+  sommatif.forEach(function (l) { var id = String(l[5]); if (epreuves.indexOf(id) < 0) epreuves.push(id); });
+  epreuves.sort();
+
+  // meilleur[période][code][exId] = { score, max } ; travailles[période][classe][exId] = max
+  var meilleur = {}, travailles = {};
+  formatif.forEach(function (l) {
+    var t = l[0] instanceof Date ? l[0] : new Date(l[0]);
+    var code = normaliserCode(l[1]), classe = String(l[4]), ex = String(l[5]);
+    periodes.forEach(function (p) {
+      if (t < p.debut || t > p.fin) return;
+      var m = meilleur[p.nom] || (meilleur[p.nom] = {});
+      var e = m[code] || (m[code] = {});
+      var sc = Number(l[7]) || 0, mx = Number(l[8]) || 0;
+      if (!e[ex] || sc > e[ex].score) e[ex] = { score: sc, max: mx };
+      var tc = travailles[p.nom] || (travailles[p.nom] = {});
+      var c = tc[classe] || (tc[classe] = {});
+      c[ex] = Math.max(c[ex] || 0, mx);
+    });
+  });
+
+  var entetes = ["Classe", "Nom", "Prénom", "Code"];
+  periodes.forEach(function (p) { entetes.push(p.nom + " formatif (%)", p.nom + " exercices faits"); });
+  epreuves.forEach(function (id) { entetes.push((SOMMATIFS[id] ? SOMMATIFS[id].titre : id) + " (/20)"); });
+  entetes.push("Moyenne sommatif (/20)");
+
+  var lignesB = eleves.map(function (l) {
+    var code = normaliserCode(l[0]), classe = String(l[3]);
+    var ligne = [classe, String(l[1]), String(l[2]), formaterCode(code)];
+    periodes.forEach(function (p) {
+      var exos = (travailles[p.nom] || {})[classe] || {};
+      var ids = Object.keys(exos);
+      if (!ids.length) { ligne.push("", ""); return; }
+      var tot = 0, mx = 0, faits = 0;
+      ids.forEach(function (id) {
+        var e = ((meilleur[p.nom] || {})[code] || {})[id];
+        mx += exos[id];
+        if (e) { tot += e.score; faits++; }
+      });
+      ligne.push(mx ? Math.round(tot / mx * 1000) / 10 : "", faits + " / " + ids.length);
+    });
+    var notes = [];
+    epreuves.forEach(function (id) {
+      var copie = sommatif.filter(function (s) { return normaliserCode(s[1]) === code && String(s[5]) === id; })[0];
+      var n = copie ? Number(copie[8]) : "";
+      ligne.push(n);
+      if (copie) notes.push(n);
+    });
+    ligne.push(notes.length ? Math.round(notes.reduce(function (a, b) { return a + b; }, 0) / notes.length * 10) / 10 : "");
+    return ligne;
+  });
+  lignesB.sort(function (a, b) { return (a[0] + a[1] + a[2]).localeCompare(b[0] + b[1] + b[2], "fr"); });
+  return { entetes: entetes, lignes: lignesB, periodes: periodes.map(function (p) { return p.nom; }) };
+}
+
+function actionAdminBulletin(req) {
+  exigerProf(req);
+  var b = calculerBulletin(req.classe || "");
+  return { ok: true, entetes: b.entetes, lignes: b.lignes, periodes: b.periodes };
+}
+
+/** Écrit l'export dans l'onglet « Bulletin » (menu Plateforme › Générer l'export bulletin). */
+function genererBulletin() {
+  var b = calculerBulletin("");
+  var sh = onglet(ONGLETS.BULLETIN);
+  sh.clear();
+  sh.getRange(1, 1, 1, b.entetes.length).setValues([b.entetes]).setFontWeight("bold");
+  if (b.lignes.length) sh.getRange(2, 1, b.lignes.length, b.entetes.length).setValues(b.lignes);
+  sh.setFrozenRows(1);
+  return b.lignes.length;
+}
+
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi().createMenu("Plateforme")
+      .addItem("Générer l'export bulletin", "genererBulletin")
+      .addItem("Mettre à jour la synthèse", "creerSynthese")
+      .addItem("Initialiser / réparer le classeur", "initialiserClasseur")
+      .addToUi();
+  } catch (e) { /* hors classeur */ }
+}
+
+function periodesParDefaut() {
+  var auj = new Date();
+  var a = auj.getMonth() >= 7 ? auj.getFullYear() : auj.getFullYear() - 1; // année scolaire commençant fin août
+  return [
+    ["P1", new Date(a, 7, 25), new Date(a, 9, 31)],
+    ["P2", new Date(a, 10, 1), new Date(a, 11, 31)],
+    ["P3", new Date(a + 1, 0, 1), new Date(a + 1, 2, 31)],
+    ["P4", new Date(a + 1, 3, 1), new Date(a + 1, 6, 10)],
+  ];
+}
+
 // ============================================================================
 // Utilitaires
 // ============================================================================
@@ -1671,7 +2143,7 @@ function graine(texte) {
 
 function detailCorrection(correction) {
   return JSON.stringify(correction.results.map(function (r) {
-    return { c: r.cell, ok: r.ok, f: r.formula, v: r.value };
+    return { c: r.cell, ok: r.ok, f: r.formula !== undefined ? r.formula : (r.resume || ""), v: r.value !== undefined ? r.value : "" };
   }));
 }
 
@@ -1680,7 +2152,8 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.JOURNAL].forEach(onglet);
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.JOURNAL].forEach(onglet);
+  if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {
     if (cfg[l[0]] === undefined) onglet(ONGLETS.CONFIG).appendRow(l);
@@ -1694,15 +2167,16 @@ function initialiserClasseur() {
   Logger.log("Classeur prêt. Code professeur : " + lireConfig().CodeProfesseur);
 }
 
+// Remarque : setFormula attend la syntaxe anglaise (virgules), quelle que soit la langue du classeur.
 function creerSynthese() {
   var sh = onglet(ONGLETS.SYNTHESE);
   sh.clear();
   sh.getRange("A1").setValue("Synthèse formatif (meilleur score par élève et par exercice)").setFontWeight("bold");
   sh.getRange("A2").setFormula(
-    "=IFERROR(QUERY(Formatif!B:L;\"select B, C, D, E, F, max(H), max(I), max(G) where B is not null group by B, C, D, E, F label max(H) 'Score', max(I) 'Max', max(G) 'Essais'\";1);\"Pas encore de données\")"
+    "=IFERROR(QUERY(Formatif!B:L,\"select B, C, D, E, F, max(H), max(I), max(G) where B is not null group by B, C, D, E, F label max(H) 'Score', max(I) 'Max', max(G) 'Essais'\",1),\"Pas encore de données\")"
   );
   sh.getRange("K1").setValue("Synthèse sommatif").setFontWeight("bold");
   sh.getRange("K2").setFormula(
-    "=IFERROR(QUERY(Sommatif!B:J;\"select B, C, D, E, F, G, H, I, J where B is not null\";1);\"Pas encore de copies\")"
+    "=IFERROR(QUERY(Sommatif!B:J,\"select B, C, D, E, F, G, H, I, J where B is not null\",1),\"Pas encore de copies\")"
   );
 }

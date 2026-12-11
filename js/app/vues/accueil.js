@@ -1,6 +1,7 @@
 // vues/accueil.js — Parcours : modules, étapes et état d'avancement
 import { el } from "../outils.js";
-import { session, progresLocal } from "../session.js";
+import { session } from "../session.js";
+import { progression } from "../progression.js";
 
 const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
 const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
@@ -24,7 +25,11 @@ export async function vueAccueil(ctx) {
         const p = prog[e.id];
         etat = p.valide ? `Réussi · ${String(p.score).replace(".", ",")} / ${p.max}` : `En cours · ${p.essais} essai(s)`;
         classe = p.valide ? "fait" : "en-cours";
-      } else if (progresLocal.lire(e.id)) { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
+      } else if (e.type !== "sommatif") {
+        const p = progression.lire(e.id);
+        if (p.etat === "reussi" || p.etat === "vue") { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
+        if (p.attente) { etat = "⏳ En attente d'enregistrement"; classe = "en-cours"; }
+      }
       const lien = e.type === "lecon" ? `#/lecon/${e.id}` : e.type === "sommatif" ? "#/sommatif" : `#/exercice/${e.id}`;
       liste.append(el("li", { className: `etape etape-${e.type} ${classe}`, dataset: { etape: e.id } },
         el("a", { href: lien },

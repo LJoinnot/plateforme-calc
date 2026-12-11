@@ -1,7 +1,9 @@
 // vues/exercice.js — Entraînement (corrigé dans le navigateur, non noté) et formatif (corrigé par le serveur)
 import { el, chargerJson, nombre, confirmer, notifier } from "../outils.js";
-import { session, brouillons, progresLocal } from "../session.js";
+import { session, brouillons } from "../session.js";
 import { appeler } from "../api.js";
+import { fileEnvoi } from "../file-envoi.js";
+import { progression } from "../progression.js";
 import { Tableur } from "../tableur.js";
 
 const E = window.CalcEngine;
@@ -13,7 +15,9 @@ export async function vueExercice(id, ctx) {
   const formatif = info.etape.type === "formatif";
   const u = session.get();
   const prog = (u.progression || {})[id] || {};
-  const cellules = ex.taches.map((t) => t.cell);
+  const cellules = ex.taches.filter((t) => t.type !== "format").map((t) => t.cell);
+  const aMiseEnForme = ex.taches.some((t) => t.type === "format");
+  const cleTache = (t) => t.cell || t.plage;
   const essaisLocaux = {};
 
   const noeud = el("div", { className: "exercice " + (formatif ? "mode-formatif" : "mode-entrainement"), id: "vueExercice" });
@@ -25,7 +29,7 @@ export async function vueExercice(id, ctx) {
   const zoneIndice = el("div", { className: "indice-texte", id: "zoneIndice", hidden: true });
 
   const listeTaches = el("ol", { className: "liste-taches", id: "listeTaches" });
-  ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: t.cell } }, el("code", {}, t.cell), " ", t.consigne || "Recopie de la formule.")));
+  ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t) } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", t.consigne || "Recopie de la formule.")));
 
   noeud.append(
     el("div", { className: "exercice-entete" },
@@ -43,7 +47,9 @@ export async function vueExercice(id, ctx) {
 
   let tableur = null;
   let sauvegarde = null;
-  const sauver = () => { clearTimeout(sauvegarde); sauvegarde = setTimeout(() => tableur && !tableur.detruit && brouillons.ecrire(id, tableur.lireReponses(cellules)), 400); };
+  const instantane = () => ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
+  const sauverMaintenant = () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(id, i.reponses, i.miseEnForme); } };
+  const sauver = () => { clearTimeout(sauvegarde); sauvegarde = setTimeout(sauverMaintenant, 400); };
 
   function afficherResultats(resultats, opts = {}) {
     retour.innerHTML = "";
@@ -52,46 +58,76 @@ export async function vueExercice(id, ctx) {
       ok === resultats.length ? "✔ Tout est juste, bravo !" : `${ok} cellule(s) juste(s) sur ${resultats.length}.`,
       opts.score !== undefined ? ` Score : ${nombre(opts.score)} / ${opts.max}` : ""));
     resultats.forEach((r) => {
-      tableur.marquer(r.cell, r.ok ? "ok" : "faux");
+      if (r.type !== "format") tableur.marquer(r.cell, r.ok ? "ok" : "faux");
       const li = listeTaches.querySelector(`[data-cell="${r.cell}"]`);
       if (li) li.className = r.ok ? "tache-ok" : "tache-faux";
       if (r.ok) return;
-      const bloc = el("div", { className: "conseil", dataset: { cell: r.cell } }, el("strong", {}, `${r.cell} `), el("span", {}, `affiche « ${r.valeur ?? ""} »`));
+      const bloc = el("div", { className: "conseil", dataset: { cell: r.cell } }, el("strong", {}, `${r.cell} `),
+        r.type === "format" ? el("span", {}, "mise en forme à revoir") : el("span", {}, `affiche « ${r.valeur ?? ""} »`));
       (r.conseils || []).forEach((c) => bloc.append(el("p", {}, c)));
       if (r.astuce) bloc.append(el("p", { className: "astuce" }, "💡 " + r.astuce));
       retour.append(bloc);
     });
   }
 
+  function afficherAttente() {
+    retour.innerHTML = "";
+    retour.append(el("div", { className: "attente-envoi", id: "attenteEnvoi" },
+      el("strong", {}, "⏳ En attente d'enregistrement"),
+      el("p", {}, "La connexion avec le classeur ne répond pas. Ta réponse est gardée sur cet ordinateur et sera envoyée automatiquement dès que possible. La correction s'affichera à ce moment-là."),
+      el("p", {}, "Ne ferme pas cette page et ne te déconnecte pas.")));
+  }
+
+  function afficherFormatif(r) {
+    afficherResultats(r.resultats, { score: r.score, max: r.max });
+    if (r.penalite) retour.append(el("p", { className: "petit" }, `Pénalité d'indice : −${nombre(r.penalite)} pt.`));
+    if (r.valide) {
+      boutonVerifier.disabled = true;
+      boutonVerifier.textContent = "Exercice réussi et enregistré ✔";
+      tableur.verrouiller(true);
+      brouillons.effacer(id);
+      ctx.rafraichirProgression().catch(() => {});
+      return;
+    }
+    notifier(`Essai n° ${r.essai} enregistré dans le classeur.`, "succes");
+  }
+
   async function verifier() {
-    const reponses = tableur.lireReponses(cellules);
-    brouillons.ecrire(id, reponses);
+    const { reponses, miseEnForme } = instantane();
+    brouillons.ecrire(id, reponses, miseEnForme);
     if (!formatif) {
       const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
-      const res = E.gradeTasks(ex.taches, reponses, grille, { variants: 3 });
+      const res = E.gradeAll(ex.taches, reponses, grille, { variants: 3, format: miseEnForme || {} });
       const resultats = res.results.map((r) => {
-        const t = ex.taches.find((x) => x.cell === r.cell);
-        essaisLocaux[r.cell] = (essaisLocaux[r.cell] || 0) + (r.ok ? 0 : 1);
+        const t = ex.taches.find((x) => x.id === r.id);
+        const k = r.cell;
+        essaisLocaux[k] = (essaisLocaux[k] || 0) + (r.ok ? 0 : 1);
         // L'astuce n'apparaît qu'après deux essais ratés sur la même cellule
-        return { ...r, valeur: r.value, astuce: !r.ok && essaisLocaux[r.cell] >= 2 ? t.astuce : null };
+        return { ...r, valeur: r.value, astuce: !r.ok && essaisLocaux[k] >= 2 ? t.astuce : null };
       });
       afficherResultats(resultats);
-      if (res.total === res.max) { progresLocal.ecrire(id, "reussi"); notifier("Entraînement réussi !", "succes"); }
+      const reussi = res.total === res.max;
+      const envoi = progression.marquer(id, "entrainement", reussi ? "reussi" : "commence", res.total, res.max);
+      if (reussi) {
+        const r = await envoi.catch(() => null);
+        if (r && r.statut === "attente") {
+          notifier("Entraînement réussi ! Enregistrement en attente : il partira dès que la connexion revient.", "info");
+          r.confirmation.then(() => notifier("Entraînement réussi enregistré ✔", "succes")).catch(() => {});
+        } else notifier("Entraînement réussi et enregistré ✔", "succes");
+      }
       return;
     }
     boutonVerifier.disabled = true; boutonVerifier.textContent = "Correction en cours…";
     try {
-      const r = await appeler("formatif.soumettre", { code: u.code, exId: id, reponses });
-      afficherResultats(r.resultats, { score: r.score, max: r.max });
-      if (r.penalite) retour.append(el("p", { className: "petit" }, `Pénalité d'indice : −${nombre(r.penalite)} pt.`));
-      if (r.valide) {
-        boutonVerifier.textContent = "Exercice réussi et enregistré ✔";
-        tableur.verrouiller(true);
-        brouillons.effacer(id);
-        ctx.rafraichirProgression().catch(() => {});
-        return;
-      }
-      notifier(`Essai n° ${r.essai} enregistré.`, "info");
+      const r = await fileEnvoi.envoyer("formatif.soumettre", { exId: id, reponses, miseEnForme }, { libelle: `Formatif « ${ex.titre} »` });
+      if (r.statut === "enregistre") { afficherFormatif(r.reponse); return; }
+      afficherAttente();
+      boutonVerifier.textContent = "En attente d'enregistrement…";
+      r.confirmation.then((rep) => {
+        if (!tableur || tableur.detruit) { notifier(`Formatif « ${ex.titre} » enregistré : ${nombre(rep.score)} / ${rep.max}.`, "succes"); return; }
+        boutonVerifier.disabled = false; boutonVerifier.textContent = "Vérifier et enregistrer";
+        afficherFormatif(rep);
+      }).catch((e) => { notifier(e.message, "erreur"); boutonVerifier.disabled = false; boutonVerifier.textContent = "Vérifier et enregistrer"; });
     } finally {
       if (boutonVerifier.textContent.startsWith("Correction")) { boutonVerifier.disabled = false; boutonVerifier.textContent = "Vérifier et enregistrer"; }
     }
@@ -117,10 +153,10 @@ export async function vueExercice(id, ctx) {
   }
 
   async function monter() {
-    tableur = new Tableur(hote, { titre: ex.titre, grille: ex.grille, origine: ex.origine, largeurs: ex.largeurs, cibles: cellules, miseEnForme: ex.mise_en_forme, surChangement: sauver });
+    tableur = new Tableur(hote, { titre: ex.titre, grille: ex.grille, origine: ex.origine, largeurs: ex.largeurs, cibles: cellules, miseEnForme: ex.mise_en_forme, surChangement: sauver, outilsMiseEnForme: aMiseEnForme || ex.outils_mise_en_forme });
     await tableur.monter();
     const b = brouillons.lire(id);
-    if (b) tableur.restaurer(b);
+    if (b) { tableur.restaurer(b.reponses); if (b.miseEnForme) tableur.appliquerMiseEnForme(b.miseEnForme); }
     if (formatif && prog.valide) {
       tableur.verrouiller(true);
       boutonVerifier.disabled = true;
@@ -136,6 +172,6 @@ export async function vueExercice(id, ctx) {
   return {
     noeud,
     apresAffichage: monter,
-    quitter() { clearTimeout(sauvegarde); if (tableur && !tableur.detruit) { brouillons.ecrire(id, tableur.lireReponses(cellules)); tableur.detruire(); } },
+    quitter() { clearTimeout(sauvegarde); if (tableur && !tableur.detruit) { sauverMaintenant(); tableur.detruire(); } },
   };
 }
