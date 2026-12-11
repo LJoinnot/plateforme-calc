@@ -104,15 +104,32 @@ t("export bulletin", () => {
   assert.strictEqual(gas.post({ action: "admin.bulletin", code: eleve }).ok, false);
   assert.strictEqual(gas.run("genererBulletin"), 2);
 });
+const parfait = require("./aide-format.js");
+t("sommatifs : le corrigé obtient tous les points", () => {
+  const E = gas.context.CalcEngine;
+  for (const [id, ex] of Object.entries(gas.context.SOMMATIFS)) {
+    const g = E.gridFromRows(ex.grille);
+    const ref = Object.fromEntries(ex.taches.filter(x => x.cell).map(x => [x.cell, x.ref]));
+    const r = E.gradeAll(ex.taches, ref, g, { variants: 3, seed: 9, format: parfait(ex.taches) });
+    assert.strictEqual(r.total, r.max, id + " " + r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
+  }
+});
+t("énoncés formatifs : mêmes plages de mise en forme", () => {
+  for (const id of Object.keys(gas.context.FORMATIFS)) {
+    const pub = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", id + ".json"), "utf8"));
+    assert.strictEqual(pub.taches.map(x => x.plage || "").join(), gas.context.FORMATIFS[id].taches.map(x => x.plage || "").join(), id);
+    assert.ok(!JSON.stringify(pub).includes('"attendu"'), id + " : critères de mise en forme cachés");
+  }
+});
 // Formatifs : chaque corrigé obtient tous les points, une copie vide aucun ; le sommatif repose sur eux
 t("corrigés formatifs complets", () => {
   const E = gas.context.CalcEngine;
   for (const [id, ex] of Object.entries(gas.context.FORMATIFS)) {
     const g = E.gridFromRows(ex.grille);
-    const ref = Object.fromEntries(ex.taches.map(x => [x.cell, x.ref]));
-    const r = E.gradeTasks(ex.taches, ref, g, { variants: 3, seed: 7 });
-    assert.strictEqual(r.total, r.max, id + " : référence");
-    assert.strictEqual(E.gradeTasks(ex.taches, {}, g).total, 0, id + " : vide");
+    const ref = Object.fromEntries(ex.taches.filter(x => x.cell).map(x => [x.cell, x.ref]));
+    const r = E.gradeAll(ex.taches, ref, g, { variants: 3, seed: 7, format: parfait(ex.taches) });
+    assert.strictEqual(r.total, r.max, id + " : référence " + r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
+    assert.strictEqual(E.gradeAll(ex.taches, {}, g, { format: {} }).total, 0, id + " : vide");
   }
 });
 t("f4 : =SI sans $ refusé après recopie", () => {

@@ -20,7 +20,7 @@
 `barreFormule`, `zoneNom`, `ligneSaisie`, `zoneTableur`, `barreMenus`, `barreEtat`, `etatSelection`, `boutonAssistant`, `suggestionsFonctions`, `infobulleSyntaxe`, `assistantFonctions`, `assistantRecherche`, `assistantCategorie`, `assistantListe`, `assistantDetail`, `assistantInserer`,
 `vueSommatif`, `sommatifFerme`, `sommatifPreparation`, `sommatifOuvert`, `sommatifMotDePasse`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
 `vueResultats`, `resultatsSommatif`,
-`vueProf`, `profSommatif`, `profEtatEpreuve`, `profPreparation`, `profElevesPrets`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
+`vueProf`, `profSommatif`, `profBulletin`, `profClasseBulletin`, `boutonApercuBulletin`, `boutonExportBulletin`, `profApercuBulletin`, `etatEnregistrement`, `attenteEnvoi`, `attenteCopie`, `sommatifEnFile`, `etatSauvegarde`, `barreOutils`, `outilGras`, `outilBordures`, `outilMfc`, `dialogueMfc`, `dialogueFormat`, `dialogueLargeur`, `dialogueHauteur`, `profEtatEpreuve`, `profPreparation`, `profElevesPrets`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
 `modaleOk`.
 
 ## Classes CSS générées par le code (peuvent être restylées, pas renommées)

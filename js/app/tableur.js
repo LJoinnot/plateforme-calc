@@ -198,7 +198,8 @@ export class Tableur {
       this.cellule = E.refName(s.startRow, s.startColumn);
       const fin = E.refName(s.endRow, s.endColumn);
       this.zoneNom.value = fin !== this.cellule ? this.cellule + ":" + fin : this.cellule;
-      if (document.activeElement !== this.saisie) this.saisie.value = this.contenuFr(this.cellule);
+      // Pendant une démonstration, la formule en cours de frappe ne doit pas être effacée par la sélection d'une plage
+      if (document.activeElement !== this.saisie && !this.saisie.classList.contains("tableur-saisie-demo")) this.saisie.value = this.contenuFr(this.cellule);
       this.majEtat(s);
       this.majOutils();
     });
@@ -486,6 +487,31 @@ export class Tableur {
     this.suggestions.hidden = true; this.infobulle.hidden = true;
     this.ecrire(this.cellule, this.saisie.value);
     this.saisie.value = this.contenuFr(this.cellule);
+  }
+
+  /** Démonstration : sélectionne une plage puis « clique » sur un bouton de la barre d'outils (et un choix du menu). */
+  async demoOutil(plage, idOutil, choix) {
+    this.surligner(plage);
+    await attendre(700);
+    const verrou = this.hote.classList.contains("tableur-verrouille");
+    if (verrou) this.verrouiller(false);
+    const b = document.getElementById(idOutil);
+    if (b) { b.classList.add("demo-clic"); b.click(); setTimeout(() => b.classList.remove("demo-clic"), 600); }
+    if (choix) {
+      await attendre(700);
+      const item = [...this.hote.querySelectorAll(".tableur-flottant button")].find((x) => x.textContent.trim() === choix);
+      if (item) item.click();
+    }
+    if (verrou) this.verrouiller(true);
+  }
+
+  async demoMfc(plage, condition, valeurs, style) {
+    this.surligner(plage);
+    await attendre(700);
+    const verrou = this.hote.classList.contains("tableur-verrouille");
+    if (verrou) this.verrouiller(false);
+    try { F.ajouterMfc(this, plage, condition, valeurs.map(String), F.STYLES_CALC[style] || F.STYLES_CALC.Bon); }
+    finally { if (verrou) this.verrouiller(true); }
   }
 
   async recopier(depuis, jusqua) {

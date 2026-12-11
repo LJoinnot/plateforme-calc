@@ -3,6 +3,8 @@ import { el, chargerJson } from "../outils.js";
 import { progression } from "../progression.js";
 import { Tableur, attendre } from "../tableur.js";
 
+const E = window.CalcEngine;
+
 export async function vueLecon(id, ctx) {
   const info = await ctx.etape(id);
   if (!info) throw new Error("Leçon introuvable.");
@@ -28,7 +30,7 @@ export async function vueLecon(id, ctx) {
     tableur = new Tableur(hote, { titre: lecon.demo.titre, grille: lecon.demo.grille, largeurs: lecon.demo.largeurs, miseEnForme: lecon.demo.mise_en_forme });
     legende.textContent = "Chargement du tableur…";
     await tableur.monter();
-    tableur.verrouiller(true);
+    tableur.hote.classList.add("tableur-demo"); // spectateur : pas de saisie pendant la démonstration (sans bloquer les écritures de la démo)
     for (const pas of lecon.demo.etapes) {
       if (arret) break;
       legende.textContent = pas.texte || pas.explication || "";
@@ -42,6 +44,9 @@ export async function vueLecon(id, ctx) {
         case "valider": tableur.valider(); await attendre(2400); break;
         case "saisir": tableur.ecrire(pas.cellule, String(pas.valeur)); await attendre(2600); break;
         case "recopier": await tableur.recopier(pas.depuis, pas.jusqua); await attendre(2600); break;
+        case "outil": await tableur.demoOutil(pas.plage, pas.outil, pas.choix); await attendre(2400); break;
+        case "largeur": tableur.feuille.setColumnWidth(E.parseRef(pas.colonne + "1").col, pas.px); await attendre(2000); break;
+        case "mfc": await tableur.demoMfc(pas.plage, pas.condition, pas.valeurs || [], pas.style); await attendre(2600); break;
       }
     }
     bouton.disabled = false; bouton.textContent = "↻ Rejouer la démonstration";

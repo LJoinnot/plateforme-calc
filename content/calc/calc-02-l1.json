@@ -1,0 +1,115 @@
+{
+  "titre": "Mettre en forme un tableau",
+  "sections": [
+    {
+      "titre": "Les formats de nombre",
+      "html": "<p>Le format change <strong>l'affichage</strong> d'un nombre, jamais sa valeur : 0,21 peut s'afficher <code>21%</code>, 1250 peut s'afficher <code>1 250,00 €</code>.</p><table class=\"tableau-lecon\"><tr><th>Bouton</th><th>Format</th><th>Exemple</th></tr><tr><td><code>€</code></td><td>Monétaire</td><td>1 250,00 €</td></tr><tr><td><code>%</code></td><td>Pourcentage</td><td>21%</td></tr><tr><td><code>0,0</code></td><td>Nombre avec 2 décimales</td><td>12,50</td></tr><tr><td><code>.0+</code> / <code>.0−</code></td><td>Ajouter / supprimer une décimale</td><td>12,5 → 12,50</td></tr><tr><td><code>Std</code></td><td>Standard</td><td>12,5</td></tr></table><p>Tous les réglages sont aussi dans <strong>Format › Cellules…</strong> (<kbd>Ctrl</kbd>+<kbd>1</kbd>).</p>"
+    },
+    {
+      "titre": "Police, alignement et titre",
+      "html": "<p><strong>G</strong> (gras, <kbd>Ctrl</kbd>+<kbd>B</kbd>), <em>I</em> (italique, <kbd>Ctrl</kbd>+<kbd>I</kbd>), <u>S</u> (souligné, <kbd>Ctrl</kbd>+<kbd>U</kbd>). Les trois boutons d'alignement placent le contenu à gauche, au centre ou à droite de la cellule.</p><p>Pour un <strong>titre</strong> au-dessus du tableau : sélectionne les cellules de la largeur du tableau (par exemple A1:D1) puis clique <strong>Fusionner et centrer</strong>.</p><p class=\"piege\">Ne fusionne jamais des cellules qui contiennent des données ou des formules : seul le contenu de la première cellule est gardé.</p>"
+    },
+    {
+      "titre": "Les bordures",
+      "html": "<p>Sélectionne <strong>tout le tableau</strong>, puis ouvre le menu du bouton <strong>Bordures</strong> :</p><ul><li><strong>Toutes les bordures</strong> : un quadrillage complet, qui reste visible à l'impression ;</li><li><strong>Bordure extérieure</strong> : seulement le contour ;</li><li><strong>Bordure extérieure épaisse</strong> : un contour plus marqué, à appliquer après le quadrillage.</li></ul><p class=\"piege\">Les lignes grises de la feuille ne s'impriment pas : sans bordures, un tableau imprimé n'a aucun trait.</p>"
+    },
+    {
+      "titre": "Largeur des colonnes et hauteur des lignes",
+      "html": "<p>Quand un texte déborde ou qu'un nombre s'affiche <code>###</code>, la colonne est trop étroite :</p><ul><li>fais glisser le <strong>bord droit de l'en-tête de colonne</strong> (entre A et B) ;</li><li>ou <strong>Format › Largeur optimale de colonne</strong> ;</li><li>ou <strong>Format › Largeur de colonne…</strong> et tape une largeur en cm (par exemple <code>4 cm</code>).</li></ul><p>La hauteur des lignes se règle de la même façon (bord inférieur du numéro de ligne, ou <strong>Format › Hauteur de ligne…</strong>).</p>"
+    },
+    {
+      "titre": "PRODUIT : multiplier avec une fonction",
+      "html": "<p><code>=PRODUIT(B3;C3)</code> donne le même résultat que <code>=B3*C3</code>. Avec une plage, <code>=PRODUIT(B3:D3)</code> multiplie toutes les cellules de la plage.</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : mettre en page une liste d'achats",
+    "grille": [
+      [
+        "Fournitures de la classe",
+        "",
+        ""
+      ],
+      [
+        "Article",
+        "Prix (€)",
+        "Quantité"
+      ],
+      [
+        "Classeur",
+        3.2,
+        25
+      ],
+      [
+        "Stylo à bille",
+        0.85,
+        120
+      ],
+      [
+        "Cahier",
+        1.6,
+        60
+      ]
+    ],
+    "largeurs": {
+      "A": 85,
+      "B": 85,
+      "C": 85
+    },
+    "mise_en_forme": {
+      "gras": []
+    },
+    "etapes": [
+      {
+        "action": "outil",
+        "plage": "A1:C1",
+        "outil": "outilFusion",
+        "texte": "Le titre : on sélectionne A1:C1 (la largeur du tableau) puis « Fusionner et centrer »."
+      },
+      {
+        "action": "outil",
+        "plage": "A1:C1",
+        "outil": "outilGras",
+        "texte": "On met le titre en gras (Ctrl+B)."
+      },
+      {
+        "action": "outil",
+        "plage": "A2:C2",
+        "outil": "outilGras",
+        "texte": "Les en-têtes de colonnes en gras…"
+      },
+      {
+        "action": "outil",
+        "plage": "A2:C2",
+        "outil": "outilCentre",
+        "texte": "… et centrés."
+      },
+      {
+        "action": "outil",
+        "plage": "B3:B5",
+        "outil": "outilMonetaire",
+        "texte": "Les prix au format monétaire : 3,20 €."
+      },
+      {
+        "action": "largeur",
+        "colonne": "A",
+        "px": 130,
+        "texte": "« Stylo à bille » déborde : on élargit la colonne A en faisant glisser le bord de son en-tête."
+      },
+      {
+        "action": "outil",
+        "plage": "A2:C5",
+        "outil": "outilBordures",
+        "choix": "Toutes les bordures",
+        "texte": "On sélectionne tout le tableau, puis Bordures › Toutes les bordures."
+      },
+      {
+        "action": "outil",
+        "plage": "A2:C5",
+        "outil": "outilBordures",
+        "choix": "Bordure extérieure épaisse",
+        "texte": "Enfin, un contour épais : Bordures › Bordure extérieure épaisse."
+      }
+    ]
+  }
+}

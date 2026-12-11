@@ -1,0 +1,145 @@
+{
+  "titre": "Relevé de notes mis en page",
+  "consigne": "<p>Complète puis mets en page le relevé :</p><ul><li><strong>E3 à E6</strong> : moyenne de chaque élève ; <strong>B7 à D7</strong> : moyenne de la classe pour chaque test (<code>MOYENNE</code>) ;</li><li>titre fusionné et centré sur <strong>A1:E1</strong> ;</li><li>en-têtes <strong>A2:E2</strong> en gras, centrés, avec une couleur d'arrière-plan ;</li><li>toutes les notes et moyennes (<strong>B3:E7</strong>) avec exactement <strong>une décimale</strong> ;</li><li>toutes les bordures sur <strong>A2:E7</strong>, puis un <strong>contour épais</strong> ;</li><li>colonne <strong>A</strong> assez large.</li></ul><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
+  "grille": [
+    [
+      "Relevé de notes — Bureautique",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Élève",
+      "Test 1",
+      "Test 2",
+      "Test 3",
+      "Moyenne"
+    ],
+    [
+      "Alex Martin",
+      14,
+      12.5,
+      16,
+      ""
+    ],
+    [
+      "Bilal Haddad",
+      9,
+      11,
+      8.5,
+      ""
+    ],
+    [
+      "Chloé Lambert",
+      17,
+      15.5,
+      18,
+      ""
+    ],
+    [
+      "Dylan Petit",
+      11.5,
+      9,
+      12,
+      ""
+    ],
+    [
+      "Moyenne de la classe",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "largeurs": {
+    "B": 70,
+    "C": 70,
+    "D": 70,
+    "E": 80
+  },
+  "mise_en_forme": {
+    "gras": []
+  },
+  "taches": [
+    {
+      "id": "e3",
+      "cell": "E3",
+      "consigne": "Moyenne de l'élève (MOYENNE).",
+      "points": 1
+    },
+    {
+      "id": "e4",
+      "cell": "E4",
+      "points": 1
+    },
+    {
+      "id": "e5",
+      "cell": "E5",
+      "points": 1
+    },
+    {
+      "id": "e6",
+      "cell": "E6",
+      "points": 1
+    },
+    {
+      "id": "b7",
+      "cell": "B7",
+      "consigne": "Moyenne de la classe pour ce test.",
+      "points": 1
+    },
+    {
+      "id": "c7",
+      "cell": "C7",
+      "points": 1
+    },
+    {
+      "id": "d7",
+      "cell": "D7",
+      "points": 1
+    },
+    {
+      "id": "titre",
+      "type": "format",
+      "plage": "A1:E1",
+      "consigne": "Titre fusionné et centré sur A1:E1.",
+      "points": 1
+    },
+    {
+      "id": "entetes",
+      "type": "format",
+      "plage": "A2:E2",
+      "consigne": "En-têtes en gras, centrés, avec une couleur d'arrière-plan.",
+      "points": 1
+    },
+    {
+      "id": "decimales",
+      "type": "format",
+      "plage": "B3:E7",
+      "consigne": "Notes et moyennes avec exactement 1 décimale.",
+      "points": 2
+    },
+    {
+      "id": "quadrillage",
+      "type": "format",
+      "plage": "A2:E7",
+      "consigne": "Toutes les bordures sur A2:E7.",
+      "points": 1
+    },
+    {
+      "id": "contour",
+      "type": "format",
+      "plage": "A2:E7",
+      "consigne": "Contour épais autour de A2:E7.",
+      "points": 1
+    },
+    {
+      "id": "largeur",
+      "type": "format",
+      "plage": "A2:A7",
+      "consigne": "Colonne A assez large.",
+      "points": 1
+    }
+  ]
+}

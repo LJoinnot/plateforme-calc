@@ -1,4 +1,4 @@
-# Contrat d'échange site ↔ Apps Script (version 1.0)
+# Contrat d'échange site ↔ Apps Script (version 1.1)
 
 Toutes les requêtes sont des `POST` vers l'URL `/exec` avec l'en-tête `Content-Type: text/plain;charset=utf-8`
 et un corps JSON. (`text/plain` évite la pré-vérification CORS ; la réponse JSON reste lisible.)
@@ -9,19 +9,38 @@ Réponse : toujours `{"ok": true, ...}` ou `{"ok": false, "erreur": "message lis
 
 | action | envoyé | reçu (si ok) | qui |
 |---|---|---|---|
-| `connexion` | `code` | `role` (`eleve`/`prof`), `prenom`, `nom`, `classe`, `progression` | tous |
-| `formatif.soumettre` | `code`, `exId`, `reponses` `{ "B7": "=SOMME(B2:B6)", ... }` | `score`, `max`, `valide`, `essai`, `penalite`, `resultats[]` `{cell, ok, points, max, valeur, conseils[]}` | élève |
+| `connexion` | `code` | `role` (`eleve`/`prof`), `prenom`, `nom`, `classe`, `progression`, `activites` | tous |
+| `formatif.soumettre` | `code`, `exId`, `reponses` `{ "B7": "=SOMME(B2:B6)", ... }`, `miseEnForme?`, `idEnvoi` | `enregistre`, `score`, `max`, `valide`, `essai`, `penalite`, `resultats[]` `{cell, type, ok, points, max, valeur, conseils[]}` | élève |
+| `progression.enregistrer` | `code`, `exId`, `type` (`lecon`/`entrainement`), `etat` (`vue`/`commence`/`reussi`), `score?`, `max?`, `idEnvoi` | `enregistre`, `activites` | élève |
 | `formatif.indice` | `code`, `exId` | `indice` (texte) — enregistre la pénalité | élève |
 | `sommatif.etat` | `code` | `exId`, `titre`, `ouvert`, `motDePasseRequis`, `dejaRendu`, `resultatsPublies`, `preparation[]` ({id, titre, valide} : formatifs qui préparent l'épreuve) | tous |
-| `sommatif.ouvrir` | `code`, `motDePasse?` | `exId`, `titre`, `consigne`, `grille`, `origine`, `largeurs`, `mise_en_forme`, `taches[]` `{id, cell, consigne, points}` — **jamais les formules de référence** | élève (prof : test) |
-| `sommatif.rendre` | `code`, `exId`, `reponses`, `journal` `{sortiesOnglet, collages}` | `message` — **aucun score** | élève |
+| `sommatif.ouvrir` | `code`, `motDePasse?` | `exId`, `titre`, `consigne`, `grille`, `origine`, `largeurs`, `mise_en_forme`, `taches[]` `{id, type, cell?, plage?, consigne, points}`, `brouillon` (dernière sauvegarde ou `null`) — **jamais les formules de référence ni les critères de mise en forme** | élève (prof : test) |
+| `sommatif.sauver` | `code`, `exId`, `reponses`, `miseEnForme?` | `enregistre` | élève |
+| `sommatif.rendre` | `code`, `exId`, `reponses`, `miseEnForme?`, `journal` `{sortiesOnglet, collages}`, `idEnvoi` | `enregistre`, `message` — **aucun score** | élève |
 | `resultats` | `code` | `publies`, `formatif` (comme `progression`), `sommatif[]` `{exId, titre, score, max, note20, note10, details[] {cell, ok, formule, valeur, corrige}}` (vide si non publié) | élève |
 | `admin.etat` | `code` | `config`, `ouvert`, `sommatifs[]`, `nbEleves`, `classes`, `copiesRendues`, `preparation` ({formatifs[{id, titre, commences, valides}], elevesPrets, taches[{cell, points, formatif, titreFormatif}]}) | prof |
 | `admin.config` | `code`, `changements` `{EtatSommatif, SommatifActif, FinSommatif, MotDePasseSommatif, PublierResultats, UrlSite}` | comme `admin.etat` | prof |
 | `admin.eleves.importer` | `code`, `liste` (texte : une ligne `Nom;Prénom;Classe`), `classe?` | `ajoutes`, `messages[]` `{code, nom, prenom, classe, texte}` | prof |
 | `admin.eleves.messages` | `code`, `classe?` | `messages[]` | prof |
+| `admin.bulletin` | `code`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |
 
-`progression` : `{ "<exId>": { score, max, essais, indice, valide } }`.
+`progression` : `{ "<exId>": { score, max, essais, indice, valide } }` (formatifs).
+`activites` : `{ "<exId>": { type, etat, score, max } }` (leçons et entraînements, onglet Progression).
+
+## Enregistrement fiable (`idEnvoi`)
+
+Les actions qui écrivent (`formatif.soumettre`, `progression.enregistrer`, `sommatif.rendre`) passent par une file d'attente
+dans le navigateur (`js/app/file-envoi.js`) : chaque envoi reçoit un identifiant unique `idEnvoi` et n'est retiré de la file
+que lorsque le serveur répond `ok`. Tant que ce n'est pas le cas, le site affiche « En attente d'enregistrement » et renvoie
+automatiquement (retour du réseau, toutes les 3 à 30 s, onglet de nouveau visible, prochaine connexion sur ce PC).
+Le serveur ignore un `idEnvoi` déjà enregistré (colonne `Id envoi`) : un renvoi ne crée jamais de doublon.
+
+## Mise en forme (`miseEnForme`)
+
+Instantané envoyé avec les réponses quand l'exercice contient des tâches de mise en forme :
+`{ cellules: { "A1": { g, i, s, h, bg, cl, fmt, ret, b: { t, b, l, r } } }, fusions: ["A1:D1"], largeurs: { "A": 120 }, hauteurs: { "1": 30 }, mfc: [ { plages, type, op, valeurs, style: { bg, cl, g } } ] }`
+(`g` gras, `i` italique, `s` souligné, `h` alignement, `fmt` format de nombre, `ret` renvoi à la ligne, bordures 1 = fine, 2 = épaisse).
+Une tâche de mise en forme dans `Exercices.gs` : `{ id, type: "format", plage, attendu: { gras, italique, souligne, alignement, format, decimales, remplissage, couleurTexte, fusion, bordures ("toutes"/"exterieur"/"aucune"), exterieurEpais, largeurMin, hauteurMin, renvoi, mfc: { condition: { type, op, valeurs }, couleur, sur } }, points }`.
 
 Les `reponses` sont les contenus des cellules **en syntaxe LibreOffice Calc française** (`;` entre arguments, `,` décimale).
 La correction est refaite côté serveur avec `Engine.gs` : le site n'envoie jamais de note.

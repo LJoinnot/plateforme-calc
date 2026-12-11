@@ -1,0 +1,121 @@
+{
+  "titre": "Résultats de l'interrogation",
+  "consigne": "<ul><li><strong>D2 à D6</strong> : « Réussi » si la note vaut au moins 10, sinon « Échec » (<code>SI</code>) ;</li><li><strong>E2 à E6</strong> : un message qui assemble le prénom et le résultat, par exemple <strong>Alex : Réussi</strong> ;</li><li>mise en forme conditionnelle : les « Échec » en rouge dans <strong>D2:D6</strong>, les notes d'au moins 10 en vert dans <strong>C2:C6</strong>.</li></ul><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
+  "grille": [
+    [
+      "Prénom",
+      "Nom",
+      "Note /20",
+      "Résultat",
+      "Message"
+    ],
+    [
+      "Alex",
+      "Martin",
+      14,
+      "",
+      ""
+    ],
+    [
+      "Bilal",
+      "Haddad",
+      8,
+      "",
+      ""
+    ],
+    [
+      "Chloé",
+      "Lambert",
+      11,
+      "",
+      ""
+    ],
+    [
+      "Dylan",
+      "Petit",
+      9.5,
+      "",
+      ""
+    ],
+    [
+      "Emma",
+      "Renard",
+      10,
+      "",
+      ""
+    ]
+  ],
+  "largeurs": {
+    "C": 80,
+    "D": 90,
+    "E": 150
+  },
+  "taches": [
+    {
+      "id": "d2",
+      "cell": "D2",
+      "consigne": "Résultat (SI) : Réussi à partir de 10.",
+      "points": 1
+    },
+    {
+      "id": "d3",
+      "cell": "D3",
+      "points": 1
+    },
+    {
+      "id": "d4",
+      "cell": "D4",
+      "points": 1
+    },
+    {
+      "id": "d5",
+      "cell": "D5",
+      "points": 1
+    },
+    {
+      "id": "d6",
+      "cell": "D6",
+      "points": 1
+    },
+    {
+      "id": "e2",
+      "cell": "E2",
+      "consigne": "Message : « Alex : Réussi ».",
+      "points": 1
+    },
+    {
+      "id": "e3",
+      "cell": "E3",
+      "points": 1
+    },
+    {
+      "id": "e4",
+      "cell": "E4",
+      "points": 1
+    },
+    {
+      "id": "e5",
+      "cell": "E5",
+      "points": 1
+    },
+    {
+      "id": "e6",
+      "cell": "E6",
+      "points": 1
+    },
+    {
+      "id": "echecs",
+      "type": "format",
+      "plage": "D2:D6",
+      "consigne": "Les « Échec » en rouge (mise en forme conditionnelle).",
+      "points": 2
+    },
+    {
+      "id": "notes",
+      "type": "format",
+      "plage": "C2:C6",
+      "consigne": "Les notes d'au moins 10 en vert (mise en forme conditionnelle).",
+      "points": 2
+    }
+  ]
+}

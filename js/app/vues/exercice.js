@@ -55,7 +55,7 @@ export async function vueExercice(id, ctx) {
     retour.innerHTML = "";
     const ok = resultats.filter((r) => r.ok).length;
     retour.append(el("p", { className: "bilan " + (ok === resultats.length ? "bilan-ok" : "bilan-ko") },
-      ok === resultats.length ? "✔ Tout est juste, bravo !" : `${ok} cellule(s) juste(s) sur ${resultats.length}.`,
+      ok === resultats.length ? "✔ Tout est juste, bravo !" : `${ok} réponse(s) juste(s) sur ${resultats.length}.`,
       opts.score !== undefined ? ` Score : ${nombre(opts.score)} / ${opts.max}` : ""));
     resultats.forEach((r) => {
       if (r.type !== "format") tableur.marquer(r.cell, r.ok ? "ok" : "faux");

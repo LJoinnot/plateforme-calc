@@ -882,6 +882,9 @@
           else nv = isInt ? Math.round(nv) : Math.round(nv * 100) / 100;
           if (nv === raw) nv = raw + (isInt ? 1 : 0.5);
           g[k] = nv;
+        } else if (typeof raw === "string" && raw !== "" && raw.charAt(0) !== "=" && !(frozen && frozen.indexOf(k) >= 0)) {
+          // Les textes changent aussi : une concaténation « recopiée à la main » est ainsi détectée.
+          g[k] = raw + " " + String.fromCharCode(65 + v) + (v + 2);
         } else g[k] = raw;
       });
       variants.push(g);
@@ -1008,7 +1011,7 @@
     if (!m) return "";
     var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-    if (d < 0.08) return l > 0.9 ? "blanc" : l < 0.15 ? "noir" : "gris";
+    if (d < 0.04) return l > 0.93 ? "blanc" : l < 0.15 ? "noir" : "gris";
     var h;
     if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
     h = (h * 60 + 360) % 360;
@@ -1093,7 +1096,7 @@
     var tests = valeurs.slice();
     (cond.valeurs || []).forEach(function (v) {
       if (typeof v === "number") tests.push(v - 1, v - 0.01, v, v + 0.01, v + 1);
-      else { tests.push(String(v), "x" + v, v + "x", ""); }
+      else tests.push(String(v));
     });
     for (var i = 0; i < tests.length; i++) {
       var x = tests[i];
@@ -1133,7 +1136,7 @@
     if (a.renvoi && (c = premier(function (r, x) { return !!x.ret; }))) pb.push("Active le renvoi à la ligne automatique en " + c + ".");
     if (a.remplissage !== undefined && (c = premier(function (r, x) {
       if (a.remplissage === false) return !x.bg || famille(x.bg) === "blanc";
-      if (a.remplissage === true) return !!x.bg && famille(x.bg) !== "blanc";
+      if (a.remplissage === true) return !!x.bg && String(x.bg).toUpperCase() !== "#FFFFFF";
       return famille(x.bg) === a.remplissage;
     }))) pb.push(a.remplissage === false ? "La cellule " + c + " ne doit pas avoir de couleur d'arrière-plan." : "La cellule " + c + " n'a pas la couleur d'arrière-plan demandée" + (typeof a.remplissage === "string" ? " (" + a.remplissage + ")" : "") + ".");
     if (a.couleurTexte && (c = premier(function (r, x) { return famille(x.cl) === a.couleurTexte; }))) pb.push("Le texte de la cellule " + c + " doit être en " + a.couleurTexte + ".");
@@ -1335,6 +1338,18 @@ var FORMATIFS = {
       { id: "nb", cell: "B8", ref: "=NB.SI(C2:C6;\">0\")", mustUse: ["NB.SI"], points: 3 },
     ],
   },
+  "calc-02-f1": {
+    titre: "Relevé de notes mis en page",
+    grille: [["Relevé de notes — Bureautique", "", "", "", ""], ["Élève", "Test 1", "Test 2", "Test 3", "Moyenne"], ["Alex Martin", 14, 12.5, 16, ""], ["Bilal Haddad", 9, 11, 8.5, ""], ["Chloé Lambert", 17, 15.5, 18, ""], ["Dylan Petit", 11.5, 9, 12, ""], ["Moyenne de la classe", "", "", "", ""]],
+    indice: "Moyenne d'un élève : =MOYENNE(B3:D3). Une décimale : bouton 0,0 puis « supprimer une décimale », ou Format › Cellules…. Contour épais : après « Toutes les bordures », choisis « Bordure extérieure épaisse ».",
+    taches: [{"id": "e3", "cell": "E3", "ref": "=MOYENNE(B3:D3)", "consigne": "Moyenne de l'élève (MOYENNE).", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "e4", "cell": "E4", "ref": "=MOYENNE(B4:D4)", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "e5", "cell": "E5", "ref": "=MOYENNE(B5:D5)", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "e6", "cell": "E6", "ref": "=MOYENNE(B6:D6)", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "b7", "cell": "B7", "ref": "=MOYENNE(B3:B6)", "consigne": "Moyenne de la classe pour ce test.", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "c7", "cell": "C7", "ref": "=MOYENNE(C3:C6)", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "d7", "cell": "D7", "ref": "=MOYENNE(D3:D6)", "points": 1, "mustUse": ["MOYENNE"]}, {"id": "titre", "type": "format", "plage": "A1:E1", "attendu": {"fusion": true}, "consigne": "Titre fusionné et centré sur A1:E1.", "points": 1}, {"id": "entetes", "type": "format", "plage": "A2:E2", "attendu": {"gras": true, "alignement": "centre", "remplissage": true}, "consigne": "En-têtes en gras, centrés, avec une couleur d'arrière-plan.", "points": 1}, {"id": "decimales", "type": "format", "plage": "B3:E7", "attendu": {"format": "decimal", "decimales": 1}, "consigne": "Notes et moyennes avec exactement 1 décimale.", "points": 2}, {"id": "quadrillage", "type": "format", "plage": "A2:E7", "attendu": {"bordures": "toutes"}, "consigne": "Toutes les bordures sur A2:E7.", "points": 1}, {"id": "contour", "type": "format", "plage": "A2:E7", "attendu": {"bordures": "exterieur", "exterieurEpais": true}, "consigne": "Contour épais autour de A2:E7.", "points": 1}, {"id": "largeur", "type": "format", "plage": "A2:A7", "attendu": {"largeurMin": 150}, "consigne": "Colonne A assez large.", "points": 1}],
+  },
+  "calc-03-f1": {
+    titre: "Résultats de l'interrogation",
+    grille: [["Prénom", "Nom", "Note /20", "Résultat", "Message"], ["Alex", "Martin", 14, "", ""], ["Bilal", "Haddad", 8, "", ""], ["Chloé", "Lambert", 11, "", ""], ["Dylan", "Petit", 9.5, "", ""], ["Emma", "Renard", 10, "", ""]],
+    indice: "D2 : =SI(C2>=10;\"Réussi\";\"Échec\"). E2 : =A2&\" : \"&D2. Mise en forme conditionnelle : sélectionne la plage puis Format › Conditionnel › Condition….",
+    taches: [{"id": "d2", "cell": "D2", "ref": "=SI(C2>=10;\"Réussi\";\"Échec\")", "consigne": "Résultat (SI) : Réussi à partir de 10.", "points": 1, "mustUse": ["SI"]}, {"id": "d3", "cell": "D3", "ref": "=SI(C3>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d4", "cell": "D4", "ref": "=SI(C4>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d5", "cell": "D5", "ref": "=SI(C5>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d6", "cell": "D6", "ref": "=SI(C6>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "e2", "cell": "E2", "ref": "=A2&\" : \"&D2", "consigne": "Message : « Alex : Réussi ».", "points": 1}, {"id": "e3", "cell": "E3", "ref": "=A3&\" : \"&D3", "points": 1}, {"id": "e4", "cell": "E4", "ref": "=A4&\" : \"&D4", "points": 1}, {"id": "e5", "cell": "E5", "ref": "=A5&\" : \"&D5", "points": 1}, {"id": "e6", "cell": "E6", "ref": "=A6&\" : \"&D6", "points": 1}, {"id": "echecs", "type": "format", "plage": "D2:D6", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Les « Échec » en rouge (mise en forme conditionnelle).", "points": 2}, {"id": "notes", "type": "format", "plage": "C2:C6", "attendu": {"mfc": {"condition": {"type": "nombre", "op": "superieurEgal", "valeurs": [10]}, "couleur": "vert"}}, "consigne": "Les notes d'au moins 10 en vert (mise en forme conditionnelle).", "points": 2}],
+  },
 };
 
 var SOMMATIFS = {
@@ -1368,6 +1383,15 @@ var SOMMATIFS = {
       { id: "d9", cell: "D9", formatif: "calc-01-f3", ref: "=D6-D7+D8", consigne: "Total TTC.", points: 2 },
       { id: "d10", cell: "D10", formatif: "calc-01-f2", ref: "=NB.SI(C2:C5;\">=5\")", mustUse: ["NB.SI"], consigne: "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).", points: 2 },
     ],
+  },
+  "S2": {
+    titre: "Bulletin de la classe",
+    consigne: "Complète et mets en page le bulletin. Utilise des références de cellules (le seuil de réussite est en K2) : jamais de nombres ni de noms recopiés.",
+    preparation: ["calc-02-f1", "calc-03-f1", "calc-01-f4"],
+    grille: [["Bulletin — 3e période", "", "", "", "", "", "", ""], ["Prénom", "Nom", "Français", "Math", "Sciences", "Moyenne", "Résultat", "Élève", "", "Seuil de réussite", 10], ["Alex", "Martin", 14, 12.5, 16, "", "", ""], ["Bilal", "Haddad", 9, 11, 8.5, "", "", ""], ["Chloé", "Lambert", 17, 15.5, 18, "", "", ""], ["Dylan", "Petit", 11.5, 9, 8, "", "", ""], ["Emma", "Renard", 10, 12, 9, "", "", ""], ["Moyenne de la classe", "", "", "", "", "", "", ""]],
+    largeurs: { A: 90, B: 90, J: 120 },
+    mise_en_forme: { gras: [] },
+    taches: [{"id": "f3", "cell": "F3", "ref": "=MOYENNE(C3:E3)", "consigne": "Moyenne de l'élève (MOYENNE).", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f4", "cell": "F4", "ref": "=MOYENNE(C4:E4)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f5", "cell": "F5", "ref": "=MOYENNE(C5:E5)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f6", "cell": "F6", "ref": "=MOYENNE(C6:E6)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f7", "cell": "F7", "ref": "=MOYENNE(C7:E7)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "g3", "cell": "G3", "ref": "=SI(F3>=$K$2;\"Réussi\";\"Échec\")", "consigne": "« Réussi » si la moyenne atteint le seuil (K2), sinon « Échec ».", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g4", "cell": "G4", "ref": "=SI(F4>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g5", "cell": "G5", "ref": "=SI(F5>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g6", "cell": "G6", "ref": "=SI(F6>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g7", "cell": "G7", "ref": "=SI(F7>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "h3", "cell": "H3", "ref": "=A3&\" \"&B3", "consigne": "Prénom et nom séparés par un espace.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h4", "cell": "H4", "ref": "=A4&\" \"&B4", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h5", "cell": "H5", "ref": "=A5&\" \"&B5", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h6", "cell": "H6", "ref": "=A6&\" \"&B6", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h7", "cell": "H7", "ref": "=A7&\" \"&B7", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "c8", "cell": "C8", "ref": "=MOYENNE(C3:C7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "d8", "cell": "D8", "ref": "=MOYENNE(D3:D7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "e8", "cell": "E8", "ref": "=MOYENNE(E3:E7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f8", "cell": "F8", "ref": "=MOYENNE(F3:F7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "titre", "type": "format", "plage": "A1:H1", "attendu": {"fusion": true, "gras": true}, "consigne": "Titre fusionné et centré sur A1:H1, en gras.", "points": 1, "formatif": "calc-02-f1"}, {"id": "entetes", "type": "format", "plage": "A2:H2", "attendu": {"gras": true, "alignement": "centre"}, "consigne": "En-têtes A2:H2 en gras et centrés.", "points": 1, "formatif": "calc-02-f1"}, {"id": "decimales", "type": "format", "plage": "C3:F8", "attendu": {"format": "decimal", "decimales": 1}, "consigne": "Notes et moyennes (C3:F8) avec une décimale.", "points": 2, "formatif": "calc-02-f1"}, {"id": "quadrillage", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "toutes"}, "consigne": "Toutes les bordures sur A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "contour", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "exterieur", "exterieurEpais": true}, "consigne": "Contour épais autour de A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "echecs", "type": "format", "plage": "G3:G7", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les « Échec » en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "moyennes", "type": "format", "plage": "F3:F7", "attendu": {"mfc": {"condition": {"type": "nombre", "op": "inferieur", "valeurs": [10]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les moyennes inférieures à 10 en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "largeur", "type": "format", "plage": "H2:H8", "attendu": {"largeurMin": 140}, "consigne": "Colonne H assez large pour lire les noms.", "points": 1, "formatif": "calc-02-f1"}],
   },
 };
 

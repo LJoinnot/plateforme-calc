@@ -67,6 +67,55 @@
           "titre": "Évaluation sommative du module"
         }
       ]
+    },
+    {
+      "id": "calc-02",
+      "titre": "Calc 2 — Mise en forme et mise en page",
+      "description": "Formats de nombre, gras et alignement, titre fusionné, bordures, largeur des colonnes, et la fonction PRODUIT.",
+      "etapes": [
+        {
+          "id": "calc-02-l1",
+          "type": "lecon",
+          "titre": "Mettre en forme un tableau"
+        },
+        {
+          "id": "calc-02-e1",
+          "type": "entrainement",
+          "titre": "Mettre en page une facture"
+        },
+        {
+          "id": "calc-02-f1",
+          "type": "formatif",
+          "titre": "Relevé de notes mis en page"
+        }
+      ]
+    },
+    {
+      "id": "calc-03",
+      "titre": "Calc 3 — Concaténation et mise en forme conditionnelle",
+      "description": "Assembler des textes avec & et CONCATENER, colorer automatiquement les cellules selon leur valeur. Se termine par l'évaluation sommative « Bulletin de la classe ».",
+      "etapes": [
+        {
+          "id": "calc-03-l1",
+          "type": "lecon",
+          "titre": "Concaténation et mise en forme conditionnelle"
+        },
+        {
+          "id": "calc-03-e1",
+          "type": "entrainement",
+          "titre": "Étiquettes de colis"
+        },
+        {
+          "id": "calc-03-f1",
+          "type": "formatif",
+          "titre": "Résultats de l'interrogation"
+        },
+        {
+          "id": "S2",
+          "type": "sommatif",
+          "titre": "Évaluation sommative des modules 2 et 3"
+        }
+      ]
     }
   ]
 }

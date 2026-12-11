@@ -1,0 +1,96 @@
+{
+  "titre": "Étiquettes de colis",
+  "consigne": "<ul><li>En <strong>D2</strong>, assemble le prénom, le nom et la ville pour obtenir <strong>Léa Dubois - Arlon</strong>, puis recopie jusqu'en D5 ;</li><li>avec une <strong>mise en forme conditionnelle</strong>, affiche en rouge (style « Mauvais ») les poids de <strong>plus de 5 kg</strong> (E2:E5).</li></ul>",
+  "grille": [
+    [
+      "Prénom",
+      "Nom",
+      "Ville",
+      "Étiquette",
+      "Poids (kg)"
+    ],
+    [
+      "Léa",
+      "Dubois",
+      "Arlon",
+      "",
+      2.4
+    ],
+    [
+      "Noah",
+      "Lejeune",
+      "Namur",
+      "",
+      7.8
+    ],
+    [
+      "Emma",
+      "Collin",
+      "Liège",
+      "",
+      4.1
+    ],
+    [
+      "Lucas",
+      "Renard",
+      "Mons",
+      "",
+      12.5
+    ]
+  ],
+  "largeurs": {
+    "D": 180,
+    "E": 85
+  },
+  "taches": [
+    {
+      "id": "d2",
+      "cell": "D2",
+      "ref": "=A2&\" \"&B2&\" - \"&C2",
+      "consigne": "Étiquette : « Léa Dubois - Arlon ».",
+      "points": 1,
+      "astuce": "=A2&\" \"&B2&\" - \"&C2 : attention aux espaces autour du tiret, ils sont dans les guillemets."
+    },
+    {
+      "id": "d3",
+      "cell": "D3",
+      "ref": "=A3&\" \"&B3&\" - \"&C3",
+      "points": 1,
+      "astuce": "Recopie la formule de D2 vers le bas."
+    },
+    {
+      "id": "d4",
+      "cell": "D4",
+      "ref": "=A4&\" \"&B4&\" - \"&C4",
+      "points": 1,
+      "astuce": "Recopie la formule de D2 vers le bas."
+    },
+    {
+      "id": "d5",
+      "cell": "D5",
+      "ref": "=A5&\" \"&B5&\" - \"&C5",
+      "points": 1,
+      "astuce": "Recopie la formule de D2 vers le bas."
+    },
+    {
+      "id": "lourds",
+      "type": "format",
+      "plage": "E2:E5",
+      "attendu": {
+        "mfc": {
+          "condition": {
+            "type": "nombre",
+            "op": "superieur",
+            "valeurs": [
+              5
+            ]
+          },
+          "couleur": "rouge"
+        }
+      },
+      "consigne": "Poids de plus de 5 kg en rouge (mise en forme conditionnelle, style « Mauvais »).",
+      "points": 2,
+      "astuce": "Sélectionne E2:E5, Format › Conditionnel › Condition…, « supérieure à » 5, style Mauvais."
+    }
+  ]
+}

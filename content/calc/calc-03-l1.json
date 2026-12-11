@@ -1,0 +1,97 @@
+{
+  "titre": "Concaténation et mise en forme conditionnelle",
+  "sections": [
+    {
+      "titre": "Assembler des textes avec &",
+      "html": "<p>L'opérateur <code>&amp;</code> colle des textes : <code>=A2&amp;B2</code> donne « AlexMartin ». Pour ajouter un espace, on l'écrit <strong>entre guillemets</strong> :</p><p class=\"syntaxe\"><code>=A2&amp;\" \"&amp;B2</code> → Alex Martin</p><p>On peut mélanger texte et nombres : <code>=\"Total : \"&amp;D7&amp;\" €\"</code>.</p><p class=\"piege\">Oublier les guillemets autour d'un texte donne <code>#NOM?</code>.</p>"
+    },
+    {
+      "titre": "La fonction CONCATENER",
+      "html": "<p><code>=CONCATENER(A2;\" \";B2)</code> fait la même chose que <code>=A2&amp;\" \"&amp;B2</code> : chaque morceau est un argument, séparé par un point-virgule.</p>"
+    },
+    {
+      "titre": "La mise en forme conditionnelle",
+      "html": "<p>Elle change l'apparence d'une cellule <strong>selon sa valeur</strong>, et se met à jour toute seule quand la valeur change.</p><ol><li>Sélectionne la plage (par exemple C2:C10) ;</li><li><strong>Format › Conditionnel › Condition…</strong> (ou le bouton de la barre d'outils) ;</li><li>choisis la condition : « La valeur de la cellule est <em>inférieure à</em> 10 » ;</li><li>choisis le style : <strong>Bon</strong> (vert), <strong>Mauvais</strong> (rouge), <strong>Neutre</strong> (jaune)…</li></ol><p>Pour un texte : « contient » <code>Échec</code>. Pour supprimer ou vérifier une règle : <strong>Format › Conditionnel › Gérer…</strong></p><p class=\"piege\">« Supérieure à 10 » exclut 10. Pour « au moins 10 », choisis « supérieure ou égale à ».</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : nom complet et notes en couleur",
+    "grille": [
+      [
+        "Prénom",
+        "Nom",
+        "Nom complet",
+        "Note"
+      ],
+      [
+        "Alex",
+        "Martin",
+        "",
+        14
+      ],
+      [
+        "Bilal",
+        "Haddad",
+        "",
+        8
+      ],
+      [
+        "Chloé",
+        "Lambert",
+        "",
+        11
+      ],
+      [
+        "Dylan",
+        "Petit",
+        "",
+        9.5
+      ]
+    ],
+    "largeurs": {
+      "C": 120
+    },
+    "etapes": [
+      {
+        "action": "selectionner",
+        "cellule": "C2",
+        "texte": "En C2, on assemble le prénom, un espace et le nom."
+      },
+      {
+        "action": "taper",
+        "texte": "=A2&\" \"&B2",
+        "explication": "Le & colle les morceaux ; l'espace est un texte, donc entre guillemets."
+      },
+      {
+        "action": "valider",
+        "texte": "Résultat : Alex Martin."
+      },
+      {
+        "action": "recopier",
+        "depuis": "C2",
+        "jusqua": "C5",
+        "texte": "On recopie vers le bas."
+      },
+      {
+        "action": "mfc",
+        "plage": "D2:D5",
+        "condition": "inferieur",
+        "valeurs": [
+          10
+        ],
+        "style": "Mauvais",
+        "texte": "Sur D2:D5 : Format › Conditionnel › Condition…, valeur inférieure à 10, style « Mauvais »."
+      },
+      {
+        "action": "mfc",
+        "plage": "D2:D5",
+        "condition": "superieurEgal",
+        "valeurs": [
+          10
+        ],
+        "style": "Bon",
+        "texte": "Deuxième règle : supérieure ou égale à 10, style « Bon »."
+      }
+    ]
+  }
+}

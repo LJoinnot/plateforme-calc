@@ -9,7 +9,8 @@ export async function vueProf() {
   const zoneEtat = el("section", { className: "carte", id: "profSommatif" });
   const zoneEleves = el("section", { className: "carte", id: "profEleves" });
   const zoneMessages = el("div", { className: "messages", id: "profMessages" });
-  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneEleves);
+  const zoneBulletin = el("section", { className: "carte", id: "profBulletin" });
+  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneBulletin, zoneEleves);
 
   async function changer(changements, message) {
     const r = await appeler("admin.config", { code: u.code, changements });
@@ -86,6 +87,33 @@ export async function vueProf() {
       try { afficherMessages((await appeler("admin.eleves.messages", { code: u.code, classe: filtre.value })).messages); } catch (x) { notifier(x.message, "erreur"); } } }, "Afficher les messages")),
     zoneMessages,
   );
+
+  // ---------------------------------------------------------------- export bulletin
+  const filtreBulletin = el("input", { id: "profClasseBulletin", className: "champ", placeholder: "Classe (vide = toutes)" });
+  const apercu = el("div", { className: "defilement-horizontal", id: "profApercuBulletin" });
+  let dernier = null;
+  const chargerBulletin = async () => {
+    dernier = await appeler("admin.bulletin", { code: u.code, classe: filtreBulletin.value.trim() });
+    apercu.innerHTML = "";
+    if (!dernier.lignes.length) { apercu.append(el("p", {}, "Aucun élève pour ce filtre.")); return; }
+    apercu.append(el("table", { className: "tableau" },
+      el("thead", {}, el("tr", {}, ...dernier.entetes.map((h) => el("th", {}, h)))),
+      el("tbody", {}, ...dernier.lignes.slice(0, 50).map((l) => el("tr", {}, ...l.map((v) => el("td", {}, typeof v === "number" ? String(v).replace(".", ",") : String(v))))))));
+  };
+  const telecharger = async () => {
+    if (!dernier) await chargerBulletin();
+    const cellule = (v) => { const t = typeof v === "number" ? String(v).replace(".", ",") : String(v ?? ""); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const csv = "\ufeff" + [dernier.entetes, ...dernier.lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
+    const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: `bulletin-${filtreBulletin.value.trim() || "toutes-classes"}-${new Date().toISOString().slice(0, 10)}.csv` });
+    document.body.append(a); a.click(); a.remove();
+  };
+  zoneBulletin.append(
+    el("h2", {}, "Export pour le bulletin"),
+    el("p", {}, "Formatif par période (pourcentage, selon les dates de l'onglet « Périodes » du classeur) et notes des sommatifs. Le fichier CSV s'ouvre dans Calc ou Excel."),
+    el("div", { className: "actions" }, filtreBulletin,
+      el("button", { className: "bouton secondaire", type: "button", id: "boutonApercuBulletin", onclick: () => chargerBulletin().catch((x) => notifier(x.message, "erreur")) }, "Afficher"),
+      el("button", { className: "bouton principal", type: "button", id: "boutonExportBulletin", onclick: () => telecharger().catch((x) => notifier(x.message, "erreur")) }, "Télécharger l'export (CSV)")),
+    apercu);
 
   return { noeud, apresAffichage: async () => afficherEtat(await appeler("admin.etat", { code: u.code })) };
 }

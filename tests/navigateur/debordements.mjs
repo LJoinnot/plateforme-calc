@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/b
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const verif = () => {
   // Pour chaque élément visible contenant du texte : son contenu dépasse-t-il de son conteneur « cadre » le plus proche ?
-  const cadres = '.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
+  const cadres = '.tableur-outils,.tableur-flottant,.palette,.dialogue-calc,.mfc-ligne,.attente-envoi,.etat-enregistrement,.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
   const out = [];
   document.querySelectorAll(cadres).forEach((c) => {
     const st = getComputedStyle(c); if (st.display === 'none' || st.visibility === 'hidden' || c.closest('[hidden]')) return;
@@ -39,6 +39,11 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.keyboard.press('Escape');
   for (let i = 1; i <= 11; i++) { await p.evaluate((i) => document.querySelector(`#barreMenus button:nth-child(${i})`).click(), i); await wait(100); await noter('menu ' + i); }
   await p.evaluate(() => document.body.click());
+  for (const id of ['outilBordures', 'outilFond', 'outilCouleurTexte']) { await p.click('#' + id); await wait(150); await noter('flottant ' + id); await p.mouse.click(5, 5); await wait(100); }
+  for (const id of ['outilMfc']) { await p.click('#' + id); await wait(250); await noter('dialogue MFC'); await p.select('#mfcCondition', 'entre'); await noter('dialogue MFC entre'); await p.keyboard.press('Escape'); await wait(100); }
+  await p.evaluate(() => { [...document.querySelectorAll('#barreMenus button')].find((x) => x.textContent === 'Format').click(); }); await wait(100);
+  await p.evaluate(() => [...document.querySelectorAll('.tableur-sous-menu button')].find((x) => x.textContent.startsWith('Cellules')).click()); await wait(200);
+  await noter('dialogue Formatage'); await p.keyboard.press('Escape'); await wait(100);
   await p.click('#boutonAssistant'); await wait(300);
   const noms = await p.$$eval('#assistantListe .assistant-item', x => x.map(n => n.dataset.nom));
   for (const n of noms) { await p.evaluate((n) => document.querySelector(`#assistantListe [data-nom="${n}"]`).click(), n); const r = await p.evaluate(verif); if (r.length) rapport[`${largeur}px assistant ${n}`] = r.slice(0, 3); }

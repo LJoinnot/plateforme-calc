@@ -1,5 +1,7 @@
 # Structure du classeur Google Sheets
 
+> Instructions détaillées pour la mise en page du classeur par Gemini : voir `passation-gemini-sheet.md`.
+
 Créée par `initialiserClasseur()` (Code.gs). **Ne pas renommer les onglets ni réordonner les colonnes** :
 le script lit les colonnes par position. On peut ajouter des colonnes **à droite**, ajouter des onglets,
 et mettre en forme librement.
@@ -21,14 +23,33 @@ et mettre en forme librement.
 `Code` | `Nom` | `Prénom` | `Classe` | `Actif` (`OUI`/`NON` : `NON` désactive le code) | `Créé le`
 
 ## `Formatif` (une ligne par essai, jamais modifiée)
-`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Exercice` | `Essai` | `Score` | `Max` | `Indice` (`OUI`/`NON`) | `Validé` (`OUI`/`NON`) | `Détail` (JSON : `[{c: cellule, ok, f: formule, v: valeur}]`)
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Exercice` | `Essai` | `Score` | `Max` | `Indice` (`OUI`/`NON`) | `Validé` (`OUI`/`NON`) | `Détail` (JSON : `[{c: cellule ou plage, ok, f: formule ou tâche de mise en forme, v: valeur}]`) | `Id envoi` (anti-doublon)
 
 Score retenu pour un élève et un exercice = **maximum** de la colonne `Score`.
 
 ## `Sommatif` (une ligne par copie)
-`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format)
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi`
 
 Pour annuler une copie (élève autorisé à recommencer) : supprimer sa ligne.
+
+## `Progression` (leçons vues et entraînements, une ligne par changement d'état)
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Activité` (ex. `calc-02-l1`) | `Type` (`lecon`/`entrainement`) | `État` (`vue`/`commence`/`reussi`) | `Score` | `Max` | `Id envoi`
+
+Ne compte pas dans les notes : sert au suivi (qui a vu quoi) et à afficher le parcours de l'élève sur n'importe quel PC.
+
+## `Brouillons` (copie de sommatif en cours, une ligne par élève et par épreuve)
+`Code` | `Épreuve` | `Réponses (JSON)` | `Mise en forme (JSON)` | `Mis à jour`
+
+Mis à jour toutes les 30 secondes pendant l'épreuve : permet de reprendre après une coupure, même sur un autre PC. Peut être vidé après l'épreuve.
+
+## `Périodes` (Période | Début | Fin)
+Créé avec 4 périodes par défaut (P1 à P4) : **adapter les dates au calendrier de l'école**. Utilisé par l'export bulletin.
+
+## `Bulletin` (généré, ne pas modifier à la main)
+Créé par le menu **Plateforme › Générer l'export bulletin** (ou téléchargé en CSV depuis le panneau enseignant).
+Colonnes : `Classe` | `Nom` | `Prénom` | `Code` | pour chaque période : `Pn formatif (%)`, `Pn exercices faits` | pour chaque épreuve : `<titre> (/20)` | `Moyenne sommatif (/20)`.
+
+Règle du formatif d'une période : les formatifs « travaillés » par une classe sont ceux qu'au moins un élève de la classe a envoyés pendant la période ; pour chacun, on prend le meilleur score de l'élève dans la période (0 s'il n'a rien envoyé) ; résultat = somme des meilleurs scores ÷ somme des maximums.
 
 ## `Synthèse`
 Formules `QUERY` (recalculées automatiquement) : meilleur score formatif par élève et par exercice (A2),

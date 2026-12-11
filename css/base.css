@@ -217,3 +217,11 @@ body { overflow-wrap: break-word; }
 .attente-envoi { border: 2px solid var(--avertissement); background: var(--avertissement-fond); border-radius: var(--rayon, 8px); padding: .6rem .8rem; margin: .6rem 0; overflow-wrap: anywhere; }
 .attente-envoi p { margin: .3rem 0 0; }
 .etat-sauvegarde { color: var(--texte-doux); }
+.demo-clic { outline: 2px solid var(--accent); background: #cdd8e4 !important; }
+.tableur-demo .tableur-univer, .tableur-demo .tableur-outils, .tableur-demo .tableur-menus, .tableur-demo .tableur-barre { pointer-events: none; }
+/* En-tête : l'indicateur d'enregistrement passe à la ligne sur petit écran */
+.barre-haut { flex-wrap: wrap; row-gap: .3rem; }
+.utilisateur { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .3rem .6rem; min-width: 0; max-width: 100%; }
+.utilisateur > * { min-width: 0; overflow-wrap: anywhere; }
+.etat-enregistrement { margin-right: 0; }
+@media (max-width: 640px) { .barre-haut { justify-content: center; } .utilisateur { justify-content: center; } }

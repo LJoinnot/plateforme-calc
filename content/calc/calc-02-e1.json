@@ -1,0 +1,178 @@
+{
+  "titre": "Mettre en page une facture",
+  "consigne": "<p>Calcule puis mets en page la facture :</p><ul><li><strong>D3 à D6</strong> : total de chaque ligne avec <code>PRODUIT</code> ; <strong>D7</strong> : total général avec <code>SOMME</code> ;</li><li>titre fusionné et centré sur <strong>A1:D1</strong>, en gras ;</li><li>en-têtes <strong>A2:D2</strong> en gras et centrés ;</li><li>prix (<strong>B3:B6</strong>) et totaux (<strong>D3:D7</strong>) au format monétaire ;</li><li>toutes les bordures sur <strong>A2:D7</strong> ;</li><li>colonne <strong>A</strong> assez large pour lire chaque article.</li></ul>",
+  "grille": [
+    [
+      "Facture n° 2026-118",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Article",
+      "Prix unitaire",
+      "Quantité",
+      "Total"
+    ],
+    [
+      "Clé USB 64 Go",
+      12.9,
+      4,
+      ""
+    ],
+    [
+      "Souris sans fil",
+      18.5,
+      2,
+      ""
+    ],
+    [
+      "Tapis de souris ergonomique",
+      6.75,
+      5,
+      ""
+    ],
+    [
+      "Hub USB-C",
+      34,
+      1,
+      ""
+    ],
+    [
+      "Total",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "largeurs": {
+    "B": 100,
+    "C": 80,
+    "D": 90
+  },
+  "mise_en_forme": {
+    "gras": []
+  },
+  "taches": [
+    {
+      "id": "d3",
+      "cell": "D3",
+      "ref": "=PRODUIT(B3;C3)",
+      "consigne": "Total de la ligne avec PRODUIT.",
+      "points": 1,
+      "mustUse": [
+        "PRODUIT"
+      ],
+      "astuce": "=PRODUIT(B3;C3) : multiplie le prix par la quantité."
+    },
+    {
+      "id": "d4",
+      "cell": "D4",
+      "ref": "=PRODUIT(B4;C4)",
+      "points": 1,
+      "mustUse": [
+        "PRODUIT"
+      ],
+      "astuce": "Recopie la formule de D3 vers le bas."
+    },
+    {
+      "id": "d5",
+      "cell": "D5",
+      "ref": "=PRODUIT(B5;C5)",
+      "points": 1,
+      "mustUse": [
+        "PRODUIT"
+      ],
+      "astuce": "Recopie la formule de D3 vers le bas."
+    },
+    {
+      "id": "d6",
+      "cell": "D6",
+      "ref": "=PRODUIT(B6;C6)",
+      "points": 1,
+      "mustUse": [
+        "PRODUIT"
+      ],
+      "astuce": "Recopie la formule de D3 vers le bas."
+    },
+    {
+      "id": "d7",
+      "cell": "D7",
+      "ref": "=SOMME(D3:D6)",
+      "consigne": "Total général (SOMME).",
+      "points": 1,
+      "mustUse": [
+        "SOMME"
+      ],
+      "astuce": "=SOMME(D3:D6)"
+    },
+    {
+      "id": "titre",
+      "type": "format",
+      "plage": "A1:D1",
+      "attendu": {
+        "fusion": true,
+        "gras": true
+      },
+      "consigne": "Titre fusionné et centré sur A1:D1, en gras.",
+      "points": 1,
+      "astuce": "Sélectionne A1:D1, clique « Fusionner et centrer », puis G."
+    },
+    {
+      "id": "entetes",
+      "type": "format",
+      "plage": "A2:D2",
+      "attendu": {
+        "gras": true,
+        "alignement": "centre"
+      },
+      "consigne": "En-têtes en gras et centrés.",
+      "points": 1,
+      "astuce": "Sélectionne A2:D2, puis G et le bouton « Centrer »."
+    },
+    {
+      "id": "prix",
+      "type": "format",
+      "plage": "B3:B6",
+      "attendu": {
+        "format": "monetaire"
+      },
+      "consigne": "Prix unitaires au format monétaire.",
+      "points": 1,
+      "astuce": "Sélectionne B3:B6 puis le bouton €."
+    },
+    {
+      "id": "totaux",
+      "type": "format",
+      "plage": "D3:D7",
+      "attendu": {
+        "format": "monetaire"
+      },
+      "consigne": "Totaux au format monétaire.",
+      "points": 1,
+      "astuce": "Sélectionne D3:D7 puis le bouton €."
+    },
+    {
+      "id": "bordures",
+      "type": "format",
+      "plage": "A2:D7",
+      "attendu": {
+        "bordures": "toutes"
+      },
+      "consigne": "Toutes les bordures sur A2:D7.",
+      "points": 1,
+      "astuce": "Sélectionne A2:D7, puis Bordures › Toutes les bordures."
+    },
+    {
+      "id": "largeur",
+      "type": "format",
+      "plage": "A2:A7",
+      "attendu": {
+        "largeurMin": 120
+      },
+      "consigne": "Colonne A assez large pour lire chaque article.",
+      "points": 1,
+      "astuce": "Fais glisser le bord droit de l'en-tête A, ou Format › Largeur optimale de colonne."
+    }
+  ]
+}

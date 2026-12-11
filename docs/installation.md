@@ -32,6 +32,12 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 2. Colle la liste de la classe (une ligne par élève : `Nom;Prénom;Classe`, ou trois colonnes copiées depuis un tableur) → **Créer les codes**.
 3. Copie les messages prêts à l'emploi (un par élève ou tous d'un coup) dans ta messagerie.
 
+## 3 bis. Périodes, bulletin et mise en page du classeur
+
+- Dans l'onglet `Périodes` du classeur, adapte les dates des périodes P1 à P4 au calendrier de l'école.
+- Export bulletin : **Panneau enseignant › Export pour le bulletin** (CSV pour Calc ou Excel), ou dans le classeur, menu **Plateforme › Générer l'export bulletin**.
+- Pour la mise en page du classeur par Gemini, donne-lui le fichier `docs/passation-gemini-sheet.md`.
+
 ## 4. Le jour de l'évaluation sommative
 
 1. Avant : le **Panneau enseignant** montre, dans « Préparation de la classe », combien d'élèves ont commencé et réussi chaque formatif qui prépare l'épreuve, et quelles cellules du sommatif reposent sur chacun. Chaque tâche d'un sommatif indique son formatif avec `formatif: "calc-01-f3"` dans `Exercices.gs` (et la liste `preparation`).

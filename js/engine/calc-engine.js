@@ -877,6 +877,9 @@
           else nv = isInt ? Math.round(nv) : Math.round(nv * 100) / 100;
           if (nv === raw) nv = raw + (isInt ? 1 : 0.5);
           g[k] = nv;
+        } else if (typeof raw === "string" && raw !== "" && raw.charAt(0) !== "=" && !(frozen && frozen.indexOf(k) >= 0)) {
+          // Les textes changent aussi : une concaténation « recopiée à la main » est ainsi détectée.
+          g[k] = raw + " " + String.fromCharCode(65 + v) + (v + 2);
         } else g[k] = raw;
       });
       variants.push(g);
@@ -1003,7 +1006,7 @@
     if (!m) return "";
     var n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-    if (d < 0.08) return l > 0.9 ? "blanc" : l < 0.15 ? "noir" : "gris";
+    if (d < 0.04) return l > 0.93 ? "blanc" : l < 0.15 ? "noir" : "gris";
     var h;
     if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
     h = (h * 60 + 360) % 360;
@@ -1088,7 +1091,7 @@
     var tests = valeurs.slice();
     (cond.valeurs || []).forEach(function (v) {
       if (typeof v === "number") tests.push(v - 1, v - 0.01, v, v + 0.01, v + 1);
-      else { tests.push(String(v), "x" + v, v + "x", ""); }
+      else tests.push(String(v));
     });
     for (var i = 0; i < tests.length; i++) {
       var x = tests[i];
@@ -1128,7 +1131,7 @@
     if (a.renvoi && (c = premier(function (r, x) { return !!x.ret; }))) pb.push("Active le renvoi à la ligne automatique en " + c + ".");
     if (a.remplissage !== undefined && (c = premier(function (r, x) {
       if (a.remplissage === false) return !x.bg || famille(x.bg) === "blanc";
-      if (a.remplissage === true) return !!x.bg && famille(x.bg) !== "blanc";
+      if (a.remplissage === true) return !!x.bg && String(x.bg).toUpperCase() !== "#FFFFFF";
       return famille(x.bg) === a.remplissage;
     }))) pb.push(a.remplissage === false ? "La cellule " + c + " ne doit pas avoir de couleur d'arrière-plan." : "La cellule " + c + " n'a pas la couleur d'arrière-plan demandée" + (typeof a.remplissage === "string" ? " (" + a.remplissage + ")" : "") + ".");
     if (a.couleurTexte && (c = premier(function (r, x) { return famille(x.cl) === a.couleurTexte; }))) pb.push("Le texte de la cellule " + c + " doit être en " + a.couleurTexte + ".");

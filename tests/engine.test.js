@@ -49,10 +49,46 @@ t("cascade sans double peine", () => { const r = E.gradeTasks(tasks2, {B3: "=B1+
 console.log(n + " tests réussis");
 // Chaque entraînement : la formule de référence obtient tous les points, une cellule vide aucun
 const fs = require("fs"), path = require("path");
+const parfait = require("./aide-format.js");
 for (const f of fs.readdirSync(path.join(__dirname, "..", "content", "calc")).filter(f => /-e\d+\.json$/.test(f))) {
   const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", f), "utf8"));
   const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
-  const ref = Object.fromEntries(ex.taches.map(t => [t.cell, t.ref]));
-  t("contenu " + f, () => { const r = E.gradeTasks(ex.taches, ref, grille); assert.strictEqual(r.total, r.max); assert.strictEqual(E.gradeTasks(ex.taches, {}, grille).total, 0); });
+  const ref = Object.fromEntries(ex.taches.filter(t => t.cell).map(t => [t.cell, t.ref]));
+  t("contenu " + f, () => {
+    const r = E.gradeAll(ex.taches, ref, grille, { format: parfait(ex.taches) });
+    assert.strictEqual(r.total, r.max, r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
+    assert.strictEqual(E.gradeAll(ex.taches, {}, grille, { format: {} }).total, 0);
+  });
 }
+// Mise en forme : cas élémentaires
+const gF = E.gridFromRows([["Nom", "Note"], ["A", 12], ["B", 8]]);
+t("format : bordure manquante détectée via la cellule voisine", () => {
+  const snap = { cellules: { A1: { b: { t: 1, l: 1, b: 1 } }, B1: { b: { t: 1, r: 1, b: 1, l: 1 } }, A2: { b: { l: 1, b: 1, r: 1 } }, B2: { b: { r: 1, b: 1 } }, A3: { b: { l: 1, b: 1 } }, B3: { b: { r: 1, b: 1 } } } };
+  const r = E.gradeAll([{ id: "b", type: "format", plage: "A1:B3", attendu: { bordures: "toutes" } }], {}, gF, { format: snap });
+  assert.strictEqual(r.total, 0); assert.match(r.results[0].conseils[0], /A3 \(droite\)/);
+});
+t("format : MFC >= différente de >", () => {
+  const snap = { mfc: [{ plages: ["B2:B3"], type: "nombre", op: "superieur", valeurs: [10], style: { bg: "#CCFFCC" } }] };
+  const tache = { id: "m", type: "format", plage: "B2:B3", attendu: { mfc: { condition: { type: "nombre", op: "superieurEgal", valeurs: [10] }, couleur: "vert" } } };
+  assert.strictEqual(E.gradeAll([tache], {}, gF, { format: snap }).total, 0);
+  snap.mfc[0].op = "superieurEgal";
+  assert.strictEqual(E.gradeAll([tache], {}, gF, { format: snap }).total, 1);
+  snap.mfc[0].style.bg = "#FFCCCC";
+  assert.strictEqual(E.gradeAll([tache], {}, gF, { format: snap }).total, 0, "mauvaise couleur");
+});
+t("format : classement des formats", () => {
+  assert.strictEqual(E.classerFormat('#,##0.00 "€"'), "monetaire");
+  assert.strictEqual(E.classerFormat("0.0%"), "pourcent");
+  assert.strictEqual(E.classerFormat("#,##0.0"), "decimal");
+  assert.strictEqual(E.decimalesFormat("#,##0.0"), 1);
+  assert.strictEqual(E.classerFormat("[$-40C]General"), "standard");
+  assert.strictEqual(E.famille("#CCFFCC"), "vert"); assert.strictEqual(E.famille("#FFCCCC"), "rouge");
+});
+t("concaténation recopiée à la main refusée", () => {
+  const g = E.gridFromRows([["Léa", "Dubois", ""]]);
+  const tache = [{ id: "c", cell: "C1", ref: "=A1&\" \"&B1" }];
+  assert.strictEqual(E.gradeAll(tache, { C1: "=A1&\" \"&B1" }, g).total, 2);
+  assert.strictEqual(E.gradeAll(tache, { C1: "=CONCATENER(A1;\" \";B1)" }, g).total, 2);
+  assert.strictEqual(E.gradeAll(tache, { C1: "=\"Léa Dubois\"" }, g).total, 0);
+});
 console.log(n + " tests (avec contenus) réussis");
