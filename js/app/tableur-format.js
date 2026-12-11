@@ -521,11 +521,13 @@ export function dialoguePage(t) {
 }
 
 /** Aperçu avant impression : la zone utilisée de la feuille, dans une page A4 à l'échelle, avec en-tête et pied de page. */
+const LIGNES_APERCU = 100, COLONNES_APERCU = 26;
+
 export function apercu(t, imprimer = false) {
   const p = miseEnPage(t);
-  const m = lireMiseEnForme(t, 40, 12);
+  const m = lireMiseEnForme(t, LIGNES_APERCU, COLONNES_APERCU);
   let derL = 0, derC = 0;
-  for (let l = 0; l < 40; l++) for (let c = 0; c < 12; c++) {
+  for (let l = 0; l < LIGNES_APERCU; l++) for (let c = 0; c < COLONNES_APERCU; c++) {
     const v = t.feuille.getRange(l, c).getValue();
     if ((v !== null && v !== undefined && v !== "") || m.cellules[E.refName(l, c)]) { derL = Math.max(derL, l); derC = Math.max(derC, c); }
   }
@@ -536,7 +538,7 @@ export function apercu(t, imprimer = false) {
   const dispoH = window.innerHeight - 190;
   const echelle = Math.max(8, Math.min(30, dispo / largeurCm, dispoH / hauteurCm)); // px par cm dans l'aperçu
   const ratio = echelle / 37.8, taillePolice = 13.3 * ratio;
-  const page = el("div", { className: "apercu-page", id: "apercuPage", style: `width:${largeurCm * echelle}px;height:${hauteurCm * echelle}px;padding:${p.marges.h * echelle}px ${p.marges.d * echelle}px ${p.marges.b * echelle}px ${p.marges.g * echelle}px;font-size:${taillePolice}px` });
+  const stylePage = (`width:${largeurCm * echelle}px;height:${hauteurCm * echelle}px;padding:${p.marges.h * echelle}px ${p.marges.d * echelle}px ${p.marges.b * echelle}px ${p.marges.g * echelle}px;font-size:${taillePolice}px`);
   const fusionnees = {};
   (m.fusions || []).forEach((a1) => {
     const [d, f] = a1.split(":"); const q1 = E.parseRef(d), q2 = E.parseRef(f || d);
@@ -546,16 +548,29 @@ export function apercu(t, imprimer = false) {
   const largeurUtile = (largeurCm - p.marges.g - p.marges.d) * echelle;
   let total = 0; for (let c = 0; c <= derC; c++) total += (m.largeurs[E.indexToCol(c)] || 85) * echelle / pxCm;
   const reduction = p.ajusterLargeur && total > largeurUtile ? largeurUtile / total : 1;
-  const table = el("table", { className: "apercu-table" + (p.grille ? " avec-grille" : ""), style: `transform:scale(${reduction});transform-origin:top left` });
+  const nouvelleTable = () => {
+    const table = el("table", { className: "apercu-table" + (p.grille ? " avec-grille" : ""), style: `transform:scale(${reduction});transform-origin:top left` });
+    const colgroup = el("colgroup", {}, ...Array.from({ length: derC + 1 }, (_, c) => el("col", { style: `width:${largeurCol(c)}px` })));
+    table.append(colgroup);
+    table.style.width = Array.from({ length: derC + 1 }, (_, c) => largeurCol(c)).reduce((a, b) => a + b, 0) + "px";
+    return table;
+  };
   const bordure = (v) => v === 2 ? "2px solid #000" : v === 1 ? "1px solid #000" : "";
   const largeurCol = (c) => (m.largeurs[E.indexToCol(c)] || 85) * ratio;
   const texteDe = (l, c) => { const cell = t.feuille.getRange(l, c); try { return String(cell.getDisplayValue ? cell.getDisplayValue() : (cell.getValue() ?? "")); } catch (e) { return String(cell.getValue() ?? ""); } };
   const mesure = document.createElement("canvas").getContext("2d");
-  const colgroup = el("colgroup", {}, ...Array.from({ length: derC + 1 }, (_, c) => el("col", { style: `width:${largeurCol(c)}px` })));
-  table.append(colgroup);
-  table.style.width = Array.from({ length: derC + 1 }, (_, c) => largeurCol(c)).reduce((a, b) => a + b, 0) + "px";
+  // Découpage en pages : autant de lignes que la hauteur utile en contient (avec la réduction « ajuster »).
+  const hauteurLigne = (l) => (m.hauteurs && m.hauteurs[l + 1] ? m.hauteurs[l + 1] : 18) * ratio;
+  const hauteurUtile = (hauteurCm - p.marges.h - p.marges.b) * echelle - 2 * 1.2 * taillePolice - 0.8 * taillePolice - 4;
+  const suite = new Set(); // lignes au milieu d'une fusion verticale : pas de saut de page
+  (m.fusions || []).forEach((a1) => { const [d, f] = a1.split(":"); const q1 = E.parseRef(d), q2 = E.parseRef(f || d); for (let l = q1.row + 1; l <= q2.row; l++) suite.add(l); });
+  const tables = [];
+  let table = null, cumul = Infinity;
   for (let l = 0; l <= derL; l++) {
-    const tr = el("tr", { style: `height:${18 * ratio}px` });
+    const hl = hauteurLigne(l) * reduction;
+    if (cumul + hl > hauteurUtile && !suite.has(l)) { table = nouvelleTable(); tables.push(table); cumul = 0; }
+    cumul += hl;
+    const tr = el("tr", { style: `height:${hauteurLigne(l)}px` });
     for (let c = 0; c <= derC; c++) {
       const ref = E.refName(l, c), fu = fusionnees[ref];
       if (fu === "cache") continue;
@@ -583,16 +598,23 @@ export function apercu(t, imprimer = false) {
     }
     table.append(tr);
   }
-  const contenu = el("div", { className: "apercu-contenu" + (p.centrerH ? " centrer-h" : "") + (p.centrerV ? " centrer-v" : "") }, table);
-  page.append(el("div", { className: "apercu-entete" }, p.enTete), contenu, el("div", { className: "apercu-pied" }, p.piedPage || "Page 1"));
+  const nbPages = Math.max(1, tables.length);
+  if (!tables.length) tables.push(nouvelleTable());
+  const pied = (n) => /^Page \d+$/.test(p.piedPage || "Page 1") ? "Page " + n : p.piedPage;
+  const pages = tables.map((tb, n) => {
+    const pg = el("div", { className: "apercu-page", style: stylePage });
+    if (n === 0) pg.id = "apercuPage";
+    pg.append(el("div", { className: "apercu-entete" }, p.enTete), el("div", { className: "apercu-contenu" + (p.centrerH ? " centrer-h" : "") + (p.centrerV ? " centrer-v" : "") }, tb), el("div", { className: "apercu-pied" }, pied(n + 1)));
+    return pg;
+  });
   const fond = el("div", { className: "modale-fond apercu-fond" });
   const fermer = () => { fond.remove(); document.body.classList.remove("impression-apercu"); };
   fond.append(el("div", { className: "modale dialogue-calc apercu", role: "dialog", "aria-modal": "true", "aria-label": "Aperçu avant impression", id: "dialogueApercu" },
-    el("div", { className: "apercu-barre" }, el("strong", {}, "Aperçu"), el("span", { className: "petit" }, `Page 1 sur 1 · A4 ${paysage ? "paysage" : "portrait"}`),
+    el("div", { className: "apercu-barre" }, el("strong", {}, "Aperçu"), el("span", { className: "petit" }, `${nbPages} page${nbPages > 1 ? "s" : ""} · A4 ${paysage ? "paysage" : "portrait"}`),
       el("button", { className: "bouton secondaire petit", type: "button", onclick: () => { fermer(); dialoguePage(t); } }, "Format de page…"),
       el("button", { className: "bouton principal petit", type: "button", id: "apercuImprimer", onclick: () => { document.body.classList.add("impression-apercu"); window.print(); setTimeout(() => document.body.classList.remove("impression-apercu"), 500); } }, "Imprimer"),
       el("button", { className: "bouton secondaire petit", type: "button", id: "apercuFermer", onclick: fermer }, "Fermer l'aperçu")),
-    el("div", { className: "apercu-zone" }, page)));
+    el("div", { className: "apercu-zone" }, ...pages)));
   fond.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
   document.body.append(fond);
   fond.querySelector("#apercuFermer").focus();

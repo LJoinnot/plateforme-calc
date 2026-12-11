@@ -125,10 +125,10 @@ var FORMATIFS = {
 
 var SOMMATIFS = {
   "S1": {
-    titre: "Facture TechArlon",
+    titre: "Facture Differt",
     // Formatifs qui préparent cette épreuve (affichés au professeur avant l'ouverture)
     preparation: ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4", "calc-01-f5"],
-    consigne: "Complète la facture de la société TechArlon. Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
+    consigne: "Complète la facture de la société Differt. Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
     grille: [
       ["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""],
       ["Écran 24 pouces", 149.9, 2, "", "", "Seuil de remise (€)", 500],

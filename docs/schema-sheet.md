@@ -31,7 +31,7 @@ Score retenu pour un élève et un exercice = **maximum** de la colonne `Score`.
 ## `Sommatif` (une ligne par copie)
 `Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi` | `Remise` (`Élève`, `Automatique (heure limite)`, `Ramassée (dernière sauvegarde)` ou `Hors délai (+N min)`) | `Version` (`A`/`B`)
 
-Après l'heure limite + 10 minutes, les élèves qui avaient commencé sans que leur copie arrive (PC éteint, page fermée) sont notés sur leur dernière sauvegarde (onglet Brouillons) : ligne « Ramassée ». Cela se fait à l'ouverture du panneau enseignant, de l'export bulletin, ou par le menu Plateforme › Ramasser les copies.
+Après l'heure limite + 10 minutes, les élèves qui avaient commencé sans que leur copie arrive (PC éteint, page fermée) sont notés sur leur dernière sauvegarde (onglet Brouillons) : ligne « Ramassée ». Cela se fait automatiquement toutes les 5 minutes (déclencheur `ramasserAuto` installé par `initialiserClasseur`), à l'ouverture du panneau enseignant ou de l'export bulletin, ou par le menu Plateforme › Ramasser les copies. Une modification à la main des onglets Configuration ou Élèves est prise en compte immédiatement (`onEdit` vide le cache).
 
 Pour annuler une copie (élève autorisé à recommencer) : supprimer sa ligne.
 

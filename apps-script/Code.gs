@@ -637,6 +637,26 @@ function ramasserCopies(exId) {
   return n;
 }
 
+// Déclencheur horaire (installé par initialiserClasseur) : ramasse les copies même si personne n'ouvre le panneau.
+function ramasserAuto() {
+  try { oublier(); ramasserCopies(); } catch (e) { journaliser("ramassage.auto", "", String(e && e.message || e)); }
+}
+
+function installerDeclencheurs() {
+  if (typeof ScriptApp === "undefined") return false;
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "ramasserAuto") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("ramasserAuto").timeBased().everyMinutes(5).create();
+  return true;
+}
+
+// Modification à la main des onglets Configuration ou Élèves : prise en compte immédiate (le cache de 30 s est vidé).
+function onEdit(e) {
+  try {
+    var nom = e && e.range ? e.range.getSheet().getName() : "";
+    if (nom === ONGLETS.CONFIG || nom === ONGLETS.ELEVES) oublierPartage(nom);
+  } catch (err) { /* ignore */ }
+}
+
 function ramasserCopiesMaintenant() {
   var n = ramasserCopies();
   SpreadsheetApp.getUi().alert(n ? n + " copie(s) ramassée(s) depuis la dernière sauvegarde." : "Aucune copie à ramasser (heure limite pas encore dépassée de " + TOLERANCE_MIN + " minutes, ou tout le monde a rendu).");
@@ -1139,6 +1159,7 @@ function initialiserClasseur() {
     ecrireConfig("CodeProfesseur", code.slice(0, 4) + "-" + code.slice(4, 8) + "-" + code.slice(8));
   }
   creerSynthese();
+  try { installerDeclencheurs(); } catch (e) { Logger.log("Déclencheur de ramassage non installé : " + e); }
   Logger.log("Classeur prêt. Code professeur : " + lireConfig().CodeProfesseur);
 }
 

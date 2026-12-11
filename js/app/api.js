@@ -31,11 +31,14 @@ export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
   let derniere;
   for (let i = 0; i < essais; i++) {
     try {
+      const corps = JSON.stringify({ action, ...donnees });
       const r = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...donnees }),
+        body: corps,
         redirect: "follow",
+        // Page en train de se cacher ou de se fermer : la requête continue après la fermeture (limite 64 Ko).
+        keepalive: typeof document !== "undefined" && document.hidden && corps.length < 60000,
       });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const json = await r.json();

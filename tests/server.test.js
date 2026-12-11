@@ -220,6 +220,23 @@ t("copie ramassée depuis la dernière sauvegarde", () => {
   assert.strictEqual(l[6], 13);
   assert.strictEqual(gas.post({ action: "admin.etat", code: prof }).ramassees, 0, "une seule fois");
 });
+t("ramassage automatique par le déclencheur horaire", () => {
+  gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
+  finDans(60);
+  gas.post({ action: "sommatif.ouvrir", code: lea });
+  gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: S1ref });
+  finDans(-15);
+  gas.run("ramasserAuto");
+  assert.strictEqual(derniereCopie(lea)[17], "Ramassée (dernière sauvegarde)");
+});
+t("modification à la main de Configuration : cache vidé", () => {
+  gas.cache["l_Configuration"] = "[]"; gas.cache["l_Élèves"] = "[]";
+  gas.run("onEdit", { range: { getSheet: () => ({ getName: () => "Configuration" }) } });
+  assert.ok(!("l_Configuration" in gas.cache));
+  assert.ok("l_Élèves" in gas.cache);
+  gas.run("onEdit", { range: { getSheet: () => ({ getName: () => "Élèves" }) } });
+  assert.ok(!("l_Élèves" in gas.cache));
+});
 t("copie arrivée trop tard : gardée mais signalée", () => {
   gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
   finDans(60);

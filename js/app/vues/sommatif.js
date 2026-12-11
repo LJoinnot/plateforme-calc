@@ -10,7 +10,7 @@ const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digi
 export async function vueSommatif(ctx) {
   const u = session.get();
   const noeud = el("div", { className: "sommatif", id: "vueSommatif" });
-  let tableur = null, minuterie = null, epreuve = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false;
+  let tableur = null, minuterie = null, epreuve = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false, sauverSiCache = null;
   const journal = { sortiesOnglet: 0, collages: 0 };
   const surVisibilite = () => { if (document.hidden && epreuve && !rendu) journal.sortiesOnglet++; };
 
@@ -101,6 +101,9 @@ export async function vueSommatif(ctx) {
     };
     minuterieServeur = setInterval(sauverServeur, 30000);
     document.addEventListener("visibilitychange", surVisibilite);
+    // Page cachée (onglet changé, PC mis en veille, fenêtre fermée) : sauvegarde immédiate si quelque chose a changé.
+    sauverSiCache = () => { if (document.hidden && modifie) sauverServeur(); };
+    document.addEventListener("visibilitychange", sauverSiCache);
 
     const afficherRecu = (message, auto) => {
       rendu = true;
@@ -166,7 +169,11 @@ export async function vueSommatif(ctx) {
         if (reste === 0) {
           clearInterval(chrono);
           notifier("Temps écoulé : ta copie est envoyée automatiquement.", "info");
-          envoyerCopie(true);
+          // La grille est figée tout de suite ; l'envoi part dans les 15 s pour ne pas saturer le classeur
+          // quand toute la classe rend à la même seconde (le serveur l'accepte à l'heure limite).
+          if (tableur) tableur.verrouiller(true);
+          rendre.disabled = true; rendre.textContent = "Temps écoulé : envoi…";
+          setTimeout(() => envoyerCopie(true), Math.floor(Math.random() * 15000));
         }
       };
       tic();
@@ -186,6 +193,7 @@ export async function vueSommatif(ctx) {
       clearInterval(minuterieServeur);
       clearInterval(chrono);
       document.removeEventListener("visibilitychange", surVisibilite);
+      if (sauverSiCache) document.removeEventListener("visibilitychange", sauverSiCache);
       if (tableur) tableur.detruire();
     },
   };

@@ -259,7 +259,7 @@ body { overflow-wrap: break-word; }
 .modale.apercu { width: min(980px, calc(100vw - 2rem)); max-width: none; padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
 .apercu-barre { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .apercu-barre .petit { margin-right: auto; }
-.apercu-zone { overflow: auto; background: #8a8f96; padding: 1rem; max-height: calc(100vh - 9rem); display: flex; justify-content: center; }
+.apercu-zone { overflow: auto; background: #8a8f96; padding: 1rem; max-height: calc(100vh - 9rem); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 .apercu-page { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; flex: none; font-family: "Liberation Sans", Arial, sans-serif; color: #000; line-height: 1.2; }
 .apercu-entete, .apercu-pied { text-align: center; min-height: 1.2em; color: #333; overflow-wrap: anywhere; flex: none; }
 .apercu-contenu { flex: 1; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: .4em 0; min-height: 0; }
@@ -274,8 +274,9 @@ body { overflow-wrap: break-word; }
   body.impression-apercu .apercu-fond { position: static; background: none; display: block; }
   body.impression-apercu .modale.apercu { box-shadow: none; width: auto; padding: 0; }
   body.impression-apercu .apercu-barre { display: none; }
-  body.impression-apercu .apercu-zone { background: none; padding: 0; max-height: none; overflow: visible; }
-  body.impression-apercu .apercu-page { box-shadow: none; }
+  body.impression-apercu .apercu-zone { background: none; padding: 0; max-height: none; overflow: visible; display: block; }
+  body.impression-apercu .apercu-page { box-shadow: none; break-after: page; }
+  body.impression-apercu .apercu-page:last-child { break-after: auto; }
 }
 
 /* --- Pied de page, accessibilité --- */
