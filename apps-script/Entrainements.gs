@@ -1,0 +1,722 @@
+// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (content/calc). Ne pas modifier : lancer node tools/sync-engine.js
+// Le serveur les recorrige pour décider qu'un entraînement est réussi (et donc qu'il rapporte un booster).
+var ENTRAINEMENTS = {
+ "calc-01-e1": {
+  "titre": "Le total des ventes",
+  "grille": [
+   [
+    "Trimestre",
+    "Ventes (€)"
+   ],
+   [
+    "T1",
+    1250
+   ],
+   [
+    "T2",
+    1480
+   ],
+   [
+    "T3",
+    1120
+   ],
+   [
+    "T4",
+    1850
+   ],
+   [
+    "Total",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "total",
+    "cell": "B6",
+    "ref": "=SOMME(B2:B5)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "calc-01-e2": {
+  "titre": "Moyenne, minimum et maximum",
+  "grille": [
+   [
+    "Jour",
+    "Température (°C)"
+   ],
+   [
+    "Lundi",
+    12.5
+   ],
+   [
+    "Mardi",
+    14
+   ],
+   [
+    "Mercredi",
+    9.5
+   ],
+   [
+    "Jeudi",
+    11
+   ],
+   [
+    "Vendredi",
+    15.5
+   ],
+   [
+    "Samedi",
+    17
+   ],
+   [
+    "Dimanche",
+    13
+   ],
+   [
+    "Moyenne",
+    ""
+   ],
+   [
+    "Minimum",
+    ""
+   ],
+   [
+    "Maximum",
+    ""
+   ],
+   [
+    "Écart",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "moy",
+    "cell": "B9",
+    "ref": "=MOYENNE(B2:B8)",
+    "mustUse": [
+     "MOYENNE"
+    ],
+    "points": 1
+   },
+   {
+    "id": "min",
+    "cell": "B10",
+    "ref": "=MIN(B2:B8)",
+    "mustUse": [
+     "MIN"
+    ],
+    "points": 1
+   },
+   {
+    "id": "max",
+    "cell": "B11",
+    "ref": "=MAX(B2:B8)",
+    "mustUse": [
+     "MAX"
+    ],
+    "points": 1
+   },
+   {
+    "id": "ecart",
+    "cell": "B12",
+    "ref": "=B11-B10",
+    "mustUse": [],
+    "points": 1
+   }
+  ]
+ },
+ "calc-01-e5": {
+  "titre": "Les pièges des formules",
+  "grille": [
+   [
+    "Produit",
+    "Stock",
+    "Suffisant ?",
+    "",
+    "Stock minimum",
+    10
+   ],
+   [
+    "Cahiers",
+    25,
+    ""
+   ],
+   [
+    "Stylos",
+    10,
+    ""
+   ],
+   [
+    "Gommes",
+    7,
+    ""
+   ],
+   [
+    "Règles",
+    12,
+    ""
+   ],
+   [
+    "Compas",
+    9,
+    ""
+   ],
+   [
+    "Total",
+    ""
+   ],
+   [
+    "Moyenne",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "b7",
+    "cell": "B7",
+    "ref": "=SOMME(B2:B6)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=SI(B2>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=SI(B3>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=SI(B4>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=SI(B5>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c6",
+    "cell": "C6",
+    "ref": "=SI(B6>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "b8",
+    "cell": "B8",
+    "ref": "=MOYENNE(B2:B6)",
+    "mustUse": [
+     "MOYENNE"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "calc-01-e3": {
+  "titre": "Réussi ou échec ?",
+  "grille": [
+   [
+    "Élève",
+    "Note /20",
+    "Résultat"
+   ],
+   [
+    "Alex",
+    14,
+    ""
+   ],
+   [
+    "Bilal",
+    8,
+    ""
+   ],
+   [
+    "Chloé",
+    11,
+    ""
+   ],
+   [
+    "Dylan",
+    9.5,
+    ""
+   ],
+   [
+    "Emma",
+    10,
+    ""
+   ],
+   [
+    "Farid",
+    16.5,
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "Nombre de réussites",
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=SI(B2>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=SI(B3>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=SI(B4>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c6",
+    "cell": "C6",
+    "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c7",
+    "cell": "C7",
+    "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c9",
+    "cell": "C9",
+    "ref": "=NB.SI(C2:C7;\"Réussi\")",
+    "mustUse": [
+     "NB.SI"
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "calc-01-e4": {
+  "titre": "Les soldes",
+  "grille": [
+   [
+    "Article",
+    "Prix (€)",
+    "Remise (€)",
+    "Prix soldé (€)",
+    "",
+    "Taux de remise",
+    0.2
+   ],
+   [
+    "Veste",
+    80,
+    "",
+    ""
+   ],
+   [
+    "Pull",
+    45,
+    "",
+    ""
+   ],
+   [
+    "Baskets",
+    95,
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=B2*$G$1",
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=B3*$G$1",
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=B4*$G$1",
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=B2-C2",
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=B3-C3",
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=B4-C4",
+    "points": 1
+   }
+  ]
+ },
+ "calc-02-e1": {
+  "titre": "Mettre en page une facture",
+  "grille": [
+   [
+    "Facture n° 2026-118",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Article",
+    "Prix unitaire",
+    "Quantité",
+    "Total"
+   ],
+   [
+    "Clé USB 64 Go",
+    12.9,
+    4,
+    ""
+   ],
+   [
+    "Souris sans fil",
+    18.5,
+    2,
+    ""
+   ],
+   [
+    "Tapis de souris ergonomique",
+    6.75,
+    5,
+    ""
+   ],
+   [
+    "Hub USB-C",
+    34,
+    1,
+    ""
+   ],
+   [
+    "Total",
+    "",
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=PRODUIT(B3;C3)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=PRODUIT(B4;C4)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=PRODUIT(B5;C5)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d6",
+    "cell": "D6",
+    "ref": "=PRODUIT(B6;C6)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d7",
+    "cell": "D7",
+    "ref": "=SOMME(D3:D6)",
+    "points": 1,
+    "mustUse": [
+     "SOMME"
+    ]
+   },
+   {
+    "id": "titre",
+    "type": "format",
+    "plage": "A1:D1",
+    "attendu": {
+     "fusion": true,
+     "gras": true
+    },
+    "points": 1
+   },
+   {
+    "id": "entetes",
+    "type": "format",
+    "plage": "A2:D2",
+    "attendu": {
+     "gras": true,
+     "alignement": "centre"
+    },
+    "points": 1
+   },
+   {
+    "id": "prix",
+    "type": "format",
+    "plage": "B3:B6",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   },
+   {
+    "id": "totaux",
+    "type": "format",
+    "plage": "D3:D7",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   },
+   {
+    "id": "bordures",
+    "type": "format",
+    "plage": "A2:D7",
+    "attendu": {
+     "bordures": "toutes"
+    },
+    "points": 1
+   },
+   {
+    "id": "largeur",
+    "type": "format",
+    "plage": "A2:A7",
+    "attendu": {
+     "largeurMin": 120
+    },
+    "points": 1
+   }
+  ]
+ },
+ "calc-02-e2": {
+  "titre": "Préparer l'impression",
+  "grille": [
+   [
+    "Planning des exposés",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Date",
+    "Élève",
+    "Sujet",
+    "Durée (min)"
+   ],
+   [
+    "12 janvier",
+    "Alex",
+    "Le recyclage",
+    10
+   ],
+   [
+    "19 janvier",
+    "Bilal",
+    "Les volcans",
+    12
+   ],
+   [
+    "26 janvier",
+    "Chloé",
+    "L'énergie solaire",
+    8
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "page",
+    "type": "format",
+    "plage": "A1:D5",
+    "attendu": {
+     "page": {
+      "orientation": "paysage",
+      "centrerH": true,
+      "enTete": true,
+      "piedPage": "Page 1"
+     }
+    },
+    "points": 2
+   }
+  ]
+ },
+ "calc-03-e1": {
+  "titre": "Étiquettes de colis",
+  "grille": [
+   [
+    "Prénom",
+    "Nom",
+    "Ville",
+    "Étiquette",
+    "Poids (kg)"
+   ],
+   [
+    "Léa",
+    "Dubois",
+    "Arlon",
+    "",
+    2.4
+   ],
+   [
+    "Noah",
+    "Lejeune",
+    "Namur",
+    "",
+    7.8
+   ],
+   [
+    "Emma",
+    "Collin",
+    "Liège",
+    "",
+    4.1
+   ],
+   [
+    "Lucas",
+    "Renard",
+    "Mons",
+    "",
+    12.5
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=A2&\" \"&B2&\" - \"&C2",
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=A3&\" \"&B3&\" - \"&C3",
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=A4&\" \"&B4&\" - \"&C4",
+    "points": 1
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=A5&\" \"&B5&\" - \"&C5",
+    "points": 1
+   },
+   {
+    "id": "lourds",
+    "type": "format",
+    "plage": "E2:E5",
+    "attendu": {
+     "mfc": {
+      "condition": {
+       "type": "nombre",
+       "op": "superieur",
+       "valeurs": [
+        5
+       ]
+      },
+      "couleur": "rouge"
+     }
+    },
+    "points": 2
+   }
+  ]
+ }
+};

@@ -98,7 +98,7 @@ module.exports = function createHarness() {
   const dir = path.join(__dirname, "..", "apps-script");
   // Exercices.gs (vrais corrigés, jamais versionné) s'il existe, sinon l'exemple du dépôt
   const exercices = fs.existsSync(path.join(dir, "Exercices.gs")) ? "Exercices.gs" : "Exercices.exemple.gs";
-  for (const f of ["Engine.gs", exercices, "Code.gs"]) {
+  for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs"]) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), context, { filename: f });
   }
   return {

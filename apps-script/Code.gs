@@ -5,6 +5,8 @@
  *   - Code.gs       : ce fichier (routage, élèves, enregistrement, configuration)
  *   - Exercices.gs  : corrigés du formatif et énoncés + corrigés du sommatif (JAMAIS publiés sur GitHub Pages)
  *   - Engine.gs     : copie EXACTE de js/engine/calc-engine.js (moteur de formules partagé)
+ *   - Entrainements.gs : copie automatique des entraînements publics (recorrigés ici pour les boosters)
+ *   - Cartes.gs     : catalogue des cartes à collectionner ; Boosters.gs : gains, tirage, album
  *
  * Contrat d'échange : voir docs/contrat-api.md
  * Structure du classeur : voir docs/schema-sheet.md
@@ -23,6 +25,8 @@ var ONGLETS = {
   BROUILLONS: "Brouillons",
   PERIODES: "Périodes",
   BULLETIN: "Bulletin",
+  BOOSTERS: "Boosters",
+  CARTES: "Cartes",
 };
 
 var ENTETES = {};
@@ -34,6 +38,8 @@ ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
 ENTETES[ONGLETS.PROGRESSION] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Activité", "Type", "État", "Score", "Max", "Id envoi"];
 ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en forme (JSON)", "Mis à jour"];
 ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
+ENTETES[ONGLETS.BOOSTERS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Id booster", "Source", "Type", "Contenu (JSON)", "État", "Délivré le", "Ouvert le", "Id envoi"];
+ENTETES[ONGLETS.CARTES] = ["Horodatage", "Code", "Carte", "Événement", "Éclats dépensés", "Id envoi"];
 
 // Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
 var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
@@ -50,6 +56,11 @@ var CONFIG_DEFAUT = [
   ["PublierResultats", "NON", "OUI = les élèves peuvent consulter leur note et le corrigé du sommatif"],
   ["PenaliteIndice", "0.5", "Points retirés quand un élève débloque un indice au formatif"],
   ["EssaisMaxFormatif", "5", "Nombre d'essais permis par formatif (0 = illimité). Le panneau enseignant peut en accorder d'autres à un élève"],
+  ["BoostersActifs", "OUI", "OUI = les entraînements et formatifs réussis rapportent des boosters de cartes à collectionner"],
+  ["BoostersParJour", "4", "Nombre maximum de boosters gagnés par élève et par jour (le surplus arrive les jours suivants)"],
+  ["TauxShiny", "0.025", "Chance qu'une carte tirée soit shiny (0.025 = 1 sur 40)"],
+  ["PitieBoosters", "8", "Après ce nombre de boosters sans carte épique ou mieux, le suivant en contient une"],
+  ["EclatsParCarte", "10", "Éclats (gagnés avec les doubles) nécessaires pour choisir une carte manquante"],
 ];
 
 // Connexions : au-delà de ECHECS_MAX codes faux depuis un même poste, ce poste attend BLOCAGE_MIN minutes.
@@ -112,6 +123,15 @@ var ACTIONS = {
   "admin.recommencer": actionAdminRecommencer,
   "admin.suivi": actionAdminSuivi,
   "admin.test.nettoyer": actionAdminTestNettoyer,
+  // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
+  "entrainement.valider": function (r) { return actionEntrainementValider(r); },
+  "boosters.etat": function (r) { return actionBoostersEtat(r); },
+  "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
+  "carte.defi": function (r) { return actionCarteDefi(r); },
+  "carte.echanger": function (r) { return actionCarteEchanger(r); },
+  "admin.boosters": function (r) { return actionAdminBoosters(r); },
+  "admin.boosters.offrir": function (r) { return actionAdminBoostersOffrir(r); },
+  "admin.boosters.activer": function (r) { return actionAdminBoostersActiver(r); },
 };
 
 // ============================================================================
@@ -349,6 +369,8 @@ function actionProgressionEnregistrer(req) {
     throw new ErreurUtilisateur("Progression invalide.");
   }
   if (u.role !== "eleve") return { ok: true, enregistre: false };
+  // Seul entrainement.valider (recorrection serveur) peut marquer un entraînement réussi.
+  if (type === "entrainement" && etat === "reussi") etat = "commence";
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecVerrou(function () {
     if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
@@ -408,6 +430,8 @@ function actionFormatifSoumettre(req) {
     }
     var rep = reponseFormatif(correction, score, valide, essai, valide ? penalite : 0);
     rep.essaisMax = essaisMax;
+    // Cartes à collectionner : booster à la première validation (premium si parfait au premier essai, sans indice)
+    rep.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
     return rep;
   });
 }
@@ -874,7 +898,7 @@ function actionAdminTestNettoyer(req) {
   lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
   var props = PropertiesService.getScriptProperties();
   avecVerrou(function () {
-    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1]].forEach(function (x) {
+    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1]].forEach(function (x) {
       var data = lignes(x[0]), sh = onglet(x[0]);
       for (var i = data.length - 1; i >= 0; i--) if (codes[normaliserCode(data[i][x[1]])]) { sh.deleteRow(i + 2); n++; }
       oublier(x[0]);
@@ -907,7 +931,7 @@ function purgerAnneeScolaire() {
 
 function purgerDonnees() {
   avecVerrou(function () {
-    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.JOURNAL].forEach(function (nom) {
+    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(function (nom) {
       var sh = classeur().getSheetByName(nom);
       if (!sh) return;
       var n = sh.getLastRow();
@@ -1146,7 +1170,7 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.JOURNAL].forEach(onglet);
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(onglet);
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {

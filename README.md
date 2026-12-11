@@ -18,7 +18,7 @@ css/theme.css         couleurs et polices (passe graphique)
 js/engine/            moteur de formules FR, partagé avec Apps Script (aucun corrigé)
 js/app/               application : connexion, vues, tableur, échanges serveur
 content/              catalogue, leçons, entraînements (avec corrigés, sans enjeu), énoncés formatifs (sans corrigés)
-apps-script/          serveur : Code.gs, Exercices.exemple.gs (démo ; les vrais corrigés restent dans Apps Script), Engine.gs (copie du moteur)
+apps-script/          serveur : Code.gs, Exercices.exemple.gs (démo ; les vrais corrigés restent dans Apps Script), Engine.gs (copie du moteur), Cartes.gs + Boosters.gs (cartes à collectionner), Entrainements.gs (copie automatique)
 vendor/univer/        tableur Univer (Apache-2.0), construit par tools/vendor
 tests/                tests automatiques (Node.js)
 tools/                simulateur Apps Script, serveur local, synchronisation du moteur
@@ -30,6 +30,10 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 | Entraînement | `content/calc/*-e*.json` | Oui, et ce n'est pas grave : rien n'est noté |
 | Formatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non (pas envoyé au navigateur) |
 | Sommatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non : énoncé servi seulement pendant l'épreuve, corrigé jamais envoyé avant publication |
+| Défi de carte | `apps-script/Cartes.gs` | Oui, comme un entraînement : il ne rapporte qu'un effet shiny, jamais de points |
+
+## Cartes à collectionner (boosters)
+Chaque entraînement ou formatif réussi pour la première fois rapporte un booster de cartes (une carte = une notion : théorie, exemple animé, défi). Tout est décidé par Apps Script (`Boosters.gs`) : l'entraînement est recorrigé côté serveur avant de rapporter un booster (`entrainement.valider`), le contenu est tiré au moment du gain et enregistré dans l'onglet `Boosters`, les cartes shiny et les échanges dans l'onglet `Cartes`. Catalogue : `apps-script/Cartes.gs` (champ `app` : `calc`, `word` ou `commun`, pour la future partie Word). Réglages dans l'onglet `Configuration` (`BoostersActifs`, `BoostersParJour`, `TauxShiny`, `PitieBoosters`, `EclatsParCarte`) ; interrupteur et cadeau à la classe dans le panneau enseignant. Aucun effet sur les notes.
 
 L'ancien quiz théorique (base de départ) est conservé dans [ancien-quiz/](ancien-quiz/).
 

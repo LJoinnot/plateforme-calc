@@ -1,4 +1,4 @@
-// main.js — Point d'entrée : connexion et navigation (#/accueil, #/lecon/<id>, #/exercice/<id>, #/sommatif, #/resultats, #/prof)
+// main.js — Point d'entrée : connexion et navigation (#/accueil, #/lecon/<id>, #/exercice/<id>, #/sommatif, #/resultats, #/album, #/defi/<carte>, #/prof)
 import { session } from "./session.js";
 import { appeler, ErreurApi } from "./api.js";
 import { API_CONFIGUREE } from "./config.js";
@@ -13,6 +13,9 @@ import { vueSommatif } from "./vues/sommatif.js";
 import { vueResultats } from "./vues/resultats.js";
 import { vueProf } from "./vues/prof.js";
 import { vueDonnees } from "./vues/donnees.js";
+import { vueAlbum } from "./vues/album.js";
+import { vueDefi } from "./vues/defi.js";
+import { album, lienAlbum } from "./boosters.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -40,7 +43,7 @@ export const contexte = {
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
 const indicateur = el("button", { className: "etat-enregistrement", type: "button", id: "etatEnregistrement", title: "État de l'enregistrement dans le classeur" });
 indicateur.addEventListener("click", () => fileEnvoi.relancer());
-let desabonner = null;
+let desabonner = null, desabonnerAlbum = null;
 function majIndicateur(etat) {
   indicateur.classList.toggle("en-attente", etat.attente > 0);
   if (!etat.attente) { indicateur.textContent = "✔ Tout est enregistré"; return; }
@@ -55,6 +58,7 @@ async function deconnecter() {
     if (!ok) return;
   }
   session.clear();
+  album.oublier();
   if (location.hash) location.hash = ""; else route();
 fileEnvoi.relancer();
 }
@@ -63,8 +67,15 @@ function afficherEntete(u) {
   const zone = document.getElementById("utilisateur");
   zone.innerHTML = "";
   if (desabonner) { desabonner(); desabonner = null; }
+  if (desabonnerAlbum) { desabonnerAlbum(); desabonnerAlbum = null; }
   if (!u) return;
-  if (u.role === "eleve") { zone.append(indicateur); desabonner = fileEnvoi.abonner(majIndicateur); }
+  if (u.role === "eleve") {
+    const lien = lienAlbum();
+    desabonnerAlbum = lien.desabonner;
+    zone.append(lien.noeud, indicateur);
+    desabonner = fileEnvoi.abonner(majIndicateur);
+    if (!album.etat()) album.charger().catch(() => {});
+  }
   zone.append(
     el("span", { className: "utilisateur-nom" }, u.role === "prof" ? "Espace enseignant" : `${u.prenom} ${u.nom} · ${u.classe}`),
     el("button", { className: "bouton lien", type: "button", id: "boutonDeconnexion", onclick: () => deconnecter() }, "Se déconnecter"),
@@ -131,6 +142,8 @@ async function route() {
     else if (chemin === "exercice") vueCourante = await vueExercice(param, contexte);
     else if (chemin === "sommatif") vueCourante = await vueSommatif(contexte);
     else if (chemin === "resultats") vueCourante = await vueResultats(contexte);
+    else if (chemin === "album") vueCourante = await vueAlbum(contexte);
+    else if (chemin === "defi") vueCourante = await vueDefi(param, contexte);
     else if (chemin === "prof" && u.role === "prof") vueCourante = await vueProf(contexte);
     else vueCourante = await vueAccueil(contexte);
     if (monJeton !== jeton) { if (vueCourante.quitter) vueCourante.quitter(); return; }

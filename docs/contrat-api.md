@@ -11,7 +11,7 @@ Réponse : toujours `{"ok": true, ...}` ou `{"ok": false, "erreur": "message lis
 |---|---|---|---|
 | `connexion` | `code` | `role` (`eleve`/`prof`), `prenom`, `nom`, `classe`, `progression`, `activites` | tous |
 | `formatif.soumettre` | `code`, `exId`, `reponses` `{ "B7": "=SOMME(B2:B6)", ... }`, `miseEnForme?`, `idEnvoi` | `enregistre`, `score`, `max`, `valide`, `essai`, `penalite`, `resultats[]` `{cell, type, ok, points, max, valeur, conseils[]}` | élève |
-| `progression.enregistrer` | `code`, `exId`, `type` (`lecon`/`entrainement`), `etat` (`vue`/`commence`/`reussi`), `score?`, `max?`, `idEnvoi` | `enregistre`, `activites` | élève |
+| `progression.enregistrer` | `code`, `exId`, `type` (`lecon`/`entrainement`), `etat` (`vue`/`commence`/`reussi` ; `reussi` refusé pour un entraînement → `commence`), `score?`, `max?`, `idEnvoi` | `enregistre`, `activites` | élève |
 | `formatif.indice` | `code`, `exId` | `indice` (texte) — enregistre la pénalité | élève |
 | `sommatif.etat` | `code` | `exId`, `titre`, `ouvert`, `motDePasseRequis`, `dejaRendu`, `resultatsPublies`, `preparation[]` ({id, titre, valide} : formatifs qui préparent l'épreuve) | tous |
 | `sommatif.ouvrir` | `code`, `motDePasse?` | `exId`, `titre`, `consigne`, `grille`, `origine`, `largeurs`, `mise_en_forme`, `taches[]` `{id, type, cell?, plage?, consigne, points}`, `brouillon` (dernière sauvegarde ou `null`) — **jamais les formules de référence ni les critères de mise en forme** | élève (prof : test) |
@@ -24,7 +24,15 @@ Réponse : toujours `{"ok": true, ...}` ou `{"ok": false, "erreur": "message lis
 | `admin.suivi` | `code`, `classe?` | `competences[]`, `eleves[{code, nom, prenom, classe, parCompetence: {nom: {ok, total}}}]` | prof |
 | `admin.test.nettoyer` | `code`, `classe: "TEST-CHARGE"` | `lignes` effacées (test de charge uniquement) | prof |
 
-Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur) : après 10 codes erronés depuis un même poste, ce poste attend 15 minutes. `sommatif.etat` et `sommatif.ouvrir` renvoient `fin` (heure limite) et `maintenant` (heure du serveur, pour le compte à rebours) ; `sommatif.ouvrir` renvoie aussi `version`. `sommatif.rendre` accepte `auto: true` (envoi à l'heure limite). `formatif.soumettre` renvoie `essaisMax` et refuse au-delà. `admin.etat` renvoie `suivi {enCours[], copies[]}`, `ramassees`, `formatifs[]`. `resultats` renvoie `competences` (formatifs) et, par sommatif publié, `competences`.
+Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur) : après 10 codes erronés depuis un même poste, ce poste attend 15 minutes. `sommatif.etat` et `sommatif.ouvrir` renvoient `fin` (heure limite) et `maintenant` (heure du serveur, pour le compte à rebours) ; `sommatif.ouvrir` renvoie aussi `version`. `sommatif.rendre` accepte `auto: true` (envoi à l'heure limite). `formatif.soumettre` renvoie `essaisMax` et refuse au-delà, et `gains[]` (boosters gagnés : {id, type, nom, etat}). `admin.etat` renvoie `suivi {enCours[], copies[]}`, `ramassees`, `formatifs[]`. `resultats` renvoie `competences` (formatifs) et, par sommatif publié, `competences`.
+| `entrainement.valider` | `code`, `exId`, `reponses`, `miseEnForme?`, `idEnvoi` | `enregistre`, `reussi`, `score`, `max`, `activites`, `gains[]` — l'entraînement est **recorrigé par le serveur** (seul moyen de le marquer réussi) | élève |
+| `boosters.etat` | `code` | `actif`, `pause` (sommatif en cours), `boosters[]` {id, type, nom} (à ouvrir), `reserve`, `parJour`, `eclats`, `eclatsParCarte`, `collection` {carte: {n, shiny}}, `series[]`, `cartes[]` (verso seulement pour les cartes possédées ; tout pour le prof) | tous |
+| `boosters.ouvrir` | `code`, `idBooster` | comme `boosters.etat` + `ouvert` {id, type, nom, cartes[] {…, shiny, nouvelle, apercu}} + `gains[]` (série complète) | élève |
+| `carte.defi` | `code`, `carteId`, `reponses`, `miseEnForme?` | comme `formatif.soumettre` (sans référence) + `shiny` (devenue shiny) + `album` | élève (prof : test) |
+| `carte.echanger` | `code`, `carteId` | comme `boosters.etat` + `gains[]` | élève |
+| `admin.boosters` | `code` | `actif`, `parJour`, `eleves[]` {nom, prenom, classe, cartes, total, shiny, gagnes, fermes} | prof |
+| `admin.boosters.offrir` | `code`, `classe?` | comme `admin.boosters` + `offerts` | prof |
+| `admin.boosters.activer` | `code`, `actif` | comme `admin.boosters` | prof |
 | `admin.eleves.importer` | `code`, `liste` (texte : une ligne `Nom;Prénom;Classe`), `classe?` | `ajoutes`, `messages[]` `{code, nom, prenom, classe, texte}` | prof |
 | `admin.eleves.messages` | `code`, `classe?` | `messages[]` | prof |
 | `admin.bulletin` | `code`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |
@@ -34,7 +42,7 @@ Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur
 
 ## Enregistrement fiable (`idEnvoi`)
 
-Les actions qui écrivent (`formatif.soumettre`, `progression.enregistrer`, `sommatif.rendre`) passent par une file d'attente
+Les actions qui écrivent (`formatif.soumettre`, `progression.enregistrer`, `entrainement.valider`, `sommatif.rendre`) passent par une file d'attente
 dans le navigateur (`js/app/file-envoi.js`) : chaque envoi reçoit un identifiant unique `idEnvoi` et n'est retiré de la file
 que lorsque le serveur répond `ok`. Tant que ce n'est pas le cas, le site affiche « En attente d'enregistrement » et renvoie
 automatiquement (retour du réseau, toutes les 3 à 30 s, onglet de nouveau visible, prochaine connexion sur ce PC).

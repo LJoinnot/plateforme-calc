@@ -11,7 +11,8 @@ export async function vueProf() {
   const zoneMessages = el("div", { className: "messages", id: "profMessages" });
   const zoneBulletin = el("section", { className: "carte", id: "profBulletin" });
   const zoneCompetences = el("section", { className: "carte", id: "profCompetences" });
-  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneCompetences, zoneBulletin, zoneEleves);
+  const zoneBoosters = el("section", { className: "carte", id: "profBoosters" });
+  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
   let rafraichissement = null;
   const recharger = async () => afficherEtat(await appeler("admin.etat", { code: u.code }));
 
@@ -191,9 +192,38 @@ export async function vueProf() {
       el("button", { className: "bouton principal", type: "button", id: "boutonExportBulletin", onclick: () => telecharger().catch((x) => notifier(x.message, "erreur")) }, "Télécharger l'export (CSV)")),
     apercu);
 
+  // ---- Cartes à collectionner : interrupteur, cadeau à une classe, avancement des albums
+  function afficherBoosters(b) {
+    zoneBoosters.innerHTML = "";
+    const classes = [...new Set(b.eleves.map((x) => x.classe))].sort();
+    const choixClasse = el("select", { className: "champ", id: "profClasseCadeau" }, el("option", { value: "" }, "Toutes les classes"), ...classes.map((c) => el("option", { value: c }, c)));
+    const action = (nom, donnees, message) => appeler(nom, Object.assign({ code: u.code }, donnees)).then((r) => { afficherBoosters(r); notifier(message(r), "succes"); }).catch((x) => notifier(x.message, "erreur"));
+    zoneBoosters.append(
+      el("h2", {}, "🎴 Cartes à collectionner"),
+      el("p", {}, b.actif ? `Activées : chaque entraînement ou formatif réussi pour la première fois rapporte un booster (maximum ${b.parJour} par jour et par élève). Aucun effet sur les notes.` : "Désactivées : les élèves ne gagnent plus de boosters (leur album reste visible)."),
+      el("div", { className: "actions" },
+        el("button", { className: "bouton secondaire", type: "button", id: "profBoostersActiver", onclick: () => action("admin.boosters.activer", { actif: !b.actif }, (r) => r.actif ? "Boosters activés." : "Boosters désactivés.") }, b.actif ? "Désactiver les boosters" : "Activer les boosters"),
+        el("a", { className: "bouton secondaire", href: "#/album" }, "Voir toutes les cartes")),
+      el("div", { className: "actions" },
+        el("label", { htmlFor: "profClasseCadeau" }, "Offrir un booster à "), choixClasse,
+        el("button", { className: "bouton principal", type: "button", id: "profOffrirBooster", onclick: async () => {
+          const cible = choixClasse.value || "toutes les classes";
+          if (await confirmer("Offrir un booster ?", `Chaque élève de ${cible} recevra un booster « Cadeau du professeur », en plus de la limite du jour.`, "Offrir"))
+            action("admin.boosters.offrir", { classe: choixClasse.value }, (r) => `${r.offerts} booster(s) offert(s).`);
+        } }, "Offrir")),
+      b.eleves.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profTableBoosters" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), el("th", {}, "Classe"), el("th", {}, "Cartes"), el("th", {}, "Shiny"), el("th", {}, "Boosters gagnés"), el("th", {}, "Non ouverts"))),
+        el("tbody", {}, ...b.eleves.slice().sort((x, y) => y.cartes - x.cartes || x.nom.localeCompare(y.nom)).map((x) =>
+          el("tr", {}, el("td", {}, `${x.prenom} ${x.nom}`), el("td", {}, x.classe), el("td", {}, `${x.cartes} / ${x.total}`), el("td", {}, String(x.shiny)), el("td", {}, String(x.gagnes)), el("td", {}, String(x.fermes)))))))
+        : el("p", { className: "petit" }, "Aucun élève importé."));
+  }
+
   return {
     noeud,
-    apresAffichage: async () => { const e = await appeler("admin.etat", { code: u.code }); construireCompetences(e.formatifs); afficherEtat(e); },
+    apresAffichage: async () => {
+      const e = await appeler("admin.etat", { code: u.code }); construireCompetences(e.formatifs); afficherEtat(e);
+      appeler("admin.boosters", { code: u.code }).then(afficherBoosters).catch((x) => { zoneBoosters.textContent = x.message; });
+    },
     quitter() { clearTimeout(rafraichissement); },
   };
 }
