@@ -4,7 +4,7 @@ Le site charge `vendor/univer/univer.js` (un seul fichier, déjà construit et v
 Pour mettre Univer à jour :
 
 ```bash
-cd plateforme/tools/vendor
+cd tools/vendor
 npm install
 npm run build
 ```

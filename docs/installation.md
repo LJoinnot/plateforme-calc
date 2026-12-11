@@ -5,7 +5,7 @@
 1. Crée un **nouveau** Google Sheet (par ex. « Atelier Tableur — Résultats 2026-2027 »).
    L'ancien classeur (`Résultats - LibreOffice Calc (Test Formatif)`) peut rester tel quel : la nouvelle structure est différente.
 2. Dans ce classeur : **Extensions → Apps Script**.
-3. Crée trois fichiers de script et colle le contenu correspondant du dossier `plateforme/apps-script/` :
+3. Crée trois fichiers de script et colle le contenu correspondant du dossier `apps-script/` :
    - `Code.gs`
    - `Exercices.gs` : colle le contenu de `Exercices.exemple.gs` (exercices de démonstration), puis remplace-le par tes vraies épreuves (voir la remarque ci-dessous)
    - `Engine.gs`
@@ -21,9 +21,9 @@
 
 ## 2. Le site (GitHub Pages)
 
-1. Dans `plateforme/js/app/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
+1. Dans `js/app/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
 2. Vérifie dans `Configuration` → `UrlSite` l'adresse du site (elle apparaît dans les messages envoyés aux élèves).
-   Par défaut : `https://ljoinnot.github.io/plateforme-calc/plateforme/`.
+   Par défaut : `https://ljoinnot.github.io/plateforme-calc/`.
 
 ## 3. Les élèves
 
@@ -49,7 +49,7 @@ Les énoncés et corrigés du sommatif n'apparaissent jamais dans le site lui-m�
 ## Tester en local (facultatif, pour un développeur)
 
 ```bash
-cd plateforme
+cd plateforme-calc
 node tests/engine.test.js     # moteur de formules
 node tests/server.test.js     # serveur Apps Script simulé
 node tools/dev-server.js      # site + serveur simulé : http://localhost:8080/?api=/api

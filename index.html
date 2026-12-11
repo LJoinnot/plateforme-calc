@@ -3,90 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test Formatif — Tableur (3TID)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css">
+  <title>Atelier Tableur</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2318a303'/%3E%3Cpath d='M3 5h10M3 8h10M3 11h10M6 3v10M10 3v10' stroke='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <!-- Moteur de formules partagé avec Apps Script (aucun corrigé dedans) -->
+  <script src="js/engine/calc-engine.js"></script>
+  <script type="module" src="js/app/main.js"></script>
 </head>
 <body>
-  <main class="container">
-    <section id="gate-screen" class="card gate-card">
-      <div class="badge-row">
-        <span class="badge badge-yellow">UAA 0 — LE NUMÉRIQUE</span>
-        <span class="badge badge-pink">3TID</span>
-      </div>
-      <h1>Test Formatif : Tableur</h1>
-      <p class="subtitle">Accès verrouillé. Encode le mot de passe communiqué en classe pour démarrer l'évaluation théorique.</p>
-
-      <form id="gate-form" autocomplete="off">
-        <div class="field">
-          <label for="access-code">Mot de passe d'accès</label>
-          <input type="password" id="access-code" name="access-code" placeholder="••••••••" required autofocus>
-        </div>
-        <p id="gate-error" class="error-msg" role="alert" hidden></p>
-        <button type="submit" id="gate-btn" class="btn btn-primary">Déverrouiller le test</button>
-      </form>
-    </section>
-
-    <div id="quiz-shell" hidden>
-      <header class="card header-card">
-        <div class="badge-row">
-          <span class="badge badge-yellow">UAA 0 — TABLEUR</span>
-          <span class="badge badge-cyan">TEST FORMATIF</span>
-          <span class="badge badge-pink">3TID</span>
-        </div>
-        <h1>Évaluation théorique — LibreOffice Calc</h1>
-        <p class="subtitle">15 questions théoriques basées sur le cours (pages 41 à 60). Une seule réponse correcte par question.</p>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="progress-label">Progression : 0 / 15</span>
-            <span id="timer-label" class="mono">00:00</span>
-          </div>
-          <div class="progress-track">
-            <div id="progress-fill" class="progress-fill"></div>
-          </div>
-        </div>
-      </header>
-
-      <form id="quiz-form" novalidate>
-        <section class="card student-card">
-          <h2>Identification</h2>
-          <div class="student-grid">
-            <div class="field">
-              <label for="student-nom">Nom</label>
-              <input type="text" id="student-nom" required autocomplete="family-name" placeholder="Ex. Dupont">
-            </div>
-            <div class="field">
-              <label for="student-prenom">Prénom</label>
-              <input type="text" id="student-prenom" required autocomplete="given-name" placeholder="Ex. Lucas">
-            </div>
-            <div class="field">
-              <label for="student-classe">Classe</label>
-              <input type="text" id="student-classe" value="3TID" readonly>
-            </div>
-          </div>
-        </section>
-
-        <div id="questions-mount"></div>
-
-        <div class="submit-zone">
-          <p id="form-error" class="error-msg" role="alert" hidden></p>
-          <button type="submit" id="submit-btn" class="btn btn-submit">Envoyer</button>
-        </div>
-      </form>
-
-      <section id="result-panel" class="card result-card" hidden>
-        <span class="badge badge-cyan">TEST TERMINÉ</span>
-        <h2>Merci, tes réponses ont bien été enregistrées.</h2>
-        <p id="sync-status" class="sync-status"></p>
-      </section>
-    </div>
-  </main>
-
-  <script src="assets/layout-presets.js"></script>
-  <script src="assets/module-data.js"></script>
-  <script src="assets/app.js"></script>
+  <header class="barre-haut" id="barreHaut">
+    <a class="logo" href="#/accueil"><span class="logo-carre" aria-hidden="true">▦</span> Atelier Tableur</a>
+    <div class="utilisateur" id="utilisateur"></div>
+  </header>
+  <main id="app"></main>
+  <div id="notifications" class="notifications" aria-live="polite"></div>
+  <noscript>Cette plateforme nécessite JavaScript.</noscript>
 </body>
 </html>

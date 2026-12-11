@@ -4,10 +4,10 @@
  * Fichiers du projet Apps Script :
  *   - Code.gs       : ce fichier (routage, élèves, enregistrement, configuration)
  *   - Exercices.gs  : corrigés du formatif et énoncés + corrigés du sommatif (JAMAIS publiés sur GitHub Pages)
- *   - Engine.gs     : copie EXACTE de plateforme/js/engine/calc-engine.js (moteur de formules partagé)
+ *   - Engine.gs     : copie EXACTE de js/engine/calc-engine.js (moteur de formules partagé)
  *
- * Contrat d'échange : voir plateforme/docs/contrat-api.md
- * Structure du classeur : voir plateforme/docs/schema-sheet.md
+ * Contrat d'échange : voir docs/contrat-api.md
+ * Structure du classeur : voir docs/schema-sheet.md
  */
 
 var VERSION_API = "1.0";
@@ -30,7 +30,7 @@ ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
 
 var CONFIG_DEFAUT = [
   ["CodeProfesseur", "", "Code d'accès enseignant (généré automatiquement, à garder secret)"],
-  ["UrlSite", "https://ljoinnot.github.io/plateforme-calc/plateforme/", "Adresse du site (utilisée dans les messages aux élèves)"],
+  ["UrlSite", "https://ljoinnot.github.io/plateforme-calc/", "Adresse du site (utilisée dans les messages aux élèves)"],
   ["SommatifActif", "S1", "Identifiant de l'épreuve sommative en cours (voir Exercices.gs)"],
   ["EtatSommatif", "FERME", "FERME ou OUVERT (modifiable depuis le panneau enseignant)"],
   ["FinSommatif", "", "Fermeture automatique (date et heure), vide = pas de limite"],

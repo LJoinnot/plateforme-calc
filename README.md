@@ -30,3 +30,5 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 | Entraînement | `content/calc/*-e*.json` | Oui, et ce n'est pas grave : rien n'est noté |
 | Formatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non (pas envoyé au navigateur) |
 | Sommatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non : énoncé servi seulement pendant l'épreuve, corrigé jamais envoyé avant publication |
+
+L'ancien quiz théorique (base de départ) est conservé dans [ancien-quiz/](ancien-quiz/).

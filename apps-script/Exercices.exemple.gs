@@ -7,7 +7,7 @@
  * fichier ignoré par Git).
  *
  * FORMATIFS : la grille et les cellules doivent être IDENTIQUES à celles de l'énoncé public
- *             (plateforme/content/calc/<id>.json). Un test automatique le vérifie.
+ *             (content/calc/<id>.json). Un test automatique le vérifie.
  * SOMMATIFS : l'énoncé complet n'existe qu'ici ; il est envoyé à l'élève uniquement
  *             quand l'épreuve est ouverte, sans les formules de référence (ref).
  *
