@@ -27,6 +27,15 @@ export async function vueExercice(id, ctx) {
   const boutonIndice = formatif ? el("button", { className: "bouton indice", type: "button", id: "boutonIndice" }, prog.indice ? "Revoir l'indice" : "Indice (−0,5 pt)") : null;
   const boutonReinit = el("button", { className: "bouton secondaire", type: "button", id: "boutonRecommencer" }, "Recommencer");
   const zoneIndice = el("div", { className: "indice-texte", id: "zoneIndice", hidden: true });
+  const compteurEssais = formatif ? el("p", { className: "petit compteur-essais", id: "compteurEssais" }) : null;
+  function majEssais(essais, max, valide) {
+    if (!compteurEssais) return;
+    if (!max) { compteurEssais.textContent = essais ? `Essais utilisés : ${essais} (sans limite).` : ""; return; }
+    const reste = Math.max(0, max - essais);
+    compteurEssais.textContent = `Essais : ${essais} sur ${max}` + (valide ? "." : reste === 1 ? " · dernier essai, vérifie bien avant d'envoyer." : reste === 0 ? " · plus d'essai. Ton meilleur score est gardé ; ton professeur peut t'en accorder d'autres." : ".");
+    compteurEssais.classList.toggle("dernier", reste <= 1 && !valide);
+    if (reste === 0 && !valide) { boutonVerifier.disabled = true; boutonVerifier.textContent = "Plus d'essai disponible"; }
+  }
 
   const listeTaches = el("ol", { className: "liste-taches", id: "listeTaches" });
   ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", t.consigne || "Recopie de la formule.")));
@@ -41,7 +50,7 @@ export async function vueExercice(id, ctx) {
         el("h2", {}, "Consigne"), el("div", { html: ex.consigne }),
         el("h3", {}, "Cellules à compléter"), listeTaches,
         el("div", { className: "actions" }, boutonVerifier, boutonIndice, boutonReinit),
-        zoneIndice, retour),
+        compteurEssais, zoneIndice, retour),
       hote),
   );
 
@@ -90,6 +99,7 @@ export async function vueExercice(id, ctx) {
       return;
     }
     notifier(`Essai n° ${r.essai} enregistré dans le classeur.`, "succes");
+    majEssais(r.essai, r.essaisMax, false);
   }
 
   async function verifier() {
@@ -162,6 +172,7 @@ export async function vueExercice(id, ctx) {
       boutonVerifier.disabled = true;
       boutonVerifier.textContent = `Déjà réussi : ${nombre(prog.score)} / ${prog.max}`;
     }
+    if (formatif) majEssais(prog.essais || 0, prog.essaisMax !== undefined ? prog.essaisMax : (u.essaisMax || 0), !!prog.valide);
     retour.innerHTML = "";
   }
 

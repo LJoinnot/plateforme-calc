@@ -16,12 +16,16 @@ export async function vueResultats(ctx) {
   }));
   table.append(corps);
   noeud.append(el("section", { className: "carte" }, el("h2", {}, "Formatif (compte pour la période)"), el("div", { className: "defilement-horizontal" }, table)));
+  if (r.competences && Object.keys(r.competences).length) noeud.append(el("section", { className: "carte", id: "resultatsCompetences" },
+    el("h2", {}, "Où j'en suis, compétence par compétence"),
+    el("p", { className: "petit" }, "D'après ton meilleur essai à chaque formatif."), bilanCompetences(r.competences)));
 
   const som = el("section", { className: "carte", id: "resultatsSommatif" }, el("h2", {}, "Évaluation sommative"));
   if (!r.publies) som.append(el("p", {}, "Les résultats n'ont pas encore été publiés par ton professeur."));
   else if (!r.sommatif.length) som.append(el("p", {}, "Aucune copie rendue."));
   r.sommatif.forEach((s) => {
     som.append(el("h3", {}, `${s.titre} : ${nombre(s.score)} / ${s.max} (${nombre(s.note20)} / 20)`));
+    if (s.competences && Object.keys(s.competences).length) som.append(bilanCompetences(s.competences));
     const t = el("table", { className: "tableau" }, el("thead", {}, el("tr", {}, el("th", {}, "Cellule"), el("th", {}, "Ta formule"), el("th", {}, "Résultat"), el("th", {}, "Corrigé"))));
     const b = el("tbody");
     s.details.forEach((d) => b.append(el("tr", { className: d.ok ? "ligne-ok" : "ligne-faux" }, el("td", {}, d.cell), el("td", {}, el("code", {}, d.formule || "(vide)")), el("td", {}, d.ok ? "✔" : "✘"), el("td", {}, el("code", {}, d.corrige)))));
@@ -30,4 +34,13 @@ export async function vueResultats(ctx) {
   });
   noeud.append(som);
   return { noeud };
+}
+
+// « Bordures : acquis · Mise en forme conditionnelle : à revoir » plutôt qu'une seule note.
+function bilanCompetences(comp) {
+  const niveau = (v) => v.ok / v.total >= 0.75 ? ["acquis", "Acquis"] : v.ok / v.total >= 0.5 ? ["en-cours", "En cours"] : ["a-revoir", "À revoir"];
+  return el("ul", { className: "bilan-competences" }, ...Object.keys(comp).map((k) => {
+    const [cls, txt] = niveau(comp[k]);
+    return el("li", { className: "niveau " + cls }, el("strong", {}, k), ` : ${txt} (${comp[k].ok} sur ${comp[k].total})`);
+  }));
 }

@@ -32,7 +32,8 @@ t("formatif juste avec pénalité", () => {
 });
 t("progression", () => { const p = gas.post({ action: "connexion", code: eleve }).progression["calc-01-f1"]; assert.strictEqual(p.valide, true); assert.strictEqual(p.score, 7.5); assert.strictEqual(p.indice, true); });
 t("sommatif fermé", () => { assert.strictEqual(gas.post({ action: "sommatif.etat", code: eleve }).ouvert, false); assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: eleve }).ok, false); });
-t("prof ouvre", () => assert.strictEqual(gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "OUVERT" } }).ouvert, true));
+t("ouverture refusée sans heure limite", () => { const r = gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "OUVERT" } }); assert.strictEqual(r.ok, false); assert.match(r.erreur, /heure limite/); });
+t("prof ouvre avec heure limite", () => assert.strictEqual(gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "OUVERT", FinSommatif: new Date(Date.now() + 3600e3).toISOString() } }).ouvert, true));
 let enonce;
 t("énoncé sans corrigé", () => {
   enonce = gas.post({ action: "sommatif.ouvrir", code: eleve });
@@ -110,8 +111,11 @@ t("sommatifs : le corrigé obtient tous les points", () => {
   for (const [id, ex] of Object.entries(gas.context.SOMMATIFS)) {
     const g = E.gridFromRows(ex.grille);
     const ref = Object.fromEntries(ex.taches.filter(x => x.cell).map(x => [x.cell, x.ref]));
-    const r = E.gradeAll(ex.taches, ref, g, { variants: 3, seed: 9, format: parfait(ex.taches) });
-    assert.strictEqual(r.total, r.max, id + " " + r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
+    for (const v of ["A", ...Object.keys(ex.versions || {})]) {
+      const gv = E.gridFromRows(gas.context.grilleVersion(ex, v));
+      const r = E.gradeAll(ex.taches, ref, gv, { variants: 3, seed: 9, format: parfait(ex.taches) });
+      assert.strictEqual(r.total, r.max, id + " version " + v + " " + r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
+    }
   }
 });
 t("énoncés formatifs : mêmes plages de mise en forme", () => {
@@ -142,7 +146,7 @@ t("sommatif relié aux formatifs", () => {
 });
 t("préparation : élève et professeur", () => {
   const e = gas.post({ action: "sommatif.etat", code: eleve });
-  assert.deepStrictEqual(e.preparation.map(f => f.id), ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4"]);
+  assert.deepStrictEqual(e.preparation.map(f => f.id), ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4", "calc-01-f5"]);
   assert.strictEqual(e.preparation[0].valide, true);
   assert.ok(!JSON.stringify(e).includes("ref"));
   const a = gas.post({ action: "admin.etat", code: prof });
@@ -150,5 +154,112 @@ t("préparation : élève et professeur", () => {
   assert.strictEqual(a.preparation.formatifs[2].commences, 0);
   assert.strictEqual(a.preparation.elevesPrets, 0);
   assert.strictEqual(a.preparation.taches.find(x => x.cell === "D7").formatif, "calc-01-f4");
+});
+// ---- Connexions limitées par poste
+t("blocage après 10 codes faux depuis un même poste", () => {
+  for (let i = 0; i < 10; i++) assert.strictEqual(gas.post({ action: "connexion", code: "ZZZZ-ZZZ" + (i % 9 + 1), poste: "PC-TEST" }).ok, false);
+  const r = gas.post({ action: "connexion", code: eleve, poste: "PC-TEST" });
+  assert.strictEqual(r.ok, false); assert.match(r.erreur, /Trop de codes/);
+  assert.strictEqual(gas.post({ action: "connexion", code: eleve, poste: "PC-AUTRE" }).ok, true);
+  for (const k of Object.keys(gas.cache)) delete gas.cache[k];
+});
+// ---- Essais plafonnés au formatif, « 2 essais de plus » accordés par le prof
+const lea = imp.messages[1].code;
+t("plafond d'essais au formatif", () => {
+  const deja = (gas.post({ action: "connexion", code: lea }).progression["calc-01-f2"] || { essais: 0 }).essais;
+  for (let i = deja + 1; i <= 5; i++) { const x = gas.post({ action: "formatif.soumettre", code: lea, exId: "calc-01-f2", reponses: {} }); assert.strictEqual(x.essaisMax, 5, JSON.stringify(x).slice(0, 200)); }
+  const r = gas.post({ action: "formatif.soumettre", code: lea, exId: "calc-01-f2", reponses: {} });
+  assert.strictEqual(r.ok, false); assert.match(r.erreur, /5 essais/);
+  assert.strictEqual(gas.post({ action: "connexion", code: lea }).progression["calc-01-f2"].essaisMax, 5);
+  assert.strictEqual(gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "calc-01-f2" }).ok, true);
+  assert.strictEqual(gas.post({ action: "formatif.soumettre", code: lea, exId: "calc-01-f2", reponses: {} }).essai, 6);
+  assert.strictEqual(gas.post({ action: "admin.recommencer", code: eleve, cible: lea, exId: "calc-01-f2" }).ok, false);
+});
+// ---- Heure limite, envoi automatique, ramassage, hors délai
+const S1ref = Object.fromEntries(gas.context.SOMMATIFS.S1.taches.map(x => [x.cell, x.ref]));
+const derniereCopie = (code) => gas.rows("Sommatif").filter(l => l[1] === code).pop();
+const finDans = (min) => gas.run("ecrireConfig", "FinSommatif", new Date(Date.now() + min * 60e3));
+t("version A/B et heure limite transmises à l'élève", () => {
+  const o = gas.post({ action: "sommatif.ouvrir", code: lea });
+  assert.ok(["A", "B"].includes(o.version));
+  assert.strictEqual(JSON.stringify(o.grille), JSON.stringify(gas.context.grilleVersion(gas.context.SOMMATIFS.S1, o.version)));
+  assert.ok(o.fin && o.maintenant);
+  assert.ok(gas.post({ action: "sommatif.etat", code: lea }).fin);
+});
+t("suivi en direct : élève en cours", () => {
+  gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: S1ref });
+  const a = gas.post({ action: "admin.etat", code: prof });
+  const e = a.suivi.enCours.find(x => x.prenom === "Léa");
+  assert.ok(e && e.sauvegarde && e.silenceMin === 0);
+  assert.strictEqual(a.suivi.copies.length, 1);
+});
+t("après l'heure limite : sauvegarde refusée, envoi automatique accepté (tolérance)", () => {
+  finDans(-5);
+  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: lea }).ok, false);
+  assert.strictEqual(gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: {} }).delaiDepasse, true);
+  assert.strictEqual(gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref, auto: true }).enregistre, true);
+  const l = derniereCopie(lea);
+  assert.strictEqual(l[17], "Automatique (heure limite)");
+  assert.strictEqual(l[8], 20);
+  assert.ok(Math.abs(new Date(l[11]) - (Date.now() - 5 * 60e3)) < 60e3, "fin = heure limite");
+});
+t("autoriser à recommencer un sommatif", () => {
+  const r = gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
+  assert.match(r.message, /retirée/);
+  assert.ok(!derniereCopie(lea));
+  assert.ok(!Object.keys(gas.props).some(k => k.startsWith("debut_S1_") && k.endsWith(lea.replace("-", ""))));
+});
+t("copie ramassée depuis la dernière sauvegarde", () => {
+  finDans(60);
+  gas.post({ action: "sommatif.ouvrir", code: lea });
+  gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: Object.assign({}, S1ref, { D10: "" }) });
+  finDans(-20);
+  assert.strictEqual(gas.post({ action: "admin.etat", code: prof }).ramassees, 1);
+  const l = derniereCopie(lea);
+  assert.strictEqual(l[17], "Ramassée (dernière sauvegarde)");
+  assert.strictEqual(l[6], 13);
+  assert.strictEqual(gas.post({ action: "admin.etat", code: prof }).ramassees, 0, "une seule fois");
+});
+t("copie arrivée trop tard : gardée mais signalée", () => {
+  gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
+  finDans(60);
+  gas.post({ action: "sommatif.ouvrir", code: lea });
+  finDans(-25);
+  gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref });
+  assert.match(derniereCopie(lea)[17], /^Hors délai \(\+2[45] min\)$/);
+});
+t("fermeture à la main : l'heure limite devient maintenant", () => {
+  finDans(60);
+  gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "OUVERT" } });
+  const a = gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
+  assert.ok(Math.abs(new Date(a.config.FinSommatif) - Date.now()) < 5000);
+});
+// ---- Compétences
+t("suivi par compétence et retour aux élèves", () => {
+  const s = gas.post({ action: "admin.suivi", code: prof });
+  assert.ok(s.competences.includes("SOMME") && s.competences.includes("Fonction SI"));
+  const c = s.eleves.find(e => e.prenom === "Camille").parCompetence;
+  assert.ok(c["SOMME"].total >= 2 && c["Fonction SI"].ok < c["Fonction SI"].total);
+  const r = gas.post({ action: "resultats", code: eleve });
+  assert.ok(r.sommatif[0].competences["Fonction SI"]);
+});
+// ---- Nettoyage du test de charge : seule la classe TEST-CHARGE est effacée
+t("nettoyage TEST-CHARGE", () => {
+  const imp2 = gas.post({ action: "admin.eleves.importer", code: prof, liste: "Charge;Un;TEST-CHARGE\nCharge;Deux;TEST-CHARGE" });
+  const avant = gas.rows("Élèves").length;
+  assert.strictEqual(gas.post({ action: "admin.test.nettoyer", code: prof, classe: "3TID" }).ok, false);
+  assert.strictEqual(gas.post({ action: "admin.test.nettoyer", code: prof, classe: "TEST-CHARGE" }).lignes, 2);
+  assert.strictEqual(gas.rows("Élèves").length, avant - 2);
+  assert.strictEqual(gas.post({ action: "connexion", code: imp2.messages[0].code }).ok, false);
+  assert.strictEqual(gas.post({ action: "connexion", code: eleve }).ok, true);
+});
+// ---- Purge de fin d'année
+t("purge annuelle des données personnelles", () => {
+  gas.run("purgerDonnees");
+  assert.strictEqual(gas.rows("Élèves").length, 0);
+  assert.strictEqual(gas.rows("Sommatif").length, 0);
+  assert.ok(!Object.keys(gas.props).some(k => /^(debut_|bonus_)/.test(k)));
+  assert.strictEqual(gas.post({ action: "connexion", code: eleve }).ok, false);
+  assert.ok(gas.rows("Configuration").length > 3, "la configuration reste");
 });
 console.log(n + " tests serveur réussis");

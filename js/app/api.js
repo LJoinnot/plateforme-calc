@@ -11,7 +11,17 @@ export class ErreurApi extends Error {
  * et la réponse JSON d'Apps Script est lisible, contrairement au mode no-cors).
  * 3 essais avec attente croissante en cas de coupure réseau ou de serveur saturé.
  */
+// Identifiant de ce poste (aléatoire, sans donnée personnelle) : le serveur limite les codes erronés par poste.
+function poste() {
+  try {
+    let p = localStorage.getItem("plateforme-calc:poste");
+    if (!p) { p = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("plateforme-calc:poste", p); }
+    return p;
+  } catch (e) { return "inconnu"; }
+}
+
 export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
+  donnees = { ...donnees, poste: poste() };
   if (!API_CONFIGUREE) {
     // Mode démonstration : le vrai code du serveur tourne dans ce navigateur (voir serveur-demo.js)
     const json = await appelerDemo({ action, ...donnees });

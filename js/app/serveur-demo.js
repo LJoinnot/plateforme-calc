@@ -21,6 +21,7 @@ function feuille(etat, nom) {
     appendRow: (row) => { data.push(row.map((v) => (v instanceof Date ? v.toISOString() : v))); return sh; },
     setFrozenRows: () => sh,
     clear: () => { data.length = 0; return sh; },
+    deleteRow: (r) => { data.splice(r - 1, 1); return sh; },
     getRange: (r, c, nr = 1, nc = 1) => {
       if (typeof r === "string") { const m = /^([A-Z]+)(\d+)$/.exec(r); c = m[1].charCodeAt(0) - 64; r = Number(m[2]); }
       const range = {
@@ -29,6 +30,9 @@ function feuille(etat, nom) {
         setValue: (v) => range.setValues([[v]]),
         setFormula: () => range,
         setFontWeight: () => range,
+        setNumberFormat: () => range,
+        setBackground: () => range,
+        clearContent: () => { data.splice(r - 1, nr); return range; },
       };
       return range;
     },
@@ -47,7 +51,13 @@ async function creer() {
   const fakes = {
     SpreadsheetApp,
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in etat.props ? etat.props[k] : null), setProperty: (k, v) => { etat.props[k] = String(v); } }) },
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: (k) => (k in etat.props ? etat.props[k] : null),
+      setProperty: (k, v) => { etat.props[k] = String(v); },
+      deleteProperty: (k) => { delete etat.props[k]; },
+      getProperties: () => Object.assign({}, etat.props),
+    }) },
+    Utilities: { sleep: () => {} },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ t, setMimeType() { return this; }, getContent() { return this.t; } }) },
     Logger: { log() {} },
   };

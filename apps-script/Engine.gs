@@ -1174,7 +1174,30 @@
       });
     }
     if (a.mfc) { var m = verifierMfc(a.mfc, t.plage, snap, valeurs || []); if (m) pb.push(m); }
+    if (a.page) verifierPage(a.page, snap.page || {}, pb);
     return pb;
+  }
+
+  // Mise en page (Format › Page…) : orientation, centrage, en-tête / pied de page, ajustement, marges.
+  function verifierPage(a, p, pb) {
+    var lieu = " (Format › Page…)";
+    if (a.orientation && (p.orientation || "portrait") !== a.orientation) pb.push("La page doit être en orientation " + a.orientation + lieu + ".");
+    if (a.centrerH && !p.centrerH) pb.push("Le tableau doit être centré horizontalement sur la page" + lieu + ".");
+    if (a.centrerV && !p.centrerV) pb.push("Le tableau doit être centré verticalement sur la page" + lieu + ".");
+    var texte = function (attendu, reel, nom) {
+      if (!attendu) return;
+      var r = String(reel || "").trim();
+      if (!r) pb.push("Ajoute un " + nom + lieu + ".");
+      else if (typeof attendu === "string" && r.toLowerCase().indexOf(attendu.toLowerCase()) < 0) pb.push("Le " + nom + " doit contenir « " + attendu + " ».");
+    };
+    texte(a.enTete, p.enTete, "en-tête");
+    texte(a.piedPage, p.piedPage, "pied de page");
+    if (a.ajusterLargeur && !p.ajusterLargeur) pb.push("Ajuste l'impression à la largeur d'une page" + lieu + ".");
+    if (a.grille !== undefined && !!p.grille !== !!a.grille) pb.push(a.grille ? "Active l'impression de la grille" + lieu + "." : "Désactive l'impression de la grille" + lieu + ".");
+    if (a.margesMax !== undefined) {
+      var mg = p.marges || { h: 2, b: 2, g: 2, d: 2 };
+      if (["h", "b", "g", "d"].some(function (k) { return Number(mg[k] === undefined ? 2 : mg[k]) > a.margesMax; })) pb.push("Les marges ne doivent pas dépasser " + String(a.margesMax).replace(".", ",") + " cm" + lieu + ".");
+    }
   }
 
   /** Corrige formules ET mise en forme. Tâches de mise en forme : { type: "format", plage, attendu, points }. */
@@ -1206,6 +1229,30 @@
     return { total: total, max: max, results: tasks.map(function (t) { return parId[t.id]; }) };
   }
 
+  // Compétence travaillée par une tâche (pour le retour par compétence et le suivi du professeur).
+  // Une tâche peut l'indiquer elle-même (competence: "…"), sinon elle est déduite de la formule ou de la mise en forme attendue.
+  function competence(t) {
+    if (!t) return "Calculs";
+    if (t.competence) return String(t.competence);
+    if (t.type === "format") {
+      var a = t.attendu || {};
+      if (a.mfc) return "Mise en forme conditionnelle";
+      if (a.page) return "Mise en page";
+      if (a.bordures || a.exterieurEpais) return "Bordures";
+      if (a.largeurMin || a.hauteurMin) return "Largeurs et hauteurs";
+      return "Mise en forme";
+    }
+    var f = String(t.ref || t.corrige || "").toUpperCase() + " " + (t.mustUse || []).join(" ").toUpperCase();
+    if (/(^|[^.A-Z])SI(\s*\(|\s|$)/.test(f)) return "Fonction SI";
+    if (/&|CONCAT/.test(f)) return "Concaténation";
+    if (/MOYENNE/.test(f)) return "MOYENNE";
+    if (/PRODUIT/.test(f)) return "PRODUIT";
+    if (/SOMME/.test(f)) return "SOMME";
+    if (/\b(MAX|MIN|NB|NBVAL|NB\.SI)\b/.test(f)) return "MIN, MAX, NB";
+    if (/\$/.test(f)) return "Références absolues";
+    return "Calculs";
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -1234,6 +1281,7 @@
     decimalesFormat: decimalesFormat,
     famille: famille,
     rangeCells: rangeCells,
+    competence: competence,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 

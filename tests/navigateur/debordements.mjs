@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/b
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const verif = () => {
   // Pour chaque élément visible contenant du texte : son contenu dépasse-t-il de son conteneur « cadre » le plus proche ?
-  const cadres = '.tableur-outils,.tableur-flottant,.palette,.dialogue-calc,.mfc-ligne,.attente-envoi,.etat-enregistrement,.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
+  const cadres = '.apercu-barre,.apercu-entete,.apercu-pied,.tableur-avertissement,.heure-limite,.alerte,.bilan-competences li,.compte-a-rebours,.compteur-essais,.tableur-onglets,.pied,.tableur-outils,.tableur-flottant,.palette,.dialogue-calc,.mfc-ligne,.attente-envoi,.etat-enregistrement,.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
   const out = [];
   document.querySelectorAll(cadres).forEach((c) => {
     const st = getComputedStyle(c); if (st.display === 'none' || st.visibility === 'hidden' || c.closest('[hidden]')) return;
@@ -53,10 +53,22 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.goto(B + '#/sommatif'); await wait(800); await noter('sommatif');
   await p.goto(B + '#/lecon/calc-01-l3'); await wait(800); await noter('leçon 3');
   await p.goto(B + '#/exercice/calc-01-f4'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(600); await noter('formatif 4');
+  await p.goto(B + '#/exercice/calc-02-e2'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(600);
+  { const z = await (await p.$('#zoneTableur')).boundingBox(); await p.mouse.click(z.x + Math.min(200, z.width / 2), z.y + 60, { button: 'right' }); await wait(250); await noter('clic droit'); await p.mouse.click(5, 5); await wait(100); }
+  await p.evaluate(() => window.__tableurCourant.api.executeCommand('sheet.command.insert-row-before').catch(() => {})); await wait(250); await noter('avertissement grille');
+  await p.evaluate(() => { [...document.querySelectorAll('#barreMenus button')].find((x) => x.textContent === 'Format').click(); }); await wait(100);
+  await p.evaluate(() => [...document.querySelectorAll('.tableur-sous-menu button')].find((x) => x.textContent.startsWith('Page')).click()); await wait(250); await noter('dialogue Page');
+  await p.evaluate(() => { document.querySelector('input[name=pageOrientation][value=paysage]').click(); document.querySelector('#pageEnTete').value = 'Un prénom et un nom de famille particulièrement longs pour tester'; document.querySelector('#dialoguePageOk').click(); }); await wait(200);
+  await p.evaluate(() => { [...document.querySelectorAll('#barreMenus button')].find((x) => x.textContent === 'Fichier').click(); }); await wait(100);
+  await p.evaluate(() => [...document.querySelectorAll('.tableur-sous-menu button')].find((x) => x.textContent.startsWith('Aperçu')).click()); await wait(300); await noter('aperçu');
+  await p.evaluate(() => document.querySelector('#apercuFermer').click()); await wait(100);
+  await p.goto(B + '#/donnees'); await wait(500); await noter('données personnelles');
   const pp = await b.newPage(); await pp.setViewport({ width: largeur, height: 860 });
   await pp.goto(B); await pp.waitForSelector('#champCode'); await pp.type('#champCode', codes.prof); await pp.click('#boutonConnexion'); await wait(1000);
   await pp.goto(B + '#/prof'); await pp.waitForSelector('#profEtatEpreuve'); await wait(300);
   { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px prof`] = r.slice(0, 6); }
+  await pp.click('#boutonCompetences'); await wait(600);
+  { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px prof compétences`] = r.slice(0, 6); }
   if (largeur === 1366) await pp.screenshot({ path: 'captures-prof-preparation.png', fullPage: true });
   await pp.close();
   if (largeur === 1366) { await p.goto(B + '#/sommatif'); await wait(800); await p.screenshot({ path: 'captures-attente-sommatif.png' }); }

@@ -14,10 +14,11 @@ et mettre en forme librement.
 | `UrlSite` | URL | Adresse du site, reprise dans les messages aux élèves |
 | `SommatifActif` | `S1`… | Épreuve proposée (identifiants définis dans `Exercices.gs`) |
 | `EtatSommatif` | `FERME` / `OUVERT` | Ouverture de l'épreuve |
-| `FinSommatif` | date-heure ou vide | Fermeture automatique |
+| `FinSommatif` | date-heure | Heure limite (obligatoire pour ouvrir l'épreuve). À cette heure, les copies partent automatiquement ; une copie peut encore arriver pendant 10 minutes (réseau). Fermer l'épreuve à la main met l'heure limite à « maintenant ». |
 | `MotDePasseSommatif` | texte ou vide | Mot de passe supplémentaire |
 | `PublierResultats` | `NON` / `OUI` | Les élèves voient-ils leur note et le corrigé ? |
 | `PenaliteIndice` | nombre (0.5) | Points retirés quand un indice est débloqué au formatif |
+| `EssaisMaxFormatif` | nombre (5) | Essais permis par formatif (0 = illimité) ; le panneau enseignant peut accorder 2 essais de plus à un élève |
 
 ## `Élèves`
 `Code` | `Nom` | `Prénom` | `Classe` | `Actif` (`OUI`/`NON` : `NON` désactive le code) | `Créé le`
@@ -28,7 +29,9 @@ et mettre en forme librement.
 Score retenu pour un élève et un exercice = **maximum** de la colonne `Score`.
 
 ## `Sommatif` (une ligne par copie)
-`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi`
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi` | `Remise` (`Élève`, `Automatique (heure limite)`, `Ramassée (dernière sauvegarde)` ou `Hors délai (+N min)`) | `Version` (`A`/`B`)
+
+Après l'heure limite + 10 minutes, les élèves qui avaient commencé sans que leur copie arrive (PC éteint, page fermée) sont notés sur leur dernière sauvegarde (onglet Brouillons) : ligne « Ramassée ». Cela se fait à l'ouverture du panneau enseignant, de l'export bulletin, ou par le menu Plateforme › Ramasser les copies.
 
 Pour annuler une copie (élève autorisé à recommencer) : supprimer sa ligne.
 

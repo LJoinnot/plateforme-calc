@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+/*
+ * test-charge.js — Mesure la tenue du vrai Apps Script quand toute une classe rend sa copie en même temps.
+ *
+ *   node tools/test-charge.js --url "https://script.google.com/macros/s/…/exec" --prof "XXXX-XXXX-XXXX" [--eleves 30]
+ *
+ * 1. crée N élèves fictifs dans la classe TEST-CHARGE ;
+ * 2. ouvre l'épreuve S1 pour 15 minutes (heure limite) ;
+ * 3. chaque élève ouvre l'épreuve, puis les N copies sont rendues AU MÊME MOMENT, avec les mêmes réessais que le navigateur ;
+ * 4. affiche les temps de réponse et les erreurs, ferme l'épreuve et efface tout ce qui concerne TEST-CHARGE.
+ * À lancer en dehors des heures de cours : l'épreuve active du classeur est utilisée pendant le test.
+ */
+const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, t) => (x.startsWith("--") ? a.concat([[x.slice(2), t[i + 1]]]) : a), []));
+const URL_API = args.url, PROF = args.prof, N = Number(args.eleves || 30);
+if (!URL_API || !PROF) { console.error("Usage : node tools/test-charge.js --url <URL /exec> --prof <code enseignant> [--eleves 30]"); process.exit(1); }
+const poste = "test-charge-" + Date.now().toString(36);
+
+async function appeler(action, donnees, essais = 5) {
+  let derniere;
+  for (let i = 0; i < essais; i++) {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, poste, ...donnees }), redirect: "follow" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const json = await r.json();
+      return { json, ms: Date.now() - t0, essais: i + 1 };
+    } catch (e) {
+      derniere = e;
+      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+    }
+  }
+  return { json: { ok: false, erreur: "réseau : " + (derniere && derniere.message) }, ms: 0, essais };
+}
+
+(async () => {
+  console.log(`Test de charge : ${N} copies simultanées sur ${URL_API.slice(0, 60)}…`);
+  const etat = (await appeler("admin.etat", { code: PROF })).json;
+  if (!etat.ok) { console.error("Code enseignant refusé :", etat.erreur); process.exit(1); }
+  const ancien = etat.config;
+  const liste = Array.from({ length: N }, (_, i) => `Charge;Élève ${String(i + 1).padStart(2, "0")};TEST-CHARGE`).join("\n");
+  const imp = (await appeler("admin.eleves.importer", { code: PROF, liste, classe: "TEST-CHARGE" })).json;
+  if (!imp.ok) { console.error("Import impossible :", imp.erreur); process.exit(1); }
+  const codes = imp.messages.map((m) => m.code);
+  console.log(`${codes.length} élèves fictifs créés.`);
+  const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), MotDePasseSommatif: "", EtatSommatif: "OUVERT" } })).json;
+  if (!ouv.ok) { console.error("Ouverture impossible :", ouv.erreur); process.exit(1); }
+  await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code })));
+  console.log("Tous les élèves ont ouvert l'épreuve. Envoi simultané des copies…");
+  const reponses = { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=G2;D6*G3;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" };
+  const t0 = Date.now();
+  const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "S1", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
+  const total = Date.now() - t0;
+  const okRes = res.filter((r) => r.json.ok && r.json.enregistre);
+  const ms = okRes.map((r) => r.ms).sort((a, b) => a - b);
+  const q = (p) => ms.length ? ms[Math.min(ms.length - 1, Math.floor(p * ms.length))] : 0;
+  console.log(`\nCopies enregistrées : ${okRes.length} / ${N} en ${(total / 1000).toFixed(1)} s`);
+  console.log(`Temps de réponse : médiane ${q(0.5)} ms · 90 % ${q(0.9)} ms · max ${ms[ms.length - 1] || 0} ms`);
+  console.log(`Réessais nécessaires : ${res.filter((r) => r.essais > 1).length} copie(s)`);
+  res.filter((r) => !r.json.ok).forEach((r) => console.log("  ✘", r.json.erreur));
+  const fin = (await appeler("admin.etat", { code: PROF })).json;
+  console.log(`Copies visibles dans le classeur : ${fin.suivi ? fin.suivi.copies.filter((c) => c.classe === "TEST-CHARGE").length : "?"}`);
+  // Remise en état
+  await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
+  await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, MotDePasseSommatif: ancien.MotDePasseSommatif } });
+  const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
+  console.log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s).` : "Nettoyage impossible : " + net.erreur);
+  console.log(okRes.length === N ? "\n✔ Le classeur tient la charge." : "\n⚠ Des copies ont échoué : la file d'attente du navigateur les aurait renvoyées, mais regarde les erreurs ci-dessus.");
+})();

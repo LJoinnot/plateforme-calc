@@ -29,7 +29,7 @@ le lien avec le site**. Le site écrit et lit ce classeur par l'intermédiaire d
 | `Configuration` | Clé · Valeur · Description | Professeur (via le panneau) |
 | `Élèves` | Code · Nom · Prénom · Classe · Actif · Créé le | Import du panneau enseignant |
 | `Formatif` | Horodatage · Code · Nom · Prénom · Classe · Exercice · Essai · Score · Max · Indice · Validé · Détail · Id envoi | Site, à chaque essai |
-| `Sommatif` | Horodatage · Code · Nom · Prénom · Classe · Épreuve · Score · Max · Note /20 · Note /10 · Début · Fin · Durée (min) · Sorties d'onglet · Collages · Détail · Id envoi | Site, à chaque copie rendue |
+| `Sommatif` | Horodatage · Code · Nom · Prénom · Classe · Épreuve · Score · Max · Note /20 · Note /10 · Début · Fin · Durée (min) · Sorties d'onglet · Collages · Détail · Id envoi · Remise · Version | Site, à chaque copie rendue (ou ramassée après l'heure limite) |
 | `Progression` | Horodatage · Code · Nom · Prénom · Classe · Activité · Type · État · Score · Max · Id envoi | Site (leçons vues, entraînements) |
 | `Brouillons` | Code · Épreuve · Réponses (JSON) · Mise en forme (JSON) · Mis à jour | Site, toutes les 30 s pendant un sommatif |
 | `Périodes` | Période · Début · Fin | Professeur (adapter les dates) |
@@ -46,7 +46,7 @@ Appliquer sans toucher aux valeurs :
 - **Toutes les feuilles** : ligne 1 figée, en gras, fond `#1F6F43` (vert foncé), texte blanc, hauteur 28 px, retour à la ligne ; police Arial 10 ; filtre activé sur la ligne 1 (Données › Créer un filtre).
 - **Élèves** : largeurs A 110 px, B-C 160 px, D 80 px ; colonne `Actif` avec validation de données (liste `OUI,NON`) et mise en forme conditionnelle : `NON` sur fond gris clair `#EEEEEE`, texte gris.
 - **Formatif** : format date-heure `jj/mm/aaaa hh:mm` en A ; H et I au format nombre `0,0` ; MFC sur la colonne K : `OUI` vert clair `#D9F2D0`, `NON` rouge clair `#FAD4D4` ; colonne L (Détail) masquée ou largeur 80 px sans retour à la ligne ; M (Id envoi) masquée.
-- **Sommatif** : A, K, L au format date-heure ; I et J au format `0,0` ; MFC sur I (Note /20) : < 10 rouge clair, ≥ 10 vert clair ; N et O (sorties d'onglet, collages) : MFC orange `#FFE3B3` si > 2 ; P et Q masquées.
+- **Sommatif** : A, K, L au format date-heure ; I et J au format `0,0` ; MFC sur I (Note /20) : < 10 rouge clair, ≥ 10 vert clair ; N et O (sorties d'onglet, collages) : MFC orange `#FFE3B3` si > 2 ; P et Q masquées ; R (Remise) : MFC orange `#FFE3B3` si le texte commence par « Hors délai », gris clair `#EEEEEE` si « Ramassée » ; S (Version) centrée.
 - **Progression** : A au format date-heure ; MFC sur H : `reussi` vert clair, `vue` bleu clair `#DEE6EF`, `commence` jaune clair `#FFF5CE` ; K masquée.
 - **Brouillons** : onglet masqué (clic droit › Masquer la feuille) : il ne sert qu'à la reprise des copies.
 - **Périodes** : B et C au format date `jj/mm/aaaa`, validation « date valide ».

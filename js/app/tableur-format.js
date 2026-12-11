@@ -435,12 +435,14 @@ export function lireMiseEnForme(t, nbLignes = 40, nbColonnes = 12) {
   for (let c = 0; c < nbColonnes; c++) out.largeurs[E.indexToCol(c)] = Math.round(t.feuille.getColumnWidth(c));
   for (let l = 0; l < nbLignes; l++) { const h = Math.round(t.feuille.getRowHeight(l)); if (h !== 18) out.hauteurs[String(l + 1)] = h; }
   try { out.mfc = t.feuille.getConditionalFormattingRules().map(regleVersInstantane).filter(Boolean); } catch (e) { /* ignore */ }
+  out.page = JSON.parse(JSON.stringify(miseEnPage(t)));
   return out;
 }
 
 /** Remet une mise en forme enregistrée (brouillon) sur la feuille. */
 export function appliquerMiseEnForme(t, m) {
   if (!m || t.detruit) return;
+  if (m.page) t.miseEnPage = Object.assign(JSON.parse(JSON.stringify(PAGE_DEFAUT)), m.page);
   Object.entries(m.cellules || {}).forEach(([ref, x]) => {
     const r = t.feuille.getRange(ref);
     if (x.g) r.setFontWeight("bold");
@@ -460,4 +462,146 @@ export function appliquerMiseEnForme(t, m) {
     if (!x.type || x.type === "autre") return;
     try { ajouterMfc(t, x.plages[0], x.type === "vide" ? "vide" : x.type === "nonvide" ? "nonvide" : x.op, x.valeurs.map(String), x.style); } catch (e) { /* ignore */ }
   });
+}
+
+// ---------------------------------------------------------------------------- styles de cellule (menu Styles)
+const STYLES_CELLULE = {
+  "Par défaut": { reset: true },
+  "En-tête": { g: true, fs: 12 },
+  "En-tête 1": { g: true, fs: 18 },
+  "En-tête 2": { g: true, i: true, fs: 14 },
+  ...STYLES_CALC,
+};
+export const NOMS_STYLES = Object.keys(STYLES_CELLULE);
+
+export function appliquerStyleCellule(t, nom) {
+  const st = STYLES_CELLULE[nom];
+  if (!st) return;
+  const r = plageActive(t);
+  if (st.reset || nom !== "Accent") {
+    r.setFontWeight("normal"); r.setFontStyle("normal"); r.setFontSize(10); r.setFontColor("#000000"); r.setBackgroundColor("#FFFFFF");
+  }
+  if (st.g) r.setFontWeight("bold");
+  if (st.i) r.setFontStyle("italic");
+  if (st.fs) r.setFontSize(st.fs);
+  if (st.bg) r.setBackgroundColor(st.bg);
+  if (st.cl) r.setFontColor(st.cl);
+}
+
+// ---------------------------------------------------------------------------- mise en page (Format › Page…)
+export const PAGE_DEFAUT = { orientation: "portrait", marges: { h: 2, b: 2, g: 2, d: 2 }, centrerH: false, centrerV: false, enTete: "", piedPage: "", ajusterLargeur: false, grille: false };
+
+export function miseEnPage(t) { return t.miseEnPage || (t.miseEnPage = JSON.parse(JSON.stringify(PAGE_DEFAUT))); }
+
+export function dialoguePage(t) {
+  const p = miseEnPage(t);
+  const radio = (val, libelle) => el("label", { className: "choix" }, el("input", { type: "radio", name: "pageOrientation", value: val, checked: p.orientation === val }), " " + libelle);
+  const marge = (k, libelle) => el("label", {}, libelle, el("input", { className: "champ", id: "pageMarge" + k.toUpperCase(), value: String(p.marges[k]).replace(".", ",") + " cm", dataset: { marge: k } }));
+  const caseA = (id, libelle, val) => el("label", { className: "choix" }, el("input", { type: "checkbox", id, checked: !!val }), " " + libelle);
+  const enTete = el("input", { className: "champ", id: "pageEnTete", value: p.enTete, placeholder: "(aucun en-tête)", maxLength: 120 });
+  const pied = el("input", { className: "champ", id: "pagePied", value: p.piedPage, placeholder: "(aucun pied de page)", maxLength: 120 });
+  const corps = el("div", { className: "grille-formulaire" },
+    el("fieldset", {}, el("legend", {}, "Page"), el("div", { className: "choix-ligne" }, radio("portrait", "Portrait"), radio("paysage", "Paysage")),
+      caseA("pageCentrerH", "Centrer horizontalement", p.centrerH), caseA("pageCentrerV", "Centrer verticalement", p.centrerV)),
+    el("fieldset", {}, el("legend", {}, "Marges"), marge("h", "Haut"), marge("b", "Bas"), marge("g", "Gauche"), marge("d", "Droite")),
+    el("fieldset", {}, el("legend", {}, "En-tête et pied de page"), el("label", {}, "En-tête", enTete), el("label", {}, "Pied de page", pied)),
+    el("fieldset", {}, el("legend", {}, "Feuille"), caseA("pageAjuster", "Ajuster à la largeur d'une page", p.ajusterLargeur), caseA("pageGrille", "Imprimer la grille", p.grille)));
+  modale("Style de page : Par défaut", corps, () => {
+    const n = (v) => { const x = Number(String(v).replace(",", ".").replace(/[^0-9.]/g, "")); return Number.isFinite(x) && x >= 0 && x <= 10 ? Math.round(x * 100) / 100 : null; };
+    const marges = {};
+    for (const inp of corps.querySelectorAll("[data-marge]")) { const v = n(inp.value); if (v === null) { inp.focus(); return false; } marges[inp.dataset.marge] = v; }
+    t.miseEnPage = {
+      orientation: corps.querySelector("input[name=pageOrientation]:checked").value, marges,
+      centrerH: corps.querySelector("#pageCentrerH").checked, centrerV: corps.querySelector("#pageCentrerV").checked,
+      enTete: enTete.value.trim(), piedPage: pied.value.trim(),
+      ajusterLargeur: corps.querySelector("#pageAjuster").checked, grille: corps.querySelector("#pageGrille").checked,
+    };
+    t.surChangement();
+  }, "dialoguePage");
+}
+
+/** Aperçu avant impression : la zone utilisée de la feuille, dans une page A4 à l'échelle, avec en-tête et pied de page. */
+export function apercu(t, imprimer = false) {
+  const p = miseEnPage(t);
+  const m = lireMiseEnForme(t, 40, 12);
+  let derL = 0, derC = 0;
+  for (let l = 0; l < 40; l++) for (let c = 0; c < 12; c++) {
+    const v = t.feuille.getRange(l, c).getValue();
+    if ((v !== null && v !== undefined && v !== "") || m.cellules[E.refName(l, c)]) { derL = Math.max(derL, l); derC = Math.max(derC, c); }
+  }
+  const paysage = p.orientation === "paysage";
+  const largeurCm = paysage ? 29.7 : 21, hauteurCm = paysage ? 21 : 29.7;
+  // Échelle : la page entière tient dans la fenêtre ; police et colonnes réduites dans la même proportion (comme Calc).
+  const dispo = Math.min(980, window.innerWidth - 32) - 64;
+  const dispoH = window.innerHeight - 190;
+  const echelle = Math.max(8, Math.min(30, dispo / largeurCm, dispoH / hauteurCm)); // px par cm dans l'aperçu
+  const ratio = echelle / 37.8, taillePolice = 13.3 * ratio;
+  const page = el("div", { className: "apercu-page", id: "apercuPage", style: `width:${largeurCm * echelle}px;height:${hauteurCm * echelle}px;padding:${p.marges.h * echelle}px ${p.marges.d * echelle}px ${p.marges.b * echelle}px ${p.marges.g * echelle}px;font-size:${taillePolice}px` });
+  const fusionnees = {};
+  (m.fusions || []).forEach((a1) => {
+    const [d, f] = a1.split(":"); const q1 = E.parseRef(d), q2 = E.parseRef(f || d);
+    for (let l = q1.row; l <= q2.row; l++) for (let c = q1.col; c <= q2.col; c++) fusionnees[E.refName(l, c)] = (l === q1.row && c === q1.col) ? { rs: q2.row - q1.row + 1, cs: q2.col - q1.col + 1 } : "cache";
+  });
+  const pxCm = 37.8;
+  const largeurUtile = (largeurCm - p.marges.g - p.marges.d) * echelle;
+  let total = 0; for (let c = 0; c <= derC; c++) total += (m.largeurs[E.indexToCol(c)] || 85) * echelle / pxCm;
+  const reduction = p.ajusterLargeur && total > largeurUtile ? largeurUtile / total : 1;
+  const table = el("table", { className: "apercu-table" + (p.grille ? " avec-grille" : ""), style: `transform:scale(${reduction});transform-origin:top left` });
+  const bordure = (v) => v === 2 ? "2px solid #000" : v === 1 ? "1px solid #000" : "";
+  const largeurCol = (c) => (m.largeurs[E.indexToCol(c)] || 85) * ratio;
+  const texteDe = (l, c) => { const cell = t.feuille.getRange(l, c); try { return String(cell.getDisplayValue ? cell.getDisplayValue() : (cell.getValue() ?? "")); } catch (e) { return String(cell.getValue() ?? ""); } };
+  const mesure = document.createElement("canvas").getContext("2d");
+  const colgroup = el("colgroup", {}, ...Array.from({ length: derC + 1 }, (_, c) => el("col", { style: `width:${largeurCol(c)}px` })));
+  table.append(colgroup);
+  table.style.width = Array.from({ length: derC + 1 }, (_, c) => largeurCol(c)).reduce((a, b) => a + b, 0) + "px";
+  for (let l = 0; l <= derL; l++) {
+    const tr = el("tr", { style: `height:${18 * ratio}px` });
+    for (let c = 0; c <= derC; c++) {
+      const ref = E.refName(l, c), fu = fusionnees[ref];
+      if (fu === "cache") continue;
+      const x = m.cellules[ref] || {};
+      const cell = t.feuille.getRange(l, c);
+      const txt = texteDe(l, c);
+      // Comme dans Calc, un texte trop long déborde sur les cellules vides de droite
+      let etendue = 1;
+      if (!fu && txt && typeof cell.getValue() !== "number") {
+        mesure.font = `${x.g ? "bold " : ""}${taillePolice}px 'Liberation Sans', Arial, sans-serif`;
+        let dispoL = largeurCol(c);
+        const besoin = mesure.measureText(txt).width + 6 * ratio;
+        while (besoin > dispoL && c + etendue <= derC && !texteDe(l, c + etendue) && !m.cellules[E.refName(l, c + etendue)] && !fusionnees[E.refName(l, c + etendue)]) { dispoL += largeurCol(c + etendue); etendue++; }
+      }
+      const css = [];
+      if (x.g) css.push("font-weight:bold"); if (x.i) css.push("font-style:italic"); if (x.s) css.push("text-decoration:underline");
+      if (x.bg) css.push("background:" + x.bg); if (x.cl) css.push("color:" + x.cl);
+      if (x.h) css.push("text-align:" + { gauche: "left", centre: "center", droite: "right" }[x.h]);
+      else if (typeof cell.getValue() === "number") css.push("text-align:right");
+      if (x.b) { if (x.b.t) css.push("border-top:" + bordure(x.b.t)); if (x.b.b) css.push("border-bottom:" + bordure(x.b.b)); if (x.b.l) css.push("border-left:" + bordure(x.b.l)); if (x.b.r) css.push("border-right:" + bordure(x.b.r)); }
+      const td = el("td", { style: css.join(";") }, String(txt));
+      if (fu) { td.rowSpan = fu.rs; td.colSpan = fu.cs; }
+      else if (etendue > 1) { td.colSpan = etendue; c += etendue - 1; }
+      tr.append(td);
+    }
+    table.append(tr);
+  }
+  const contenu = el("div", { className: "apercu-contenu" + (p.centrerH ? " centrer-h" : "") + (p.centrerV ? " centrer-v" : "") }, table);
+  page.append(el("div", { className: "apercu-entete" }, p.enTete), contenu, el("div", { className: "apercu-pied" }, p.piedPage || "Page 1"));
+  const fond = el("div", { className: "modale-fond apercu-fond" });
+  const fermer = () => { fond.remove(); document.body.classList.remove("impression-apercu"); };
+  fond.append(el("div", { className: "modale dialogue-calc apercu", role: "dialog", "aria-modal": "true", "aria-label": "Aperçu avant impression", id: "dialogueApercu" },
+    el("div", { className: "apercu-barre" }, el("strong", {}, "Aperçu"), el("span", { className: "petit" }, `Page 1 sur 1 · A4 ${paysage ? "paysage" : "portrait"}`),
+      el("button", { className: "bouton secondaire petit", type: "button", onclick: () => { fermer(); dialoguePage(t); } }, "Format de page…"),
+      el("button", { className: "bouton principal petit", type: "button", id: "apercuImprimer", onclick: () => { document.body.classList.add("impression-apercu"); window.print(); setTimeout(() => document.body.classList.remove("impression-apercu"), 500); } }, "Imprimer"),
+      el("button", { className: "bouton secondaire petit", type: "button", id: "apercuFermer", onclick: fermer }, "Fermer l'aperçu")),
+    el("div", { className: "apercu-zone" }, page)));
+  fond.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+  document.body.append(fond);
+  fond.querySelector("#apercuFermer").focus();
+  if (imprimer) fond.querySelector("#apercuImprimer").focus();
+}
+
+/** Menu flottant posé par le tableur (clic droit) : se ferme au clic ailleurs. */
+export function ouvrirFlottant(t, m) {
+  fermerFlottant(t);
+  t._flottant = m;
+  setTimeout(() => { t._fermerFlottant = (e) => { if (!m.contains(e.target)) fermerFlottant(t); }; document.addEventListener("mousedown", t._fermerFlottant); }, 0);
 }

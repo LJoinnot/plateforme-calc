@@ -22,6 +22,11 @@
           "titre": "Moyenne, minimum et maximum"
         },
         {
+          "id": "calc-01-e5",
+          "type": "entrainement",
+          "titre": "Les pièges des formules"
+        },
+        {
           "id": "calc-01-f1",
           "type": "formatif",
           "titre": "Budget de la classe verte"
@@ -62,6 +67,11 @@
           "titre": "Primes des vendeurs"
         },
         {
+          "id": "calc-01-f5",
+          "type": "formatif",
+          "titre": "Répétition générale : devis BureauPlus"
+        },
+        {
           "id": "S1",
           "type": "sommatif",
           "titre": "Évaluation sommative du module"
@@ -71,7 +81,7 @@
     {
       "id": "calc-02",
       "titre": "Calc 2 — Mise en forme et mise en page",
-      "description": "Formats de nombre, gras et alignement, titre fusionné, bordures, largeur des colonnes, et la fonction PRODUIT.",
+      "description": "Formats de nombre, gras et alignement, titre fusionné, bordures, largeur des colonnes, mise en page pour l'impression (Format › Page, aperçu) et la fonction PRODUIT.",
       "etapes": [
         {
           "id": "calc-02-l1",
@@ -82,6 +92,11 @@
           "id": "calc-02-e1",
           "type": "entrainement",
           "titre": "Mettre en page une facture"
+        },
+        {
+          "id": "calc-02-e2",
+          "type": "entrainement",
+          "titre": "Préparer l'impression"
         },
         {
           "id": "calc-02-f1",
@@ -109,6 +124,11 @@
           "id": "calc-03-f1",
           "type": "formatif",
           "titre": "Résultats de l'interrogation"
+        },
+        {
+          "id": "calc-03-f2",
+          "type": "formatif",
+          "titre": "Répétition générale : bulletin de la classe"
         },
         {
           "id": "S2",

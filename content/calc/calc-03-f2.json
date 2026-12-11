@@ -1,0 +1,205 @@
+{
+ "titre": "Répétition générale : bulletin de la classe",
+ "consigne": "<p><strong>Répétition générale</strong> de l'évaluation « Bulletin de la classe » : mêmes compétences, autres données.</p><ul><li>moyennes, résultats (seuil en <strong>K2</strong>) et noms complets ;</li><li>titre fusionné, une décimale, bordures avec contour épais ;</li><li>les « Échec » en rouge (mise en forme conditionnelle) ;</li><li><strong>mise en page</strong> : paysage, centré horizontalement, ton nom dans l'en-tête (<em>Format › Page…</em>), puis vérifie avec <em>Fichier › Aperçu</em>.</li></ul><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
+ "grille": [
+  [
+   "Bulletin — 2e période",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Prénom",
+   "Nom",
+   "Français",
+   "Math",
+   "Sciences",
+   "Moyenne",
+   "Résultat",
+   "Élève",
+   "",
+   "Seuil de réussite",
+   12
+  ],
+  [
+   "Lina",
+   "Collin",
+   13,
+   11,
+   14.5,
+   "",
+   "",
+   ""
+  ],
+  [
+   "Malik",
+   "Bernard",
+   10,
+   9.5,
+   12,
+   "",
+   "",
+   ""
+  ],
+  [
+   "Nora",
+   "Simon",
+   16,
+   17,
+   15,
+   "",
+   "",
+   ""
+  ],
+  [
+   "Oscar",
+   "Leroy",
+   8,
+   11.5,
+   10,
+   "",
+   "",
+   ""
+  ],
+  [
+   "Moyenne de la classe",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ ],
+ "largeurs": {
+  "A": 90,
+  "B": 90,
+  "J": 120
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A2:H2"
+  ]
+ },
+ "outils_mise_en_forme": true,
+ "taches": [
+  {
+   "id": "f3",
+   "cell": "F3",
+   "consigne": "Moyenne de l'élève (MOYENNE).",
+   "points": 1
+  },
+  {
+   "id": "f4",
+   "cell": "F4",
+   "consigne": "Moyenne de l'élève.",
+   "points": 1
+  },
+  {
+   "id": "f5",
+   "cell": "F5",
+   "consigne": "Moyenne de l'élève.",
+   "points": 1
+  },
+  {
+   "id": "f6",
+   "cell": "F6",
+   "consigne": "Moyenne de l'élève.",
+   "points": 1
+  },
+  {
+   "id": "g3",
+   "cell": "G3",
+   "consigne": "« Réussi » si la moyenne atteint le seuil (K2), sinon « Échec ».",
+   "points": 1
+  },
+  {
+   "id": "g4",
+   "cell": "G4",
+   "consigne": "Résultat.",
+   "points": 1
+  },
+  {
+   "id": "g5",
+   "cell": "G5",
+   "consigne": "Résultat.",
+   "points": 1
+  },
+  {
+   "id": "g6",
+   "cell": "G6",
+   "consigne": "Résultat.",
+   "points": 1
+  },
+  {
+   "id": "h3",
+   "cell": "H3",
+   "consigne": "Prénom et nom séparés par un espace.",
+   "points": 1
+  },
+  {
+   "id": "h4",
+   "cell": "H4",
+   "consigne": "Prénom et nom.",
+   "points": 1
+  },
+  {
+   "id": "h5",
+   "cell": "H5",
+   "consigne": "Prénom et nom.",
+   "points": 1
+  },
+  {
+   "id": "h6",
+   "cell": "H6",
+   "consigne": "Prénom et nom.",
+   "points": 1
+  },
+  {
+   "id": "f7",
+   "cell": "F7",
+   "consigne": "Moyenne de la classe.",
+   "points": 1
+  },
+  {
+   "id": "titre",
+   "type": "format",
+   "plage": "A1:H1",
+   "consigne": "Titre fusionné et centré sur A1:H1, en gras.",
+   "points": 1
+  },
+  {
+   "id": "decimales",
+   "type": "format",
+   "plage": "C3:F7",
+   "consigne": "Notes et moyennes (C3:F7) avec une décimale.",
+   "points": 1
+  },
+  {
+   "id": "contour",
+   "type": "format",
+   "plage": "A2:H7",
+   "consigne": "Toutes les bordures sur A2:H7, contour épais.",
+   "points": 2
+  },
+  {
+   "id": "echecs",
+   "type": "format",
+   "plage": "G3:G6",
+   "consigne": "Mise en forme conditionnelle : les « Échec » en rouge.",
+   "points": 2
+  },
+  {
+   "id": "page",
+   "type": "format",
+   "plage": "A1:H7",
+   "consigne": "Mise en page : paysage, tableau centré horizontalement, ton prénom et ton nom dans l'en-tête (Format › Page…). Vérifie avec Fichier › Aperçu.",
+   "points": 2
+  }
+ ]
+}

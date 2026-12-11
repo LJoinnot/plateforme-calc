@@ -1178,7 +1178,30 @@
       });
     }
     if (a.mfc) { var m = verifierMfc(a.mfc, t.plage, snap, valeurs || []); if (m) pb.push(m); }
+    if (a.page) verifierPage(a.page, snap.page || {}, pb);
     return pb;
+  }
+
+  // Mise en page (Format › Page…) : orientation, centrage, en-tête / pied de page, ajustement, marges.
+  function verifierPage(a, p, pb) {
+    var lieu = " (Format › Page…)";
+    if (a.orientation && (p.orientation || "portrait") !== a.orientation) pb.push("La page doit être en orientation " + a.orientation + lieu + ".");
+    if (a.centrerH && !p.centrerH) pb.push("Le tableau doit être centré horizontalement sur la page" + lieu + ".");
+    if (a.centrerV && !p.centrerV) pb.push("Le tableau doit être centré verticalement sur la page" + lieu + ".");
+    var texte = function (attendu, reel, nom) {
+      if (!attendu) return;
+      var r = String(reel || "").trim();
+      if (!r) pb.push("Ajoute un " + nom + lieu + ".");
+      else if (typeof attendu === "string" && r.toLowerCase().indexOf(attendu.toLowerCase()) < 0) pb.push("Le " + nom + " doit contenir « " + attendu + " ».");
+    };
+    texte(a.enTete, p.enTete, "en-tête");
+    texte(a.piedPage, p.piedPage, "pied de page");
+    if (a.ajusterLargeur && !p.ajusterLargeur) pb.push("Ajuste l'impression à la largeur d'une page" + lieu + ".");
+    if (a.grille !== undefined && !!p.grille !== !!a.grille) pb.push(a.grille ? "Active l'impression de la grille" + lieu + "." : "Désactive l'impression de la grille" + lieu + ".");
+    if (a.margesMax !== undefined) {
+      var mg = p.marges || { h: 2, b: 2, g: 2, d: 2 };
+      if (["h", "b", "g", "d"].some(function (k) { return Number(mg[k] === undefined ? 2 : mg[k]) > a.margesMax; })) pb.push("Les marges ne doivent pas dépasser " + String(a.margesMax).replace(".", ",") + " cm" + lieu + ".");
+    }
   }
 
   /** Corrige formules ET mise en forme. Tâches de mise en forme : { type: "format", plage, attendu, points }. */
@@ -1210,6 +1233,30 @@
     return { total: total, max: max, results: tasks.map(function (t) { return parId[t.id]; }) };
   }
 
+  // Compétence travaillée par une tâche (pour le retour par compétence et le suivi du professeur).
+  // Une tâche peut l'indiquer elle-même (competence: "…"), sinon elle est déduite de la formule ou de la mise en forme attendue.
+  function competence(t) {
+    if (!t) return "Calculs";
+    if (t.competence) return String(t.competence);
+    if (t.type === "format") {
+      var a = t.attendu || {};
+      if (a.mfc) return "Mise en forme conditionnelle";
+      if (a.page) return "Mise en page";
+      if (a.bordures || a.exterieurEpais) return "Bordures";
+      if (a.largeurMin || a.hauteurMin) return "Largeurs et hauteurs";
+      return "Mise en forme";
+    }
+    var f = String(t.ref || t.corrige || "").toUpperCase() + " " + (t.mustUse || []).join(" ").toUpperCase();
+    if (/(^|[^.A-Z])SI(\s*\(|\s|$)/.test(f)) return "Fonction SI";
+    if (/&|CONCAT/.test(f)) return "Concaténation";
+    if (/MOYENNE/.test(f)) return "MOYENNE";
+    if (/PRODUIT/.test(f)) return "PRODUIT";
+    if (/SOMME/.test(f)) return "SOMME";
+    if (/\b(MAX|MIN|NB|NBVAL|NB\.SI)\b/.test(f)) return "MIN, MAX, NB";
+    if (/\$/.test(f)) return "Références absolues";
+    return "Calculs";
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -1238,6 +1285,7 @@
     decimalesFormat: decimalesFormat,
     famille: famille,
     rangeCells: rangeCells,
+    competence: competence,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 
@@ -1264,6 +1312,14 @@
  * imposées), points, consigne, formatif (le formatif qui entraîne cette compétence) }. La correction compare la formule de l'élève à la référence sur
  * les données de l'énoncé ET sur 3 variantes des données : une formule « recopiée en dur »
  * (=5700, =SOMME(5700)…) est donc refusée.
+ *
+ * Tâche de mise en forme : { id, type: "format", plage, attendu: {…}, points, consigne }. Clés de attendu :
+ * gras, italique, souligne, alignement, format, decimales, remplissage, couleurTexte, fusion, bordures,
+ * exterieurEpais, largeurMin, hauteurMin, renvoi, mfc, et page : { orientation: "paysage", centrerH, centrerV,
+ * enTete (true ou texte attendu), piedPage, ajusterLargeur, grille, margesMax (cm) } (Format › Page… de l'élève).
+ * competence (facultatif) : nom de la compétence affichée dans le suivi ; sinon déduite (SOMME, Fonction SI, Bordures…).
+ * SOMMATIFS : versions: { B: { grille: [...] } } donne à la moitié de la classe d'autres données (même structure,
+ * mêmes tâches) ; la version de chaque élève est tirée de son code et notée dans l'onglet Sommatif.
  */
 
 var FORMATIFS = {
@@ -1350,13 +1406,25 @@ var FORMATIFS = {
     indice: "D2 : =SI(C2>=10;\"Réussi\";\"Échec\"). E2 : =A2&\" : \"&D2. Mise en forme conditionnelle : sélectionne la plage puis Format › Conditionnel › Condition….",
     taches: [{"id": "d2", "cell": "D2", "ref": "=SI(C2>=10;\"Réussi\";\"Échec\")", "consigne": "Résultat (SI) : Réussi à partir de 10.", "points": 1, "mustUse": ["SI"]}, {"id": "d3", "cell": "D3", "ref": "=SI(C3>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d4", "cell": "D4", "ref": "=SI(C4>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d5", "cell": "D5", "ref": "=SI(C5>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "d6", "cell": "D6", "ref": "=SI(C6>=10;\"Réussi\";\"Échec\")", "points": 1, "mustUse": ["SI"]}, {"id": "e2", "cell": "E2", "ref": "=A2&\" : \"&D2", "consigne": "Message : « Alex : Réussi ».", "points": 1}, {"id": "e3", "cell": "E3", "ref": "=A3&\" : \"&D3", "points": 1}, {"id": "e4", "cell": "E4", "ref": "=A4&\" : \"&D4", "points": 1}, {"id": "e5", "cell": "E5", "ref": "=A5&\" : \"&D5", "points": 1}, {"id": "e6", "cell": "E6", "ref": "=A6&\" : \"&D6", "points": 1}, {"id": "echecs", "type": "format", "plage": "D2:D6", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Les « Échec » en rouge (mise en forme conditionnelle).", "points": 2}, {"id": "notes", "type": "format", "plage": "C2:C6", "attendu": {"mfc": {"condition": {"type": "nombre", "op": "superieurEgal", "valeurs": [10]}, "couleur": "vert"}}, "consigne": "Les notes d'au moins 10 en vert (mise en forme conditionnelle).", "points": 2}],
   },
+  "calc-01-f5": {
+    titre: "Répétition générale : devis BureauPlus",
+    grille: [["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""], ["Chaise de bureau", 89, 4, "", "", "Seuil de remise (€)", 600], ["Lampe LED", 24.5, 6, "", "", "Taux de remise", 0.08], ["Caisson à tiroirs", 119, 1, "", "", "Taux de TVA", 0.21], ["Repose-pieds", 32, 5, "", "", "", ""], ["Total HT", "", "", "", "", "", ""], ["Remise", "", "", "", "", "", ""], ["TVA", "", "", "", "", "", ""], ["Total TTC", "", "", "", "", "", ""], ["Lignes avec quantité ≥ 5", "", "", "", "", "", ""]],
+    indice: "Totaux de ligne : =B2*C2. Total HT : =SOMME(D2:D5). Remise : =SI(D6>=G2;D6*G3;0). TVA : =(D6-D7)*G4. Total TTC : =D6-D7+D8. Lignes : =NB.SI(C2:C5;\">=5\").",
+    taches: [{"id": "d2", "cell": "D2", "ref": "=B2*C2", "consigne": "Total de la ligne (prix × quantité).", "points": 1}, {"id": "d3", "cell": "D3", "ref": "=B3*C3", "consigne": "Total de la ligne.", "points": 1}, {"id": "d4", "cell": "D4", "ref": "=B4*C4", "consigne": "Total de la ligne.", "points": 1}, {"id": "d5", "cell": "D5", "ref": "=B5*C5", "consigne": "Total de la ligne.", "points": 1}, {"id": "d6", "cell": "D6", "ref": "=SOMME(D2:D5)", "mustUse": ["SOMME"], "consigne": "Total HT avec SOMME.", "points": 2}, {"id": "d7", "cell": "D7", "ref": "=SI(D6>=G2;D6*G3;0)", "mustUse": ["SI"], "consigne": "Remise : si le total HT atteint le seuil (G2), total HT × taux (G3), sinon 0.", "points": 3}, {"id": "d8", "cell": "D8", "ref": "=(D6-D7)*G4", "consigne": "TVA sur le total HT après remise.", "points": 2}, {"id": "d9", "cell": "D9", "ref": "=D6-D7+D8", "consigne": "Total TTC.", "points": 2}, {"id": "d10", "cell": "D10", "ref": "=NB.SI(C2:C5;\">=5\")", "mustUse": ["NB.SI"], "consigne": "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).", "points": 2}],
+  },
+  "calc-03-f2": {
+    titre: "Répétition générale : bulletin de la classe",
+    grille: [["Bulletin — 2e période", "", "", "", "", "", "", ""], ["Prénom", "Nom", "Français", "Math", "Sciences", "Moyenne", "Résultat", "Élève", "", "Seuil de réussite", 12], ["Lina", "Collin", 13, 11, 14.5, "", "", ""], ["Malik", "Bernard", 10, 9.5, 12, "", "", ""], ["Nora", "Simon", 16, 17, 15, "", "", ""], ["Oscar", "Leroy", 8, 11.5, 10, "", "", ""], ["Moyenne de la classe", "", "", "", "", "", "", ""]],
+    indice: "F3 : =MOYENNE(C3:E3). G3 : =SI(F3>=$K$2;\"Réussi\";\"Échec\"). H3 : =A3&\" \"&B3. La mise en page se règle dans Format › Page… (onglet Page : Paysage, Centrer horizontalement ; En-tête : ton nom).",
+    taches: [{"id": "f3", "cell": "F3", "ref": "=MOYENNE(C3:E3)", "mustUse": ["MOYENNE"], "consigne": "Moyenne de l'élève (MOYENNE).", "points": 1}, {"id": "f4", "cell": "F4", "ref": "=MOYENNE(C4:E4)", "mustUse": ["MOYENNE"], "consigne": "Moyenne de l'élève.", "points": 1}, {"id": "f5", "cell": "F5", "ref": "=MOYENNE(C5:E5)", "mustUse": ["MOYENNE"], "consigne": "Moyenne de l'élève.", "points": 1}, {"id": "f6", "cell": "F6", "ref": "=MOYENNE(C6:E6)", "mustUse": ["MOYENNE"], "consigne": "Moyenne de l'élève.", "points": 1}, {"id": "g3", "cell": "G3", "ref": "=SI(F3>=$K$2;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "consigne": "« Réussi » si la moyenne atteint le seuil (K2), sinon « Échec ».", "points": 1}, {"id": "g4", "cell": "G4", "ref": "=SI(F4>=$K$2;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "consigne": "Résultat.", "points": 1}, {"id": "g5", "cell": "G5", "ref": "=SI(F5>=$K$2;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "consigne": "Résultat.", "points": 1}, {"id": "g6", "cell": "G6", "ref": "=SI(F6>=$K$2;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "consigne": "Résultat.", "points": 1}, {"id": "h3", "cell": "H3", "ref": "=A3&\" \"&B3", "consigne": "Prénom et nom séparés par un espace.", "points": 1}, {"id": "h4", "cell": "H4", "ref": "=A4&\" \"&B4", "consigne": "Prénom et nom.", "points": 1}, {"id": "h5", "cell": "H5", "ref": "=A5&\" \"&B5", "consigne": "Prénom et nom.", "points": 1}, {"id": "h6", "cell": "H6", "ref": "=A6&\" \"&B6", "consigne": "Prénom et nom.", "points": 1}, {"id": "f7", "cell": "F7", "ref": "=MOYENNE(F3:F6)", "mustUse": ["MOYENNE"], "consigne": "Moyenne de la classe.", "points": 1}, {"id": "titre", "type": "format", "plage": "A1:H1", "attendu": {"fusion": true, "gras": true}, "consigne": "Titre fusionné et centré sur A1:H1, en gras.", "points": 1}, {"id": "decimales", "type": "format", "plage": "C3:F7", "attendu": {"format": "decimal", "decimales": 1}, "consigne": "Notes et moyennes (C3:F7) avec une décimale.", "points": 1}, {"id": "contour", "type": "format", "plage": "A2:H7", "attendu": {"bordures": "toutes", "exterieurEpais": true}, "consigne": "Toutes les bordures sur A2:H7, contour épais.", "points": 2}, {"id": "echecs", "type": "format", "plage": "G3:G6", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les « Échec » en rouge.", "points": 2}, {"id": "page", "type": "format", "plage": "A1:H7", "attendu": {"page": {"orientation": "paysage", "centrerH": true, "enTete": true}}, "consigne": "Mise en page : paysage, tableau centré horizontalement, ton prénom et ton nom dans l'en-tête (Format › Page…). Vérifie avec Fichier › Aperçu.", "points": 2}],
+  },
 };
 
 var SOMMATIFS = {
   "S1": {
     titre: "Facture TechArlon",
     // Formatifs qui préparent cette épreuve (affichés au professeur avant l'ouverture)
-    preparation: ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4"],
+    preparation: ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4", "calc-01-f5"],
     consigne: "Complète la facture de la société TechArlon. Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
     grille: [
       ["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""],
@@ -1370,6 +1438,23 @@ var SOMMATIFS = {
       ["Total TTC", "", "", "", "", "", ""],
       ["Lignes avec quantité ≥ 5", "", "", "", "", "", ""],
     ],
+    // Version B : mêmes tâches et même structure, autres données (tirée au hasard pour la moitié de la classe).
+    versions: {
+      B: {
+        grille: [
+          ["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""],
+          ["Imprimante laser", 189, 1, "", "", "Seuil de remise (€)", 400],
+          ["Souris ergonomique", 24.9, 8, "", "", "Taux de remise", 0.05],
+          ["Casque audio", 45, 2, "", "", "Taux de TVA", 0.21],
+          ["Disque SSD 1 To", 79.5, 5, "", "", "", ""],
+          ["Total HT", "", "", "", "", "", ""],
+          ["Remise", "", "", "", "", "", ""],
+          ["TVA", "", "", "", "", "", ""],
+          ["Total TTC", "", "", "", "", "", ""],
+          ["Lignes avec quantité ≥ 5", "", "", "", "", "", ""],
+        ],
+      },
+    },
     largeurs: { A: 190, B: 120, C: 80, D: 110, F: 150, G: 80 },
     mise_en_forme: { gras: ["A1:G1", "A6:A10"], monetaire: ["B2:B5", "D2:D9"], pourcent: ["G3:G4"] },
     taches: [
@@ -1386,12 +1471,15 @@ var SOMMATIFS = {
   },
   "S2": {
     titre: "Bulletin de la classe",
-    consigne: "Complète et mets en page le bulletin. Utilise des références de cellules (le seuil de réussite est en K2) : jamais de nombres ni de noms recopiés.",
-    preparation: ["calc-02-f1", "calc-03-f1", "calc-01-f4"],
+    consigne: "Complète et mets en page le bulletin (mise en page d'impression comprise : Format › Page…). Utilise des références de cellules (le seuil de réussite est en K2) : jamais de nombres ni de noms recopiés.",
+    preparation: ["calc-02-f1", "calc-03-f1", "calc-01-f4", "calc-03-f2"],
     grille: [["Bulletin — 3e période", "", "", "", "", "", "", ""], ["Prénom", "Nom", "Français", "Math", "Sciences", "Moyenne", "Résultat", "Élève", "", "Seuil de réussite", 10], ["Alex", "Martin", 14, 12.5, 16, "", "", ""], ["Bilal", "Haddad", 9, 11, 8.5, "", "", ""], ["Chloé", "Lambert", 17, 15.5, 18, "", "", ""], ["Dylan", "Petit", 11.5, 9, 8, "", "", ""], ["Emma", "Renard", 10, 12, 9, "", "", ""], ["Moyenne de la classe", "", "", "", "", "", "", ""]],
+    versions: {
+      B: { grille: [["Bulletin — 3e période", "", "", "", "", "", "", ""], ["Prénom", "Nom", "Français", "Math", "Sciences", "Moyenne", "Résultat", "Élève", "", "Seuil de réussite", 10], ["Farah", "Benali", 12, 8.5, 11, "", "", ""], ["Gaël", "Dubois", 15, 16.5, 14, "", "", ""], ["Hugo", "Lemaire", 7.5, 10, 9, "", "", ""], ["Inès", "Moreau", 13, 11.5, 12, "", "", ""], ["Jules", "Fontaine", 9.5, 8, 11, "", "", ""], ["Moyenne de la classe", "", "", "", "", "", "", ""]] },
+    },
     largeurs: { A: 90, B: 90, J: 120 },
     mise_en_forme: { gras: [] },
-    taches: [{"id": "f3", "cell": "F3", "ref": "=MOYENNE(C3:E3)", "consigne": "Moyenne de l'élève (MOYENNE).", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f4", "cell": "F4", "ref": "=MOYENNE(C4:E4)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f5", "cell": "F5", "ref": "=MOYENNE(C5:E5)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f6", "cell": "F6", "ref": "=MOYENNE(C6:E6)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f7", "cell": "F7", "ref": "=MOYENNE(C7:E7)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "g3", "cell": "G3", "ref": "=SI(F3>=$K$2;\"Réussi\";\"Échec\")", "consigne": "« Réussi » si la moyenne atteint le seuil (K2), sinon « Échec ».", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g4", "cell": "G4", "ref": "=SI(F4>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g5", "cell": "G5", "ref": "=SI(F5>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g6", "cell": "G6", "ref": "=SI(F6>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g7", "cell": "G7", "ref": "=SI(F7>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "h3", "cell": "H3", "ref": "=A3&\" \"&B3", "consigne": "Prénom et nom séparés par un espace.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h4", "cell": "H4", "ref": "=A4&\" \"&B4", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h5", "cell": "H5", "ref": "=A5&\" \"&B5", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h6", "cell": "H6", "ref": "=A6&\" \"&B6", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h7", "cell": "H7", "ref": "=A7&\" \"&B7", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "c8", "cell": "C8", "ref": "=MOYENNE(C3:C7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "d8", "cell": "D8", "ref": "=MOYENNE(D3:D7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "e8", "cell": "E8", "ref": "=MOYENNE(E3:E7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f8", "cell": "F8", "ref": "=MOYENNE(F3:F7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "titre", "type": "format", "plage": "A1:H1", "attendu": {"fusion": true, "gras": true}, "consigne": "Titre fusionné et centré sur A1:H1, en gras.", "points": 1, "formatif": "calc-02-f1"}, {"id": "entetes", "type": "format", "plage": "A2:H2", "attendu": {"gras": true, "alignement": "centre"}, "consigne": "En-têtes A2:H2 en gras et centrés.", "points": 1, "formatif": "calc-02-f1"}, {"id": "decimales", "type": "format", "plage": "C3:F8", "attendu": {"format": "decimal", "decimales": 1}, "consigne": "Notes et moyennes (C3:F8) avec une décimale.", "points": 2, "formatif": "calc-02-f1"}, {"id": "quadrillage", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "toutes"}, "consigne": "Toutes les bordures sur A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "contour", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "exterieur", "exterieurEpais": true}, "consigne": "Contour épais autour de A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "echecs", "type": "format", "plage": "G3:G7", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les « Échec » en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "moyennes", "type": "format", "plage": "F3:F7", "attendu": {"mfc": {"condition": {"type": "nombre", "op": "inferieur", "valeurs": [10]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les moyennes inférieures à 10 en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "largeur", "type": "format", "plage": "H2:H8", "attendu": {"largeurMin": 140}, "consigne": "Colonne H assez large pour lire les noms.", "points": 1, "formatif": "calc-02-f1"}],
+    taches: [{"id": "f3", "cell": "F3", "ref": "=MOYENNE(C3:E3)", "consigne": "Moyenne de l'élève (MOYENNE).", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f4", "cell": "F4", "ref": "=MOYENNE(C4:E4)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f5", "cell": "F5", "ref": "=MOYENNE(C5:E5)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f6", "cell": "F6", "ref": "=MOYENNE(C6:E6)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f7", "cell": "F7", "ref": "=MOYENNE(C7:E7)", "consigne": "Moyenne de l'élève.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "g3", "cell": "G3", "ref": "=SI(F3>=$K$2;\"Réussi\";\"Échec\")", "consigne": "« Réussi » si la moyenne atteint le seuil (K2), sinon « Échec ».", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g4", "cell": "G4", "ref": "=SI(F4>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g5", "cell": "G5", "ref": "=SI(F5>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g6", "cell": "G6", "ref": "=SI(F6>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "g7", "cell": "G7", "ref": "=SI(F7>=$K$2;\"Réussi\";\"Échec\")", "consigne": "Résultat.", "points": 1, "mustUse": ["SI"], "formatif": "calc-03-f1"}, {"id": "h3", "cell": "H3", "ref": "=A3&\" \"&B3", "consigne": "Prénom et nom séparés par un espace.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h4", "cell": "H4", "ref": "=A4&\" \"&B4", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h5", "cell": "H5", "ref": "=A5&\" \"&B5", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h6", "cell": "H6", "ref": "=A6&\" \"&B6", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "h7", "cell": "H7", "ref": "=A7&\" \"&B7", "consigne": "Prénom et nom.", "points": 1, "formatif": "calc-03-f1"}, {"id": "c8", "cell": "C8", "ref": "=MOYENNE(C3:C7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "d8", "cell": "D8", "ref": "=MOYENNE(D3:D7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "e8", "cell": "E8", "ref": "=MOYENNE(E3:E7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "f8", "cell": "F8", "ref": "=MOYENNE(F3:F7)", "consigne": "Moyenne de la classe.", "points": 1, "mustUse": ["MOYENNE"], "formatif": "calc-02-f1"}, {"id": "titre", "type": "format", "plage": "A1:H1", "attendu": {"fusion": true, "gras": true}, "consigne": "Titre fusionné et centré sur A1:H1, en gras.", "points": 1, "formatif": "calc-02-f1"}, {"id": "entetes", "type": "format", "plage": "A2:H2", "attendu": {"gras": true, "alignement": "centre"}, "consigne": "En-têtes A2:H2 en gras et centrés.", "points": 1, "formatif": "calc-02-f1"}, {"id": "decimales", "type": "format", "plage": "C3:F8", "attendu": {"format": "decimal", "decimales": 1}, "consigne": "Notes et moyennes (C3:F8) avec une décimale.", "points": 2, "formatif": "calc-02-f1"}, {"id": "quadrillage", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "toutes"}, "consigne": "Toutes les bordures sur A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "contour", "type": "format", "plage": "A2:H8", "attendu": {"bordures": "exterieur", "exterieurEpais": true}, "consigne": "Contour épais autour de A2:H8.", "points": 1, "formatif": "calc-02-f1"}, {"id": "echecs", "type": "format", "plage": "G3:G7", "attendu": {"mfc": {"condition": {"type": "texte", "op": "contient", "valeurs": ["Échec"]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les « Échec » en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "moyennes", "type": "format", "plage": "F3:F7", "attendu": {"mfc": {"condition": {"type": "nombre", "op": "inferieur", "valeurs": [10]}, "couleur": "rouge"}}, "consigne": "Mise en forme conditionnelle : les moyennes inférieures à 10 en rouge.", "points": 2, "formatif": "calc-03-f1"}, {"id": "largeur", "type": "format", "plage": "H2:H8", "attendu": {"largeurMin": 140}, "consigne": "Colonne H assez large pour lire les noms.", "points": 1, "formatif": "calc-02-f1"}, {"id": "page", "type": "format", "plage": "A1:H8", "attendu": {"page": {"orientation": "paysage", "centrerH": true, "enTete": true}}, "consigne": "Mise en page : paysage, tableau centré horizontalement, ton prénom et ton nom dans l'en-tête (Format › Page…).", "points": 2, "formatif": "calc-03-f2"}],
   },
 };
 
@@ -1428,7 +1516,7 @@ var ENTETES = {};
 ENTETES[ONGLETS.CONFIG] = ["Clé", "Valeur", "Description"];
 ENTETES[ONGLETS.ELEVES] = ["Code", "Nom", "Prénom", "Classe", "Actif", "Créé le"];
 ENTETES[ONGLETS.FORMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Exercice", "Essai", "Score", "Max", "Indice", "Validé", "Détail", "Id envoi"];
-ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi"];
+ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi", "Remise", "Version"];
 ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
 ENTETES[ONGLETS.PROGRESSION] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Activité", "Type", "État", "Score", "Max", "Id envoi"];
 ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en forme (JSON)", "Mis à jour"];
@@ -1436,17 +1524,24 @@ ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
 
 // Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
 var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
+// Minutes pendant lesquelles une copie partie à l'heure limite peut encore arriver (réseau lent, file d'attente).
+var TOLERANCE_MIN = 10;
 
 var CONFIG_DEFAUT = [
   ["CodeProfesseur", "", "Code d'accès enseignant (généré automatiquement, à garder secret)"],
   ["UrlSite", "https://ljoinnot.github.io/plateforme-calc/", "Adresse du site (utilisée dans les messages aux élèves)"],
   ["SommatifActif", "S1", "Identifiant de l'épreuve sommative en cours (voir Exercices.gs)"],
   ["EtatSommatif", "FERME", "FERME ou OUVERT (modifiable depuis le panneau enseignant)"],
-  ["FinSommatif", "", "Fermeture automatique (date et heure), vide = pas de limite"],
+  ["FinSommatif", "", "Heure limite de l'épreuve (obligatoire pour l'ouvrir) : à l'heure dite, les copies partent automatiquement"],
   ["MotDePasseSommatif", "", "Mot de passe supplémentaire (facultatif, vide = aucun)"],
   ["PublierResultats", "NON", "OUI = les élèves peuvent consulter leur note et le corrigé du sommatif"],
   ["PenaliteIndice", "0.5", "Points retirés quand un élève débloque un indice au formatif"],
+  ["EssaisMaxFormatif", "5", "Nombre d'essais permis par formatif (0 = illimité). Le panneau enseignant peut en accorder d'autres à un élève"],
 ];
+
+// Connexions : au-delà de ECHECS_MAX codes faux depuis un même poste, ce poste attend BLOCAGE_MIN minutes.
+var ECHECS_MAX = 10;
+var BLOCAGE_MIN = 15;
 
 // Alphabet sans caractères ambigus (pas de 0/O, 1/I/L)
 var ALPHABET_CODE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -1462,6 +1557,7 @@ function doPost(e) {
   var requete;
   try {
     requete = JSON.parse(e && e.postData && e.postData.contents || "{}");
+    oublier();
   } catch (err) {
     return repondre({ ok: false, erreur: "Requête illisible" });
   }
@@ -1500,6 +1596,9 @@ var ACTIONS = {
   "admin.eleves.importer": actionAdminElevesImporter,
   "admin.eleves.messages": actionAdminElevesMessages,
   "admin.bulletin": actionAdminBulletin,
+  "admin.recommencer": actionAdminRecommencer,
+  "admin.suivi": actionAdminSuivi,
+  "admin.test.nettoyer": actionAdminTestNettoyer,
 };
 
 // ============================================================================
@@ -1520,16 +1619,38 @@ function onglet(nom) {
   return sh;
 }
 
+// Lecture d'un onglet, mémorisée le temps d'une requête (une même requête relisait plusieurs fois les mêmes onglets).
+// La mémoire est vidée à chaque écriture et à l'entrée du verrou, pour toujours décider sur des données fraîches.
+var MEMO_LIGNES = {};
 function lignes(nom) {
+  if (MEMO_LIGNES[nom]) return MEMO_LIGNES[nom];
   var sh = onglet(nom);
   var n = sh.getLastRow();
-  if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+  var data = n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+  MEMO_LIGNES[nom] = data;
+  return data;
 }
+function oublier(nom) { if (nom) delete MEMO_LIGNES[nom]; else MEMO_LIGNES = {}; }
 
 function ajouterLigne(nom, valeurs) {
   onglet(nom).appendRow(valeurs);
+  oublier(nom);
 }
+
+// Cache partagé entre requêtes (30 s) pour la configuration et la liste des élèves, lues à chaque appel.
+function cacheScript() {
+  try { return typeof CacheService !== "undefined" ? CacheService.getScriptCache() : null; } catch (e) { return null; }
+}
+function lignesPartagees(nom) {
+  var c = cacheScript();
+  if (!c) return lignes(nom);
+  var v = c.get("l_" + nom);
+  if (v) { try { return JSON.parse(v); } catch (e) { /* relire */ } }
+  var data = lignes(nom);
+  try { c.put("l_" + nom, JSON.stringify(data), 30); } catch (e) { /* trop gros : pas de cache */ }
+  return data;
+}
+function oublierPartage(nom) { var c = cacheScript(); if (c) try { c.remove("l_" + nom); } catch (e) { /* ignore */ } }
 
 /** Envoi déjà enregistré ? (le navigateur renvoie le même identifiant tant qu'il n'a pas reçu de confirmation) */
 function ligneEnvoi(nom, col, idEnvoi) {
@@ -1545,6 +1666,7 @@ function idEnvoiPropre(v) { return String(v || "").replace(/[^A-Za-z0-9_-]/g, ""
 function avecVerrou(fn) {
   var verrou = LockService.getScriptLock();
   verrou.waitLock(25000);
+  oublier();
   try { return fn(); } finally { verrou.releaseLock(); }
 }
 
@@ -1557,7 +1679,7 @@ function journaliser(action, code, message) {
 // ============================================================================
 function lireConfig() {
   var cfg = {};
-  lignes(ONGLETS.CONFIG).forEach(function (l) { if (l[0]) cfg[String(l[0])] = l[1]; });
+  lignesPartagees(ONGLETS.CONFIG).forEach(function (l) { if (l[0]) cfg[String(l[0])] = l[1]; });
   return cfg;
 }
 
@@ -1565,18 +1687,29 @@ function ecrireConfig(cle, valeur) {
   var sh = onglet(ONGLETS.CONFIG);
   var data = lignes(ONGLETS.CONFIG);
   for (var i = 0; i < data.length; i++) {
-    if (String(data[i][0]) === cle) { sh.getRange(i + 2, 2).setValue(valeur); return; }
+    if (String(data[i][0]) === cle) { sh.getRange(i + 2, 2).setValue(valeur); oublier(ONGLETS.CONFIG); oublierPartage(ONGLETS.CONFIG); return; }
   }
   sh.appendRow([cle, valeur, ""]);
+  oublier(ONGLETS.CONFIG); oublierPartage(ONGLETS.CONFIG);
+}
+
+function finSommatif(cfg) {
+  if (!cfg.FinSommatif) return null;
+  var fin = cfg.FinSommatif instanceof Date ? cfg.FinSommatif : new Date(cfg.FinSommatif);
+  return isNaN(fin.getTime()) ? null : fin;
 }
 
 function sommatifEstOuvert(cfg) {
   if (String(cfg.EtatSommatif).toUpperCase() !== "OUVERT") return false;
-  if (cfg.FinSommatif) {
-    var fin = cfg.FinSommatif instanceof Date ? cfg.FinSommatif : new Date(cfg.FinSommatif);
-    if (!isNaN(fin.getTime()) && new Date() > fin) return false;
-  }
+  var fin = finSommatif(cfg);
+  if (fin && new Date() > fin) return false;
   return true;
+}
+
+// Heure limite dépassée de plus que la tolérance : plus aucune copie « à l'heure » ne peut arriver.
+function delaiEchu(cfg) {
+  var fin = finSommatif(cfg);
+  return !!fin && new Date().getTime() > fin.getTime() + TOLERANCE_MIN * 60000;
 }
 
 // ============================================================================
@@ -1593,7 +1726,7 @@ function trouverUtilisateur(code) {
   if (cfg.CodeProfesseur && normaliserCode(cfg.CodeProfesseur) === c) {
     return { role: "prof", code: c, prenom: "Professeur", nom: "", classe: "" };
   }
-  var data = lignes(ONGLETS.ELEVES);
+  var data = lignesPartagees(ONGLETS.ELEVES);
   for (var i = 0; i < data.length; i++) {
     if (normaliserCode(data[i][0]) === c && String(data[i][4]).toUpperCase() !== "NON") {
       return { role: "eleve", code: c, nom: String(data[i][1]), prenom: String(data[i][2]), classe: String(data[i][3]) };
@@ -1602,14 +1735,33 @@ function trouverUtilisateur(code) {
   return null;
 }
 
-function exigerEleve(req) {
+function identifier(req) {
+  var c = cacheScript();
+  var poste = "p_" + String(req.poste || "inconnu").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40);
+  if (c && Number(c.get(poste) || 0) >= ECHECS_MAX) {
+    throw new ErreurUtilisateur("Trop de codes erronés depuis cet ordinateur. Attends " + BLOCAGE_MIN + " minutes ou demande ton code à ton professeur.");
+  }
   var u = trouverUtilisateur(req.code);
+  if (!u && c) {
+    try {
+      c.put(poste, String(Number(c.get(poste) || 0) + 1), BLOCAGE_MIN * 60);
+      // Beaucoup d'échecs sur toute la plateforme : chaque nouvel échec est ralenti (devinette à grande échelle).
+      var global = Number(c.get("echecs_global") || 0) + 1;
+      c.put("echecs_global", String(global), 600);
+      if (global > 100 && typeof Utilities !== "undefined") Utilities.sleep(2000);
+    } catch (e) { /* ignore */ }
+  }
+  return u;
+}
+
+function exigerEleve(req) {
+  var u = identifier(req);
   if (!u) throw new ErreurUtilisateur("Code inconnu. Vérifie ton code personnel.");
   return u;
 }
 
 function exigerProf(req) {
-  var u = trouverUtilisateur(req.code);
+  var u = identifier(req);
   if (!u || u.role !== "prof") throw new ErreurUtilisateur("Accès réservé à l'enseignant.");
   return u;
 }
@@ -1630,8 +1782,15 @@ function formaterCode(c) { return c.length === 8 ? c.slice(0, 4) + "-" + c.slice
 function actionConnexion(req) {
   var u = exigerEleve(req);
   var reponse = { ok: true, role: u.role, prenom: u.prenom, nom: u.nom, classe: u.classe };
-  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); }
+  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; }
   return reponse;
+}
+
+function essaisPermis(cfg, code, exId, props) {
+  var max = parseInt(cfg.EssaisMaxFormatif, 10);
+  if (!(max > 0)) return 0;
+  var bonus = Number((props || PropertiesService.getScriptProperties()).getProperty("bonus_" + exId + "_" + code) || 0);
+  return max + bonus;
 }
 
 function progressionFormatif(code) {
@@ -1646,6 +1805,9 @@ function progressionFormatif(code) {
     if (String(l[10]).toUpperCase() === "OUI") e.valide = true;
     p[ex] = e;
   });
+  var cfg = lireConfig();
+  var props = PropertiesService.getScriptProperties();
+  Object.keys(p).forEach(function (ex) { p[ex].essaisMax = essaisPermis(cfg, code, ex, props); });
   return p;
 }
 
@@ -1716,6 +1878,10 @@ function actionFormatifSoumettre(req) {
     if (deja) return reponseFormatif(correction, Number(deja[7]) || 0, String(deja[10]).toUpperCase() === "OUI", Number(deja[6]) || 1, 0);
     var prog = progressionFormatif(u.code)[req.exId] || { essais: 0, indice: false, valide: false, score: 0 };
     var cfg = lireConfig();
+    var essaisMax = essaisPermis(cfg, u.code, req.exId);
+    if (u.role === "eleve" && essaisMax && prog.essais >= essaisMax) {
+      throw new ErreurUtilisateur("Tu as utilisé tes " + essaisMax + " essais pour ce formatif. Ton meilleur score est gardé. Si tu veux réessayer, demande à ton professeur.");
+    }
     var penalite = prog.indice ? Number(String(cfg.PenaliteIndice || "0.5").replace(",", ".")) : 0;
     var valide = correction.total === correction.max;
     var score = Math.max(0, correction.total - (valide ? penalite : 0));
@@ -1727,7 +1893,9 @@ function actionFormatifSoumettre(req) {
         prog.indice ? "OUI" : "NON", valide ? "OUI" : "NON", detailCorrection(correction), idEnvoi,
       ]);
     }
-    return reponseFormatif(correction, score, valide, essai, valide ? penalite : 0);
+    var rep = reponseFormatif(correction, score, valide, essai, valide ? penalite : 0);
+    rep.essaisMax = essaisMax;
+    return rep;
   });
 }
 
@@ -1780,6 +1948,8 @@ function actionSommatifEtat(req) {
     exId: exId,
     titre: SOMMATIFS[exId] ? SOMMATIFS[exId].titre : "",
     ouvert: sommatifEstOuvert(cfg),
+    fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
+    maintenant: new Date().toISOString(),
     motDePasseRequis: !!cfg.MotDePasseSommatif,
     dejaRendu: u.role === "eleve" ? copieRendue(u.code, exId) : false,
     resultatsPublies: String(cfg.PublierResultats).toUpperCase() === "OUI",
@@ -1818,12 +1988,15 @@ function actionSommatifOuvrir(req) {
     exId: exId,
     titre: s.titre,
     consigne: s.consigne,
-    grille: s.grille,
+    grille: grilleVersion(s, u.role === "eleve" ? versionPour(u.code, exId, s) : "A"),
+    version: u.role === "eleve" ? versionPour(u.code, exId, s) : "A",
     origine: s.origine || "A1",
     mise_en_forme: s.mise_en_forme || {},
     largeurs: s.largeurs || {},
     taches: s.taches.map(function (t) { return { id: t.id, cell: t.cell, type: t.type || "formule", plage: t.plage, consigne: t.consigne, points: t.points || 2 }; }),
     brouillon: u.role === "eleve" ? lireBrouillon(u.code, exId) : null,
+    fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
+    maintenant: new Date().toISOString(),
   };
 }
 
@@ -1845,6 +2018,8 @@ function actionSommatifSauver(req) {
   if (!s) throw new ErreurUtilisateur("Épreuve inconnue.");
   if (u.role !== "eleve") return { ok: true, enregistre: false };
   if (copieRendue(u.code, exId)) return { ok: true, enregistre: false, dejaRendu: true };
+  var limite = finSommatif(lireConfig());
+  if (limite && new Date() > limite) return { ok: true, enregistre: false, delaiDepasse: true };
   var reponses = JSON.stringify(nettoyerReponses(req.reponses, s.taches));
   var mef = JSON.stringify(nettoyerMiseEnForme(req.miseEnForme));
   return avecVerrou(function () {
@@ -1861,6 +2036,32 @@ function actionSommatifSauver(req) {
   });
 }
 
+// Versions A/B : deux élèves voisins n'ont pas forcément les mêmes données (même structure, mêmes tâches).
+function versionPour(code, exId, s) {
+  if (!s || !s.versions || !s.versions.B) return "A";
+  var h = 0, t = String(code) + "|" + exId;
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000003;
+  return h % 2 ? "B" : "A";
+}
+function grilleVersion(s, version) {
+  return version !== "A" && s.versions && s.versions[version] && s.versions[version].grille ? s.versions[version].grille : s.grille;
+}
+
+function corrigerCopie(s, exId, reponses, miseEnForme, version) {
+  var grille = CalcEngine.gridFromRows(grilleVersion(s, version || "A"), s.origine || "A1");
+  return CalcEngine.gradeAll(s.taches, nettoyerReponses(reponses, s.taches), grille, { variants: 3, seed: graine(exId), format: nettoyerMiseEnForme(miseEnForme) });
+}
+
+function ligneCopie(u, exId, correction, debut, fin, journal, idEnvoi, remise, version) {
+  var note20 = Math.round(correction.total / correction.max * 200) / 10;
+  var note10 = Math.round(correction.total / correction.max * 100) / 10;
+  return [
+    new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, exId, correction.total, correction.max, note20, note10,
+    debut, fin, Math.round((fin - debut) / 600) / 100, Number(journal.sortiesOnglet) || 0, Number(journal.collages) || 0,
+    detailCorrection(correction), idEnvoi, remise, version || "A",
+  ];
+}
+
 function actionSommatifRendre(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
@@ -1870,34 +2071,69 @@ function actionSommatifRendre(req) {
   if (u.role !== "eleve") return { ok: true, message: "Mode test enseignant : copie non enregistrée." };
   var props = PropertiesService.getScriptProperties();
   var debutIso = props.getProperty("debut_" + exId + "_" + u.code);
-  // Tolérance de 10 minutes après la fermeture pour les envois en cours / réessais réseau.
   if (!debutIso) throw new ErreurUtilisateur("Épreuve non commencée.");
-  var reponses = nettoyerReponses(req.reponses, s.taches);
-  var grille = CalcEngine.gridFromRows(s.grille, s.origine || "A1");
-  var correction = CalcEngine.gradeAll(s.taches, reponses, grille, { variants: 3, seed: graine(exId), format: nettoyerMiseEnForme(req.miseEnForme) });
+  var version = versionPour(u.code, exId, s);
+  var correction = corrigerCopie(s, exId, req.reponses, req.miseEnForme, version);
   var journal = req.journal || {};
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
+  var limite = finSommatif(cfg);
   return avecVerrou(function () {
     if (copieRendue(u.code, exId)) return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
-    var fin = new Date();
-    var debut = new Date(debutIso);
-    var note20 = Math.round(correction.total / correction.max * 200) / 10;
-    var note10 = Math.round(correction.total / correction.max * 100) / 10;
-    ajouterLigne(ONGLETS.SOMMATIF, [
-      fin, formaterCode(u.code), u.nom, u.prenom, u.classe, exId, correction.total, correction.max, note20, note10,
-      debut, fin, Math.round((fin - debut) / 600) / 100, Number(journal.sortiesOnglet) || 0, Number(journal.collages) || 0,
-      detailCorrection(correction), idEnvoi,
-    ]);
+    var maintenant = new Date();
+    // La copie part à l'heure limite ; une tolérance couvre le réseau. Au-delà, elle est gardée mais signalée au professeur.
+    var remise = req.auto ? "Automatique (heure limite)" : "Élève";
+    var fin = maintenant;
+    if (limite && maintenant > limite) {
+      var retard = Math.round((maintenant - limite) / 60000);
+      if (retard > TOLERANCE_MIN) remise = "Hors délai (+" + retard + " min)";
+      else fin = limite;
+    }
+    ajouterLigne(ONGLETS.SOMMATIF, ligneCopie(u, exId, correction, new Date(debutIso), fin, journal, idEnvoi, remise, version));
     // Aucun score n'est renvoyé à l'élève.
     return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
   });
+}
+
+// Après l'heure limite (+ tolérance) : les élèves qui ont commencé sans que leur copie arrive (PC éteint, page fermée…)
+// sont notés sur leur dernière sauvegarde dans le classeur. Appelé à l'ouverture du panneau enseignant et du bulletin.
+function ramasserCopies(exId) {
+  var cfg = lireConfig();
+  exId = String(exId || cfg.SommatifActif || "");
+  var s = SOMMATIFS[exId];
+  if (!s || !delaiEchu(cfg)) return 0;
+  var limite = finSommatif(cfg);
+  var props = PropertiesService.getScriptProperties();
+  var eleves = {};
+  lignes(ONGLETS.ELEVES).forEach(function (l) { eleves[normaliserCode(l[0])] = { code: normaliserCode(l[0]), nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]) }; });
+  var n = 0;
+  avecVerrou(function () {
+    lignes(ONGLETS.BROUILLONS).forEach(function (b) {
+      var code = normaliserCode(b[0]);
+      if (String(b[1]) !== exId || !eleves[code] || copieRendue(code, exId)) return;
+      var debutIso = props.getProperty("debut_" + exId + "_" + code);
+      if (!debutIso) return;
+      var reponses = {}, mef = {};
+      try { reponses = JSON.parse(b[2] || "{}"); mef = JSON.parse(b[3] || "{}"); } catch (e) { /* brouillon illisible : copie vide */ }
+      var version = versionPour(code, exId, s);
+      var correction = corrigerCopie(s, exId, reponses, mef, version);
+      var sauveLe = b[4] ? new Date(b[4]) : limite;
+      ajouterLigne(ONGLETS.SOMMATIF, ligneCopie(eleves[code], exId, correction, new Date(debutIso), sauveLe < limite ? sauveLe : limite, {}, "ramassage-" + code, "Ramassée (dernière sauvegarde)", version));
+      n++;
+    });
+  });
+  return n;
+}
+
+function ramasserCopiesMaintenant() {
+  var n = ramasserCopies();
+  SpreadsheetApp.getUi().alert(n ? n + " copie(s) ramassée(s) depuis la dernière sauvegarde." : "Aucune copie à ramasser (heure limite pas encore dépassée de " + TOLERANCE_MIN + " minutes, ou tout le monde a rendu).");
 }
 
 function actionResultats(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
   var publies = String(cfg.PublierResultats).toUpperCase() === "OUI";
-  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [] };
+  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code) };
   if (!publies) return rep;
   lignes(ONGLETS.SOMMATIF).forEach(function (l) {
     if (normaliserCode(l[1]) !== u.code) return;
@@ -1906,6 +2142,7 @@ function actionResultats(req) {
     try { detail = JSON.parse(l[15]); } catch (e) { detail = []; }
     rep.sommatif.push({
       exId: String(l[5]), titre: s ? s.titre : String(l[5]), score: l[6], max: l[7], note20: l[8], note10: l[9],
+      competences: competencesDeLigne(String(l[5]), l[15], {}),
       details: detail.map(function (d) {
         var t = s ? s.taches.filter(function (x) { return x.cell === d.c; })[0] : null;
         return { cell: d.c, ok: d.ok, formule: d.f, valeur: d.v, corrige: t ? (t.ref || t.corrige || "") : "" };
@@ -1920,6 +2157,7 @@ function actionResultats(req) {
 // ============================================================================
 function actionAdminEtat(req) {
   exigerProf(req);
+  var ramassees = ramasserCopies();
   var cfg = lireConfig();
   var eleves = lignes(ONGLETS.ELEVES);
   var copies = lignes(ONGLETS.SOMMATIF).filter(function (l) { return String(l[5]) === String(cfg.SommatifActif); });
@@ -1930,17 +2168,22 @@ function actionAdminEtat(req) {
     config: {
       SommatifActif: String(cfg.SommatifActif || ""),
       EtatSommatif: String(cfg.EtatSommatif || "FERME"),
-      FinSommatif: cfg.FinSommatif ? new Date(cfg.FinSommatif).toISOString() : "",
+      FinSommatif: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
       MotDePasseSommatif: String(cfg.MotDePasseSommatif || ""),
       PublierResultats: String(cfg.PublierResultats || "NON"),
       UrlSite: String(cfg.UrlSite || ""),
+      EssaisMaxFormatif: String(cfg.EssaisMaxFormatif === undefined ? "5" : cfg.EssaisMaxFormatif),
     },
+    formatifs: Object.keys(FORMATIFS).map(function (k) { return { id: k, titre: FORMATIFS[k].titre }; }),
     ouvert: sommatifEstOuvert(cfg),
+    maintenant: new Date().toISOString(),
+    ramassees: ramassees,
     sommatifs: Object.keys(SOMMATIFS).map(function (k) { return { id: k, titre: SOMMATIFS[k].titre }; }),
     nbEleves: eleves.length,
     classes: classes,
     copiesRendues: copies.length,
     preparation: preparationClasse(String(cfg.SommatifActif || ""), eleves),
+    suivi: suiviSommatif(String(cfg.SommatifActif || ""), eleves),
   };
 }
 
@@ -1968,10 +2211,197 @@ function preparationClasse(exId, eleves) {
   return { formatifs: formatifs, elevesPrets: prets, taches: taches };
 }
 
+// Suivi en direct du sommatif actif : élèves qui ont commencé sans avoir rendu, avec l'heure de leur dernière sauvegarde.
+function suiviSommatif(exId, eleves) {
+  var props = PropertiesService.getScriptProperties().getProperties();
+  var prefixe = "debut_" + exId + "_";
+  var parCode = {};
+  eleves.forEach(function (l) { parCode[normaliserCode(l[0])] = l; });
+  var sauvegardes = {};
+  lignes(ONGLETS.BROUILLONS).forEach(function (b) { if (String(b[1]) === exId) sauvegardes[normaliserCode(b[0])] = b[4]; });
+  var copies = lignes(ONGLETS.SOMMATIF).filter(function (l) { return String(l[5]) === exId; });
+  var rendus = {};
+  copies.forEach(function (l) { rendus[normaliserCode(l[1])] = true; });
+  var maintenant = new Date().getTime();
+  var enCours = Object.keys(props).filter(function (k) { return k.indexOf(prefixe) === 0; }).map(function (k) {
+    var code = k.slice(prefixe.length);
+    var l = parCode[code];
+    if (!l || rendus[code]) return null;
+    var sauve = sauvegardes[code] ? new Date(sauvegardes[code]) : null;
+    var reference = sauve || new Date(props[k]);
+    return {
+      code: formaterCode(code), nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]),
+      debut: new Date(props[k]).toISOString(), sauvegarde: sauve ? sauve.toISOString() : "",
+      silenceMin: Math.round((maintenant - reference.getTime()) / 60000),
+    };
+  }).filter(Boolean);
+  return {
+    enCours: enCours,
+    copies: copies.map(function (l) {
+      return { code: String(l[1]), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), note20: l[8], remise: String(l[17] || "Élève"), version: String(l[18] || "A") };
+    }),
+  };
+}
+
+// « Autoriser à recommencer » : sommatif → la copie et la sauvegarde sont retirées (l'élève repasse l'épreuve) ;
+// formatif → l'élève reçoit 2 essais de plus.
+function actionAdminRecommencer(req) {
+  exigerProf(req);
+  var code = normaliserCode(req.cible);
+  var exId = String(req.exId || "");
+  if (!code) throw new ErreurUtilisateur("Élève manquant.");
+  var props = PropertiesService.getScriptProperties();
+  if (FORMATIFS[exId]) {
+    var cle = "bonus_" + exId + "_" + code;
+    props.setProperty(cle, String(Number(props.getProperty(cle) || 0) + 2));
+    return { ok: true, message: "2 essais de plus accordés." };
+  }
+  if (!SOMMATIFS[exId]) throw new ErreurUtilisateur("Épreuve inconnue.");
+  var retirees = 0;
+  avecVerrou(function () {
+    [ONGLETS.SOMMATIF, ONGLETS.BROUILLONS].forEach(function (nom) {
+      var colCode = nom === ONGLETS.SOMMATIF ? 1 : 0, colEx = nom === ONGLETS.SOMMATIF ? 5 : 1;
+      var data = lignes(nom), sh = onglet(nom);
+      for (var i = data.length - 1; i >= 0; i--) {
+        if (normaliserCode(data[i][colCode]) === code && String(data[i][colEx]) === exId) { sh.deleteRow(i + 2); if (nom === ONGLETS.SOMMATIF) retirees++; }
+      }
+      oublier(nom);
+    });
+    props.deleteProperty("debut_" + exId + "_" + code);
+  });
+  journaliser("admin.recommencer", code, exId + " : " + retirees + " copie(s) retirée(s)");
+  return { ok: true, message: retirees ? "Copie retirée : l'élève peut repasser l'épreuve." : "L'élève peut recommencer l'épreuve." };
+}
+
+// Compétences : pour chaque élève, part des tâches réussies par compétence (meilleur essai de chaque formatif + sommatifs).
+function tachesDe(exId) { return (FORMATIFS[exId] || SOMMATIFS[exId] || { taches: [] }).taches; }
+
+function competencesDeLigne(exId, detailJson, cumul) {
+  var detail;
+  try { detail = JSON.parse(detailJson || "[]"); } catch (e) { return cumul; }
+  if (!detail || !detail.length || !detail.map) return cumul;
+  var taches = tachesDe(exId);
+  detail.forEach(function (d) {
+    var t = taches.filter(function (x) { return (d.i && x.id === d.i) || (!d.i && (x.cell === d.c || x.plage === d.c)); })[0];
+    if (!t) return;
+    var k = CalcEngine.competence(t);
+    var c = cumul[k] || (cumul[k] = { ok: 0, total: 0 });
+    c.total++;
+    if (d.ok) c.ok++;
+  });
+  return cumul;
+}
+
+function competencesEleves(classe) {
+  var eleves = lignes(ONGLETS.ELEVES).filter(function (l) { return !classe || String(l[3]) === classe; });
+  var meilleur = {}; // code|ex -> ligne du meilleur essai
+  lignes(ONGLETS.FORMATIF).forEach(function (l) {
+    if (!l[11] || String(l[11]).charAt(0) !== "[") return;
+    var k = normaliserCode(l[1]) + "|" + l[5];
+    if (!meilleur[k] || Number(l[7]) >= Number(meilleur[k][7])) meilleur[k] = l;
+  });
+  var parCode = {};
+  Object.keys(meilleur).forEach(function (k) {
+    var code = k.split("|")[0];
+    parCode[code] = competencesDeLigne(String(meilleur[k][5]), meilleur[k][11], parCode[code] || {});
+  });
+  lignes(ONGLETS.SOMMATIF).forEach(function (l) {
+    var code = normaliserCode(l[1]);
+    parCode[code] = competencesDeLigne(String(l[5]), l[15], parCode[code] || {});
+  });
+  var toutes = {};
+  Object.keys(parCode).forEach(function (c) { Object.keys(parCode[c]).forEach(function (k) { toutes[k] = true; }); });
+  var ordre = ["SOMME", "MOYENNE", "PRODUIT", "MIN, MAX, NB", "Calculs", "Références absolues", "Fonction SI", "Concaténation", "Mise en forme", "Bordures", "Largeurs et hauteurs", "Mise en forme conditionnelle", "Mise en page"];
+  var competences = Object.keys(toutes).sort(function (a, b) { return (ordre.indexOf(a) + 1 || 99) - (ordre.indexOf(b) + 1 || 99); });
+  return {
+    competences: competences,
+    eleves: eleves.map(function (l) {
+      var code = normaliserCode(l[0]);
+      return { code: formaterCode(code), nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]), parCompetence: parCode[code] || {} };
+    }),
+  };
+}
+
+function competencesFormatifEleve(code) {
+  var meilleur = {};
+  lignes(ONGLETS.FORMATIF).forEach(function (l) {
+    if (normaliserCode(l[1]) !== code || String(l[11]).charAt(0) !== "[") return;
+    if (!meilleur[l[5]] || Number(l[7]) >= Number(meilleur[l[5]][7])) meilleur[l[5]] = l;
+  });
+  var cumul = {};
+  Object.keys(meilleur).forEach(function (ex) { competencesDeLigne(ex, meilleur[ex][11], cumul); });
+  return cumul;
+}
+
+// Efface les élèves fictifs du test de charge (classe TEST-CHARGE uniquement) et tout ce qui les concerne.
+function actionAdminTestNettoyer(req) {
+  exigerProf(req);
+  if (String(req.classe) !== "TEST-CHARGE") throw new ErreurUtilisateur("Seule la classe TEST-CHARGE peut être effacée ainsi.");
+  var codes = {}, n = 0;
+  lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
+  var props = PropertiesService.getScriptProperties();
+  avecVerrou(function () {
+    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1]].forEach(function (x) {
+      var data = lignes(x[0]), sh = onglet(x[0]);
+      for (var i = data.length - 1; i >= 0; i--) if (codes[normaliserCode(data[i][x[1]])]) { sh.deleteRow(i + 2); n++; }
+      oublier(x[0]);
+    });
+    var toutes = props.getProperties();
+    Object.keys(toutes).forEach(function (k) { var m = /^(debut|bonus)_.+_([A-Z0-9]+)$/.exec(k); if (m && codes[m[2]]) props.deleteProperty(k); });
+  });
+  oublierPartage(ONGLETS.ELEVES);
+  return { ok: true, lignes: n };
+}
+
+function actionAdminSuivi(req) {
+  exigerProf(req);
+  var r = competencesEleves(String(req.classe || "").trim());
+  r.ok = true;
+  return r;
+}
+
+// Fin d'année (données personnelles) : vide les résultats, les sauvegardes, le journal et la liste des élèves.
+// Menu Plateforme › Purger l'année scolaire. Conseil affiché : faire d'abord Fichier › Créer une copie pour archiver.
+function purgerAnneeScolaire() {
+  var ui = SpreadsheetApp.getUi();
+  var rep = ui.alert("Purger l'année scolaire ?",
+    "Les onglets Élèves, Formatif, Sommatif, Progression, Brouillons, Bulletin et Journal seront vidés (les en-têtes restent). " +
+    "Pense à faire d'abord Fichier › Créer une copie si tu dois archiver les notes. Continuer ?", ui.ButtonSet.YES_NO);
+  if (rep !== ui.Button.YES) return;
+  purgerDonnees();
+  ui.alert("Année purgée. Importe la nouvelle liste d'élèves depuis le panneau enseignant.");
+}
+
+function purgerDonnees() {
+  avecVerrou(function () {
+    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.JOURNAL].forEach(function (nom) {
+      var sh = classeur().getSheetByName(nom);
+      if (!sh) return;
+      var n = sh.getLastRow();
+      if (n > 1) sh.getRange(2, 1, n - 1, Math.max(1, sh.getLastColumn())).clearContent();
+      oublier(nom);
+    });
+    var props = PropertiesService.getScriptProperties();
+    var toutes = props.getProperties();
+    Object.keys(toutes).forEach(function (k) { if (/^(debut_|bonus_)/.test(k)) props.deleteProperty(k); });
+  });
+  oublierPartage(ONGLETS.ELEVES);
+}
+
 function actionAdminConfig(req) {
   exigerProf(req);
-  var permis = { SommatifActif: 1, EtatSommatif: 1, FinSommatif: 1, MotDePasseSommatif: 1, PublierResultats: 1, UrlSite: 1 };
+  var permis = { SommatifActif: 1, EtatSommatif: 1, FinSommatif: 1, MotDePasseSommatif: 1, PublierResultats: 1, UrlSite: 1, EssaisMaxFormatif: 1 };
   var changements = req.changements || {};
+  var cfg = lireConfig();
+  var ouvrir = changements.EtatSommatif !== undefined && String(changements.EtatSommatif).toUpperCase() === "OUVERT";
+  var fermer = changements.EtatSommatif !== undefined && !ouvrir;
+  var finVoulue = changements.FinSommatif !== undefined ? (changements.FinSommatif ? new Date(changements.FinSommatif) : null) : finSommatif(cfg);
+  if (finVoulue && isNaN(finVoulue.getTime())) throw new ErreurUtilisateur("Heure limite illisible.");
+  var ouvertApres = ouvrir || (!fermer && String(cfg.EtatSommatif).toUpperCase() === "OUVERT");
+  if (ouvrir && (!finVoulue || finVoulue <= new Date())) throw new ErreurUtilisateur("Indique d'abord l'heure limite de l'épreuve (dans le futur).");
+  if (ouvertApres && changements.FinSommatif !== undefined && (!finVoulue || finVoulue <= new Date())) throw new ErreurUtilisateur("L'heure limite doit être dans le futur tant que l'épreuve est ouverte.");
+  // Fermeture à la main avant l'heure prévue : l'heure limite devient « maintenant » (les copies en cours partent).
+  if (fermer && String(cfg.EtatSommatif).toUpperCase() === "OUVERT" && (!finVoulue || finVoulue > new Date())) changements.FinSommatif = new Date().toISOString();
   avecVerrou(function () {
     Object.keys(changements).forEach(function (k) {
       if (!permis[k]) return;
@@ -1980,6 +2410,7 @@ function actionAdminConfig(req) {
       if (k === "PublierResultats") v = String(v).toUpperCase() === "OUI" ? "OUI" : "NON";
       if (k === "SommatifActif" && !SOMMATIFS[v]) throw new ErreurUtilisateur("Épreuve inconnue : " + v);
       if (k === "FinSommatif") v = v ? new Date(v) : "";
+      if (k === "EssaisMaxFormatif") v = String(Math.max(0, Math.min(50, parseInt(v, 10) || 0)));
       ecrireConfig(k, v);
     });
   });
@@ -2013,6 +2444,7 @@ function actionAdminElevesImporter(req) {
       nouveaux.push({ code: formaterCode(code), nom: nom, prenom: prenom, classe: classe });
     });
   });
+  oublierPartage(ONGLETS.ELEVES);
   return { ok: true, ajoutes: nouveaux.length, messages: messagesPour(nouveaux) };
 }
 
@@ -2121,6 +2553,7 @@ function calculerBulletin(filtreClasse) {
 
 function actionAdminBulletin(req) {
   exigerProf(req);
+  ramasserCopies();
   var b = calculerBulletin(req.classe || "");
   return { ok: true, entetes: b.entetes, lignes: b.lignes, periodes: b.periodes };
 }
@@ -2140,6 +2573,9 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu("Plateforme")
       .addItem("Générer l'export bulletin", "genererBulletin")
+      .addItem("Ramasser les copies après l'heure limite", "ramasserCopiesMaintenant")
+      .addSeparator()
+      .addItem("Purger l'année scolaire (données personnelles)", "purgerAnneeScolaire")
       .addItem("Mettre à jour la synthèse", "creerSynthese")
       .addItem("Initialiser / réparer le classeur", "initialiserClasseur")
       .addToUi();
@@ -2168,7 +2604,7 @@ function graine(texte) {
 
 function detailCorrection(correction) {
   return JSON.stringify(correction.results.map(function (r) {
-    return { c: r.cell, ok: r.ok, f: r.formula !== undefined ? r.formula : (r.resume || ""), v: r.value !== undefined ? r.value : "" };
+    return { i: r.id, c: r.cell, ok: r.ok, f: r.formula !== undefined ? r.formula : (r.resume || ""), v: r.value !== undefined ? r.value : "" };
   }));
 }
 
@@ -2183,6 +2619,7 @@ function initialiserClasseur() {
   CONFIG_DEFAUT.forEach(function (l) {
     if (cfg[l[0]] === undefined) onglet(ONGLETS.CONFIG).appendRow(l);
   });
+  oublier(); oublierPartage(ONGLETS.CONFIG); oublierPartage(ONGLETS.ELEVES);
   cfg = lireConfig();
   if (!cfg.CodeProfesseur) {
     var code = genererCode(12, {});

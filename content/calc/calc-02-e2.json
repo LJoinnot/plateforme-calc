@@ -1,0 +1,67 @@
+{
+ "titre": "Préparer l'impression",
+ "consigne": "<p>Le tableau est prêt ; il reste à le préparer pour l'impression, comme dans Calc :</p><ul><li>ouvre <em>Format › Page…</em> ;</li><li>choisis l'orientation <strong>Paysage</strong> et coche <strong>Centrer horizontalement</strong> ;</li><li>écris ton prénom et ton nom dans l'<strong>en-tête</strong> et « Page 1 » dans le <strong>pied de page</strong> ;</li><li>vérifie le résultat avec <em>Fichier › Aperçu</em> (Ctrl+Maj+O).</li></ul>",
+ "grille": [
+  [
+   "Planning des exposés",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Date",
+   "Élève",
+   "Sujet",
+   "Durée (min)"
+  ],
+  [
+   "12 janvier",
+   "Alex",
+   "Le recyclage",
+   10
+  ],
+  [
+   "19 janvier",
+   "Bilal",
+   "Les volcans",
+   12
+  ],
+  [
+   "26 janvier",
+   "Chloé",
+   "L'énergie solaire",
+   8
+  ]
+ ],
+ "largeurs": {
+  "A": 80,
+  "B": 90,
+  "C": 160,
+  "D": 90
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1",
+   "A2:D2"
+  ]
+ },
+ "outils_mise_en_forme": true,
+ "taches": [
+  {
+   "id": "page",
+   "type": "format",
+   "plage": "A1:D5",
+   "attendu": {
+    "page": {
+     "orientation": "paysage",
+     "centrerH": true,
+     "enTete": true,
+     "piedPage": "Page 1"
+    }
+   },
+   "consigne": "Mise en page : paysage, centré, en-tête avec ton nom, pied de page « Page 1 ».",
+   "points": 2,
+   "astuce": "Tout se règle dans Format › Page… ; l'aperçu (Fichier › Aperçu) montre le résultat."
+  }
+ ]
+}

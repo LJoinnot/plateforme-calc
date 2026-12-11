@@ -28,6 +28,8 @@ const FORMAT_STANDARD = "[$-40C]General"; // « Standard » à la française : 1
 const FORMATS = { monetaire: '#,##0.00 "€"', pourcent: "0%", decimal: "0.00" };
 const NB_LIGNES = 100, NB_COLONNES = 26;
 const nf = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 10 });
+// Commandes qui déplaceraient les cellules (les réponses ne seraient plus aux cellules attendues) ou ajouteraient des feuilles
+const COMMANDES_BLOQUEES = /insert-(row|col|range|multi)|remove-(row|col|range)|delete-range|insert-sheet|remove-sheet|copy-sheet|move-(rows|cols|range)|delete-worksheet|insert-worksheet/;
 
 export class Tableur {
   /**
@@ -53,11 +55,13 @@ export class Tableur {
     this.menus = this.construireMenus();
     this.barreOutils = F.construireOutils(this);
     this.barre = this.construireBarre();
-    this.zone = el("div", { className: "tableur-univer", id: "zoneTableur" });
+    this.zone = el("div", { className: "tableur-univer", id: "zoneTableur", role: "region", "aria-label": "Feuille de calcul. Au clavier : Zone de nom pour aller à une cellule, Ligne de saisie pour écrire (voir Aide au clavier en bas de page)." });
+    this.onglets = el("div", { className: "tableur-onglets", id: "ongletsFeuilles", role: "tablist", "aria-label": "Feuilles" },
+      el("span", { className: "tableur-onglet actif", role: "tab", "aria-selected": "true" }, "Feuille1"));
     this.statut = el("div", { className: "tableur-statut", id: "barreEtat" },
       el("span", { id: "etatFeuille" }, "Feuille 1 sur 1"), el("span", {}, "Par défaut"), el("span", {}, "Français (Belgique)"),
       el("span", { id: "etatSelection", className: "tableur-statut-calcul" }, "Moyenne : ; Somme : 0"));
-    this.hote.append(this.titre, this.menus, this.barreOutils, this.barre, this.zone, this.statut);
+    this.hote.append(this.titre, this.menus, this.barreOutils, this.barre, this.zone, this.onglets, this.statut);
     this.hote.classList.add("barre-integree");
 
     const { univer, univerAPI } = U.createUniver({
@@ -65,7 +69,8 @@ export class Tableur {
       locales: { [U.LocaleType.FR_FR]: U.mergeLocales(U.frFR, U.cfFR || {}) },
       presets: [
         // Barre d'outils d'Univer masquée : la barre « Formatage » de Calc est reproduite dans tableur-format.js
-        U.UniverSheetsCorePreset({ container: this.zone, header: false, toolbar: false, formulaBar: false, footer: { menus: false, statisticBar: false }, ribbonType: "simple" }),
+        // Clic droit et barre des feuilles d'Univer remplacés par les nôtres (en français, sans insertion/suppression).
+        U.UniverSheetsCorePreset({ container: this.zone, header: false, toolbar: false, formulaBar: false, contextMenu: false, footer: { menus: false, statisticBar: false, sheetBar: false, zoomSlider: false }, ribbonType: "simple" }),
         ...(U.UniverSheetsConditionalFormattingPreset ? [U.UniverSheetsConditionalFormattingPreset()] : []),
       ],
     });
@@ -91,8 +96,8 @@ export class Tableur {
     const action = (libelle, raccourci, fn) => ({ libelle, raccourci, fn });
     const grise = (libelle) => ({ libelle, grise: true });
     const menus = {
-      "Fichier": [grise("Nouveau"), grise("Ouvrir…"), grise("Enregistrer"), grise("Exporter au format PDF…"), grise("Imprimer…")],
-      "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), grise("Couper"), grise("Copier"), grise("Coller"), grise("Rechercher et remplacer…")],
+      "Fichier": [grise("Nouveau"), grise("Ouvrir…"), grise("Enregistrer"), action("Aperçu", "Ctrl+Maj+O", () => F.apercu(this)), action("Imprimer…", "Ctrl+P", () => F.apercu(this, true)), grise("Exporter au format PDF…")],
+      "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), action("Couper", "Ctrl+X", () => this.presse("cut")), action("Copier", "Ctrl+C", () => this.presse("copy")), action("Coller", "Ctrl+V", () => this.presse("paste")), action("Supprimer le contenu", "Suppr", () => this.effacerSelection()), grise("Rechercher et remplacer…")],
       "Affichage": [grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
       "Insertion": [action("Fonction…", "Ctrl+F2", () => this.ouvrirAssistant()), grise("Diagramme…"), grise("Image…"), grise("Commentaire")],
       "Format": [
@@ -103,9 +108,10 @@ export class Tableur {
         action("Fusionner et centrer les cellules", "", () => { const b = document.getElementById("outilFusion"); b && b.click(); }),
         action("Conditionnel › Condition…", "", () => F.dialogueMfc(this)),
         action("Conditionnel › Gérer…", "", () => F.dialogueGererMfc(this)),
+        action("Page…", "", () => F.dialoguePage(this)),
       ],
-      "Styles": [grise("Gérer les styles")],
-      "Feuille": [grise("Insérer des lignes"), grise("Insérer des colonnes"), grise("Supprimer des lignes"), grise("Supprimer des colonnes")],
+      "Styles": F.NOMS_STYLES.map((nom) => action(nom, nom === "Par défaut" ? "Ctrl+M" : "", () => { F.appliquerStyleCellule(this, nom); this.majOutils(); this.surChangement(); })),
+      "Feuille": [grise("Insérer des lignes"), grise("Insérer des colonnes"), grise("Supprimer des lignes"), grise("Supprimer des colonnes"), grise("Insérer une feuille…")],
       "Données": [grise("Trier…"), grise("Filtre automatique"), grise("Validité…")],
       "Outils": [grise("Orthographe…"), grise("Options…")],
       "Fenêtre": [grise("Nouvelle fenêtre")],
@@ -217,7 +223,7 @@ export class Tableur {
       const edition = p.eventType === 3 || (p.eventType === 4 && p.keycode === 113);
       if (f && edition) {
         const fr = E.enToFr(f);
-        if (fr !== f) { this.enEditionFr = ref; this.feuille.getRange(ref).setValue(fr); }
+        if (fr !== f) { this.enEditionFr = ref; this.ecrireBrut(ref, fr); }
       }
     });
     on(ev.SheetEditEnded, (p) => {
@@ -228,6 +234,13 @@ export class Tableur {
     });
     on(ev.SheetValueChanged, () => { if (!this.detruit) this.surChangement(); });
     on(ev.BeforeClipboardPaste, () => { this.journal.collages++; });
+    on(ev.BeforeCommandExecute, (p) => {
+      if (p && COMMANDES_BLOQUEES.test(String(p.id))) { p.cancel = true; this.avertir("Insérer ou supprimer des lignes, des colonnes ou des feuilles est désactivé dans les exercices : tes réponses doivent rester dans les cellules prévues."); }
+    });
+    // Après Annuler / Rétablir : une formule revenue en français est retraduite (sans nouvelle entrée d'historique)
+    on(ev.Undo, () => setTimeout(() => this.normaliserTout(), 0));
+    on(ev.Redo, () => setTimeout(() => this.normaliserTout(), 0));
+    this.zone.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); this.menuContextuel(e); }, true);
 
     this.saisie.addEventListener("keydown", (e) => {
       if (!this.suggestions.hidden && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
@@ -269,6 +282,12 @@ export class Tableur {
     });
     this._raccourcis = (e) => {
       if (e.ctrlKey && e.key === "F2" && this.hote.contains(document.activeElement || document.body)) { e.preventDefault(); this.ouvrirAssistant(); }
+      // Ctrl+P / Ctrl+Maj+O : aperçu de la feuille (et non impression de toute la page web)
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && this.hote.contains(document.activeElement) && !this.hote.classList.contains("tableur-verrouille")) {
+        const k = e.key.toLowerCase();
+        if (k === "p" || (k === "o" && e.shiftKey)) { e.preventDefault(); e.stopPropagation(); F.apercu(this, k === "p"); return; }
+        if (k === "m" && !e.shiftKey && document.activeElement !== this.saisie) { e.preventDefault(); e.stopPropagation(); F.appliquerStyleCellule(this, "Par défaut"); this.majOutils(); this.surChangement(); return; }
+      }
       // Raccourcis de mise en forme de Calc quand le tableur a le focus (hors ligne de saisie)
       if ((e.ctrlKey || e.metaKey) && !e.altKey && this.zone.contains(document.activeElement) && document.activeElement !== this.saisie) {
         const k = e.key.toLowerCase();
@@ -407,13 +426,82 @@ export class Tableur {
     const f = r.getFormula();
     if (f) {
       const en = E.frToEn(f);
-      if (en !== f) r.setValue(en);
+      if (en !== f) this.ecrireBrut(ref, en);
     } else {
       const v = r.getValue();
-      if (typeof v === "string" && /^-?\d+,\d+$/.test(v.trim())) r.setValue(Number(v.trim().replace(",", ".")));
+      if (typeof v === "string" && /^-?\d+,\d+$/.test(v.trim())) this.ecrireBrut(ref, Number(v.trim().replace(",", ".")));
     }
     if (ref === this.cellule) this.saisie.value = this.contenuFr(ref);
     this.surChangement();
+  }
+
+  /**
+   * Écrit dans une cellule SANS créer d'entrée dans l'historique d'annulation (mutation directe) :
+   * la traduction français ↔ anglais ne doit pas demander un Ctrl+Z de plus.
+   */
+  ecrireBrut(ref, contenu) {
+    const q = E.parseRef(ref);
+    const cell = typeof contenu === "string" && contenu.startsWith("=") ? { f: contenu, v: null, si: null } : { v: contenu, f: null, si: null };
+    try {
+      const ok = this.api.syncExecuteCommand("sheet.mutation.set-range-values", { unitId: this.classeur.getId(), subUnitId: this.feuille.getSheetId(), cellValue: { [q.row]: { [q.col]: cell } } });
+      if (ok === false) throw new Error("mutation refusée");
+    } catch (e) { this.feuille.getRange(ref).setValue(contenu); }
+  }
+
+  normaliserTout() {
+    if (this.detruit) return;
+    const refs = new Set([...(this.options.cibles || []), this.cellule].filter(Boolean));
+    refs.forEach((ref) => { const f = this.feuille.getRange(ref).getFormula(); if (f && E.frToEn(f) !== f) this.ecrireBrut(ref, E.frToEn(f)); });
+    if (this.cellule) this.saisie.value = this.contenuFr(this.cellule);
+    this.surChangement();
+  }
+
+  /** Couper / copier / coller par les commandes d'Univer (le navigateur peut demander l'accès au presse-papiers). */
+  presse(quoi) {
+    const id = { cut: "univer.command.cut", copy: "univer.command.copy", paste: "univer.command.paste" }[quoi];
+    Promise.resolve(this.api.executeCommand(id)).then((ok) => {
+      if (ok === false && quoi === "paste") this.avertir("Le navigateur refuse l'accès au presse-papiers depuis le menu : utilise Ctrl+V.");
+    }).catch(() => this.avertir(quoi === "paste" ? "Le navigateur refuse l'accès au presse-papiers depuis le menu : utilise Ctrl+V." : "Utilise Ctrl+C / Ctrl+X."));
+  }
+
+  effacerSelection() {
+    try { this.api.executeCommand("sheet.command.clear-selection-content"); } catch (e) { /* ignore */ }
+  }
+
+  avertir(message) {
+    if (this._avertissement) this._avertissement.remove();
+    const bulle = el("div", { className: "tableur-avertissement", role: "status" }, message);
+    this.hote.append(bulle);
+    this._avertissement = bulle;
+    setTimeout(() => { if (bulle.isConnected) bulle.remove(); }, 4500);
+  }
+
+  /** Clic droit « à la Calc », limité aux commandes utiles dans un exercice. */
+  menuContextuel(e) {
+    if (this.hote.classList.contains("tableur-verrouille") || this.hote.classList.contains("tableur-demo")) return;
+    F.fermerFlottant(this);
+    const action = (libelle, raccourci, fn) => {
+      const b = el("button", { type: "button", role: "menuitem" }, el("span", {}, libelle), el("span", { className: "raccourci" }, raccourci));
+      b.addEventListener("click", () => { F.fermerFlottant(this); fn(); });
+      return b;
+    };
+    const grise = (libelle) => el("button", { type: "button", role: "menuitem", disabled: true, title: "Non disponible dans les exercices" }, el("span", {}, libelle), el("span", { className: "raccourci" }, ""));
+    const liste = el("div", { className: "tableur-sous-menu tableur-contextuel", role: "menu", id: "menuContextuel" },
+      action("Couper", "Ctrl+X", () => this.presse("cut")), action("Copier", "Ctrl+C", () => this.presse("copy")), action("Coller", "Ctrl+V", () => this.presse("paste")),
+      el("hr"),
+      action("Supprimer le contenu", "Suppr", () => this.effacerSelection()),
+      grise("Insérer des lignes au-dessus"), grise("Supprimer des lignes"),
+      el("hr"),
+      action("Formater les cellules…", "Ctrl+1", () => F.dialogueFormatCellules(this)),
+      action("Largeur de colonne…", "", () => F.dialogueLargeur(this)),
+      action("Hauteur de ligne…", "", () => F.dialogueHauteur(this)),
+      action("Mise en forme conditionnelle…", "", () => F.dialogueMfc(this)));
+    const h = this.hote.getBoundingClientRect();
+    this.hote.append(liste);
+    // Le menu reste dans le cadre du tableur
+    const x = Math.min(e.clientX - h.left, h.width - liste.offsetWidth - 4), y = Math.min(e.clientY - h.top, h.height - liste.offsetHeight - 4);
+    liste.style.left = Math.max(0, x) + "px"; liste.style.top = Math.max(0, y) + "px";
+    F.ouvrirFlottant(this, liste);
   }
 
   /** Écrit un contenu tapé en français dans une cellule. */

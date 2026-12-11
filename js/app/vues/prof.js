@@ -10,7 +10,10 @@ export async function vueProf() {
   const zoneEleves = el("section", { className: "carte", id: "profEleves" });
   const zoneMessages = el("div", { className: "messages", id: "profMessages" });
   const zoneBulletin = el("section", { className: "carte", id: "profBulletin" });
-  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneBulletin, zoneEleves);
+  const zoneCompetences = el("section", { className: "carte", id: "profCompetences" });
+  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneCompetences, zoneBulletin, zoneEleves);
+  let rafraichissement = null;
+  const recharger = async () => afficherEtat(await appeler("admin.etat", { code: u.code }));
 
   async function changer(changements, message) {
     const r = await appeler("admin.config", { code: u.code, changements });
@@ -22,7 +25,10 @@ export async function vueProf() {
     const c = e.config;
     zoneEtat.innerHTML = "";
     const choix = el("select", { id: "profChoixEpreuve", className: "champ" }, ...e.sommatifs.map((s) => el("option", { value: s.id, selected: s.id === c.SommatifActif }, `${s.id} — ${s.titre}`)));
-    const fin = el("input", { type: "datetime-local", id: "profFin", className: "champ", value: c.FinSommatif ? toLocalInput(c.FinSommatif) : "" });
+    const finFuture = c.FinSommatif && new Date(c.FinSommatif) > new Date();
+    const fin = el("input", { type: "datetime-local", id: "profFin", className: "champ", value: finFuture ? toLocalInput(c.FinSommatif) : "" });
+    const dans = (min) => { fin.value = toLocalInput(new Date(Date.now() + min * 60000).toISOString()); };
+    const essaisMax = el("input", { type: "number", min: 0, max: 50, id: "profEssaisMax", className: "champ", value: c.EssaisMaxFormatif });
     const mdp = el("input", { type: "text", id: "profMotDePasse", className: "champ", value: c.MotDePasseSommatif, placeholder: "(aucun)" });
     const ouvert = e.ouvert;
     const prep = e.preparation || { formatifs: [], elevesPrets: 0, taches: [] };
@@ -44,20 +50,90 @@ export async function vueProf() {
         ` · ${e.copiesRendues} copie(s) rendue(s) sur ${e.nbEleves} élève(s)`),
       el("div", { className: "grille-formulaire" },
         el("label", {}, "Épreuve active", choix),
-        el("label", {}, "Fermeture automatique (facultatif)", fin),
-        el("label", {}, "Mot de passe en plus du code élève (facultatif)", mdp)),
+        el("div", { className: "champ-groupe" }, el("label", { htmlFor: "profFin" }, "Heure limite (obligatoire pour ouvrir)"), fin,
+          el("div", { className: "boutons-rapides" },
+            el("button", { className: "bouton petit", type: "button", id: "profDans50", onclick: () => dans(50) }, "Dans 50 min"),
+            el("button", { className: "bouton petit", type: "button", id: "profDans100", onclick: () => dans(100) }, "Dans 1 h 40"))),
+        el("label", {}, "Mot de passe en plus du code élève (facultatif)", mdp),
+        el("label", {}, "Essais permis par formatif (0 = illimité)", essaisMax)),
+      ouvert && c.FinSommatif ? el("p", { className: "heure-limite", id: "profHeureLimite" }, "⏱ Fin à ", el("strong", {}, heure(c.FinSommatif)),
+        ` (dans ${Math.max(0, Math.round((new Date(c.FinSommatif) - new Date(e.maintenant)) / 60000))} min). À cette heure, les copies partent automatiquement. `,
+        el("button", { className: "bouton petit", type: "button", id: "profPlus5", onclick: () => changer({ FinSommatif: new Date(new Date(c.FinSommatif).getTime() + 5 * 60000).toISOString() }, "Heure limite repoussée de 5 minutes.").catch((x) => notifier(x.message, "erreur")) }, "+5 min")) : null,
       blocPreparation,
+      blocSuivi(e),
       el("div", { className: "actions" },
-        el("button", { className: "bouton secondaire", type: "button", onclick: () => changer({ SommatifActif: choix.value, FinSommatif: fin.value ? new Date(fin.value).toISOString() : "", MotDePasseSommatif: mdp.value.trim() }, "Paramètres enregistrés.").catch((x) => notifier(x.message, "erreur")) }, "Enregistrer les paramètres"),
+        el("button", { className: "bouton secondaire", type: "button", onclick: () => changer(Object.assign({ SommatifActif: choix.value, MotDePasseSommatif: mdp.value.trim(), EssaisMaxFormatif: essaisMax.value }, fin.value ? { FinSommatif: new Date(fin.value).toISOString() } : {}), "Paramètres enregistrés.").catch((x) => notifier(x.message, "erreur")) }, "Enregistrer les paramètres"),
         ouvert
           ? el("button", { className: "bouton danger", type: "button", id: "boutonFermer", onclick: () => changer({ EtatSommatif: "FERME" }, "Épreuve fermée.").catch((x) => notifier(x.message, "erreur")) }, "Fermer l'épreuve")
-          : el("button", { className: "bouton principal", type: "button", id: "boutonOuvrir", onclick: async () => { if (await confirmer("Ouvrir l'épreuve ?", "Tous les élèves connectés pourront commencer immédiatement." + (prep.formatifs.length ? ` ${prep.elevesPrets} élève(s) sur ${e.nbEleves} ont réussi tous les formatifs de préparation.` : ""), "Ouvrir maintenant")) changer({ EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur")); } }, "Ouvrir l'épreuve maintenant")),
+          : el("button", { className: "bouton principal", type: "button", id: "boutonOuvrir", onclick: async () => {
+            if (!fin.value || new Date(fin.value) <= new Date()) { notifier("Indique d'abord l'heure limite (dans le futur), par exemple avec « Dans 50 min ».", "erreur"); fin.focus(); return; }
+            const iso = new Date(fin.value).toISOString();
+            if (await confirmer("Ouvrir l'épreuve ?", `Tous les élèves connectés pourront commencer immédiatement. Fin à ${heure(iso)} : à cette heure, les copies partiront automatiquement.` + (prep.formatifs.length ? ` ${prep.elevesPrets} élève(s) sur ${e.nbEleves} ont réussi tous les formatifs de préparation.` : ""), "Ouvrir maintenant"))
+              changer({ SommatifActif: choix.value, MotDePasseSommatif: mdp.value.trim(), FinSommatif: iso, EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur"));
+          } }, "Ouvrir l'épreuve maintenant")),
       el("h3", {}, "Publication des résultats"),
       el("p", {}, c.PublierResultats === "OUI" ? "Les élèves voient leur note et le corrigé dans « Mes résultats »." : "Les élèves ne voient pas encore leurs résultats."),
       el("button", { className: "bouton " + (c.PublierResultats === "OUI" ? "secondaire" : "principal"), type: "button", id: "boutonPublier",
         onclick: () => changer({ PublierResultats: c.PublierResultats === "OUI" ? "NON" : "OUI" }, "Publication mise à jour.").catch((x) => notifier(x.message, "erreur")) },
         c.PublierResultats === "OUI" ? "Masquer les résultats" : "Publier les résultats"),
     );
+  }
+
+  // Suivi en direct : élèves en cours (alerte s'ils ne sauvegardent plus) et copies reçues (avec « Autoriser à recommencer »).
+  function blocSuivi(e) {
+    const sv = e.suivi || { enCours: [], copies: [] };
+    if (e.ramassees) notifier(`${e.ramassees} copie(s) ramassée(s) automatiquement depuis la dernière sauvegarde (élèves dont la copie n'est pas arrivée).`, "info");
+    clearTimeout(rafraichissement);
+    if (e.ouvert || sv.enCours.length) rafraichissement = setTimeout(() => { if (document.getElementById("vueProf")) recharger().catch(() => {}); }, 30000);
+    if (!sv.enCours.length && !sv.copies.length) return null;
+    const recommencer = async (cp) => {
+      if (!(await confirmer("Autoriser à recommencer ?", `La copie de ${cp.prenom} ${cp.nom} sera retirée du classeur et l'élève pourra repasser l'épreuve (pendant qu'elle est ouverte).`, "Autoriser"))) return;
+      try { notifier((await appeler("admin.recommencer", { code: u.code, cible: cp.code, exId: c.SommatifActif })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
+    };
+    const c = e.config;
+    const silencieux = sv.enCours.filter((x) => x.silenceMin >= 5);
+    return el("div", { className: "suivi-direct", id: "profSuivi" },
+      el("h3", {}, "Suivi de l'épreuve"),
+      silencieux.length ? el("p", { className: "alerte", id: "profAlerte" }, `⚠ ${silencieux.length} élève(s) sans sauvegarde depuis plus de 5 minutes : vérifie leur PC ou leur connexion.`) : null,
+      sv.enCours.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profEnCours" },
+        el("thead", {}, el("tr", {}, el("th", {}, "En cours"), el("th", {}, "Classe"), el("th", {}, "Commencé à"), el("th", {}, "Dernière sauvegarde"))),
+        el("tbody", {}, ...sv.enCours.map((x) => el("tr", { className: x.silenceMin >= 5 ? "ligne-alerte" : "" },
+          el("td", {}, `${x.prenom} ${x.nom}`), el("td", {}, x.classe), el("td", {}, heure(x.debut)),
+          el("td", {}, x.sauvegarde ? `${heure(x.sauvegarde)} (il y a ${x.silenceMin} min)` : `aucune (${x.silenceMin} min)`)))))) : null,
+      sv.copies.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profCopies" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Copie reçue"), el("th", {}, "Classe"), el("th", {}, "Note /20"), el("th", {}, "Remise"), el("th", {}, "Version"), el("th", {}, ""))),
+        el("tbody", {}, ...sv.copies.map((cp) => el("tr", { className: /Hors délai/.test(cp.remise) ? "ligne-alerte" : "" },
+          el("td", {}, `${cp.prenom} ${cp.nom}`), el("td", {}, cp.classe), el("td", {}, String(cp.note20).replace(".", ",")), el("td", {}, cp.remise), el("td", {}, cp.version),
+          el("td", {}, el("button", { className: "bouton petit", type: "button", onclick: () => recommencer(cp) }, "Autoriser à recommencer"))))))) : null);
+  }
+
+  // Suivi par compétence + essais supplémentaires au formatif
+  function construireCompetences(formatifs) {
+    zoneCompetences.innerHTML = "";
+    const filtreC = el("input", { id: "profClasseCompetences", className: "champ", placeholder: "Classe (vide = toutes)" });
+    const tableC = el("div", { className: "defilement-horizontal", id: "profTableCompetences" });
+    const niveau = (v) => !v || !v.total ? "" : v.ok / v.total >= 0.75 ? "acquis" : v.ok / v.total >= 0.5 ? "en-cours" : "a-revoir";
+    const charger = async () => {
+      const r = await appeler("admin.suivi", { code: u.code, classe: filtreC.value.trim() });
+      tableC.innerHTML = "";
+      if (!r.eleves.length || !r.competences.length) { tableC.append(el("p", {}, "Pas encore de résultats pour ce filtre.")); return; }
+      tableC.append(el("table", { className: "tableau tableau-competences" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), ...r.competences.map((k) => el("th", {}, k)))),
+        el("tbody", {}, ...r.eleves.map((x) => el("tr", {}, el("td", {}, `${x.prenom} ${x.nom}`, el("small", {}, ` ${x.classe}`)),
+          ...r.competences.map((k) => { const v = x.parCompetence[k]; return el("td", { className: "niveau " + niveau(v), title: v ? `${v.ok} tâche(s) réussie(s) sur ${v.total}` : "pas encore travaillé" }, v ? `${Math.round(v.ok / v.total * 100)} %` : "–"); }))))));
+    };
+    const codeEssais = el("input", { id: "profCodeEssais", className: "champ", placeholder: "Code de l'élève (ex. AB12-CD34)" });
+    const choixFormatif = el("select", { id: "profFormatifEssais", className: "champ" }, ...(formatifs || []).map((f) => el("option", { value: f.id }, f.titre)));
+    zoneCompetences.append(
+      el("h2", {}, "Suivi par compétence"),
+      el("p", {}, "Part des tâches réussies par compétence (meilleur essai de chaque formatif et sommatifs). Vert : acquis (75 % et plus), orange : en cours, rouge : à revoir."),
+      el("div", { className: "actions" }, filtreC, el("button", { className: "bouton secondaire", type: "button", id: "boutonCompetences", onclick: () => charger().catch((x) => notifier(x.message, "erreur")) }, "Afficher")),
+      tableC,
+      el("h3", {}, "Accorder des essais au formatif"),
+      el("div", { className: "actions" }, codeEssais, choixFormatif,
+        el("button", { className: "bouton secondaire", type: "button", id: "boutonAccorderEssais", onclick: async () => {
+          try { notifier((await appeler("admin.recommencer", { code: u.code, cible: codeEssais.value, exId: choixFormatif.value })).message, "succes"); codeEssais.value = ""; } catch (x) { notifier(x.message, "erreur"); }
+        } }, "Accorder 2 essais")));
   }
 
   function afficherMessages(messages) {
@@ -115,8 +191,14 @@ export async function vueProf() {
       el("button", { className: "bouton principal", type: "button", id: "boutonExportBulletin", onclick: () => telecharger().catch((x) => notifier(x.message, "erreur")) }, "Télécharger l'export (CSV)")),
     apercu);
 
-  return { noeud, apresAffichage: async () => afficherEtat(await appeler("admin.etat", { code: u.code })) };
+  return {
+    noeud,
+    apresAffichage: async () => { const e = await appeler("admin.etat", { code: u.code }); construireCompetences(e.formatifs); afficherEtat(e); },
+    quitter() { clearTimeout(rafraichissement); },
+  };
 }
+
+const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
 
 function toLocalInput(iso) {
   const d = new Date(iso);

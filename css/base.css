@@ -225,3 +225,62 @@ body { overflow-wrap: break-word; }
 .utilisateur > * { min-width: 0; overflow-wrap: anywhere; }
 .etat-enregistrement { margin-right: 0; }
 @media (max-width: 640px) { .barre-haut { justify-content: center; } .utilisateur { justify-content: center; } }
+
+/* --- Heure limite du sommatif, essais du formatif --- */
+.heure-limite { background: var(--avertissement-fond); border: 1px solid var(--avertissement); border-radius: 6px; padding: .5rem .8rem; font-size: .9rem; }
+.compte-a-rebours { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; padding: .25rem .7rem; border-radius: 6px; background: var(--carte); border: 1px solid var(--bordure); white-space: nowrap; }
+.compte-a-rebours.urgent { background: var(--erreur); color: #fff; border-color: var(--erreur); }
+.exercice-entete { flex-wrap: wrap; }
+.compteur-essais { margin: .2rem 0 .6rem; }
+.compteur-essais.dernier { color: var(--erreur); font-weight: 600; }
+.champ-groupe { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.boutons-rapides { display: flex; flex-wrap: wrap; gap: .3rem; }
+
+/* --- Panneau enseignant : suivi en direct et compétences --- */
+.suivi-direct { margin-top: 1rem; }
+.alerte { background: var(--avertissement-fond); color: var(--avertissement); border: 1px solid var(--avertissement); border-radius: 6px; padding: .5rem .8rem; font-weight: 600; }
+.tableau tr.ligne-alerte td { background: var(--avertissement-fond); }
+.tableau-competences td.niveau { text-align: center; white-space: nowrap; }
+.niveau.acquis { background: #d9f2d0; }
+.niveau.en-cours { background: #fdeccc; }
+.niveau.a-revoir { background: #fad4d4; }
+.bilan-competences { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .8rem; }
+.bilan-competences li { padding: .25rem .6rem; border-radius: 999px; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }
+
+/* --- Tableur : onglet de feuille, avertissement, clic droit --- */
+.tableur-onglets { display: flex; gap: 2px; padding: 0 .4rem; background: var(--tableur-chrome); border-top: 1px solid var(--tableur-bordure); font-size: .75rem; }
+.tableur-onglet { padding: .1rem .9rem; background: #fff; border: 1px solid var(--tableur-bordure); border-top: none; border-radius: 0 0 4px 4px; }
+.tableur-avertissement { position: absolute; left: 50%; bottom: 3rem; transform: translateX(-50%); max-width: min(520px, calc(100% - 2rem)); background: #333; color: #fff; padding: .5rem .9rem; border-radius: 6px; font-size: .85rem; z-index: 250; overflow-wrap: anywhere; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.tableur-contextuel hr { border: none; border-top: 1px solid #dde2e7; margin: .2rem 0; }
+.dialogue-calc .choix { flex-direction: row; align-items: center; gap: .3rem; }
+.dialogue-calc .choix-ligne { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+/* --- Aperçu avant impression --- */
+.modale.apercu { width: min(980px, calc(100vw - 2rem)); max-width: none; padding: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.apercu-barre { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.apercu-barre .petit { margin-right: auto; }
+.apercu-zone { overflow: auto; background: #8a8f96; padding: 1rem; max-height: calc(100vh - 9rem); display: flex; justify-content: center; }
+.apercu-page { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; flex: none; font-family: "Liberation Sans", Arial, sans-serif; color: #000; line-height: 1.2; }
+.apercu-entete, .apercu-pied { text-align: center; min-height: 1.2em; color: #333; overflow-wrap: anywhere; flex: none; }
+.apercu-contenu { flex: 1; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: .4em 0; min-height: 0; }
+.apercu-contenu.centrer-h { align-items: center; }
+.apercu-contenu.centrer-v { justify-content: center; }
+.apercu-table { border-collapse: collapse; table-layout: fixed; }
+.apercu-table td { padding: 0 .25em; overflow: hidden; white-space: nowrap; }
+.apercu-table.avec-grille td { outline: 1px solid #c0c0c0; outline-offset: -1px; }
+
+@media print {
+  body.impression-apercu > *:not(.apercu-fond) { display: none !important; }
+  body.impression-apercu .apercu-fond { position: static; background: none; display: block; }
+  body.impression-apercu .modale.apercu { box-shadow: none; width: auto; padding: 0; }
+  body.impression-apercu .apercu-barre { display: none; }
+  body.impression-apercu .apercu-zone { background: none; padding: 0; max-height: none; overflow: visible; }
+  body.impression-apercu .apercu-page { box-shadow: none; }
+}
+
+/* --- Pied de page, accessibilité --- */
+.pied { text-align: center; font-size: .8rem; color: var(--texte-doux); padding: 0 1rem 1.5rem; }
+.pied a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tableur-outil:focus-visible, .tableur-menu:focus-visible, .tableur-sous-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.donnees .carte ul { padding-left: 1.2rem; }

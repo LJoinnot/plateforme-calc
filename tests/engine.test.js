@@ -91,4 +91,20 @@ t("concaténation recopiée à la main refusée", () => {
   assert.strictEqual(E.gradeAll(tache, { C1: "=CONCATENER(A1;\" \";B1)" }, g).total, 2);
   assert.strictEqual(E.gradeAll(tache, { C1: "=\"Léa Dubois\"" }, g).total, 0);
 });
+t("mise en page cotée", () => {
+  const tache = { id: "p", type: "format", plage: "A1:B2", attendu: { page: { orientation: "paysage", centrerH: true, enTete: true, piedPage: "Page", margesMax: 1.5 } } };
+  assert.deepStrictEqual(E.checkFormat(tache, { page: { orientation: "paysage", centrerH: true, enTete: "Léa Dubois", piedPage: "Page 1", marges: { h: 1, b: 1, g: 1.5, d: 1 } } }), []);
+  const pb = E.checkFormat(tache, { page: { orientation: "portrait", enTete: "", piedPage: "x", marges: { h: 2, b: 2, g: 2, d: 2 } } });
+  assert.strictEqual(pb.length, 5, pb.join(" | "));
+  assert.ok(pb[0].includes("paysage") && pb[0].includes("Format › Page"));
+  assert.strictEqual(E.checkFormat(tache, {}).length, 5, "sans mise en page : tout manque");
+});
+t("compétences déduites des tâches", () => {
+  assert.strictEqual(E.competence({ ref: "=NB.SI(A1:A3;\">0\")" }), "MIN, MAX, NB");
+  assert.strictEqual(E.competence({ ref: "=SI(A1>2;1;0)" }), "Fonction SI");
+  assert.strictEqual(E.competence({ ref: "=A1&B1" }), "Concaténation");
+  assert.strictEqual(E.competence({ type: "format", attendu: { page: { orientation: "paysage" } } }), "Mise en page");
+  assert.strictEqual(E.competence({ type: "format", attendu: { mfc: {} } }), "Mise en forme conditionnelle");
+  assert.strictEqual(E.competence({ competence: "Perso", ref: "=SOMME(A1)" }), "Perso");
+});
 console.log(n + " tests (avec contenus) réussis");

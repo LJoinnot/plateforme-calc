@@ -1,0 +1,134 @@
+{
+ "titre": "Les pièges des formules",
+ "consigne": "<p>Chacune de ces formules contient un piège classique. Écris la bonne formule :</p><ul><li><strong>B7</strong> : le total de B2 à B6. Piège : <code>=SOMME(B2;B6)</code> n'additionne que deux cellules ; une plage s'écrit avec <strong>deux-points</strong>.</li><li><strong>C2 à C6</strong> : « Oui » si le stock est d'au moins 10 (cellule <strong>F1</strong>), sinon « Non ». Pièges : les textes s'écrivent <strong>entre guillemets</strong>, « au moins » se dit <code>&gt;=</code>, et F1 doit être figée.</li><li><strong>B8</strong> : la moyenne de B2 à B6 (pas <code>=B2+B3+B4+B5+B6/5</code> : la division passe avant l'addition).</li></ul>",
+ "grille": [
+  [
+   "Produit",
+   "Stock",
+   "Suffisant ?",
+   "",
+   "Stock minimum",
+   10
+  ],
+  [
+   "Cahiers",
+   25,
+   ""
+  ],
+  [
+   "Stylos",
+   10,
+   ""
+  ],
+  [
+   "Gommes",
+   7,
+   ""
+  ],
+  [
+   "Règles",
+   12,
+   ""
+  ],
+  [
+   "Compas",
+   9,
+   ""
+  ],
+  [
+   "Total",
+   ""
+  ],
+  [
+   "Moyenne",
+   ""
+  ]
+ ],
+ "largeurs": {
+  "A": 100,
+  "C": 100,
+  "E": 120
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:C1",
+   "A7:A8",
+   "E1"
+  ]
+ },
+ "taches": [
+  {
+   "id": "b7",
+   "cell": "B7",
+   "consigne": "Total du stock.",
+   "ref": "=SOMME(B2:B6)",
+   "mustUse": [
+    "SOMME"
+   ],
+   "points": 1,
+   "astuce": "Une plage s'écrit B2:B6 (deux-points). Avec un point-virgule, SOMME n'additionne que B2 et B6."
+  },
+  {
+   "id": "c2",
+   "cell": "C2",
+   "consigne": "Oui / Non (SI).",
+   "ref": "=SI(B2>=$F$1;\"Oui\";\"Non\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "=SI(B2>=$F$1;\"Oui\";\"Non\") : les textes entre guillemets, >= pour « au moins », $F$1 pour la recopie."
+  },
+  {
+   "id": "c3",
+   "cell": "C3",
+   "ref": "=SI(B3>=$F$1;\"Oui\";\"Non\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Les Stylos ont exactement 10 : avec > au lieu de >=, tu obtiens « Non » à tort."
+  },
+  {
+   "id": "c4",
+   "cell": "C4",
+   "ref": "=SI(B4>=$F$1;\"Oui\";\"Non\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie la formule de C2 vers le bas. Si le résultat est faux, vérifie les dollars de $F$1."
+  },
+  {
+   "id": "c5",
+   "cell": "C5",
+   "ref": "=SI(B5>=$F$1;\"Oui\";\"Non\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie la formule de C2 vers le bas."
+  },
+  {
+   "id": "c6",
+   "cell": "C6",
+   "ref": "=SI(B6>=$F$1;\"Oui\";\"Non\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie la formule de C2 vers le bas."
+  },
+  {
+   "id": "b8",
+   "cell": "B8",
+   "consigne": "Moyenne du stock.",
+   "ref": "=MOYENNE(B2:B6)",
+   "mustUse": [
+    "MOYENNE"
+   ],
+   "points": 1,
+   "astuce": "=MOYENNE(B2:B6). Sans fonction, il faudrait des parenthèses : =(B2+B3+B4+B5+B6)/5."
+  }
+ ]
+}

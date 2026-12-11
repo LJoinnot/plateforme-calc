@@ -1,0 +1,173 @@
+{
+ "titre": "Répétition générale : devis BureauPlus",
+ "consigne": "<p><strong>Répétition générale</strong> : même présentation et mêmes compétences que l'évaluation sommative du module, avec d'autres données. Utilise toujours des références de cellules : les paramètres de la colonne G doivent pouvoir changer sans modifier tes formules.</p><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
+ "grille": [
+  [
+   "Article",
+   "Prix unitaire (€)",
+   "Quantité",
+   "Total (€)",
+   "",
+   "Paramètres",
+   ""
+  ],
+  [
+   "Chaise de bureau",
+   89,
+   4,
+   "",
+   "",
+   "Seuil de remise (€)",
+   600
+  ],
+  [
+   "Lampe LED",
+   24.5,
+   6,
+   "",
+   "",
+   "Taux de remise",
+   0.08
+  ],
+  [
+   "Caisson à tiroirs",
+   119,
+   1,
+   "",
+   "",
+   "Taux de TVA",
+   0.21
+  ],
+  [
+   "Repose-pieds",
+   32,
+   5,
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Total HT",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Remise",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "TVA",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Total TTC",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Lignes avec quantité ≥ 5",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ ],
+ "largeurs": {
+  "A": 190,
+  "B": 120,
+  "C": 80,
+  "D": 110,
+  "F": 150,
+  "G": 80
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:G1",
+   "A6:A10"
+  ],
+  "monetaire": [
+   "B2:B5",
+   "D2:D9"
+  ],
+  "pourcent": [
+   "G3:G4"
+  ]
+ },
+ "taches": [
+  {
+   "id": "d2",
+   "cell": "D2",
+   "consigne": "Total de la ligne (prix × quantité).",
+   "points": 1
+  },
+  {
+   "id": "d3",
+   "cell": "D3",
+   "consigne": "Total de la ligne.",
+   "points": 1
+  },
+  {
+   "id": "d4",
+   "cell": "D4",
+   "consigne": "Total de la ligne.",
+   "points": 1
+  },
+  {
+   "id": "d5",
+   "cell": "D5",
+   "consigne": "Total de la ligne.",
+   "points": 1
+  },
+  {
+   "id": "d6",
+   "cell": "D6",
+   "consigne": "Total HT avec SOMME.",
+   "points": 2
+  },
+  {
+   "id": "d7",
+   "cell": "D7",
+   "consigne": "Remise : si le total HT atteint le seuil (G2), total HT × taux (G3), sinon 0.",
+   "points": 3
+  },
+  {
+   "id": "d8",
+   "cell": "D8",
+   "consigne": "TVA sur le total HT après remise.",
+   "points": 2
+  },
+  {
+   "id": "d9",
+   "cell": "D9",
+   "consigne": "Total TTC.",
+   "points": 2
+  },
+  {
+   "id": "d10",
+   "cell": "D10",
+   "consigne": "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).",
+   "points": 2
+  }
+ ]
+}

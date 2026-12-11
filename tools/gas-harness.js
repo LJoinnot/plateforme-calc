@@ -25,6 +25,7 @@ function makeSheet(name) {
     appendRow: (row) => { data.push(row.slice()); return sheet; },
     setFrozenRows: () => sheet,
     clear: () => { data.length = 0; return sheet; },
+    deleteRow: (r) => { data.splice(r - 1, 1); return sheet; },
     getRange: (r, c, nr, nc) => {
       if (typeof r === "string") { [r, c] = A1toRC(r); nr = 1; nc = 1; }
       nr = nr || 1; nc = nc || 1;
@@ -53,6 +54,7 @@ function makeSheet(name) {
         setFontWeight: () => range,
         setNumberFormat: () => range,
         setBackground: () => range,
+        clearContent: () => { for (let i = 0; i < nr; i++) if (data[r - 1 + i]) for (let j = 0; j < nc; j++) data[r - 1 + i][c - 1 + j] = ""; data.splice(r - 1, nr); return range; },
       };
       return range;
     },
@@ -63,6 +65,7 @@ function makeSheet(name) {
 module.exports = function createHarness() {
   const sheets = {};
   const props = {};
+  const cache = {};
   const journal = [];
   const SpreadsheetApp = {
     getActiveSpreadsheet: () => ({
@@ -73,7 +76,15 @@ module.exports = function createHarness() {
   const context = {
     SpreadsheetApp,
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); } }) },
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: (k) => (k in props ? props[k] : null),
+      setProperty: (k, v) => { props[k] = String(v); },
+      deleteProperty: (k) => { delete props[k]; },
+      getProperties: () => Object.assign({}, props),
+    }) },
+    // Cache (sans expiration réelle) : suffit pour tester le blocage des connexions
+    CacheService: { getScriptCache: () => ({ get: (k) => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: (k) => { delete cache[k]; } }) },
+    Utilities: { sleep: () => {} },
     ContentService: {
       MimeType: { JSON: "json" },
       createTextOutput: (txt) => ({ txt, setMimeType() { return this; }, getContent() { return this.txt; } }),
@@ -94,6 +105,7 @@ module.exports = function createHarness() {
     context,
     sheets,
     props,
+    cache,
     journal,
     run: (fn, ...args) => context[fn](...args),
     post: (obj) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent()),

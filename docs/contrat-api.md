@@ -19,7 +19,12 @@ Réponse : toujours `{"ok": true, ...}` ou `{"ok": false, "erreur": "message lis
 | `sommatif.rendre` | `code`, `exId`, `reponses`, `miseEnForme?`, `journal` `{sortiesOnglet, collages}`, `idEnvoi` | `enregistre`, `message` — **aucun score** | élève |
 | `resultats` | `code` | `publies`, `formatif` (comme `progression`), `sommatif[]` `{exId, titre, score, max, note20, note10, details[] {cell, ok, formule, valeur, corrige}}` (vide si non publié) | élève |
 | `admin.etat` | `code` | `config`, `ouvert`, `sommatifs[]`, `nbEleves`, `classes`, `copiesRendues`, `preparation` ({formatifs[{id, titre, commences, valides}], elevesPrets, taches[{cell, points, formatif, titreFormatif}]}) | prof |
-| `admin.config` | `code`, `changements` `{EtatSommatif, SommatifActif, FinSommatif, MotDePasseSommatif, PublierResultats, UrlSite}` | comme `admin.etat` | prof |
+| `admin.config` | `code`, `changements` `{EtatSommatif, SommatifActif, FinSommatif, MotDePasseSommatif, PublierResultats, UrlSite, EssaisMaxFormatif}` (ouvrir exige une `FinSommatif` future) | comme `admin.etat` | prof |
+| `admin.recommencer` | `code`, `cible` (code élève), `exId` | sommatif : copie et sauvegarde retirées ; formatif : +2 essais | prof |
+| `admin.suivi` | `code`, `classe?` | `competences[]`, `eleves[{code, nom, prenom, classe, parCompetence: {nom: {ok, total}}}]` | prof |
+| `admin.test.nettoyer` | `code`, `classe: "TEST-CHARGE"` | `lignes` effacées (test de charge uniquement) | prof |
+
+Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur) : après 10 codes erronés depuis un même poste, ce poste attend 15 minutes. `sommatif.etat` et `sommatif.ouvrir` renvoient `fin` (heure limite) et `maintenant` (heure du serveur, pour le compte à rebours) ; `sommatif.ouvrir` renvoie aussi `version`. `sommatif.rendre` accepte `auto: true` (envoi à l'heure limite). `formatif.soumettre` renvoie `essaisMax` et refuse au-delà. `admin.etat` renvoie `suivi {enCours[], copies[]}`, `ramassees`, `formatifs[]`. `resultats` renvoie `competences` (formatifs) et, par sommatif publié, `competences`.
 | `admin.eleves.importer` | `code`, `liste` (texte : une ligne `Nom;Prénom;Classe`), `classe?` | `ajoutes`, `messages[]` `{code, nom, prenom, classe, texte}` | prof |
 | `admin.eleves.messages` | `code`, `classe?` | `messages[]` | prof |
 | `admin.bulletin` | `code`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |

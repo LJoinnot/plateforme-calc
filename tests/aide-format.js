@@ -23,6 +23,7 @@ module.exports = function instantaneParfait(taches) {
       ["t", "b", "l", "r"].forEach((k) => { if (a.bordures === "toutes" || ext[k]) c.b[k] = Math.max(c.b[k] || 0, ext[k] && a.exterieurEpais ? 2 : 1); });
     }));
     if (a.largeurMin) toutes.forEach((r) => { snap.largeurs[r.replace(/[0-9]+/g, "")] = a.largeurMin + 10; });
+    if (a.page) snap.page = Object.assign({ orientation: "portrait", marges: { h: 1, b: 1, g: 1, d: 1 } }, a.page, { enTete: typeof a.page.enTete === "string" ? "Classe — " + a.page.enTete : a.page.enTete ? "Mon nom" : "", piedPage: typeof a.page.piedPage === "string" ? a.page.piedPage + " p. 1" : a.page.piedPage ? "Page 1" : "" });
     if (a.mfc) { const cd = a.mfc.condition; snap.mfc.push({ plages: [t.plage], type: cd.type, op: cd.op, valeurs: cd.valeurs, style: { bg: COUL[a.mfc.couleur] || "#CCFFCC" } }); }
   });
   return snap;

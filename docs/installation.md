@@ -42,9 +42,17 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 1. Avant : le **Panneau enseignant** montre, dans « Préparation de la classe », combien d'élèves ont commencé et réussi chaque formatif qui prépare l'épreuve, et quelles cellules du sommatif reposent sur chacun. Chaque tâche d'un sommatif indique son formatif avec `formatif: "calc-01-f3"` dans `Exercices.gs` (et la liste `preparation`).
 2. Les élèves se connectent et ouvrent « Évaluation sommative » : ils voient un écran d'attente qui se met à jour seul et la liste des formatifs à terminer pour se préparer.
-3. Au moment convenu, clique **Ouvrir l'épreuve maintenant**. (Facultatif : fermeture automatique à une heure donnée, mot de passe supplémentaire.)
-4. Les copies arrivent dans l'onglet `Sommatif`, notées automatiquement. L'élève ne voit qu'un accusé de réception.
+3. Au moment convenu, indique l'**heure limite** (boutons « Dans 50 min » / « Dans 1 h 40 », ou une heure précise) puis clique **Ouvrir l'épreuve maintenant**. L'heure limite est obligatoire. Les élèves voient un compte à rebours (alerte à 5 minutes et à 1 minute) ; à l'heure dite, leur copie part **automatiquement**. Tu peux repousser la fin de 5 minutes avec « +5 min ». (Facultatif : mot de passe supplémentaire.)
+4. Pendant l'épreuve, « Suivi de l'épreuve » (mis à jour toutes les 30 s) liste les élèves en cours et signale ceux qui n'ont plus sauvegardé depuis 5 minutes (PC ou connexion à vérifier). Les copies arrivent dans l'onglet `Sommatif`, notées automatiquement, avec leur mode de remise ; l'élève ne voit qu'un accusé de réception. 10 minutes après l'heure limite, les copies qui ne sont pas arrivées sont notées sur la dernière sauvegarde (« Ramassée »). Une copie arrivée plus tard est gardée mais marquée « Hors délai ». Le bouton « Autoriser à recommencer » retire la copie d'un élève (absence justifiée, incident).
 5. Quand tu le décides : **Publier les résultats** → chaque élève voit sa note et le corrigé dans « Mes résultats ».
+
+## 5. Avant le premier vrai sommatif : test de charge (≈ 2 minutes, hors des heures de cours)
+
+`node tools/test-charge.js --url "<URL /exec>" --prof "<code enseignant>" --eleves 30` simule 30 élèves qui rendent leur copie au même moment, affiche les temps de réponse, puis efface tout ce qu'il a créé (classe `TEST-CHARGE`).
+
+## 6. Fin d'année : données personnelles
+
+Menu **Plateforme › Purger l'année scolaire** (après Fichier › Créer une copie si tu dois archiver) : vide Élèves, Formatif, Sommatif, Progression, Brouillons, Bulletin et Journal. La page « Données personnelles » du site (lien en bas de page) explique aux élèves ce qui est enregistré.
 
 ## Remarque sur la confidentialité des corrigés
 

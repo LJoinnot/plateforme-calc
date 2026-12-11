@@ -12,6 +12,7 @@ import { vueExercice } from "./vues/exercice.js";
 import { vueSommatif } from "./vues/sommatif.js";
 import { vueResultats } from "./vues/resultats.js";
 import { vueProf } from "./vues/prof.js";
+import { vueDonnees } from "./vues/donnees.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -30,6 +31,7 @@ export const contexte = {
     const r = await appeler("connexion", { code: u.code });
     u.progression = r.progression || {};
     u.activites = r.activites || {};
+    u.essaisMax = r.essaisMax || 0;
     session.set(u);
   },
   naviguer(hash) { location.hash = hash; },
@@ -69,7 +71,8 @@ function afficherEntete(u) {
   );
 }
 
-window.addEventListener("envoi-confirme", (e) => notifier(`${libelleLisible(e.detail.item.libelle)} : enregistré dans le classeur ✔`, "succes"));
+const pourMoi = (item) => { const u = session.get(); return u && item.donnees.code === u.code; };
+window.addEventListener("envoi-confirme", (e) => notifier(pourMoi(e.detail.item) ? `${libelleLisible(e.detail.item.libelle)} : enregistré dans le classeur ✔` : "Un envoi en attente d'un autre élève de ce PC vient d'être enregistré ✔", "succes"));
 window.addEventListener("envoi-refuse", (e) => notifier(`${libelleLisible(e.detail.item.libelle)} : refusé par le serveur (${e.detail.erreur.message})`, "erreur"));
 function libelleLisible(l) { return String(l).startsWith("progression:") ? "Progression" : l; }
 
@@ -94,7 +97,7 @@ function vueConnexion() {
     bouton.disabled = true; bouton.textContent = "Connexion…";
     try {
       const r = await appeler("connexion", { code: champ.value });
-      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {} });
+      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {}, essaisMax: r.essaisMax || 0 });
       fileEnvoi.relancer(); // envois restés en attente sur ce PC lors d'une session précédente
       const cible = r.role === "prof" ? "#/prof" : "#/accueil";
       if (location.hash === cible) route(); else location.hash = cible;
@@ -122,7 +125,8 @@ async function route() {
   racine.className = "";
   const [, chemin = "", param] = (location.hash || "").split("/");
   try {
-    if (!u) vueCourante = vueConnexion();
+    if (chemin === "donnees") vueCourante = vueDonnees();
+    else if (!u) vueCourante = vueConnexion();
     else if (chemin === "lecon") vueCourante = await vueLecon(param, contexte);
     else if (chemin === "exercice") vueCourante = await vueExercice(param, contexte);
     else if (chemin === "sommatif") vueCourante = await vueSommatif(contexte);
@@ -142,4 +146,9 @@ async function route() {
 window.addEventListener("hashchange", route);
 window.addEventListener("unhandledrejection", (e) => { if (e.reason instanceof ErreurApi) notifier(e.reason.message, "erreur"); });
 route();
+
+// Cache hors ligne : le tableur (≈ 3 Mo) n'est téléchargé qu'une fois, puis servi depuis l'ordinateur.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 fileEnvoi.relancer();

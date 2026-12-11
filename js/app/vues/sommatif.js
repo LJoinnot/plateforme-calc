@@ -5,10 +5,12 @@ import { appeler } from "../api.js";
 import { fileEnvoi } from "../file-envoi.js";
 import { Tableur } from "../tableur.js";
 
+const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+
 export async function vueSommatif(ctx) {
   const u = session.get();
   const noeud = el("div", { className: "sommatif", id: "vueSommatif" });
-  let tableur = null, minuterie = null, epreuve = null, rendu = false, minuterieServeur = null, modifie = false;
+  let tableur = null, minuterie = null, epreuve = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false;
   const journal = { sortiesOnglet: 0, collages: 0 };
   const surVisibilite = () => { if (document.hidden && epreuve && !rendu) journal.sortiesOnglet++; };
 
@@ -45,6 +47,7 @@ export async function vueSommatif(ctx) {
         el("li", {}, "Tu ne verras ni ta note ni la correction à la fin : ton professeur les publiera plus tard."),
         el("li", {}, "Ton travail est sauvegardé au fur et à mesure sur cet ordinateur et dans le classeur du professeur : en cas de coupure, reconnecte-toi, même sur un autre PC."),
         el("li", {}, "Reste sur cette page : les sorties d'onglet et les collages sont signalés au professeur.")),
+      etat.fin ? el("p", { className: "heure-limite", id: "sommatifHeureLimite" }, "⏱ Heure limite : ", el("strong", {}, heure(etat.fin)), ". À cette heure, ta copie part automatiquement, même si tu n'as pas fini.") : null,
       etat.motDePasseRequis ? mdp : null, go,
       u.role === "prof" ? el("p", { className: "message-info" }, "Mode test enseignant : l'épreuve s'ouvre même fermée et la copie n'est pas enregistrée.") : null));
     go.addEventListener("click", () => commencer(mdp.value).catch((e) => notifier(e.message, "erreur")));
@@ -61,7 +64,8 @@ export async function vueSommatif(ctx) {
     epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
     const rendre = el("button", { className: "bouton principal", type: "button", id: "boutonRendre" }, "Rendre ma copie");
     const etatSauvegarde = el("p", { className: "petit etat-sauvegarde", id: "etatSauvegarde", "aria-live": "polite" }, "");
-    noeud.append(el("div", { className: "exercice-entete" }, el("span", { className: "pastille pastille-sommatif" }, "Évaluation sommative"), el("h1", {}, epreuve.titre)),
+    const compteur = el("div", { className: "compte-a-rebours", id: "compteARebours", role: "timer", "aria-live": "off" }, "");
+    noeud.append(el("div", { className: "exercice-entete" }, el("span", { className: "pastille pastille-sommatif" }, "Évaluation sommative"), el("h1", {}, epreuve.titre), epreuve.fin ? compteur : null),
       el("div", { className: "exercice-corps" },
         el("aside", { className: "carte consigne" }, el("h2", {}, "Consigne"), el("p", {}, epreuve.consigne), el("h3", {}, "À réaliser"), liste, el("div", { className: "actions" }, rendre), etatSauvegarde),
         hote));
@@ -80,9 +84,12 @@ export async function vueSommatif(ctx) {
       if (choisi === serveur) notifier("Ton travail a été repris depuis la dernière sauvegarde.", "info");
     }
     // Sauvegarde dans le classeur toutes les 30 secondes si quelque chose a changé
+    // Envoi au moins toutes les 2 minutes même sans changement : le professeur voit ainsi qui est encore connecté.
+    let dernierEnvoi = Date.now();
     const sauverServeur = async () => {
-      if (!tableur || tableur.detruit || rendu || !modifie) return;
-      modifie = false;
+      if (!tableur || tableur.detruit || rendu || envoiEnCours) return;
+      if (!modifie && Date.now() - dernierEnvoi < 115000) return;
+      modifie = false; dernierEnvoi = Date.now();
       try {
         const i = instantane();
         await appeler("sommatif.sauver", { code: u.code, exId: epreuve.exId, ...i }, { essais: 1 });
@@ -95,42 +102,76 @@ export async function vueSommatif(ctx) {
     minuterieServeur = setInterval(sauverServeur, 30000);
     document.addEventListener("visibilitychange", surVisibilite);
 
-    const afficherRecu = (message) => {
+    const afficherRecu = (message, auto) => {
       rendu = true;
       clearInterval(minuterieServeur);
+      clearInterval(chrono);
       brouillons.effacer(cleBrouillon);
       if (tableur) { tableur.detruire(); tableur = null; }
       noeud.innerHTML = "";
-      noeud.append(el("div", { className: "carte centre", id: "sommatifConfirmation" }, el("h1", {}, "Copie envoyée ✔"), el("p", {}, message), el("a", { className: "bouton secondaire", href: "#/accueil" }, "Retour à l'accueil")));
+      noeud.append(el("div", { className: "carte centre", id: "sommatifConfirmation" }, el("h1", {}, "Copie envoyée ✔"), auto ? el("p", {}, "L'heure limite était atteinte : ta copie est partie automatiquement.") : null, el("p", {}, message), el("a", { className: "bouton secondaire", href: "#/accueil" }, "Retour à l'accueil")));
     };
 
-    rendre.addEventListener("click", async () => {
+    // Envoi de la copie : par l'élève (après confirmation) ou automatiquement à l'heure limite.
+    async function envoyerCopie(auto) {
+      if (envoiEnCours || rendu) return;
+      envoiEnCours = true;
       const i = instantane();
-      const vides = cellules.filter((c) => !i.reponses[c]).length;
-      const ok = await confirmer("Rendre ta copie ?", (vides ? `Attention : ${vides} cellule(s) encore vide(s). ` : "") + "Après l'envoi, tu ne pourras plus modifier ton travail.", "Rendre ma copie");
-      if (!ok) return;
-      rendre.disabled = true; rendre.textContent = "Envoi…";
+      rendre.disabled = true; rendre.textContent = auto ? "Temps écoulé : envoi…" : "Envoi…";
+      tableur.verrouiller(true);
       try {
         journal.collages = tableur.journal.collages;
-        const r = await fileEnvoi.envoyer("sommatif.rendre", { exId: epreuve.exId, ...i, journal }, { libelle: `Copie « ${epreuve.titre} »` });
-        if (r.statut === "enregistre") { afficherRecu(r.reponse.message); return; }
+        const r = await fileEnvoi.envoyer("sommatif.rendre", { exId: epreuve.exId, ...i, journal, auto: !!auto }, { libelle: `Copie « ${epreuve.titre} »` });
+        if (r.statut === "enregistre") { afficherRecu(r.reponse.message, auto); return; }
         // Pas de confirmation du classeur : la copie attend sur ce PC et part dès que possible.
-        tableur.verrouiller(true);
         rendre.textContent = "Copie en attente d'envoi…";
         noeud.querySelector(".consigne").prepend(el("div", { className: "attente-envoi", id: "attenteCopie" },
           el("strong", {}, "⏳ Copie en attente d'envoi"),
           el("p", {}, "Le classeur du professeur n'a pas encore confirmé la réception. Ta copie est gardée sur cet ordinateur et sera envoyée automatiquement dès que la connexion revient."),
           el("p", {}, el("strong", {}, "Ne ferme pas cette page"), " et préviens ton professeur.")));
-        r.confirmation.then((rep) => afficherRecu(rep.message)).catch((e) => {
+        r.confirmation.then((rep) => afficherRecu(rep.message, auto)).catch((e) => {
           notifier(e.message, "erreur");
-          tableur && tableur.verrouiller(false);
+          envoiEnCours = false;
+          if (!auto && tableur) tableur.verrouiller(false);
           rendre.disabled = false; rendre.textContent = "Réessayer l'envoi";
         });
       } catch (e) {
+        envoiEnCours = false;
+        if (!auto && tableur) tableur.verrouiller(false);
         rendre.disabled = false; rendre.textContent = "Réessayer l'envoi";
         notifier(e.message + " Ton travail reste sauvegardé.", "erreur");
       }
+    }
+
+    rendre.addEventListener("click", async () => {
+      const i = instantane();
+      const vides = cellules.filter((c) => !i.reponses[c]).length;
+      const ok = await confirmer("Rendre ta copie ?", (vides ? `Attention : ${vides} cellule(s) encore vide(s). ` : "") + "Après l'envoi, tu ne pourras plus modifier ton travail.", "Rendre ma copie");
+      if (ok) envoyerCopie(false);
     });
+
+    // Compte à rebours calé sur l'horloge du serveur (l'heure du PC peut être fausse).
+    if (epreuve.fin) {
+      const decalage = new Date(epreuve.maintenant).getTime() - Date.now();
+      const finLocale = new Date(epreuve.fin).getTime() - decalage;
+      const prevenu = {};
+      const tic = () => {
+        if (rendu) { clearInterval(chrono); return; }
+        const reste = Math.max(0, Math.round((finLocale - Date.now()) / 1000));
+        const m = Math.floor(reste / 60), sec = reste % 60;
+        compteur.textContent = `⏱ ${m} min ${String(sec).padStart(2, "0")} s · fin à ${heure(epreuve.fin)}`;
+        compteur.classList.toggle("urgent", reste <= 300);
+        if (reste <= 300 && reste > 60 && !prevenu[5]) { prevenu[5] = true; notifier("Plus que 5 minutes : ta copie partira automatiquement à " + heure(epreuve.fin) + ".", "info"); }
+        if (reste <= 60 && reste > 0 && !prevenu[1]) { prevenu[1] = true; notifier("Plus qu'une minute !", "info"); }
+        if (reste === 0) {
+          clearInterval(chrono);
+          notifier("Temps écoulé : ta copie est envoyée automatiquement.", "info");
+          envoyerCopie(true);
+        }
+      };
+      tic();
+      chrono = setInterval(tic, 1000);
+    }
   }
 
   return {
@@ -143,6 +184,7 @@ export async function vueSommatif(ctx) {
       }
       clearTimeout(minuterie);
       clearInterval(minuterieServeur);
+      clearInterval(chrono);
       document.removeEventListener("visibilitychange", surVisibilite);
       if (tableur) tableur.detruire();
     },
