@@ -732,7 +732,7 @@
         }
         case "str": out += '"' + t.v.replace(/"/g, '""') + '"'; break;
         case "sep": out += from === "fr" ? "," : ";"; break;
-        case "errlit": out += translateError(t.v, from); break;
+        case "errlit": out += t.v; break; // le paquet Univer est francisé (#NOM?, #N/D…)
         default: out += t.v;
       }
     });

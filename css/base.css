@@ -91,18 +91,47 @@ main#app { max-width: 1500px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
 .ligne-ok td:nth-child(3) { color: var(--succes); font-weight: 700; }
 .ligne-faux td:nth-child(3) { color: var(--erreur); font-weight: 700; }
 
-/* --- Tableur : ligne de saisie façon Calc au-dessus de la grille Univer --- */
-.tableur { display: flex; flex-direction: column; border: 1px solid var(--tableur-bordure); background: #fff; border-radius: 4px; overflow: hidden; }
-.tableur-barre { display: flex; align-items: center; gap: .3rem; padding: .25rem .4rem; border-bottom: 1px solid var(--tableur-bordure); background: var(--tableur-barre); }
-.tableur-zone-nom { width: 7rem; font-family: var(--police-code); font-size: .85rem; padding: .2rem .4rem; border: 1px solid var(--tableur-bordure); border-radius: 2px; }
-.tableur-sep { width: 1px; height: 1.4rem; background: var(--tableur-bordure); margin: 0 .2rem; }
-.tableur-fx { font-style: italic; font-weight: 700; color: #555; padding: 0 .2rem; }
-.tableur-bouton-somme, .tableur-bouton-egal { border: 1px solid transparent; background: none; font-weight: 700; cursor: pointer; padding: .1rem .4rem; border-radius: 3px; }
-.tableur-bouton-somme:hover, .tableur-bouton-egal:hover { border-color: var(--tableur-bordure); background: #fff; }
-.tableur-saisie { flex: 1; font-family: var(--police-code); font-size: .9rem; padding: .25rem .5rem; border: 1px solid var(--tableur-bordure); border-radius: 2px; }
+/* --- Tableur façon LibreOffice Calc : titre, menus, barre d'outils (Univer), ligne de saisie, grille, onglets, barre d'état --- */
+.tableur { display: flex; flex-direction: column; border: 1px solid var(--tableur-bordure); background: var(--tableur-chrome); border-radius: 4px; overflow: hidden; position: relative; font-size: 13px; }
+.tableur-titre { text-align: center; font-size: .8rem; color: #444; padding: .15rem; background: var(--tableur-chrome); border-bottom: 1px solid var(--tableur-bordure); }
+.tableur-titre-icone { color: var(--accent); margin-right: .35rem; }
+.tableur-menus { display: flex; flex-wrap: wrap; gap: 0; padding: 0 .3rem; background: var(--tableur-chrome); border-bottom: 1px solid var(--tableur-bordure); }
+.tableur-menu { font: inherit; font-size: .82rem; background: none; border: 1px solid transparent; padding: .15rem .55rem; cursor: default; border-radius: 3px; color: #222; }
+.tableur-menu:hover, .tableur-menu.actif { background: #dfe6ee; border-color: #c4ced8; }
+.tableur-sous-menu { position: absolute; z-index: 200; min-width: 230px; background: #fff; border: 1px solid #b9c2cb; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: .25rem 0; display: flex; flex-direction: column; }
+.tableur-sous-menu button { font: inherit; font-size: .82rem; display: flex; justify-content: space-between; gap: 1.5rem; text-align: left; background: none; border: none; padding: .3rem .9rem; cursor: default; }
+.tableur-sous-menu button:hover:not(:disabled) { background: #dfe6ee; }
+.tableur-sous-menu button:disabled { color: #9aa3ab; }
+.tableur-sous-menu .raccourci { color: #777; }
+.tableur-barre { display: flex; align-items: center; gap: .25rem; padding: .2rem .4rem; border-bottom: 1px solid var(--tableur-bordure); background: var(--tableur-barre); }
+.tableur-zone-nom { width: 7.5rem; font-family: var(--police-code); font-size: .82rem; padding: .15rem .35rem; border: 1px solid var(--tableur-bordure); border-radius: 2px; }
+.tableur-sep { width: 1px; height: 1.3rem; background: var(--tableur-bordure); margin: 0 .15rem; }
+.tableur-bouton { border: 1px solid transparent; background: none; font-weight: 700; cursor: pointer; padding: .05rem .4rem; border-radius: 3px; font-size: .9rem; color: #333; }
+.tableur-bouton i { font-family: Georgia, serif; }
+.tableur-bouton small { font-size: .65rem; }
+.tableur-bouton:hover { border-color: var(--tableur-bordure); background: #fff; }
+.tableur-saisie-conteneur { flex: 1; position: relative; }
+.tableur-saisie { width: 100%; font-family: "Liberation Sans", Arial, sans-serif; font-size: .85rem; padding: .2rem .45rem; border: 1px solid var(--tableur-bordure); border-radius: 2px; }
 .tableur-saisie-demo { background: #fffbe6; outline: 2px solid var(--accent); }
-.tableur-univer { flex: 1; position: relative; min-height: 0; }
+.tableur-suggestions { position: absolute; left: 0; top: 100%; z-index: 120; background: #fff; border: 1px solid #b9c2cb; box-shadow: 0 4px 14px rgba(0,0,0,.15); min-width: 340px; max-width: 520px; }
+.tableur-suggestions .suggestion { display: flex; flex-direction: column; padding: .3rem .6rem; cursor: pointer; font-size: .8rem; }
+.tableur-suggestions .suggestion span { color: #666; font-size: .75rem; }
+.tableur-suggestions .suggestion.choisi, .tableur-suggestions .suggestion:hover { background: #dfe6ee; }
+.tableur-infobulle { position: absolute; left: 0; top: 100%; margin-top: 2px; z-index: 110; background: #ffffe1; border: 1px solid #999; padding: .15rem .5rem; font-size: .78rem; font-family: "Liberation Sans", Arial, sans-serif; white-space: nowrap; }
+.tableur-suggestions:not([hidden]) ~ .tableur-infobulle { display: none; }
+.tableur-univer { flex: 1; position: relative; min-height: 0; background: #fff; }
+.tableur-statut { display: flex; gap: 0; font-size: .75rem; color: #333; background: var(--tableur-chrome); border-top: 1px solid var(--tableur-bordure); }
+.tableur-statut span { padding: .15rem .8rem; border-right: 1px solid var(--tableur-bordure); white-space: nowrap; }
+.tableur-statut .tableur-statut-calcul { margin-left: auto; border-left: 1px solid var(--tableur-bordure); }
 .tableur-verrouille .tableur-univer::after { content: ""; position: absolute; inset: 0; z-index: 50; }
+.assistant { max-width: 760px; width: 92vw; }
+.assistant-filtres { display: grid; grid-template-columns: 2fr 1fr; gap: .5rem; }
+.assistant-corps { display: grid; grid-template-columns: 220px 1fr; gap: .8rem; margin-top: .6rem; }
+.assistant-liste { height: 300px; overflow: auto; border: 1px solid var(--bordure); border-radius: 4px; }
+.assistant-item { padding: .25rem .6rem; cursor: pointer; font-family: var(--police-code); font-size: .85rem; }
+.assistant-item:hover, .assistant-item.choisi { background: #dfe6ee; }
+.assistant-detail h4 { margin: .2rem 0; font-size: 1.1rem; }
+.assistant-syntaxe code { font-size: .95rem; }
 
 .modale-fond { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; z-index: 1000; }
 .modale { background: var(--carte); border-radius: var(--rayon); padding: 1.2rem 1.4rem; max-width: 440px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }

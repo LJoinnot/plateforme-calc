@@ -23,6 +23,7 @@ t("cascade", () => assert.strictEqual(E.evaluate("=C1*2", {A1: 3, C1: "=A1+1"}),
 t("circulaire", () => assert.strictEqual(E.evaluate("=A1", {A1: "=A1"}).code, "Err:522"));
 t("texte sans guillemets", () => assert.strictEqual(E.evaluate("=SI(B2>1;Admis;0)", g).code, "#NOM?"));
 t("fr→en", () => assert.strictEqual(E.frToEn('=SI(B2>=0,5;SOMME(A1:A3);"a;b")'), '=IF(B2>=0.5,SUM(A1:A3),"a;b")'));
+t("erreurs intactes", () => assert.strictEqual(E.frToEn("=SIERREUR(A1;#N/D)"), "=IFERROR(A1,#N/D)"));
 t("en→fr", () => assert.strictEqual(E.enToFr('=IF(B2>=0.5,SUM(A1:A3),"a,b")'), '=SI(B2>=0,5;SOMME(A1:A3);"a,b")'));
 t("fr→en NB.SI", () => assert.strictEqual(E.frToEn('=NB.SI(A1:A4;">2")'), '=COUNTIF(A1:A4,">2")'));
 const codes = f => E.diagnose(f).map(d => d.code);

@@ -3,7 +3,8 @@
   "private": true,
   "description": "Construit vendor/univer/univer.js (Univer, licence Apache-2.0) en un seul fichier pour GitHub Pages.",
   "scripts": {
-    "build": "esbuild entry.js --bundle --format=iife --minify --legal-comments=linked --define:process.env.NODE_ENV='\"production\"' --outfile=../../vendor/univer/univer.js"
+    "build": "npm run bundle && node franciser.js",
+    "bundle": "esbuild entry.js --bundle --format=iife --minify --legal-comments=linked --define:process.env.NODE_ENV='\"production\"' --outfile=../../vendor/univer/univer.js"
   },
   "dependencies": {
     "@univerjs/presets": "1.6.3",

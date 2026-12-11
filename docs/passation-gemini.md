@@ -17,7 +17,7 @@
 `vueAccueil`, `lienSommatif`, `lienResultats`,
 `vueLecon`, `demo`, `boutonDemo`, `demoLegende`, `demoTableur`,
 `vueExercice`, `consigne`, `listeTaches`, `boutonVerifier`, `boutonIndice`, `boutonRecommencer`, `zoneIndice`, `retourCorrection`, `exerciceTableur`,
-`barreFormule`, `zoneNom`, `ligneSaisie`, `zoneTableur`,
+`barreFormule`, `zoneNom`, `ligneSaisie`, `zoneTableur`, `barreMenus`, `barreEtat`, `etatSelection`, `boutonAssistant`, `suggestionsFonctions`, `infobulleSyntaxe`, `assistantFonctions`, `assistantRecherche`, `assistantCategorie`, `assistantListe`, `assistantDetail`, `assistantInserer`,
 `vueSommatif`, `sommatifFerme`, `sommatifOuvert`, `sommatifMotDePasse`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
 `vueResultats`, `resultatsSommatif`,
 `vueProf`, `profSommatif`, `profEtatEpreuve`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
@@ -30,4 +30,5 @@
 
 ## Le tableur
 La grille, la barre d'outils et les onglets de feuilles sont dessinés par Univer (canvas) : ils ne se stylent pas en CSS.
-Seule la ligne de saisie au-dessus (`.tableur-barre`) est à nous.
+Le titre, la barre de menus, la ligne de saisie, les suggestions, l'assistant ƒx et la barre d'état sont à nous (`.tableur-*`, `.assistant-*`).
+Les codes d'erreur français de la grille viennent de `tools/vendor/franciser.js` (à relancer après chaque mise à jour d'Univer).

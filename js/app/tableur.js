@@ -1,38 +1,37 @@
 /*
- * tableur.js — Intègre le tableur Univer avec une couche « LibreOffice Calc en français ».
+ * tableur.js — Tableur Univer habillé et francisé « comme LibreOffice Calc ».
  *
  * Univer calcule avec des noms de fonctions anglais et la virgule comme séparateur.
  * Cette couche fait en sorte que l'élève ne voie et ne tape QUE du français :
- *   - une ligne de saisie maison (Zone de nom + ƒx) affiche les formules en français ;
- *   - une formule tapée dans une cellule (=SOMME(B2;B3)) est traduite à la validation ;
- *   - les nombres décimaux tapés avec une virgule (12,5) deviennent de vrais nombres ;
- *   - double-clic / F2 sur une formule : l'édition se fait dans la ligne de saisie.
+ *   - ligne de saisie maison (Zone de nom | ƒx Σ = | contenu) placée sous la barre d'outils, comme dans Calc ;
+ *   - formule tapée dans la cellule (=SOMME(B2;B3)) traduite à la validation ;
+ *   - F2 / double-clic sur une formule : la cellule s'édite en français ;
+ *   - suggestions de fonctions en français (dans la cellule et dans la ligne de saisie) + assistant ƒx ;
+ *   - nombres affichés à la française (12,5), erreurs en français (#NOM?, #VALEUR!, #N/D : voir tools/vendor/franciser.js) ;
+ *   - barre de menus, barre d'état (Moyenne ; Somme), police Liberation Sans 10, tailles de lignes/colonnes de Calc.
  */
 import { chargerScript, chargerCss, el } from "./outils.js";
+import { FONCTIONS, PAR_NOM, CATEGORIES } from "./fonctions-fr.js";
 
 const E = window.CalcEngine;
 let chargement = null;
 
 export function chargerUniver() {
   if (!chargement) {
-    chargement = Promise.all([
-      chargerCss("vendor/univer/univer.css"),
-      chargerScript("vendor/univer/univer.js"),
-    ]).then(() => window.UniverBundle);
+    chargement = Promise.all([chargerCss("vendor/univer/univer.css"), chargerScript("vendor/univer/univer.js")]).then(() => window.UniverBundle);
   }
   return chargement;
 }
 
-const FORMATS = {
-  monetaire: '#,##0.00 "€"',
-  pourcent: "0%",
-  decimal: "0.00",
-};
+const FORMAT_STANDARD = "[$-40C]General"; // « Standard » à la française : 12,5
+const FORMATS = { monetaire: '#,##0.00 "€"', pourcent: "0%", decimal: "0.00" };
+const NB_LIGNES = 100, NB_COLONNES = 26;
+const nf = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 10 });
 
 export class Tableur {
   /**
-   * @param {HTMLElement} hote  élément qui accueille le tableur
-   * @param {object} options { titre, grille, origine, largeurs, cibles:[cellules], miseEnForme, lectureSeule }
+   * @param {HTMLElement} hote
+   * @param {object} options { titre, fichier, grille, origine, largeurs, cibles, miseEnForme, lectureSeule, surChangement }
    */
   constructor(hote, options) {
     this.hote = hote;
@@ -40,21 +39,23 @@ export class Tableur {
     this.ecouteurs = [];
     this.journal = { collages: 0 };
     this.surChangement = options.surChangement || (() => {});
+    this.enEditionFr = null;
   }
 
   async monter() {
     const U = await chargerUniver();
     this.hote.innerHTML = "";
     this.hote.classList.add("tableur");
-    // Ligne de saisie (comme dans Calc : Zone de nom | Σ = | contenu)
-    this.zoneNom = el("input", { className: "tableur-zone-nom", "aria-label": "Zone de nom", spellcheck: false, id: "zoneNom" });
-    this.saisie = el("input", { className: "tableur-saisie", "aria-label": "Ligne de saisie", spellcheck: false, autocomplete: "off", id: "ligneSaisie" });
-    const fx = el("span", { className: "tableur-fx", title: "Assistant fonctions" }, "ƒx");
-    const somme = el("button", { className: "tableur-bouton-somme", title: "Sélectionner une fonction : Somme", type: "button" }, "Σ");
-    const egal = el("button", { className: "tableur-bouton-egal", title: "Formule", type: "button" }, "=");
-    this.barre = el("div", { className: "tableur-barre", id: "barreFormule" }, this.zoneNom, el("span", { className: "tableur-sep" }), fx, somme, egal, this.saisie);
+
+    const nomFichier = (this.options.fichier || this.options.titre || "Sans nom 1").replace(/[\\/:*?"<>|]/g, "") + ".ods";
+    this.titre = el("div", { className: "tableur-titre" }, el("span", { className: "tableur-titre-icone", "aria-hidden": "true" }, "▦"), `${nomFichier} — Tableur`);
+    this.menus = this.construireMenus();
+    this.barre = this.construireBarre();
     this.zone = el("div", { className: "tableur-univer", id: "zoneTableur" });
-    this.hote.append(this.barre, this.zone);
+    this.statut = el("div", { className: "tableur-statut", id: "barreEtat" },
+      el("span", { id: "etatFeuille" }, "Feuille 1 sur 1"), el("span", {}, "Par défaut"), el("span", {}, "Français (Belgique)"),
+      el("span", { id: "etatSelection", className: "tableur-statut-calcul" }, "Moyenne : ; Somme : 0"));
+    this.hote.append(this.titre, this.menus, this.barre, this.zone, this.statut);
 
     const { univer, univerAPI } = U.createUniver({
       locale: U.LocaleType.FR_FR,
@@ -63,19 +64,110 @@ export class Tableur {
     });
     this.univer = univer;
     this.api = univerAPI;
-    this.classeur = univerAPI.createWorkbook({ name: this.options.titre || "Classeur", sheetOrder: ["f1"], sheets: { f1: { id: "f1", name: "Feuille1", rowCount: 60, columnCount: 20 } } });
-    try { this.classeur.setNumfmtLocal("fr"); } catch (e) { /* version sans numfmt */ }
+    this.enregistrerFonctionsFr();
+    this.classeur = univerAPI.createWorkbook({
+      name: nomFichier, sheetOrder: ["f1"],
+      sheets: { f1: { id: "f1", name: "Feuille1", rowCount: NB_LIGNES, columnCount: NB_COLONNES, defaultRowHeight: 18, defaultColumnWidth: 85, defaultStyle: { ff: "Liberation Sans", fs: 10 } } },
+    });
+    try { this.classeur.setNumfmtLocal("fr"); } catch (e) { /* facultatif */ }
     this.feuille = this.classeur.getActiveSheet();
     window.__tableurCourant = this; // utile pour les tests automatisés
     this.remplir();
-    this.brancherEvenements(somme, egal);
+    this.brancherEvenements();
+    this.placerBarreSousOutils();
     this.selectionner(this.options.cibles && this.options.cibles[0] || "A1");
     if (this.options.lectureSeule) this.verrouiller(true);
     return this;
   }
 
+  // ------------------------------------------------------------------ construction de l'interface
+  construireMenus() {
+    const action = (libelle, raccourci, fn) => ({ libelle, raccourci, fn });
+    const grise = (libelle) => ({ libelle, grise: true });
+    const menus = {
+      "Fichier": [grise("Nouveau"), grise("Ouvrir…"), grise("Enregistrer"), grise("Exporter au format PDF…"), grise("Imprimer…")],
+      "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), grise("Couper"), grise("Copier"), grise("Coller"), grise("Rechercher et remplacer…")],
+      "Affichage": [grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
+      "Insertion": [action("Fonction…", "Ctrl+F2", () => this.ouvrirAssistant()), grise("Diagramme…"), grise("Image…"), grise("Commentaire")],
+      "Format": [grise("Cellules…"), grise("Lignes"), grise("Colonnes"), grise("Mise en forme conditionnelle")],
+      "Styles": [grise("Gérer les styles")],
+      "Feuille": [grise("Insérer des lignes"), grise("Insérer des colonnes"), grise("Supprimer des lignes"), grise("Supprimer des colonnes")],
+      "Données": [grise("Trier…"), grise("Filtre automatique"), grise("Validité…")],
+      "Outils": [grise("Orthographe…"), grise("Options…")],
+      "Fenêtre": [grise("Nouvelle fenêtre")],
+      "Aide": [action("Aide sur les fonctions", "", () => this.ouvrirAssistant())],
+    };
+    const barre = el("nav", { className: "tableur-menus", id: "barreMenus", role: "menubar" });
+    let ouvert = null;
+    const fermer = () => { if (ouvert) { ouvert.remove(); ouvert = null; } barre.querySelectorAll(".actif").forEach((b) => b.classList.remove("actif")); };
+    Object.entries(menus).forEach(([nom, items]) => {
+      const bouton = el("button", { type: "button", className: "tableur-menu", role: "menuitem" }, nom);
+      bouton.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const dejaOuvert = bouton.classList.contains("actif");
+        fermer();
+        if (dejaOuvert) return;
+        bouton.classList.add("actif");
+        const liste = el("div", { className: "tableur-sous-menu", role: "menu" });
+        items.forEach((it) => {
+          const b = el("button", { type: "button", role: "menuitem", disabled: !!it.grise, title: it.grise ? "Non disponible dans cet exercice" : "" },
+            el("span", {}, it.libelle), el("span", { className: "raccourci" }, it.raccourci || ""));
+          if (!it.grise) b.addEventListener("click", () => { fermer(); it.fn(); });
+          liste.append(b);
+        });
+        const r = bouton.getBoundingClientRect(), h = this.hote.getBoundingClientRect();
+        liste.style.left = (r.left - h.left) + "px";
+        liste.style.top = (r.bottom - h.top) + "px";
+        this.hote.append(liste);
+        ouvert = liste;
+      });
+      barre.append(bouton);
+    });
+    this._fermerMenus = (e) => { if (ouvert && !ouvert.contains(e.target)) fermer(); };
+    document.addEventListener("click", this._fermerMenus);
+    return barre;
+  }
+
+  construireBarre() {
+    this.zoneNom = el("input", { className: "tableur-zone-nom", "aria-label": "Zone de nom", spellcheck: false, id: "zoneNom" });
+    this.saisie = el("input", { className: "tableur-saisie", "aria-label": "Ligne de saisie", spellcheck: false, autocomplete: "off", id: "ligneSaisie" });
+    const fx = el("button", { className: "tableur-bouton", title: "Assistant Fonctions (Ctrl+F2)", type: "button", id: "boutonAssistant" }, el("i", {}, "ƒ"), el("small", {}, "x"));
+    const somme = el("button", { className: "tableur-bouton", title: "Sélectionner une fonction : Somme", type: "button" }, "Σ");
+    const egal = el("button", { className: "tableur-bouton", title: "Formule", type: "button" }, "=");
+    this.suggestions = el("div", { className: "tableur-suggestions", id: "suggestionsFonctions", hidden: true });
+    this.infobulle = el("div", { className: "tableur-infobulle", id: "infobulleSyntaxe", hidden: true });
+    fx.addEventListener("click", () => this.ouvrirAssistant());
+    somme.addEventListener("click", () => { this.saisie.value = "=SOMME()"; this.saisie.focus(); this.saisie.setSelectionRange(7, 7); this.majAide(); });
+    egal.addEventListener("click", () => { if (!this.saisie.value.startsWith("=")) this.saisie.value = "="; this.saisie.focus(); });
+    return el("div", { className: "tableur-barre", id: "barreFormule" },
+      this.zoneNom, el("span", { className: "tableur-sep" }), fx, somme, egal,
+      el("div", { className: "tableur-saisie-conteneur" }, this.saisie, this.suggestions, this.infobulle));
+  }
+
+  /** Place la ligne de saisie juste sous la barre d'outils d'Univer (ordre de Calc). */
+  placerBarreSousOutils() {
+    const essayer = (n) => {
+      const entete = this.zone.querySelector("header");
+      if (entete && entete.parentElement) { entete.after(this.barre); this.hote.classList.add("barre-integree"); return; }
+      if (n > 0) setTimeout(() => essayer(n - 1), 100);
+    };
+    essayer(30);
+  }
+
+  /** Les fonctions françaises apparaissent dans les suggestions d'Univer pendant la saisie dans une cellule. */
+  enregistrerFonctionsFr() {
+    try {
+      const formule = this.api.getFormula();
+      FONCTIONS.forEach((f) => {
+        if (f.nom === "MIN" || f.nom === "MAX" || f.nom === "ABS" || f.nom === "MOD" || f.nom === "INDEX" || f.nom === "DATE" || f.nom === "CONCAT") return; // même nom qu'en anglais
+        this.ecouteurs.push(formule.registerFunction(f.nom, () => 0, `${f.syntaxe} — ${f.description}`));
+      });
+    } catch (e) { /* suggestions en français facultatives */ }
+  }
+
   remplir() {
     const { grille = [], origine = "A1", largeurs = {}, cibles = [], miseEnForme = {} } = this.options;
+    try { this.feuille.getRange(0, 0, NB_LIGNES, NB_COLONNES).setNumberFormat(FORMAT_STANDARD); } catch (e) { /* ignore */ }
     const o = E.parseRef(origine);
     grille.forEach((ligne, r) => ligne.forEach((v, c) => {
       if (v === "" || v === null || v === undefined) return;
@@ -84,83 +176,214 @@ export class Tableur {
       else if (v && typeof v === "object" && v.d) cell.setValue(E.dateToSerial(...v.d.split("-").map(Number))).setNumberFormat("DD/MM/YYYY");
       else cell.setValue(v);
     }));
-    // En-têtes en gras (ligne 1 de la grille), largeurs de colonnes
     if (grille.length) this.feuille.getRange(o.row, o.col, 1, grille[0].length).setFontWeight("bold");
     Object.entries(largeurs).forEach(([col, w]) => this.feuille.setColumnWidth(E.parseRef(col + "1").col, w));
     (miseEnForme.gras || []).forEach((p) => this.feuille.getRange(p).setFontWeight("bold"));
     Object.keys(FORMATS).forEach((k) => (miseEnForme[k] || []).forEach((p) => this.feuille.getRange(p).setNumberFormat(FORMATS[k])));
-    // Cellules à compléter : fond jaune pâle (repère visuel, comme un « surlignage » du professeur)
     cibles.forEach((c) => this.feuille.getRange(c).setBackgroundColor("#FFF5CE"));
   }
 
-  brancherEvenements(somme, egal) {
-    const api = this.api;
-    const ev = api.Event;
-    const on = (nom, fn) => this.ecouteurs.push(api.addEvent(nom, fn));
+  // ------------------------------------------------------------------ événements
+  brancherEvenements() {
+    const api = this.api, ev = api.Event;
+    const on = (nom, fn) => { if (nom) this.ecouteurs.push(api.addEvent(nom, fn)); };
 
     on(ev.SelectionChanged, (p) => {
       const s = p.selections && p.selections[0];
-      if (!s) return;
+      if (!s || this.detruit) return;
       this.cellule = E.refName(s.startRow, s.startColumn);
       const fin = E.refName(s.endRow, s.endColumn);
       this.zoneNom.value = fin !== this.cellule ? this.cellule + ":" + fin : this.cellule;
       if (document.activeElement !== this.saisie) this.saisie.value = this.contenuFr(this.cellule);
+      this.majEtat(s);
     });
     on(ev.SheetEditChanging, (p) => {
       try {
-        const txt = p.value && (p.value.toPlainText ? p.value.toPlainText() : String(p.value.getData?.().body?.dataStream || "")).replace(/\r?\n$/, "");
-        if (typeof txt === "string") this.saisie.value = txt.replace(/\r/g, "");
+        const txt = p.value && p.value.toPlainText ? p.value.toPlainText() : null;
+        if (typeof txt === "string") this.saisie.value = txt.replace(/\r?\n$/, "").replace(/\r/g, "");
       } catch (e) { /* aperçu facultatif */ }
     });
     on(ev.BeforeSheetEditStart, (p) => {
-      // Double-clic ou F2 sur une cellule qui contient une formule : on édite dans la ligne de saisie (en français)
+      // F2 ou double-clic sur une formule : on met la formule en français dans la cellule avant l'ouverture
+      // de l'éditeur, pour que l'élève la modifie en français (elle est retraduite à la validation).
       const ref = E.refName(p.row, p.column);
       const f = this.feuille.getRange(ref).getFormula();
-      const viaClavierF2 = p.eventType === 4 && p.keycode === 113;
-      if (f && (p.eventType === 3 || viaClavierF2)) {
-        p.cancel = true;
-        this.saisie.value = E.enToFr(f);
-        this.saisie.focus();
-        this.saisie.setSelectionRange(this.saisie.value.length, this.saisie.value.length);
+      const edition = p.eventType === 3 || (p.eventType === 4 && p.keycode === 113);
+      if (f && edition) {
+        const fr = E.enToFr(f);
+        if (fr !== f) { this.enEditionFr = ref; this.feuille.getRange(ref).setValue(fr); }
       }
     });
     on(ev.SheetEditEnded, (p) => {
-      if (p.isConfirm === false) return;
-      setTimeout(() => this.normaliser(E.refName(p.row, p.column)), 0);
+      const ref = E.refName(p.row, p.column);
+      setTimeout(() => this.normaliser(ref), 0);
+      if (this.enEditionFr && this.enEditionFr !== ref) setTimeout(() => this.normaliser(this.enEditionFr), 0);
+      this.enEditionFr = null;
     });
     on(ev.SheetValueChanged, () => { if (!this.detruit) this.surChangement(); });
-    if (ev.BeforeClipboardPaste) on(ev.BeforeClipboardPaste, () => { this.journal.collages++; });
+    on(ev.BeforeClipboardPaste, () => { this.journal.collages++; });
 
-    // Ligne de saisie
     this.saisie.addEventListener("keydown", (e) => {
+      if (!this.suggestions.hidden && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
+        const items = [...this.suggestions.children];
+        let i = items.findIndex((x) => x.classList.contains("choisi"));
+        if (e.key === "Escape") { this.suggestions.hidden = true; e.preventDefault(); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (i >= 0) items[i].classList.remove("choisi");
+          i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items[i].classList.add("choisi");
+          return;
+        }
+        if (i >= 0) { e.preventDefault(); this.insererFonction(items[i].dataset.nom); return; }
+      }
       if (e.key === "Enter" || e.key === "Tab") {
         e.preventDefault();
+        this.suggestions.hidden = true; this.infobulle.hidden = true;
         this.ecrire(this.cellule, this.saisie.value);
-        const p = E.parseRef(this.cellule);
-        this.selectionner(e.key === "Enter" ? E.refName(p.row + 1, p.col) : E.refName(p.row, p.col + 1));
+        const q = E.parseRef(this.cellule);
+        this.selectionner(e.key === "Enter" ? E.refName(q.row + 1, q.col) : E.refName(q.row, q.col + 1));
       } else if (e.key === "Escape") {
         this.saisie.value = this.contenuFr(this.cellule);
+        this.suggestions.hidden = true; this.infobulle.hidden = true;
         this.saisie.blur();
+      } else if (e.key === "F2" && e.ctrlKey) {
+        e.preventDefault(); this.ouvrirAssistant();
       }
     });
+    this.saisie.addEventListener("input", () => this.majAide());
+    this.saisie.addEventListener("click", () => this.majAide());
+    this.saisie.addEventListener("blur", () => setTimeout(() => { this.suggestions.hidden = true; this.infobulle.hidden = true; }, 150));
+    this.zoneNom.addEventListener("focus", () => this.zoneNom.select());
     this.zoneNom.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
       const ref = this.zoneNom.value.trim().toUpperCase().split(":")[0];
       if (E.parseRef(ref)) this.selectionner(ref);
     });
-    somme.addEventListener("click", () => { this.saisie.value = "=SOMME()"; this.saisie.focus(); this.saisie.setSelectionRange(7, 7); });
-    egal.addEventListener("click", () => { this.saisie.value = "="; this.saisie.focus(); });
+    this._raccourcis = (e) => {
+      if (e.ctrlKey && e.key === "F2" && this.hote.contains(document.activeElement || document.body)) { e.preventDefault(); this.ouvrirAssistant(); }
+    };
+    document.addEventListener("keydown", this._raccourcis);
   }
 
+  // ------------------------------------------------------------------ aide à la saisie (ligne de saisie)
+  majAide() {
+    const v = this.saisie.value, pos = this.saisie.selectionStart || v.length;
+    if (!v.startsWith("=")) { this.suggestions.hidden = true; this.infobulle.hidden = true; return; }
+    const avant = v.slice(0, pos);
+    const mot = /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.]*)$/.exec(avant);
+    const dansRef = mot && /^[A-Z]{1,3}[0-9]+$/i.test(mot[1]);
+    const dansTexte = (avant.split('"').length - 1) % 2 === 1;
+    if (mot && !dansRef && !dansTexte) {
+      const debut = mot[1].toUpperCase();
+      const liste = FONCTIONS.filter((f) => f.nom.startsWith(debut) && f.nom !== debut).slice(0, 8);
+      this.suggestions.innerHTML = "";
+      liste.forEach((f, i) => this.suggestions.append(el("div", { className: "suggestion" + (i === 0 ? " choisi" : ""), dataset: { nom: f.nom },
+        onmousedown: (e) => { e.preventDefault(); this.insererFonction(f.nom); } }, el("strong", {}, f.nom), el("span", {}, f.description))));
+      this.suggestions.hidden = liste.length === 0;
+    } else this.suggestions.hidden = true;
+    // Infobulle de syntaxe : fonction dont on est en train d'écrire les arguments
+    let profondeur = 0, nom = null;
+    for (let i = avant.length - 1; i >= 0; i--) {
+      const c = avant[i];
+      if (c === ")") profondeur++;
+      else if (c === "(") {
+        if (profondeur === 0) { const m = /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.]*)\s*$/.exec(avant.slice(0, i)); nom = m && m[1].toUpperCase(); break; }
+        profondeur--;
+      }
+    }
+    if (nom && PAR_NOM[nom]) { this.infobulle.textContent = PAR_NOM[nom].syntaxe; this.infobulle.hidden = false; }
+    else this.infobulle.hidden = true;
+  }
+
+  insererFonction(nom) {
+    const v = this.saisie.value, pos = this.saisie.selectionStart || v.length;
+    let avant = v.slice(0, pos);
+    const apres = v.slice(pos);
+    avant = avant.replace(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.]*$/, "");
+    if (!avant.startsWith("=")) avant = "=" + avant;
+    const nv = avant + nom + "(" + (apres.startsWith(")") ? "" : ")") + apres;
+    this.saisie.value = nv;
+    const c = (avant + nom + "(").length;
+    this.saisie.focus();
+    this.saisie.setSelectionRange(c, c);
+    this.suggestions.hidden = true;
+    this.majAide();
+  }
+
+  ouvrirAssistant() {
+    const fond = el("div", { className: "modale-fond" });
+    const recherche = el("input", { className: "champ", placeholder: "Rechercher", id: "assistantRecherche" });
+    const categorie = el("select", { className: "champ", id: "assistantCategorie" }, el("option", { value: "" }, "Toutes"), ...CATEGORIES.map((c) => el("option", { value: c }, c)));
+    const liste = el("div", { className: "assistant-liste", id: "assistantListe", role: "listbox" });
+    const detail = el("div", { className: "assistant-detail", id: "assistantDetail" });
+    let choisie = null;
+    const fermer = () => fond.remove();
+    const choisir = (f) => {
+      choisie = f;
+      liste.querySelectorAll(".choisi").forEach((x) => x.classList.remove("choisi"));
+      const n = liste.querySelector(`[data-nom="${f.nom}"]`); if (n) n.classList.add("choisi");
+      detail.innerHTML = "";
+      detail.append(el("h4", {}, f.nom), el("p", { className: "assistant-syntaxe" }, el("code", {}, f.syntaxe)), el("p", {}, f.description), el("p", {}, "Exemple : ", el("code", {}, f.exemple)));
+    };
+    const remplirListe = () => {
+      liste.innerHTML = "";
+      const q = recherche.value.trim().toUpperCase();
+      FONCTIONS.filter((f) => (!categorie.value || f.categorie === categorie.value) && (!q || f.nom.includes(q) || f.description.toUpperCase().includes(q)))
+        .sort((a, b) => a.nom.localeCompare(b.nom))
+        .forEach((f) => liste.append(el("div", { className: "assistant-item", dataset: { nom: f.nom }, role: "option", onclick: () => choisir(f), ondblclick: () => inserer(f) }, f.nom)));
+      const premier = liste.firstChild && PAR_NOM[liste.firstChild.dataset.nom];
+      if (premier) choisir(premier);
+    };
+    const inserer = (f) => {
+      if (!f) return;
+      fermer();
+      if (!this.saisie.value.startsWith("=")) this.saisie.value = "=";
+      this.saisie.focus();
+      this.saisie.setSelectionRange(this.saisie.value.length, this.saisie.value.length);
+      this.insererFonction(f.nom);
+    };
+    recherche.addEventListener("input", remplirListe);
+    categorie.addEventListener("change", remplirListe);
+    fond.append(el("div", { className: "modale assistant", role: "dialog", "aria-modal": "true", id: "assistantFonctions" },
+      el("h3", {}, "Assistant Fonctions"),
+      el("div", { className: "assistant-filtres" }, recherche, categorie),
+      el("div", { className: "assistant-corps" }, liste, detail),
+      el("div", { className: "actions" },
+        el("button", { className: "bouton secondaire", type: "button", onclick: fermer }, "Annuler"),
+        el("button", { className: "bouton principal", type: "button", id: "assistantInserer", onclick: () => inserer(choisie) }, "Insérer"))));
+    fond.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+    document.body.append(fond);
+    remplirListe();
+    recherche.focus();
+  }
+
+  // ------------------------------------------------------------------ barre d'état (comme Calc : Moyenne ; Somme)
+  majEtat(s) {
+    try {
+      const nbL = s.endRow - s.startRow + 1, nbC = s.endColumn - s.startColumn + 1;
+      const valeurs = this.feuille.getRange(s.startRow, s.startColumn, nbL, nbC).getValues().flat();
+      const nombres = valeurs.filter((v) => typeof v === "number");
+      const somme = nombres.reduce((a, b) => a + b, 0);
+      const moyenne = nombres.length ? nf.format(somme / nombres.length) : "";
+      const nbVal = valeurs.filter((v) => v !== null && v !== undefined && v !== "").length;
+      document.getElementById("etatSelection") && (this.statut.querySelector("#etatSelection").textContent =
+        `Moyenne : ${moyenne} ; Somme : ${nf.format(somme)}` + (nbL * nbC > 1 ? ` ; Nombre : ${nbVal}` : ""));
+    } catch (e) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------------ lecture / écriture
   /** Contenu d'une cellule tel que l'élève doit le voir (formule en français ou valeur). */
   contenuFr(ref) {
+    if (this.detruit) return "";
     const r = this.feuille.getRange(ref);
     const f = r.getFormula();
     if (f) return E.enToFr(f);
     const v = r.getValue();
     if (v === null || v === undefined) return "";
     if (typeof v === "number") return String(v).replace(".", ",");
+    if (typeof v === "boolean") return v ? "VRAI" : "FAUX";
     return String(v);
   }
 
@@ -182,7 +405,7 @@ export class Tableur {
 
   /** Écrit un contenu tapé en français dans une cellule. */
   ecrire(ref, texte) {
-    if (!ref) return;
+    if (!ref || this.detruit) return;
     const t = String(texte);
     const r = this.feuille.getRange(ref);
     if (t.startsWith("=")) r.setValue(E.frToEn(t));
@@ -192,8 +415,7 @@ export class Tableur {
   }
 
   selectionner(ref) {
-    const p = E.parseRef(ref);
-    if (!p) return;
+    if (!E.parseRef(ref) || this.detruit) return;
     const r = this.feuille.getRange(ref);
     this.classeur.setActiveRange ? this.classeur.setActiveRange(r) : r.activate();
     this.cellule = ref;
@@ -201,7 +423,6 @@ export class Tableur {
     this.saisie.value = this.contenuFr(ref);
   }
 
-  /** Formules (en français) des cellules demandées, prêtes à être corrigées. */
   lireReponses(cellules) {
     const out = {};
     if (this.detruit) return out;
@@ -209,7 +430,6 @@ export class Tableur {
     return out;
   }
 
-  /** Restaure des réponses (brouillon sauvegardé). */
   restaurer(reponses) {
     Object.entries(reponses || {}).forEach(([c, v]) => { if (v !== "" && v !== null && v !== undefined) this.ecrire(c, v); });
   }
@@ -225,7 +445,7 @@ export class Tableur {
     this.hote.classList.toggle("tableur-verrouille", !!oui);
   }
 
-  // ---------------------------------------------------------------- démonstrations animées
+  // ------------------------------------------------------------------ démonstrations animées
   surligner(plage) {
     const r = this.feuille.getRange(plage);
     this.classeur.setActiveRange ? this.classeur.setActiveRange(r) : r.activate();
@@ -235,13 +455,17 @@ export class Tableur {
   async taperDansSaisie(texte, delai = 90) {
     this.saisie.classList.add("tableur-saisie-demo");
     for (const ch of texte) {
+      if (this.detruit) return;
       this.saisie.value += ch;
+      this.saisie.setSelectionRange(this.saisie.value.length, this.saisie.value.length);
+      this.majAide();
       await attendre(delai);
     }
   }
 
   valider() {
     this.saisie.classList.remove("tableur-saisie-demo");
+    this.suggestions.hidden = true; this.infobulle.hidden = true;
     this.ecrire(this.cellule, this.saisie.value);
     this.saisie.value = this.contenuFr(this.cellule);
   }
@@ -253,16 +477,14 @@ export class Tableur {
     this.surligner(depuis + ":" + jusqua);
     await attendre(400);
     if (source.autoFill) await source.autoFill(cible, "COPY");
-    else {
-      const f = E.frToEn(this.contenuFr(depuis));
-      for (let r = p.row + 1; r <= q.row; r++) this.feuille.getRange(r, p.col).setValue(f.replace(/([A-Z]+)(\d+)/g, (m, c, n) => c + (Number(n) + r - p.row)));
-    }
   }
 
   detruire() {
     if (this.detruit) return;
     this.detruit = true;
     if (window.__tableurCourant === this) window.__tableurCourant = null;
+    document.removeEventListener("click", this._fermerMenus);
+    document.removeEventListener("keydown", this._raccourcis);
     this.ecouteurs.forEach((d) => d && d.dispose && d.dispose());
     try { this.univer.dispose(); } catch (e) { /* ignore */ }
     this.hote.innerHTML = "";
