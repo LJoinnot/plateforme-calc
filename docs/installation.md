@@ -34,10 +34,11 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 ## 4. Le jour de l'évaluation sommative
 
-1. Les élèves se connectent et ouvrent « Évaluation sommative » : ils voient un écran d'attente qui se met à jour seul.
-2. Au moment convenu, clique **Ouvrir l'épreuve maintenant**. (Facultatif : fermeture automatique à une heure donnée, mot de passe supplémentaire.)
-3. Les copies arrivent dans l'onglet `Sommatif`, notées automatiquement. L'élève ne voit qu'un accusé de réception.
-4. Quand tu le décides : **Publier les résultats** → chaque élève voit sa note et le corrigé dans « Mes résultats ».
+1. Avant : le **Panneau enseignant** montre, dans « Préparation de la classe », combien d'élèves ont commencé et réussi chaque formatif qui prépare l'épreuve, et quelles cellules du sommatif reposent sur chacun. Chaque tâche d'un sommatif indique son formatif avec `formatif: "calc-01-f3"` dans `Exercices.gs` (et la liste `preparation`).
+2. Les élèves se connectent et ouvrent « Évaluation sommative » : ils voient un écran d'attente qui se met à jour seul et la liste des formatifs à terminer pour se préparer.
+3. Au moment convenu, clique **Ouvrir l'épreuve maintenant**. (Facultatif : fermeture automatique à une heure donnée, mot de passe supplémentaire.)
+4. Les copies arrivent dans l'onglet `Sommatif`, notées automatiquement. L'élève ne voit qu'un accusé de réception.
+5. Quand tu le décides : **Publier les résultats** → chaque élève voit sa note et le corrigé dans « Mes résultats ».
 
 ## Remarque sur la confidentialité des corrigés
 

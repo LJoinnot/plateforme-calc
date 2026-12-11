@@ -24,6 +24,19 @@ export async function vueProf() {
     const fin = el("input", { type: "datetime-local", id: "profFin", className: "champ", value: c.FinSommatif ? toLocalInput(c.FinSommatif) : "" });
     const mdp = el("input", { type: "text", id: "profMotDePasse", className: "champ", value: c.MotDePasseSommatif, placeholder: "(aucun)" });
     const ouvert = e.ouvert;
+    const prep = e.preparation || { formatifs: [], elevesPrets: 0, taches: [] };
+    const blocPreparation = prep.formatifs.length ? el("div", { className: "preparation", id: "profPreparation" },
+      el("h3", {}, "Préparation de la classe"),
+      el("p", {}, `Cette épreuve reprend les compétences de ${prep.formatifs.length} formatif(s). `,
+        el("strong", { id: "profElevesPrets" }, `${prep.elevesPrets} élève(s) sur ${e.nbEleves}`), " les ont tous réussis."),
+      el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Formatif"), el("th", {}, "Commencé"), el("th", {}, "Réussi"), el("th", {}, "Tâches du sommatif liées"))),
+        el("tbody", {}, ...prep.formatifs.map((f) => {
+          const liees = prep.taches.filter((t) => t.formatif === f.id);
+          return el("tr", {}, el("td", {}, f.titre), el("td", {}, `${f.commences} / ${e.nbEleves}`), el("td", {}, `${f.valides} / ${e.nbEleves}`),
+            el("td", {}, liees.length ? liees.map((t) => t.cell).join(", ") + ` (${liees.reduce((a, t) => a + t.points, 0)} pts)` : "—"));
+        })))))
+      : null;
     zoneEtat.append(
       el("h2", {}, "Évaluation sommative"),
       el("p", { className: "etat-epreuve " + (ouvert ? "ouverte" : "fermee"), id: "profEtatEpreuve" }, ouvert ? "🟢 Épreuve OUVERTE" : "🔴 Épreuve fermée",
@@ -32,11 +45,12 @@ export async function vueProf() {
         el("label", {}, "Épreuve active", choix),
         el("label", {}, "Fermeture automatique (facultatif)", fin),
         el("label", {}, "Mot de passe en plus du code élève (facultatif)", mdp)),
+      blocPreparation,
       el("div", { className: "actions" },
         el("button", { className: "bouton secondaire", type: "button", onclick: () => changer({ SommatifActif: choix.value, FinSommatif: fin.value ? new Date(fin.value).toISOString() : "", MotDePasseSommatif: mdp.value.trim() }, "Paramètres enregistrés.").catch((x) => notifier(x.message, "erreur")) }, "Enregistrer les paramètres"),
         ouvert
           ? el("button", { className: "bouton danger", type: "button", id: "boutonFermer", onclick: () => changer({ EtatSommatif: "FERME" }, "Épreuve fermée.").catch((x) => notifier(x.message, "erreur")) }, "Fermer l'épreuve")
-          : el("button", { className: "bouton principal", type: "button", id: "boutonOuvrir", onclick: async () => { if (await confirmer("Ouvrir l'épreuve ?", "Tous les élèves connectés pourront commencer immédiatement.", "Ouvrir maintenant")) changer({ EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur")); } }, "Ouvrir l'épreuve maintenant")),
+          : el("button", { className: "bouton principal", type: "button", id: "boutonOuvrir", onclick: async () => { if (await confirmer("Ouvrir l'épreuve ?", "Tous les élèves connectés pourront commencer immédiatement." + (prep.formatifs.length ? ` ${prep.elevesPrets} élève(s) sur ${e.nbEleves} ont réussi tous les formatifs de préparation.` : ""), "Ouvrir maintenant")) changer({ EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur")); } }, "Ouvrir l'épreuve maintenant")),
       el("h3", {}, "Publication des résultats"),
       el("p", {}, c.PublierResultats === "OUI" ? "Les élèves voient leur note et le corrigé dans « Mes résultats »." : "Les élèves ne voient pas encore leurs résultats."),
       el("button", { className: "bouton " + (c.PublierResultats === "OUI" ? "secondaire" : "principal"), type: "button", id: "boutonPublier",

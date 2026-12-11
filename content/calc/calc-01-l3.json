@@ -1,0 +1,35 @@
+{
+  "titre": "Pourcentages, paramètres et références absolues",
+  "sections": [
+    {
+      "titre": "Un pourcentage est un nombre",
+      "html": "<p>Pour le tableur, <strong>21 %</strong> et <strong>0,21</strong> sont le même nombre : seul l'affichage change (Format › Cellules › Pourcentage). Calculer 21 % d'un montant, c'est donc le <strong>multiplier</strong> par la cellule du taux :</p><p class=\"syntaxe\"><code>=D6*G1</code></p><p class=\"piege\">N'écris pas <code>=D6*21</code> ni <code>=D6*21%</code> : le premier multiplie par 21, le second fige le taux dans la formule.</p>"
+    },
+    {
+      "titre": "Les cellules de paramètres",
+      "html": "<p>Un taux de TVA, un seuil, un objectif… se placent dans une cellule à part, avec une étiquette à côté. Les formules <strong>pointent vers cette cellule</strong> : si le taux change, il suffit de modifier une seule cellule et tout le tableau se recalcule.</p><table class=\"tableau-lecon\"><tr><th>Calcul</th><th>Formule</th></tr><tr><td>Montant de la TVA</td><td><code>=D6*G1</code></td></tr><tr><td>Total TTC</td><td><code>=D6+D7</code></td></tr><tr><td>Prix après remise</td><td><code>=B2-C2</code></td></tr><tr><td>TVA après une remise</td><td><code>=(D6-D7)*G4</code> (les parenthèses d'abord)</td></tr></table>"
+    },
+    {
+      "titre": "Figer une référence avec $",
+      "html": "<p>Quand on recopie <code>=B2*F1</code> vers le bas, Calc écrit <code>=B3*F2</code>, <code>=B4*F3</code>… et perd le taux. Pour que la cellule du paramètre <strong>ne bouge pas</strong>, on la fige avec des dollars : <code>=B2*$F$1</code>. Raccourci : place le curseur sur la référence et appuie sur <kbd>Maj</kbd>+<kbd>F4</kbd>.</p>"
+    },
+    {
+      "titre": "SI avec un calcul et un paramètre",
+      "html": "<p>Les deux résultats de <code>SI</code> peuvent être des calculs :</p><p class=\"syntaxe\"><code>=SI(B2&gt;=$F$1;B2*$F$2;0)</code></p><p>Si les ventes en B2 atteignent l'objectif (F1), la prime vaut ventes × taux (F2), sinon 0. Pour compter les primes versées : <code>=NB.SI(C2:C6;\"&gt;0\")</code>.</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : la TVA de chaque article",
+    "grille": [["Article", "Prix HT (€)", "TVA (€)", "", "Taux de TVA", 0.21], ["Souris", 20, ""], ["Clavier", 45, ""], ["Écran", 160, ""]],
+    "largeurs": { "A": 100, "B": 100, "C": 90, "E": 110 },
+    "mise_en_forme": { "gras": ["A1:C1", "E1"], "pourcent": ["F1"], "monetaire": ["B2:C4"] },
+    "etapes": [
+      { "action": "surligner", "plage": "F1", "texte": "Le taux de TVA est rangé dans une cellule de paramètre : F1 contient 0,21, affiché 21 %." },
+      { "action": "selectionner", "cellule": "C2", "texte": "On calcule la TVA de la souris en C2." },
+      { "action": "taper", "texte": "=B2*$F$1", "explication": "Prix × taux. Les dollars figent F1 pour la recopie." },
+      { "action": "valider", "texte": "Résultat : 4,20 €." },
+      { "action": "recopier", "depuis": "C2", "jusqua": "C4", "texte": "On recopie vers le bas : B2 devient B3 et B4, mais $F$1 reste $F$1." },
+      { "action": "selectionner", "cellule": "C4", "texte": "En C4 : =B4*$F$1. Si on change le taux en F1, toutes les TVA se recalculent." }
+    ]
+  }
+}

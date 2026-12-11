@@ -68,4 +68,34 @@ t("énoncés formatifs identiques", () => {
   }
 });
 t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "js", "engine", "calc-engine.js"), "utf8"))));
+// Formatifs : chaque corrigé obtient tous les points, une copie vide aucun ; le sommatif repose sur eux
+t("corrigés formatifs complets", () => {
+  const E = gas.context.CalcEngine;
+  for (const [id, ex] of Object.entries(gas.context.FORMATIFS)) {
+    const g = E.gridFromRows(ex.grille);
+    const ref = Object.fromEntries(ex.taches.map(x => [x.cell, x.ref]));
+    const r = E.gradeTasks(ex.taches, ref, g, { variants: 3, seed: 7 });
+    assert.strictEqual(r.total, r.max, id + " : référence");
+    assert.strictEqual(E.gradeTasks(ex.taches, {}, g).total, 0, id + " : vide");
+  }
+});
+t("f4 : =SI sans $ refusé après recopie", () => {
+  const r = gas.post({ action: "formatif.soumettre", code: prof, exId: "calc-01-f4", reponses: { C2: "=SI(B2>=F1;B2*F2;0)", C3: "=SI(B3>=F2;B3*F3;0)" } });
+  assert.strictEqual(r.resultats.find(x => x.cell === "C2").ok, true);
+  assert.strictEqual(r.resultats.find(x => x.cell === "C3").ok, false);
+});
+t("sommatif relié aux formatifs", () => {
+  for (const [id, s] of Object.entries(gas.context.SOMMATIFS)) for (const x of s.taches) assert.ok(gas.context.FORMATIFS[x.formatif], id + " " + x.cell + " : formatif lié manquant");
+});
+t("préparation : élève et professeur", () => {
+  const e = gas.post({ action: "sommatif.etat", code: eleve });
+  assert.deepStrictEqual(e.preparation.map(f => f.id), ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4"]);
+  assert.strictEqual(e.preparation[0].valide, true);
+  assert.ok(!JSON.stringify(e).includes("ref"));
+  const a = gas.post({ action: "admin.etat", code: prof });
+  assert.strictEqual(a.preparation.formatifs[0].valides, 1);
+  assert.strictEqual(a.preparation.formatifs[2].commences, 0);
+  assert.strictEqual(a.preparation.elevesPrets, 0);
+  assert.strictEqual(a.preparation.taches.find(x => x.cell === "D7").formatif, "calc-01-f4");
+});
 console.log(n + " tests serveur réussis");

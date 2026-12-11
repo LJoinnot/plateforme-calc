@@ -25,7 +25,7 @@ export async function vueLecon(id, ctx) {
     enCours = true; arret = false;
     bouton.disabled = true;
     if (tableur) tableur.detruire();
-    tableur = new Tableur(hote, { titre: lecon.demo.titre, grille: lecon.demo.grille, largeurs: lecon.demo.largeurs });
+    tableur = new Tableur(hote, { titre: lecon.demo.titre, grille: lecon.demo.grille, largeurs: lecon.demo.largeurs, miseEnForme: lecon.demo.mise_en_forme });
     legende.textContent = "Chargement du tableur…";
     await tableur.monter();
     tableur.verrouiller(true);

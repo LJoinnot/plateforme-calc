@@ -18,9 +18,9 @@
 `vueLecon`, `demo`, `boutonDemo`, `demoLegende`, `demoTableur`,
 `vueExercice`, `consigne`, `listeTaches`, `boutonVerifier`, `boutonIndice`, `boutonRecommencer`, `zoneIndice`, `retourCorrection`, `exerciceTableur`,
 `barreFormule`, `zoneNom`, `ligneSaisie`, `zoneTableur`, `barreMenus`, `barreEtat`, `etatSelection`, `boutonAssistant`, `suggestionsFonctions`, `infobulleSyntaxe`, `assistantFonctions`, `assistantRecherche`, `assistantCategorie`, `assistantListe`, `assistantDetail`, `assistantInserer`,
-`vueSommatif`, `sommatifFerme`, `sommatifOuvert`, `sommatifMotDePasse`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
+`vueSommatif`, `sommatifFerme`, `sommatifPreparation`, `sommatifOuvert`, `sommatifMotDePasse`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
 `vueResultats`, `resultatsSommatif`,
-`vueProf`, `profSommatif`, `profEtatEpreuve`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
+`vueProf`, `profSommatif`, `profEtatEpreuve`, `profPreparation`, `profElevesPrets`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
 `modaleOk`.
 
 ## Classes CSS générées par le code (peuvent être restylées, pas renommées)

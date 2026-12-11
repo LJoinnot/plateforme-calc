@@ -1014,7 +1014,7 @@
  *             quand l'épreuve est ouverte, sans les formules de référence (ref).
  *
  * Chaque tâche : { id, cell, ref (formule de référence, syntaxe française), mustUse (fonctions
- * imposées), points, consigne }. La correction compare la formule de l'élève à la référence sur
+ * imposées), points, consigne, formatif (le formatif qui entraîne cette compétence) }. La correction compare la formule de l'élève à la référence sur
  * les données de l'énoncé ET sur 3 variantes des données : une formule « recopiée en dur »
  * (=5700, =SOMME(5700)…) est donc refusée.
  */
@@ -1064,11 +1064,40 @@ var FORMATIFS = {
       { id: "nb", cell: "B8", ref: "=NB.SI(D2:D6;\"Commander\")", mustUse: ["NB.SI"], points: 3 },
     ],
   },
+  "calc-01-f3": {
+    titre: "Bon de commande de fournitures",
+    grille: [["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Taux de TVA", 0.21], ["Classeurs", 3.2, 25, ""], ["Stylos", 0.85, 120, ""], ["Cahiers", 1.6, 60, ""], ["Calculatrices", 12.5, 8, ""], ["Total HT", "", "", ""], ["TVA", "", "", ""], ["Total TTC", "", "", ""]],
+    indice: "Total d'une ligne : =B2*C2, puis recopie. Total HT : =SOMME(D2:D5). TVA : le total HT multiplié par la cellule du taux (G1), jamais par 21. Total TTC : total HT + TVA.",
+    taches: [
+      { id: "d2", cell: "D2", ref: "=B2*C2", points: 1 },
+      { id: "d3", cell: "D3", ref: "=B3*C3", points: 1 },
+      { id: "d4", cell: "D4", ref: "=B4*C4", points: 1 },
+      { id: "d5", cell: "D5", ref: "=B5*C5", points: 1 },
+      { id: "d6", cell: "D6", ref: "=SOMME(D2:D5)", mustUse: ["SOMME"], points: 2 },
+      { id: "d7", cell: "D7", ref: "=D6*G1", points: 2 },
+      { id: "d8", cell: "D8", ref: "=D6+D7", points: 2 },
+    ],
+  },
+  "calc-01-f4": {
+    titre: "Primes des vendeurs",
+    grille: [["Vendeur", "Ventes (€)", "Prime (€)", "", "Objectif (€)", 2000], ["Nadia", 2450, "", "", "Taux de prime", 0.05], ["Hugo", 1800, ""], ["Inès", 3100, ""], ["Tom", 1950, ""], ["Zoé", 2000, ""], ["", "", ""], ["Vendeurs avec prime", "", ""]],
+    indice: "En C2 : =SI(B2>=$F$1;B2*$F$2;0). Les dollars gardent F1 et F2 pendant la recopie. Zoé a exactement l'objectif : utilise >=. En B8 : =NB.SI(C2:C6;\">0\").",
+    taches: [
+      { id: "c2", cell: "C2", ref: "=SI(B2>=$F$1;B2*$F$2;0)", mustUse: ["SI"], points: 1 },
+      { id: "c3", cell: "C3", ref: "=SI(B3>=$F$1;B3*$F$2;0)", mustUse: ["SI"], points: 1 },
+      { id: "c4", cell: "C4", ref: "=SI(B4>=$F$1;B4*$F$2;0)", mustUse: ["SI"], points: 1 },
+      { id: "c5", cell: "C5", ref: "=SI(B5>=$F$1;B5*$F$2;0)", mustUse: ["SI"], points: 1 },
+      { id: "c6", cell: "C6", ref: "=SI(B6>=$F$1;B6*$F$2;0)", mustUse: ["SI"], points: 1 },
+      { id: "nb", cell: "B8", ref: "=NB.SI(C2:C6;\">0\")", mustUse: ["NB.SI"], points: 3 },
+    ],
+  },
 };
 
 var SOMMATIFS = {
   "S1": {
     titre: "Facture TechArlon",
+    // Formatifs qui préparent cette épreuve (affichés au professeur avant l'ouverture)
+    preparation: ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4"],
     consigne: "Complète la facture de la société TechArlon. Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
     grille: [
       ["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""],
@@ -1085,15 +1114,15 @@ var SOMMATIFS = {
     largeurs: { A: 190, B: 120, C: 80, D: 110, F: 150, G: 80 },
     mise_en_forme: { gras: ["A1:G1", "A6:A10"], monetaire: ["B2:B5", "D2:D9"], pourcent: ["G3:G4"] },
     taches: [
-      { id: "d2", cell: "D2", ref: "=B2*C2", consigne: "Total de la ligne (prix × quantité).", points: 1 },
-      { id: "d3", cell: "D3", ref: "=B3*C3", consigne: "Total de la ligne.", points: 1 },
-      { id: "d4", cell: "D4", ref: "=B4*C4", consigne: "Total de la ligne.", points: 1 },
-      { id: "d5", cell: "D5", ref: "=B5*C5", consigne: "Total de la ligne.", points: 1 },
-      { id: "d6", cell: "D6", ref: "=SOMME(D2:D5)", mustUse: ["SOMME"], consigne: "Total HT avec la fonction SOMME.", points: 2 },
-      { id: "d7", cell: "D7", ref: "=SI(D6>=G2;D6*G3;0)", mustUse: ["SI"], consigne: "Remise : si le total HT atteint le seuil (G2), la remise vaut total HT × taux (G3), sinon 0.", points: 3 },
-      { id: "d8", cell: "D8", ref: "=(D6-D7)*G4", consigne: "TVA calculée sur le total HT après remise.", points: 2 },
-      { id: "d9", cell: "D9", ref: "=D6-D7+D8", consigne: "Total TTC.", points: 2 },
-      { id: "d10", cell: "D10", ref: "=NB.SI(C2:C5;\">=5\")", mustUse: ["NB.SI"], consigne: "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).", points: 2 },
+      { id: "d2", cell: "D2", formatif: "calc-01-f3", ref: "=B2*C2", consigne: "Total de la ligne (prix × quantité).", points: 1 },
+      { id: "d3", cell: "D3", formatif: "calc-01-f3", ref: "=B3*C3", consigne: "Total de la ligne.", points: 1 },
+      { id: "d4", cell: "D4", formatif: "calc-01-f3", ref: "=B4*C4", consigne: "Total de la ligne.", points: 1 },
+      { id: "d5", cell: "D5", formatif: "calc-01-f3", ref: "=B5*C5", consigne: "Total de la ligne.", points: 1 },
+      { id: "d6", cell: "D6", formatif: "calc-01-f1", ref: "=SOMME(D2:D5)", mustUse: ["SOMME"], consigne: "Total HT avec la fonction SOMME.", points: 2 },
+      { id: "d7", cell: "D7", formatif: "calc-01-f4", ref: "=SI(D6>=G2;D6*G3;0)", mustUse: ["SI"], consigne: "Remise : si le total HT atteint le seuil (G2), la remise vaut total HT × taux (G3), sinon 0.", points: 3 },
+      { id: "d8", cell: "D8", formatif: "calc-01-f3", ref: "=(D6-D7)*G4", consigne: "TVA calculée sur le total HT après remise.", points: 2 },
+      { id: "d9", cell: "D9", formatif: "calc-01-f3", ref: "=D6-D7+D8", consigne: "Total TTC.", points: 2 },
+      { id: "d10", cell: "D10", formatif: "calc-01-f2", ref: "=NB.SI(C2:C5;\">=5\")", mustUse: ["NB.SI"], consigne: "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).", points: 2 },
     ],
   },
 };
@@ -1389,6 +1418,15 @@ function actionFormatifIndice(req) {
   return { ok: true, indice: ex.indice || "Relis la consigne attentivement." };
 }
 
+// Formatifs qui préparent un sommatif : liste explicite (preparation) ou déduite des tâches (formatif).
+function formatifsDuSommatif(exId) {
+  var s = SOMMATIFS[exId];
+  if (!s) return [];
+  var ids = (s.preparation || []).slice();
+  s.taches.forEach(function (t) { if (t.formatif && ids.indexOf(t.formatif) < 0) ids.push(t.formatif); });
+  return ids.filter(function (id) { return !!FORMATIFS[id]; });
+}
+
 function actionSommatifEtat(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
@@ -1401,6 +1439,12 @@ function actionSommatifEtat(req) {
     motDePasseRequis: !!cfg.MotDePasseSommatif,
     dejaRendu: u.role === "eleve" ? copieRendue(u.code, exId) : false,
     resultatsPublies: String(cfg.PublierResultats).toUpperCase() === "OUI",
+    preparation: (function () {
+      var prog = u.role === "eleve" ? progressionFormatif(u.code) : {};
+      return formatifsDuSommatif(exId).map(function (id) {
+        return { id: id, titre: FORMATIFS[id].titre, valide: !!(prog[id] && prog[id].valide) };
+      });
+    })(),
   };
 }
 
@@ -1516,7 +1560,32 @@ function actionAdminEtat(req) {
     nbEleves: eleves.length,
     classes: classes,
     copiesRendues: copies.length,
+    preparation: preparationClasse(String(cfg.SommatifActif || ""), eleves),
   };
+}
+
+// Pour chaque formatif qui prépare le sommatif actif : combien d'élèves l'ont commencé / réussi.
+function preparationClasse(exId, eleves) {
+  var ids = formatifsDuSommatif(exId);
+  var parEleve = {};
+  lignes(ONGLETS.FORMATIF).forEach(function (l) {
+    var code = normaliserCode(l[1]), ex = String(l[5]);
+    if (ids.indexOf(ex) < 0) return;
+    var e = parEleve[code] || (parEleve[code] = {});
+    var f = e[ex] || (e[ex] = { commence: true, valide: false });
+    if (String(l[10]).toUpperCase() === "OUI") f.valide = true;
+  });
+  var codes = eleves.map(function (l) { return normaliserCode(l[0]); });
+  var formatifs = ids.map(function (id) {
+    var commences = 0, valides = 0;
+    codes.forEach(function (c) { var f = parEleve[c] && parEleve[c][id]; if (f) { commences++; if (f.valide) valides++; } });
+    return { id: id, titre: FORMATIFS[id].titre, commences: commences, valides: valides };
+  });
+  var prets = codes.filter(function (c) { return ids.every(function (id) { return parEleve[c] && parEleve[c][id] && parEleve[c][id].valide; }); }).length;
+  var taches = (SOMMATIFS[exId] ? SOMMATIFS[exId].taches : []).map(function (t) {
+    return { cell: t.cell, points: t.points || 1, formatif: t.formatif || "", titreFormatif: t.formatif && FORMATIFS[t.formatif] ? FORMATIFS[t.formatif].titre : "" };
+  });
+  return { formatifs: formatifs, elevesPrets: prets, taches: taches };
 }
 
 function actionAdminConfig(req) {

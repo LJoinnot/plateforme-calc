@@ -46,6 +46,15 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.click('#boutonRecommencer'); await wait(200); await noter('modale confirmer'); await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('.modale-fond') && document.querySelector('.modale-fond').remove());
   await p.goto(B + '#/resultats'); await wait(800); await noter('résultats');
   await p.goto(B + '#/sommatif'); await wait(800); await noter('sommatif');
+  await p.goto(B + '#/lecon/calc-01-l3'); await wait(800); await noter('leçon 3');
+  await p.goto(B + '#/exercice/calc-01-f4'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(600); await noter('formatif 4');
+  const pp = await b.newPage(); await pp.setViewport({ width: largeur, height: 860 });
+  await pp.goto(B); await pp.waitForSelector('#champCode'); await pp.type('#champCode', codes.prof); await pp.click('#boutonConnexion'); await wait(1000);
+  await pp.goto(B + '#/prof'); await pp.waitForSelector('#profEtatEpreuve'); await wait(300);
+  { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px prof`] = r.slice(0, 6); }
+  if (largeur === 1366) await pp.screenshot({ path: 'captures-prof-preparation.png', fullPage: true });
+  await pp.close();
+  if (largeur === 1366) { await p.goto(B + '#/sommatif'); await wait(800); await p.screenshot({ path: 'captures-attente-sommatif.png' }); }
   await p.close();
 }
 const pr = await b.newPage(); await pr.setViewport({ width: 800, height: 860 });

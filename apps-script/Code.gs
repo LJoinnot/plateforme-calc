@@ -287,6 +287,15 @@ function actionFormatifIndice(req) {
   return { ok: true, indice: ex.indice || "Relis la consigne attentivement." };
 }
 
+// Formatifs qui préparent un sommatif : liste explicite (preparation) ou déduite des tâches (formatif).
+function formatifsDuSommatif(exId) {
+  var s = SOMMATIFS[exId];
+  if (!s) return [];
+  var ids = (s.preparation || []).slice();
+  s.taches.forEach(function (t) { if (t.formatif && ids.indexOf(t.formatif) < 0) ids.push(t.formatif); });
+  return ids.filter(function (id) { return !!FORMATIFS[id]; });
+}
+
 function actionSommatifEtat(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
@@ -299,6 +308,12 @@ function actionSommatifEtat(req) {
     motDePasseRequis: !!cfg.MotDePasseSommatif,
     dejaRendu: u.role === "eleve" ? copieRendue(u.code, exId) : false,
     resultatsPublies: String(cfg.PublierResultats).toUpperCase() === "OUI",
+    preparation: (function () {
+      var prog = u.role === "eleve" ? progressionFormatif(u.code) : {};
+      return formatifsDuSommatif(exId).map(function (id) {
+        return { id: id, titre: FORMATIFS[id].titre, valide: !!(prog[id] && prog[id].valide) };
+      });
+    })(),
   };
 }
 
@@ -414,7 +429,32 @@ function actionAdminEtat(req) {
     nbEleves: eleves.length,
     classes: classes,
     copiesRendues: copies.length,
+    preparation: preparationClasse(String(cfg.SommatifActif || ""), eleves),
   };
+}
+
+// Pour chaque formatif qui prépare le sommatif actif : combien d'élèves l'ont commencé / réussi.
+function preparationClasse(exId, eleves) {
+  var ids = formatifsDuSommatif(exId);
+  var parEleve = {};
+  lignes(ONGLETS.FORMATIF).forEach(function (l) {
+    var code = normaliserCode(l[1]), ex = String(l[5]);
+    if (ids.indexOf(ex) < 0) return;
+    var e = parEleve[code] || (parEleve[code] = {});
+    var f = e[ex] || (e[ex] = { commence: true, valide: false });
+    if (String(l[10]).toUpperCase() === "OUI") f.valide = true;
+  });
+  var codes = eleves.map(function (l) { return normaliserCode(l[0]); });
+  var formatifs = ids.map(function (id) {
+    var commences = 0, valides = 0;
+    codes.forEach(function (c) { var f = parEleve[c] && parEleve[c][id]; if (f) { commences++; if (f.valide) valides++; } });
+    return { id: id, titre: FORMATIFS[id].titre, commences: commences, valides: valides };
+  });
+  var prets = codes.filter(function (c) { return ids.every(function (id) { return parEleve[c] && parEleve[c][id] && parEleve[c][id].valide; }); }).length;
+  var taches = (SOMMATIFS[exId] ? SOMMATIFS[exId].taches : []).map(function (t) {
+    return { cell: t.cell, points: t.points || 1, formatif: t.formatif || "", titreFormatif: t.formatif && FORMATIFS[t.formatif] ? FORMATIFS[t.formatif].titre : "" };
+  });
+  return { formatifs: formatifs, elevesPrets: prets, taches: taches };
 }
 
 function actionAdminConfig(req) {

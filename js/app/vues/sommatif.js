@@ -23,6 +23,10 @@ export async function vueSommatif(ctx) {
     if (!etat.ouvert && u.role !== "prof") {
       noeud.append(el("div", { className: "carte centre", id: "sommatifFerme" }, el("h1", {}, "🔒 Évaluation pas encore ouverte"),
         el("p", {}, "Attends le signal de ton professeur. Cette page vérifie toute seule toutes les 15 secondes."),
+        (etat.preparation || []).length ? el("div", { className: "preparation", id: "sommatifPreparation" },
+          el("p", {}, el("strong", {}, "Pour te préparer :"), " cette épreuve reprend ce que tu as travaillé dans ces formatifs."),
+          el("ul", { className: "liste-preparation" }, ...etat.preparation.map((f) => el("li", { className: f.valide ? "fait" : "" },
+            el("a", { href: `#/exercice/${f.id}` }, f.titre), " ", el("span", {}, f.valide ? "✔ réussi" : "à terminer"))))) : null,
         el("button", { className: "bouton secondaire", type: "button", onclick: () => attente().catch((e) => notifier(e.message, "erreur")) }, "Vérifier maintenant")));
       minuterie = setTimeout(() => attente().catch(() => {}), 15000);
       return;

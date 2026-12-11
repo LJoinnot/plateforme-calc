@@ -2,8 +2,8 @@
 import { el } from "../outils.js";
 import { session, progresLocal } from "../session.js";
 
-const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝" };
-const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)" };
+const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
+const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
 
 export async function vueAccueil(ctx) {
   const u = session.get();
@@ -25,7 +25,7 @@ export async function vueAccueil(ctx) {
         etat = p.valide ? `Réussi · ${String(p.score).replace(".", ",")} / ${p.max}` : `En cours · ${p.essais} essai(s)`;
         classe = p.valide ? "fait" : "en-cours";
       } else if (progresLocal.lire(e.id)) { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
-      const lien = e.type === "lecon" ? `#/lecon/${e.id}` : `#/exercice/${e.id}`;
+      const lien = e.type === "lecon" ? `#/lecon/${e.id}` : e.type === "sommatif" ? "#/sommatif" : `#/exercice/${e.id}`;
       liste.append(el("li", { className: `etape etape-${e.type} ${classe}`, dataset: { etape: e.id } },
         el("a", { href: lien },
           el("span", { className: "etape-icone", "aria-hidden": "true" }, ICONES[e.type]),

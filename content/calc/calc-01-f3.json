@@ -1,0 +1,16 @@
+{
+  "titre": "Bon de commande de fournitures",
+  "consigne": "<p>L'école commande des fournitures. Complète le bon de commande :</p><ul><li><strong>D2 à D5</strong> : le total de chaque ligne (prix unitaire × quantité) ;</li><li><strong>D6</strong> : le total hors TVA avec <code>SOMME</code> ;</li><li><strong>D7</strong> : le montant de la TVA, calculé avec le taux de la cellule <strong>G1</strong> ;</li><li><strong>D8</strong> : le total TVA comprise.</li></ul><p>Le taux de TVA doit pouvoir changer sans que tu modifies tes formules. Ton travail est corrigé par le serveur : tu peux corriger et renvoyer. Un indice coûte 0,5 point.</p>",
+  "grille": [["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Taux de TVA", 0.21], ["Classeurs", 3.2, 25, ""], ["Stylos", 0.85, 120, ""], ["Cahiers", 1.6, 60, ""], ["Calculatrices", 12.5, 8, ""], ["Total HT", "", "", ""], ["TVA", "", "", ""], ["Total TTC", "", "", ""]],
+  "taches": [
+    { "id": "d2", "cell": "D2", "consigne": "Total des classeurs", "points": 1 },
+    { "id": "d3", "cell": "D3", "consigne": "Total des stylos", "points": 1 },
+    { "id": "d4", "cell": "D4", "consigne": "Total des cahiers", "points": 1 },
+    { "id": "d5", "cell": "D5", "consigne": "Total des calculatrices", "points": 1 },
+    { "id": "d6", "cell": "D6", "consigne": "Total HT (SOMME)", "points": 2 },
+    { "id": "d7", "cell": "D7", "consigne": "TVA (taux en G1)", "points": 2 },
+    { "id": "d8", "cell": "D8", "consigne": "Total TTC", "points": 2 }
+  ],
+  "largeurs": { "A": 130, "B": 120, "C": 80, "D": 100, "F": 100 },
+  "mise_en_forme": { "gras": ["A1:D1", "A6:A8", "F1"], "monetaire": ["B2:B5", "D2:D8"], "pourcent": ["G1"] }
+}
