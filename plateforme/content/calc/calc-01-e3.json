@@ -1,0 +1,15 @@
+{
+  "titre": "Réussi ou échec ?",
+  "consigne": "<p>En <strong>C2</strong>, écris une formule qui affiche « Réussi » si la note est d'au moins 10, sinon « Échec ». <strong>Recopie-la</strong> ensuite jusqu'en C7 avec la poignée de recopie.</p><p>En <strong>C9</strong>, compte le nombre d'élèves qui ont réussi avec <code>NB.SI</code>.</p>",
+  "grille": [["Élève", "Note /20", "Résultat"], ["Alex", 14, ""], ["Bilal", 8, ""], ["Chloé", 11, ""], ["Dylan", 9.5, ""], ["Emma", 10, ""], ["Farid", 16.5, ""], ["", "", ""], ["Nombre de réussites", "", ""]],
+  "largeurs": { "A": 150, "B": 90, "C": 110 },
+  "taches": [
+    { "id": "c2", "cell": "C2", "consigne": "Résultat d'Alex.", "ref": "=SI(B2>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "=SI(B2>=10;\"Réussi\";\"Échec\") — attention aux guillemets et aux points-virgules." },
+    { "id": "c3", "cell": "C3", "ref": "=SI(B3>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas." },
+    { "id": "c4", "cell": "C4", "ref": "=SI(B4>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas." },
+    { "id": "c5", "cell": "C5", "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas." },
+    { "id": "c6", "cell": "C6", "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Emma a exactement 10 : utilise >= et pas >." },
+    { "id": "c7", "cell": "C7", "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas." },
+    { "id": "c9", "cell": "C9", "consigne": "Nombre de « Réussi ».", "ref": "=NB.SI(C2:C7;\"Réussi\")", "mustUse": ["NB.SI"], "points": 2, "astuce": "=NB.SI(C2:C7;\"Réussi\")" }
+  ]
+}

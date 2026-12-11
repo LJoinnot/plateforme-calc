@@ -1,0 +1,36 @@
+{
+  "titre": "Formules, références et plages",
+  "sections": [
+    {
+      "titre": "Une formule commence toujours par =",
+      "html": "<p>Dans un tableur, une cellule peut contenir une <strong>valeur</strong> (un nombre, un texte, une date) ou une <strong>formule</strong>. Une formule commence <strong>toujours</strong> par le signe <code>=</code>. Sans lui, le tableur affiche ce que tu as tapé comme du simple texte.</p><p>La cellule affiche le <em>résultat</em> du calcul ; la formule elle-même reste visible dans la <strong>ligne de saisie</strong>, au-dessus de la grille.</p>"
+    },
+    {
+      "titre": "Les références de cellules",
+      "html": "<p>Chaque cellule a une adresse : la lettre de sa colonne suivie du numéro de sa ligne (<code>B2</code>, <code>D10</code>…). Dans une formule, on utilise ces <strong>références</strong> plutôt que les nombres eux-mêmes : <code>=B2+B3</code> et non <code>=1250+1480</code>.</p><p>Pourquoi ? Si une donnée change, le résultat se met à jour <strong>automatiquement</strong>. Un nombre recopié, lui, reste faux.</p>"
+    },
+    {
+      "titre": "Les opérateurs",
+      "html": "<table class=\"tableau-lecon\"><tr><th>Opérateur</th><th>Rôle</th><th>Exemple</th></tr><tr><td><code>+ - * /</code></td><td>addition, soustraction, multiplication, division</td><td><code>=B2*C2</code></td></tr><tr><td><code>^</code></td><td>puissance</td><td><code>=A1^2</code></td></tr><tr><td><code>&amp;</code></td><td>coller deux textes</td><td><code>=A2&amp;\" \"&amp;B2</code></td></tr><tr><td><code>( )</code></td><td>imposer l'ordre des calculs</td><td><code>=(B2+B3)*2</code></td></tr></table><p>Comme en mathématiques, <code>*</code> et <code>/</code> sont calculés avant <code>+</code> et <code>-</code>.</p>"
+    },
+    {
+      "titre": "Les fonctions et les plages",
+      "html": "<p>Une <strong>fonction</strong> est un calcul tout prêt : <code>=SOMME(B2:B5)</code> additionne les cellules de B2 à B5. Les deux-points <code>:</code> désignent une <strong>plage continue</strong> (« de B2 jusqu'à B5 »).</p><p>Dans LibreOffice Calc en français, les <strong>arguments</strong> d'une fonction sont séparés par un <strong>point-virgule</strong> <code>;</code> : <code>=SOMME(B2:B5;D2)</code> additionne la plage B2:B5 <em>et</em> la cellule D2.</p><ul><li><code>SOMME</code> : total</li><li><code>MOYENNE</code> : moyenne</li><li><code>MIN</code> / <code>MAX</code> : plus petite / plus grande valeur</li></ul><p class=\"piege\">Piège fréquent : <code>=SOMME(B2;B5)</code> n'additionne que <strong>deux</strong> cellules (B2 et B5), pas toute la plage !</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : calculer un total avec SOMME",
+    "grille": [["Trimestre", "Ventes (€)"], ["T1", 1250], ["T2", 1480], ["T3", 1120], ["T4", 1850], ["Total", ""]],
+    "largeurs": { "A": 110, "B": 110 },
+    "etapes": [
+      { "action": "selectionner", "cellule": "B6", "texte": "On clique dans la cellule où le résultat doit apparaître : B6." },
+      { "action": "taper", "texte": "=SOMME(", "explication": "On commence par = puis le nom de la fonction et une parenthèse." },
+      { "action": "surligner", "plage": "B2:B5", "texte": "On indique la plage à additionner : de B2 jusqu'à B5." },
+      { "action": "taper", "texte": "B2:B5)", "explication": "Les deux-points signifient « jusqu'à ». On ferme la parenthèse." },
+      { "action": "valider", "texte": "On valide avec Entrée : la cellule affiche le résultat, la formule reste visible dans la ligne de saisie." },
+      { "action": "selectionner", "cellule": "B3", "texte": "Modifions une donnée : T2 passe à 2000." },
+      { "action": "saisir", "cellule": "B3", "valeur": 2000, "texte": "Le total se met à jour tout seul : c'est tout l'intérêt des références !" },
+      { "action": "selectionner", "cellule": "B6", "texte": "Fin de la démonstration." }
+    ]
+  }
+}

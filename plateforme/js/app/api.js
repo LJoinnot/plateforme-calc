@@ -1,0 +1,33 @@
+// api.js — Échanges avec Google Apps Script (contrat : docs/contrat-api.md)
+import { API_URL, API_CONFIGUREE } from "./config.js";
+
+export class ErreurApi extends Error {}
+
+/**
+ * Envoie une requête POST en text/plain (requête « simple » : pas de pré-vérification CORS,
+ * et la réponse JSON d'Apps Script est lisible, contrairement au mode no-cors).
+ * 3 essais avec attente croissante en cas de coupure réseau ou de serveur saturé.
+ */
+export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
+  if (!API_CONFIGUREE) throw new ErreurApi("Le serveur n'est pas encore configuré (voir docs/installation.md).");
+  let derniere;
+  for (let i = 0; i < essais; i++) {
+    try {
+      const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...donnees }),
+        redirect: "follow",
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const json = await r.json();
+      if (!json.ok) throw new ErreurApi(json.erreur || "Erreur inconnue");
+      return json;
+    } catch (e) {
+      if (e instanceof ErreurApi) throw e;
+      derniere = e;
+      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+    }
+  }
+  throw new ErreurApi("Connexion au serveur impossible. Vérifie ta connexion Internet puis réessaie. (" + (derniere && derniere.message) + ")");
+}

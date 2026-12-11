@@ -1,0 +1,98 @@
+{
+  "titre": "Gestion du stock",
+  "consigne": "<p>Le magasin de l'école doit savoir quels articles commander.</p><ul><li>En <strong>D2</strong>, affiche « Commander » si le stock est <strong>inférieur</strong> au seuil, sinon « OK ». Recopie jusqu'en <strong>D6</strong>.</li><li>En <strong>B8</strong>, compte le nombre d'articles à commander avec <code>NB.SI</code>.</li></ul>",
+  "grille": [
+    [
+      "Article",
+      "Stock",
+      "Seuil",
+      "Action"
+    ],
+    [
+      "Clés USB",
+      42,
+      20,
+      ""
+    ],
+    [
+      "Souris",
+      8,
+      15,
+      ""
+    ],
+    [
+      "Claviers",
+      12,
+      10,
+      ""
+    ],
+    [
+      "Câbles HDMI",
+      3,
+      10,
+      ""
+    ],
+    [
+      "Casques",
+      25,
+      12,
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Articles à commander",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "taches": [
+    {
+      "id": "d2",
+      "cell": "D2",
+      "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "d3",
+      "cell": "D3",
+      "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "d4",
+      "cell": "D4",
+      "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "d5",
+      "cell": "D5",
+      "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "d6",
+      "cell": "D6",
+      "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "nb",
+      "cell": "B8",
+      "consigne": "Nombre d'articles à commander (NB.SI)",
+      "points": 3
+    }
+  ],
+  "largeurs": {
+    "A": 170,
+    "B": 80,
+    "C": 80,
+    "D": 110
+  }
+}

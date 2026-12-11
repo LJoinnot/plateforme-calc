@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "calc-01",
+      "titre": "Calc 1 — Premières formules",
+      "description": "Écrire une formule, utiliser des références de cellules, SOMME, MOYENNE, MAX, puis la fonction SI et NB.SI.",
+      "etapes": [
+        { "id": "calc-01-l1", "type": "lecon", "titre": "Formules, références et plages" },
+        { "id": "calc-01-e1", "type": "entrainement", "titre": "Le total des ventes" },
+        { "id": "calc-01-e2", "type": "entrainement", "titre": "Moyenne, minimum et maximum" },
+        { "id": "calc-01-f1", "type": "formatif", "titre": "Budget de la classe verte" },
+        { "id": "calc-01-l2", "type": "lecon", "titre": "La fonction SI et la recopie" },
+        { "id": "calc-01-e3", "type": "entrainement", "titre": "Réussi ou échec ?" },
+        { "id": "calc-01-f2", "type": "formatif", "titre": "Gestion du stock" }
+      ]
+    }
+  ]
+}

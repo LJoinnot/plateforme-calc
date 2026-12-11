@@ -1,0 +1,83 @@
+// vues/prof.js — Panneau enseignant : épreuve sommative, publication, élèves et messages d'accès
+import { el, notifier, copier, confirmer } from "../outils.js";
+import { session } from "../session.js";
+import { appeler } from "../api.js";
+
+export async function vueProf() {
+  const u = session.get();
+  const noeud = el("div", { className: "prof", id: "vueProf" }, el("h1", {}, "Panneau enseignant"));
+  const zoneEtat = el("section", { className: "carte", id: "profSommatif" });
+  const zoneEleves = el("section", { className: "carte", id: "profEleves" });
+  const zoneMessages = el("div", { className: "messages", id: "profMessages" });
+  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneEleves);
+
+  async function changer(changements, message) {
+    const r = await appeler("admin.config", { code: u.code, changements });
+    afficherEtat(r);
+    if (message) notifier(message, "succes");
+  }
+
+  function afficherEtat(e) {
+    const c = e.config;
+    zoneEtat.innerHTML = "";
+    const choix = el("select", { id: "profChoixEpreuve", className: "champ" }, ...e.sommatifs.map((s) => el("option", { value: s.id, selected: s.id === c.SommatifActif }, `${s.id} — ${s.titre}`)));
+    const fin = el("input", { type: "datetime-local", id: "profFin", className: "champ", value: c.FinSommatif ? toLocalInput(c.FinSommatif) : "" });
+    const mdp = el("input", { type: "text", id: "profMotDePasse", className: "champ", value: c.MotDePasseSommatif, placeholder: "(aucun)" });
+    const ouvert = e.ouvert;
+    zoneEtat.append(
+      el("h2", {}, "Évaluation sommative"),
+      el("p", { className: "etat-epreuve " + (ouvert ? "ouverte" : "fermee"), id: "profEtatEpreuve" }, ouvert ? "🟢 Épreuve OUVERTE" : "🔴 Épreuve fermée",
+        ` · ${e.copiesRendues} copie(s) rendue(s) sur ${e.nbEleves} élève(s)`),
+      el("div", { className: "grille-formulaire" },
+        el("label", {}, "Épreuve active", choix),
+        el("label", {}, "Fermeture automatique (facultatif)", fin),
+        el("label", {}, "Mot de passe en plus du code élève (facultatif)", mdp)),
+      el("div", { className: "actions" },
+        el("button", { className: "bouton secondaire", type: "button", onclick: () => changer({ SommatifActif: choix.value, FinSommatif: fin.value ? new Date(fin.value).toISOString() : "", MotDePasseSommatif: mdp.value.trim() }, "Paramètres enregistrés.").catch((x) => notifier(x.message, "erreur")) }, "Enregistrer les paramètres"),
+        ouvert
+          ? el("button", { className: "bouton danger", type: "button", id: "boutonFermer", onclick: () => changer({ EtatSommatif: "FERME" }, "Épreuve fermée.").catch((x) => notifier(x.message, "erreur")) }, "Fermer l'épreuve")
+          : el("button", { className: "bouton principal", type: "button", id: "boutonOuvrir", onclick: async () => { if (await confirmer("Ouvrir l'épreuve ?", "Tous les élèves connectés pourront commencer immédiatement.", "Ouvrir maintenant")) changer({ EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur")); } }, "Ouvrir l'épreuve maintenant")),
+      el("h3", {}, "Publication des résultats"),
+      el("p", {}, c.PublierResultats === "OUI" ? "Les élèves voient leur note et le corrigé dans « Mes résultats »." : "Les élèves ne voient pas encore leurs résultats."),
+      el("button", { className: "bouton " + (c.PublierResultats === "OUI" ? "secondaire" : "principal"), type: "button", id: "boutonPublier",
+        onclick: () => changer({ PublierResultats: c.PublierResultats === "OUI" ? "NON" : "OUI" }, "Publication mise à jour.").catch((x) => notifier(x.message, "erreur")) },
+        c.PublierResultats === "OUI" ? "Masquer les résultats" : "Publier les résultats"),
+    );
+  }
+
+  function afficherMessages(messages) {
+    zoneMessages.innerHTML = "";
+    if (!messages.length) { zoneMessages.append(el("p", {}, "Aucun élève.")); return; }
+    const tout = messages.map((m) => `--- ${m.prenom} ${m.nom} (${m.classe}) ---\n${m.texte}`).join("\n\n");
+    zoneMessages.append(el("button", { className: "bouton secondaire", type: "button", onclick: () => copier(tout).then(() => notifier("Tous les messages sont copiés.", "succes")) }, `Copier les ${messages.length} messages`));
+    messages.forEach((m) => zoneMessages.append(el("div", { className: "message-acces" },
+      el("div", { className: "message-entete" }, el("strong", {}, `${m.prenom} ${m.nom}`), el("span", {}, ` ${m.classe} · `), el("code", {}, m.code),
+        el("button", { className: "bouton petit", type: "button", onclick: () => copier(m.texte).then(() => notifier("Message copié.", "succes")) }, "Copier")),
+      el("pre", {}, m.texte))));
+  }
+
+  const liste = el("textarea", { id: "profListe", className: "champ", rows: 8, placeholder: "Une ligne par élève : Nom;Prénom;Classe\n(tu peux aussi coller directement trois colonnes depuis un tableur)" });
+  const classe = el("input", { id: "profClasse", className: "champ", placeholder: "Classe par défaut (ex. 3TID)" });
+  const filtre = el("input", { id: "profFiltre", className: "champ", placeholder: "Filtrer par classe (vide = tous)" });
+  zoneEleves.append(
+    el("h2", {}, "Élèves et codes d'accès"),
+    el("p", {}, "Chaque début d'année : colle la liste de tes élèves. Un code personnel est créé automatiquement pour chacun (les élèves déjà inscrits ne sont pas dupliqués)."),
+    liste, classe,
+    el("div", { className: "actions" },
+      el("button", { className: "bouton principal", type: "button", id: "boutonImporter", onclick: async () => {
+        try { const r = await appeler("admin.eleves.importer", { code: u.code, liste: liste.value, classe: classe.value }); notifier(`${r.ajoutes} élève(s) ajouté(s).`, "succes"); liste.value = ""; afficherMessages(r.messages); }
+        catch (x) { notifier(x.message, "erreur"); } } }, "Créer les codes")),
+    el("h3", {}, "Messages à envoyer aux élèves"),
+    el("div", { className: "actions" }, filtre, el("button", { className: "bouton secondaire", type: "button", id: "boutonMessages", onclick: async () => {
+      try { afficherMessages((await appeler("admin.eleves.messages", { code: u.code, classe: filtre.value })).messages); } catch (x) { notifier(x.message, "erreur"); } } }, "Afficher les messages")),
+    zoneMessages,
+  );
+
+  return { noeud, apresAffichage: async () => afficherEtat(await appeler("admin.etat", { code: u.code })) };
+}
+
+function toLocalInput(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}

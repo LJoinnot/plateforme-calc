@@ -1,0 +1,38 @@
+// vues/accueil.js — Parcours : modules, étapes et état d'avancement
+import { el } from "../outils.js";
+import { session, progresLocal } from "../session.js";
+
+const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝" };
+const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)" };
+
+export async function vueAccueil(ctx) {
+  const u = session.get();
+  const cat = await ctx.catalogue();
+  const prog = u.progression || {};
+  const noeud = el("div", { className: "accueil", id: "vueAccueil" });
+  noeud.append(el("h1", {}, u.role === "prof" ? "Parcours (aperçu enseignant)" : `Bonjour ${u.prenom} !`));
+  noeud.append(el("div", { className: "raccourcis" },
+    el("a", { className: "carte raccourci", href: "#/sommatif", id: "lienSommatif" }, el("strong", {}, "🎯 Évaluation sommative"), el("span", {}, "Accessible quand ton professeur l'ouvre")),
+    el("a", { className: "carte raccourci", href: "#/resultats", id: "lienResultats" }, el("strong", {}, "📊 Mes résultats"), el("span", {}, "Formatif et sommatif publiés")),
+    u.role === "prof" ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
+  ));
+  cat.modules.forEach((m) => {
+    const liste = el("ol", { className: "etapes" });
+    m.etapes.forEach((e) => {
+      let etat = "", classe = "";
+      if (e.type === "formatif" && prog[e.id]) {
+        const p = prog[e.id];
+        etat = p.valide ? `Réussi · ${String(p.score).replace(".", ",")} / ${p.max}` : `En cours · ${p.essais} essai(s)`;
+        classe = p.valide ? "fait" : "en-cours";
+      } else if (progresLocal.lire(e.id)) { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
+      const lien = e.type === "lecon" ? `#/lecon/${e.id}` : `#/exercice/${e.id}`;
+      liste.append(el("li", { className: `etape etape-${e.type} ${classe}`, dataset: { etape: e.id } },
+        el("a", { href: lien },
+          el("span", { className: "etape-icone", "aria-hidden": "true" }, ICONES[e.type]),
+          el("span", { className: "etape-texte" }, el("strong", {}, e.titre), el("small", {}, LIBELLES[e.type])),
+          el("span", { className: "etape-etat" }, etat))));
+    });
+    noeud.append(el("section", { className: "carte module" }, el("h2", {}, m.titre), el("p", {}, m.description), liste));
+  });
+  return { noeud };
+}

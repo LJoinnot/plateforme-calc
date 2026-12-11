@@ -1,0 +1,35 @@
+/* theme.css — Couleurs, polices, arrondis. FICHIER RÉSERVÉ À LA PASSE GRAPHIQUE (Gemini) :
+   on peut tout changer ici sans risque pour la logique. Ne pas renommer les variables. */
+:root {
+  --police: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --police-code: Consolas, "DejaVu Sans Mono", "Courier New", monospace;
+  --fond: #f3f5f7;
+  --carte: #ffffff;
+  --texte: #1f2328;
+  --texte-doux: #5b6670;
+  --bordure: #d6dbe0;
+  --rayon: 10px;
+  --ombre: 0 1px 3px rgba(0, 0, 0, .06);
+  --lien: #0b63c5;
+  --code-fond: #eef1f4;
+  --entete-fond: #1f6f3f;
+  --entete-texte: #ffffff;
+  --accent: #18a303;
+  --accent-fonce: #10780a;
+  --succes: #1a7f37;
+  --succes-fond: #dcf5e3;
+  --erreur: #b42318;
+  --erreur-fond: #fdecea;
+  --avertissement: #9a6700;
+  --avertissement-fond: #fff6d6;
+  --lecon: #0b63c5;
+  --lecon-fond: #e7f0fc;
+  --entrainement: #7a3fc1;
+  --entrainement-fond: #f1e9fb;
+  --formatif: #c2410c;
+  --formatif-fond: #ffedd5;
+  --sommatif: #1d4ed8;
+  --sommatif-fond: #dbeafe;
+  --tableur-bordure: #c8cdd2;
+  --tableur-barre: #f6f7f8;
+}

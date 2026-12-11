@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier Tableur</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2318a303'/%3E%3Cpath d='M3 5h10M3 8h10M3 11h10M6 3v10M10 3v10' stroke='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <!-- Moteur de formules partagé avec Apps Script (aucun corrigé dedans) -->
+  <script src="js/engine/calc-engine.js"></script>
+  <script type="module" src="js/app/main.js"></script>
+</head>
+<body>
+  <header class="barre-haut" id="barreHaut">
+    <a class="logo" href="#/accueil"><span class="logo-carre" aria-hidden="true">▦</span> Atelier Tableur</a>
+    <div class="utilisateur" id="utilisateur"></div>
+  </header>
+  <main id="app"></main>
+  <div id="notifications" class="notifications" aria-live="polite"></div>
+  <noscript>Cette plateforme nécessite JavaScript.</noscript>
+</body>
+</html>

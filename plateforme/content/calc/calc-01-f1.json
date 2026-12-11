@@ -1,0 +1,80 @@
+{
+  "titre": "Budget de la classe verte",
+  "consigne": "<p>La classe prépare son voyage. Complète le budget :</p><ul><li><strong>B7</strong> : le total des postes (<code>SOMME</code>) ;</li><li><strong>B8</strong> : le montant moyen d'un poste (<code>MOYENNE</code>) ;</li><li><strong>B9</strong> : le montant du poste le plus cher (<code>MAX</code>) ;</li><li><strong>B10</strong> : le coût par élève, en utilisant le nombre d'élèves indiqué en <strong>E1</strong>.</li></ul><p>Ton travail est corrigé par le serveur : tu peux corriger tes erreurs et renvoyer. Un indice est disponible, mais il coûte 0,5 point.</p>",
+  "grille": [
+    [
+      "Poste",
+      "Montant (€)",
+      "",
+      "Nombre d'élèves",
+      24
+    ],
+    [
+      "Transport",
+      450
+    ],
+    [
+      "Hébergement",
+      1280
+    ],
+    [
+      "Repas",
+      960
+    ],
+    [
+      "Activités",
+      540
+    ],
+    [
+      "Assurance",
+      85
+    ],
+    [
+      "Total",
+      ""
+    ],
+    [
+      "Moyenne par poste",
+      ""
+    ],
+    [
+      "Poste le plus cher",
+      ""
+    ],
+    [
+      "Coût par élève",
+      ""
+    ]
+  ],
+  "taches": [
+    {
+      "id": "total",
+      "cell": "B7",
+      "consigne": "Total (SOMME)",
+      "points": 2
+    },
+    {
+      "id": "moyenne",
+      "cell": "B8",
+      "consigne": "Moyenne (MOYENNE)",
+      "points": 2
+    },
+    {
+      "id": "max",
+      "cell": "B9",
+      "consigne": "Poste le plus cher (MAX)",
+      "points": 2
+    },
+    {
+      "id": "parEleve",
+      "cell": "B10",
+      "consigne": "Coût par élève",
+      "points": 2
+    }
+  ],
+  "largeurs": {
+    "A": 150,
+    "B": 110,
+    "D": 130
+  }
+}

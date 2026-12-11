@@ -1,0 +1,34 @@
+{
+  "titre": "La fonction SI et la recopie",
+  "sections": [
+    {
+      "titre": "Prendre une décision avec SI",
+      "html": "<p>La fonction <code>SI</code> affiche un résultat ou un autre selon une <strong>condition</strong> :</p><p class=\"syntaxe\"><code>=SI(condition;valeur_si_vrai;valeur_si_faux)</code></p><p>Exemple : <code>=SI(B2>=10;\"Réussi\";\"Échec\")</code> affiche « Réussi » si la note en B2 vaut au moins 10, sinon « Échec ».</p>"
+    },
+    {
+      "titre": "Écrire une condition",
+      "html": "<table class=\"tableau-lecon\"><tr><th>Symbole</th><th>Signification</th></tr><tr><td><code>=</code></td><td>égal à</td></tr><tr><td><code>&lt;&gt;</code></td><td>différent de</td></tr><tr><td><code>&lt;</code> / <code>&gt;</code></td><td>strictement inférieur / supérieur</td></tr><tr><td><code>&lt;=</code> / <code>&gt;=</code></td><td>inférieur ou égal / supérieur ou égal</td></tr></table><p class=\"piege\">Un <strong>texte</strong> dans une formule s'écrit toujours entre guillemets droits : <code>\"Réussi\"</code>. Sans guillemets, Calc cherche un nom inconnu et affiche <code>#NOM?</code>.</p>"
+    },
+    {
+      "titre": "Recopier une formule vers le bas",
+      "html": "<p>Quand la même formule doit être écrite sur plusieurs lignes, on l'écrit une seule fois puis on la <strong>recopie</strong> : sélectionne la cellule, attrape le petit carré en bas à droite (la <em>poignée de recopie</em>) et tire vers le bas. Les références s'adaptent automatiquement : <code>B2</code> devient <code>B3</code>, <code>B4</code>…</p><p>Pour qu'une référence <strong>ne bouge pas</strong> pendant la recopie, on la fige avec des dollars : <code>$E$1</code> (référence absolue).</p>"
+    },
+    {
+      "titre": "Compter avec NB.SI",
+      "html": "<p><code>=NB.SI(plage;critère)</code> compte les cellules d'une plage qui respectent un critère : <code>=NB.SI(C2:C6;\"Réussi\")</code> compte les « Réussi », <code>=NB.SI(B2:B6;\">=10\")</code> compte les notes d'au moins 10 (le critère s'écrit entre guillemets).</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : SI puis recopie",
+    "grille": [["Élève", "Note /20", "Résultat"], ["Alex", 14, ""], ["Bilal", 8, ""], ["Chloé", 11, ""], ["Dylan", 9.5, ""]],
+    "largeurs": { "A": 100, "B": 90, "C": 110 },
+    "etapes": [
+      { "action": "selectionner", "cellule": "C2", "texte": "On écrit d'abord la formule pour le premier élève, en C2." },
+      { "action": "taper", "texte": "=SI(B2>=10;", "explication": "La condition : la note en B2 est-elle supérieure ou égale à 10 ?" },
+      { "action": "taper", "texte": "\"Réussi\";\"Échec\")", "explication": "Si c'est vrai : « Réussi », sinon « Échec ». Les textes sont entre guillemets." },
+      { "action": "valider", "texte": "Résultat pour Alex : Réussi." },
+      { "action": "recopier", "depuis": "C2", "jusqua": "C5", "texte": "On tire la poignée de recopie jusqu'en C5 : chaque ligne utilise sa propre note (B3, B4, B5)." },
+      { "action": "selectionner", "cellule": "C4", "texte": "En C4, la formule est devenue =SI(B4>=10;\"Réussi\";\"Échec\")." }
+    ]
+  }
+}

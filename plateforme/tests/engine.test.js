@@ -1,0 +1,57 @@
+const assert = require("assert");
+const E = require("../js/engine/calc-engine.js");
+let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.message); process.exitCode = 1; } }
+const g = E.gridFromRows([["Trimestre","Ventes"],["T1",1250],["T2",1480],["T3",1120],["T4",1850],["Total",""]]);
+t("SOMME", () => assert.strictEqual(E.evaluate("=SOMME(B2:B5)", g), 5700));
+t("SOMME ; ", () => assert.strictEqual(E.evaluate("=SOMME(B2;B3)", g), 2730));
+t("décimale FR", () => assert.strictEqual(E.evaluate("=B2*0,9", g), 1125));
+t("SI texte", () => assert.strictEqual(E.evaluate('=SI(B2>1200;"Haut";"Bas")', g), "Haut"));
+t("& concat", () => assert.strictEqual(E.evaluate('=A2&" : "&B2', g), "T1 : 1250"));
+t("$ refs", () => assert.strictEqual(E.evaluate("=$B$2+B$3", g), 2730));
+t("RECHERCHEV", () => assert.strictEqual(E.evaluate('=RECHERCHEV("t3";A2:B5;2;0)', g), 1120));
+t("RECHERCHEV #N/D", () => assert.strictEqual(E.evaluate('=RECHERCHEV("X";A2:B5;2;0)', g).code, "#N/D"));
+t("DIV0", () => assert.strictEqual(E.evaluate("=B2/0", g).code, "#DIV/0!"));
+t("NB.SI", () => assert.strictEqual(E.evaluate('=NB.SI(B2:B5;">1200")', g), 3));
+t("SOMME.SI", () => assert.strictEqual(E.evaluate('=SOMME.SI(B2:B5;">1200")', g), 4580));
+t("STXT", () => assert.strictEqual(E.evaluate('=STXT("Bonjour";2;3)', g), "onj"));
+t("ET", () => assert.strictEqual(E.evaluate('=SI(ET(B2>1000;B3>1000);1;0)', g), 1));
+t("AUJOURDHUI", () => assert.strictEqual(E.evaluate("=AUJOURDHUI()", g, {today: 46000}), 46000));
+t("priorité", () => assert.strictEqual(E.evaluate("=2+3*4^2", {}), 50));
+t("unaire", () => assert.strictEqual(E.evaluate("=-2^2", {}), 4)); // Calc : -2^2 = 4
+t("pourcent", () => assert.strictEqual(E.evaluate("=200*10%", {}), 20));
+t("cascade", () => assert.strictEqual(E.evaluate("=C1*2", {A1: 3, C1: "=A1+1"}), 8));
+t("circulaire", () => assert.strictEqual(E.evaluate("=A1", {A1: "=A1"}).code, "Err:522"));
+t("texte sans guillemets", () => assert.strictEqual(E.evaluate("=SI(B2>1;Admis;0)", g).code, "#NOM?"));
+t("fr→en", () => assert.strictEqual(E.frToEn('=SI(B2>=0,5;SOMME(A1:A3);"a;b")'), '=IF(B2>=0.5,SUM(A1:A3),"a;b")'));
+t("en→fr", () => assert.strictEqual(E.enToFr('=IF(B2>=0.5,SUM(A1:A3),"a,b")'), '=SI(B2>=0,5;SOMME(A1:A3);"a,b")'));
+t("fr→en NB.SI", () => assert.strictEqual(E.frToEn('=NB.SI(A1:A4;">2")'), '=COUNTIF(A1:A4,">2")'));
+const codes = f => E.diagnose(f).map(d => d.code);
+t("diag sans =", () => assert.deepStrictEqual(codes("SOMME(B2:B5)"), ["SANS_EGAL"]));
+t("diag virgule", () => assert.ok(codes("=SOMME(B2,B5)").includes("VIRGULE")));
+t("diag anglais", () => assert.ok(codes("=SUM(B2:B5)").includes("ANGLAIS")));
+t("diag faute", () => assert.ok(E.diagnose("=SOMEM(B2:B5)")[0].conseil.includes("SOMME")));
+t("diag parenthèse", () => assert.ok(codes("=SOMME(B2:B5").includes("PARENTHESE_MANQUANTE")));
+t("diag guillemets", () => assert.ok(codes("=SI(B2>10;Admis;Refusé)").includes("TEXTE_SANS_GUILLEMETS")));
+t("diag ; plage", () => assert.ok(codes("=SOMME(B2;B5)").includes("POINT_VIRGULE_PLAGE")));
+t("diag accent", () => assert.ok(codes("=AUJOURD'HUI()").length > 0));
+t("diag valeur", () => assert.deepStrictEqual(codes("5700"), ["VALEUR_TAPEE"]));
+t("diag ok", () => assert.deepStrictEqual(codes("=SOMME(B2:B5)"), []));
+const task = [{ id: "t1", cell: "B6", ref: "=SOMME(B2:B5)", mustUse: ["SOMME"], points: 2 }];
+t("grade ok", () => assert.strictEqual(E.gradeTasks(task, {B6: "=SOMME(B2:B5)"}, g).total, 2));
+t("grade ok variante écriture", () => assert.strictEqual(E.gradeTasks(task, {B6: "=SOMME(B2;B3;B4;B5)"}, g).total, 2));
+t("grade SOMME(5700) refusé", () => { const r = E.gradeTasks(task, {B6: "=SOMME(5700)"}, g); assert.strictEqual(r.total, 0); assert.deepStrictEqual(r.results[0].reasons, ["NON_GENERALE"]); });
+t("grade addition sans SOMME", () => { const r = E.gradeTasks(task, {B6: "=B2+B3+B4+B5"}, g); assert.strictEqual(r.total, 0); assert.deepStrictEqual(r.results[0].reasons, ["FONCTION_IMPOSEE"]); });
+t("grade plage incomplète", () => assert.deepStrictEqual(E.gradeTasks(task, {B6: "=SOMME(B2:B4)"}, g).results[0].reasons, ["VALEUR_FAUSSE"]));
+const g2 = E.gridFromRows([["Prix", 10], ["Qté", 3], ["", ""], ["", ""]]);
+const tasks2 = [{ id: "a", cell: "B3", ref: "=B1*B2" }, { id: "b", cell: "B4", ref: "=B3*1,21" }];
+t("cascade sans double peine", () => { const r = E.gradeTasks(tasks2, {B3: "=B1+B2", B4: "=B3*1,21"}, g2); assert.strictEqual(r.results[0].ok, false); assert.strictEqual(r.results[1].ok, true); });
+console.log(n + " tests réussis");
+// Chaque entraînement : la formule de référence obtient tous les points, une cellule vide aucun
+const fs = require("fs"), path = require("path");
+for (const f of fs.readdirSync(path.join(__dirname, "..", "content", "calc")).filter(f => /-e\d+\.json$/.test(f))) {
+  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", f), "utf8"));
+  const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
+  const ref = Object.fromEntries(ex.taches.map(t => [t.cell, t.ref]));
+  t("contenu " + f, () => { const r = E.gradeTasks(ex.taches, ref, grille); assert.strictEqual(r.total, r.max); assert.strictEqual(E.gradeTasks(ex.taches, {}, grille).total, 0); });
+}
+console.log(n + " tests (avec contenus) réussis");
