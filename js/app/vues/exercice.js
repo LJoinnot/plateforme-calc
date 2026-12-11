@@ -29,7 +29,7 @@ export async function vueExercice(id, ctx) {
   const zoneIndice = el("div", { className: "indice-texte", id: "zoneIndice", hidden: true });
 
   const listeTaches = el("ol", { className: "liste-taches", id: "listeTaches" });
-  ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t) } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", t.consigne || "Recopie de la formule.")));
+  ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", t.consigne || "Recopie de la formule.")));
 
   noeud.append(
     el("div", { className: "exercice-entete" },
@@ -59,7 +59,7 @@ export async function vueExercice(id, ctx) {
       opts.score !== undefined ? ` Score : ${nombre(opts.score)} / ${opts.max}` : ""));
     resultats.forEach((r) => {
       if (r.type !== "format") tableur.marquer(r.cell, r.ok ? "ok" : "faux");
-      const li = listeTaches.querySelector(`[data-cell="${r.cell}"]`);
+      const li = (r.id && listeTaches.querySelector(`[data-tache="${r.id}"]`)) || listeTaches.querySelector(`[data-cell="${r.cell}"]`);
       if (li) li.className = r.ok ? "tache-ok" : "tache-faux";
       if (r.ok) return;
       const bloc = el("div", { className: "conseil", dataset: { cell: r.cell } }, el("strong", {}, `${r.cell} `),

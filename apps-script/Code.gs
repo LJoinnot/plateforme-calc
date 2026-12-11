@@ -342,7 +342,7 @@ function reponseFormatif(correction, score, valide, essai, penalite) {
     essai: essai,
     penalite: penalite,
     resultats: correction.results.map(function (r) {
-      return { cell: r.cell, ok: r.ok, points: r.points, max: r.max, valeur: r.value, conseils: r.conseils, type: r.type || "formule" };
+      return { id: r.id, cell: r.cell, ok: r.ok, points: r.points, max: r.max, valeur: r.value, conseils: r.conseils, type: r.type || "formule" };
     }),
   };
 }
