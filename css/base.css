@@ -389,3 +389,10 @@ body { overflow-wrap: break-word; }
   .lecon-texte .tableau-lecon.tableau-empilable tr td:nth-child(n), .lecon-texte .tableau-lecon.tableau-empilable tr:nth-child(odd) td:nth-child(n) { display: block; position: relative; width: auto; padding: .3rem 0 .3rem 7rem; border: none; background: none; white-space: normal; min-height: 1.6em; }
   .lecon-texte .tableau-empilable td::before { content: attr(data-titre); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--lecon); overflow-wrap: anywhere; position: absolute; left: 0; top: .55rem; width: 6.4rem; line-height: 1.2; }
 }
+
+/* Bulletin : formatifs qui comptent ; copies hors délai à accepter */
+.comptes-bulletin { margin-top: 1rem; }
+.cases-formatifs { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; margin: .5rem 0; }
+.case-formatif { display: inline-flex; gap: .35rem; align-items: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+.resume-comptes { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+.tableau td .bouton-accepter { margin: 0 .3rem .3rem 0; }

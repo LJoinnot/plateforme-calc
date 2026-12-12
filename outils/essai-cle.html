@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Essai de la clé du PC (sommatif)</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1d2b22; line-height: 1.45; }
+  h1 { font-size: 1.5rem; color: #1F6F43; }
+  h2 { font-size: 1.1rem; margin: 0 0 .4rem; }
+  .carte { border: 1px solid #cfd8d2; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; overflow-wrap: anywhere; }
+  ol { padding-left: 1.3rem; } li { margin: .25rem 0; }
+  button { font: inherit; font-weight: 600; margin: .8rem .5rem 0 0; padding: .55rem 1.2rem; border: 0; border-radius: 6px; background: #1F6F43; color: #fff; cursor: pointer; }
+  button.secondaire { background: #fff; color: #1F6F43; border: 1px solid #1F6F43; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  td { border: 1px solid #cfd8d2; padding: .4rem .6rem; vertical-align: top; overflow-wrap: anywhere; }
+  td:first-child { width: 45%; }
+  .ok { color: #1F6F43; font-weight: 700; } .ko { color: #b42318; font-weight: 700; } .attention { color: #8a5a00; font-weight: 700; }
+  .verdict { font-size: 1.1rem; font-weight: 700; padding: .7rem .9rem; border-radius: 8px; background: #f4f7f5; }
+</style>
+</head>
+<body>
+<h1>Essai de la clé du PC (sommatif)</h1>
+<div class="carte">
+  <p>Pendant un sommatif, l'épreuve est liée au PC où l'élève l'a commencée, grâce à une clé rangée dans le navigateur. Cette page vérifie, <strong>sur un PC de l'école</strong>, que cette clé existe et qu'elle survit à une fermeture du navigateur. Elle n'envoie rien au classeur.</p>
+  <ol>
+    <li>Ouvre cette page sur un PC de classe, avec le navigateur et le compte qu'utilisent les élèves.</li>
+    <li>Clique « Créer la clé d'essai » et note les 6 caractères affichés.</li>
+    <li>Ferme complètement le navigateur (toutes les fenêtres), rouvre-le et reviens sur cette page.</li>
+    <li>Si les mêmes 6 caractères s'affichent avec « clé retrouvée », tout va bien. Refais l'essai après une fermeture de session Windows, puis sur un deuxième PC.</li>
+  </ol>
+  <button id="creer" type="button">Créer la clé d'essai</button>
+  <button id="effacer" type="button" class="secondaire">Effacer la clé d'essai</button>
+</div>
+<div class="carte">
+  <h2>Résultat sur ce PC</h2>
+  <p class="verdict" id="verdict">Vérification…</p>
+  <table><tbody id="details"></tbody></table>
+</div>
+<div class="carte">
+  <h2>Si la clé disparaît</h2>
+  <p>Le PC efface les données du navigateur (profil obligatoire, nettoyage à la fermeture, navigation privée). Les élèves peuvent quand même passer le sommatif, mais si le navigateur se ferme pendant l'épreuve, il faudra cliquer « Autoriser à changer de PC » dans le tableau des connexions pour qu'ils reprennent leur travail. Tu peux aussi demander au service informatique de garder les données du site <strong>ljoinnot.github.io</strong>.</p>
+</div>
+<script type="module">
+const BASE = "plateforme-calc-essai-cle", MAGASIN = "cles", ID = "essai";
+const $ = (id) => document.getElementById(id);
+function ouvrir() {
+  return new Promise((ok, ko) => { const r = indexedDB.open(BASE, 1); r.onupgradeneeded = () => r.result.createObjectStore(MAGASIN); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+}
+async function op(mode, fn) {
+  const db = await ouvrir();
+  try { return await new Promise((ok, ko) => { const tx = db.transaction(MAGASIN, mode); const q = fn(tx.objectStore(MAGASIN)); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => ko(tx.error); }); } finally { db.close(); }
+}
+const ligne = (nom, etat, texte) => { const tr = document.createElement("tr"); const a = document.createElement("td"); a.textContent = nom; const b = document.createElement("td"); b.className = etat; b.textContent = texte; tr.append(a, b); $("details").append(tr); };
+const empreinte = async (cle) => { const s = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, cle.privee, new TextEncoder().encode("essai")); const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, cle.publique, s, new TextEncoder().encode("essai")); return ok ? cle.id : null; };
+
+async function verifier() {
+  $("details").innerHTML = "";
+  const securise = window.isSecureContext && !!(window.crypto && crypto.subtle);
+  ligne("Page sécurisée (https) et chiffrement du navigateur", securise ? "ok" : "ko", securise ? "Oui" : "Non : la clé ne peut pas être créée");
+  ligne("Stockage IndexedDB", typeof indexedDB !== "undefined" ? "ok" : "ko", typeof indexedDB !== "undefined" ? "Disponible" : "Absent");
+  let persistant = null;
+  try { persistant = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch (e) { /* ignore */ }
+  ligne("Stockage protégé du nettoyage automatique", persistant ? "ok" : "attention", persistant ? "Oui" : "Non garanti (normal sur la plupart des PC : l'essai de fermeture ci-dessus fait foi)");
+  if (!securise) { $("verdict").className = "verdict ko"; $("verdict").textContent = "✘ Ce navigateur ne peut pas lier l'épreuve au PC."; return; }
+  let cle = null;
+  try { cle = await op("readonly", (m) => m.get(ID)); } catch (e) { /* ignore */ }
+  if (!cle) { $("verdict").className = "verdict"; $("verdict").textContent = "Aucune clé d'essai sur ce PC. Clique « Créer la clé d'essai »."; return; }
+  const id = await empreinte(cle).catch(() => null);
+  const age = Math.round((Date.now() - cle.creee) / 60000);
+  ligne("Clé d'essai", id ? "ok" : "ko", id ? `${id}, créée il y a ${age} min` : "Illisible");
+  let extractible = true;
+  try { await crypto.subtle.exportKey("jwk", cle.privee); } catch (e) { extractible = false; }
+  ligne("Partie secrète impossible à copier", extractible ? "ko" : "ok", extractible ? "Non" : "Oui (non extractable)");
+  $("verdict").className = id ? "verdict ok" : "verdict ko";
+  $("verdict").textContent = id ? `✔ Clé retrouvée : ${id}. Compare avec les 6 caractères notés avant la fermeture du navigateur.` : "✘ La clé n'a pas pu être relue.";
+}
+
+$("creer").addEventListener("click", async () => {
+  const paire = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(3)), (o) => o.toString(16).padStart(2, "0")).join("").toUpperCase();
+  await op("readwrite", (m) => m.put({ id, privee: paire.privateKey, publique: paire.publicKey, creee: Date.now() }, ID));
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* ignore */ }
+  verifier();
+});
+$("effacer").addEventListener("click", async () => { await op("readwrite", (m) => m.delete(ID)); verifier(); });
+verifier();
+</script>
+</body>
+</html>

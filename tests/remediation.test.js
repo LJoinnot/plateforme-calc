@@ -1,5 +1,6 @@
 // Tests des entraînements à données variables (moteur) et de la remédiation automatique (Remediation.gs).
 const assert = require("assert");
+const { reponses: R, recopieSansDollar } = require("./aide-corriges.js");
 const fs = require("fs");
 const path = require("path");
 const E = require("../js/engine/calc-engine.js");
@@ -90,11 +91,11 @@ t("aucune remédiation tant qu'il n'y a pas de formatif", () => {
 });
 let rem;
 t("formatif raté sur SOMME : remédiation ciblée dans la réponse", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: { B7: "=B2+B3", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/E1" } });
+  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: { ...R("calc-01-f1"), B7: "=B2+B3" } });
   rem = r.remediation;
   assert.strictEqual(rem.length, 1, JSON.stringify(rem));
   assert.strictEqual(rem[0].competence, "SOMME");
-  assert.deepStrictEqual(rem[0].entrainements.map((e) => e.id), ["calc-01-e1", "calc-01-e5"]);
+  assert.deepStrictEqual(rem[0].entrainements.map((e) => e.id), ["calc-01-e1", "calc-01-e2"]);
   assert.ok(rem[0].entrainements.every((e) => !e.fait));
   assert.ok(rem[0].cartes.length >= 1 && rem[0].cartes.length <= 3);
   assert.ok(rem[0].cartes.every((c) => c.nom && c.possedee === false));
@@ -120,7 +121,7 @@ t("valeur recopiée au lieu d'une formule : refusée par le serveur", () => {
   assert.strictEqual(r.remediation[0].faite, false);
 });
 t("deuxième entraînement réussi : remédiation terminée + booster de révision ciblé", () => {
-  const r = gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e5", reponses: juste("calc-01-e5"), graine: 31337, idEnvoi: "r3" });
+  const r = gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e2", reponses: juste("calc-01-e2"), graine: 31337, idEnvoi: "r3" });
   assert.strictEqual(r.reussi, true);
   assert.strictEqual(r.remediation[0].faite, true);
   assert.strictEqual(r.remediation[0].boosterGagne, true);
@@ -137,16 +138,16 @@ t("refaire l'entraînement ne redonne pas de booster de révision", () => {
   assert.strictEqual(gas.rows(C.ONGLETS.BOOSTERS).filter((l) => l[7] === "revision").length, 1);
 });
 t("nouveau formatif raté sur SOMME : la remédiation recommence", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: { B7: "=B2", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/E1" } });
+  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: { ...R("calc-01-f1"), B7: "=B2" } });
   const s = r.remediation.find((x) => x.competence === "SOMME");
   assert.ok(s && !s.faite && s.entrainements.every((e) => !e.fait), JSON.stringify(r.remediation));
 });
 t("formatif réussi : la compétence n'est plus à revoir", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: { B7: "=SOMME(B2:B6)", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/E1" } });
+  const r = gas.post({ action: "formatif.soumettre", code: cam, exId: "calc-01-f1", reponses: R("calc-01-f1") });
   assert.deepStrictEqual(r.remediation, []);
 });
 t("panneau enseignant : remédiation par élève dans le suivi", () => {
-  gas.post({ action: "formatif.soumettre", code: lea, exId: "calc-01-f2", reponses: { B8: "=NB.SI(D2:D6;\"Commander\")" } });
+  gas.post({ action: "formatif.soumettre", code: lea, exId: "calc-01-f2", reponses: { B8: R("calc-01-f2").B8 } });
   const r = gas.post({ action: "admin.suivi", code: prof, classe: "" });
   const l = r.eleves.find((e) => e.prenom === "Léa");
   assert.ok(l.remediation.some((x) => x.competence === "Fonction SI" && x.faits === 0 && x.total === 2 && !x.faite), JSON.stringify(l.remediation));

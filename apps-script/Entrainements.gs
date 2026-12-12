@@ -52,71 +52,83 @@ var ENTRAINEMENTS = {
   ]
  },
  "calc-01-e2": {
-  "titre": "Moyenne, minimum et maximum",
+  "titre": "Total, moyenne et recette",
   "module": "calc-01",
   "grille": [
    [
     "Jour",
-    "Température (°C)"
+    "Crêpes vendues",
+    "",
+    "Prix d'une crêpe (€)",
+    1.5
    ],
    [
     "Lundi",
-    12.5
+    42
    ],
    [
     "Mardi",
-    14
+    38
    ],
    [
     "Mercredi",
-    9.5
+    65
    ],
    [
     "Jeudi",
-    11
+    40
    ],
    [
     "Vendredi",
-    15.5
+    57
    ],
    [
     "Samedi",
-    17
+    88
    ],
    [
     "Dimanche",
-    13
+    73
    ],
    [
-    "Moyenne",
+    "Total",
     ""
    ],
    [
-    "Minimum",
+    "Moyenne par jour",
     ""
    ],
    [
-    "Maximum",
+    "Recette (€)",
     ""
    ],
    [
-    "Écart",
+    "Manque pour 500 €",
     ""
    ]
   ],
   "variables": [
    {
     "plage": "B2:B8",
-    "min": 4,
-    "max": 22,
-    "pas": 0.5
+    "min": 20,
+    "max": 95,
+    "pas": 1
    }
   ],
   "origine": "A1",
   "taches": [
    {
-    "id": "moy",
+    "id": "total",
     "cell": "B9",
+    "ref": "=SOMME(B2:B8)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 1
+   },
+   {
+    "id": "moy",
+    "cell": "B10",
     "ref": "=MOYENNE(B2:B8)",
     "mustUse": [
      "MOYENNE"
@@ -124,27 +136,18 @@ var ENTRAINEMENTS = {
     "points": 1
    },
    {
-    "id": "min",
-    "cell": "B10",
-    "ref": "=MIN(B2:B8)",
-    "mustUse": [
-     "MIN"
-    ],
-    "points": 1
-   },
-   {
-    "id": "max",
+    "id": "recette",
     "cell": "B11",
-    "ref": "=MAX(B2:B8)",
+    "ref": "=PRODUIT(B9;E1)",
     "mustUse": [
-     "MAX"
+     "PRODUIT"
     ],
     "points": 1
    },
    {
-    "id": "ecart",
+    "id": "manque",
     "cell": "B12",
-    "ref": "=B11-B10",
+    "ref": "=500-B11",
     "mustUse": [],
     "points": 1
    }
@@ -335,7 +338,7 @@ var ENTRAINEMENTS = {
     ""
    ],
    [
-    "Nombre de réussites",
+    "Moyenne de la classe",
     "",
     ""
    ]
@@ -435,11 +438,11 @@ var ENTRAINEMENTS = {
     "points": 1
    },
    {
-    "id": "c9",
-    "cell": "C9",
-    "ref": "=NB.SI(C2:C7;\"Réussi\")",
+    "id": "b9",
+    "cell": "B9",
+    "ref": "=MOYENNE(B2:B7)",
     "mustUse": [
-     "NB.SI"
+     "MOYENNE"
     ],
     "points": 2
    }

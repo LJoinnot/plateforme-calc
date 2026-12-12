@@ -1,6 +1,6 @@
 {
   "titre": "Budget de la classe verte",
-  "consigne": "<p>La classe prépare son voyage. Complète le budget :</p><ul><li><strong>B7</strong> : le total des postes (<code>SOMME</code>) ;</li><li><strong>B8</strong> : le montant moyen d'un poste (<code>MOYENNE</code>) ;</li><li><strong>B9</strong> : le montant du poste le plus cher (<code>MAX</code>) ;</li><li><strong>B10</strong> : le coût par élève, en utilisant le nombre d'élèves indiqué en <strong>E1</strong>.</li></ul><p>Ton travail est corrigé par le serveur : tu peux corriger tes erreurs et renvoyer. Un indice est disponible, mais il coûte 0,5 point.</p>",
+  "consigne": "<p>La classe prépare son voyage. Complète le budget :</p><ul><li><strong>B7</strong> : le total des postes (<code>SOMME</code>) ;</li><li><strong>B8</strong> : le montant moyen d'un poste (<code>MOYENNE</code>) ;</li><li><strong>B9</strong> : le coût pour toutes les classes qui partent (nombre en <strong>E2</strong>), avec <code>PRODUIT</code> ;</li><li><strong>B10</strong> : le coût par élève, en utilisant le nombre d'élèves indiqué en <strong>E1</strong>.</li></ul><p>Ton travail est corrigé par le serveur : tu peux corriger tes erreurs et renvoyer. Un indice est disponible, mais il coûte 0,5 point.</p>",
   "grille": [
     [
       "Poste",
@@ -11,7 +11,10 @@
     ],
     [
       "Transport",
-      450
+      450,
+      "",
+      "Nombre de classes",
+      2
     ],
     [
       "Hébergement",
@@ -38,7 +41,7 @@
       ""
     ],
     [
-      "Poste le plus cher",
+      "Coût pour toutes les classes",
       ""
     ],
     [
@@ -60,9 +63,9 @@
       "points": 2
     },
     {
-      "id": "max",
+      "id": "classes",
       "cell": "B9",
-      "consigne": "Poste le plus cher (MAX)",
+      "consigne": "Coût pour toutes les classes (PRODUIT)",
       "points": 2
     },
     {

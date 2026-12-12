@@ -93,6 +93,15 @@ await c2.evaluate(() => sessionStorage.setItem('plateforme-calc-activite', Strin
 await c2.waitForSelector('#champCode', { timeout: 40000 }).catch(() => {});
 verifier('20 min sans activité : déconnecté', /20 minutes/.test(await texte(c2, '#messageConnexion')), await texte(c2, '#messageConnexion'));
 
+// Le professeur (code projeté, suivi en direct) n'est pas déconnecté après 20 minutes, seulement après 2 heures
+await pr.bringToFront();
+await pr.evaluate(() => sessionStorage.setItem('plateforme-calc-activite', String(Date.now() - 25 * 60000)));
+await wait(32000);
+verifier('prof : toujours connecté après 25 min sans activité', !!(await pr.$('#vueProf')) && !(await pr.$('#champCode')));
+await pr.evaluate(() => sessionStorage.setItem('plateforme-calc-activite', String(Date.now() - 121 * 60000)));
+await pr.waitForSelector('#champCode', { timeout: 40000 }).catch(() => {});
+verifier('prof : déconnecté après 2 h sans activité', /2 heures/.test(await texte(pr, '#messageConnexion')), await texte(pr, '#messageConnexion'));
+
 verifier('aucune erreur JavaScript', erreursJs === 0, String(erreursJs));
 console.log(`${ok} OK, ${ko} échec(s)`);
 await b.close();

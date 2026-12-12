@@ -1,6 +1,8 @@
 // Parcours « mise en forme » et « enregistrement fiable » dans un vrai navigateur.
 // Prérequis : node tools/dev-server.js 8080 (le mode démo et ?api=/api sont testés).
 import puppeteer from "puppeteer-core";
+import { createRequire } from "module";
+const { reponses: R } = createRequire(import.meta.url)("../aide-corriges.js");
 import fs from "fs";
 const B = process.env.BASE || "http://localhost:8080/?demo";
 const codes = JSON.parse(fs.readFileSync(new URL("../../tools/.codes-dev.json", import.meta.url)));
@@ -32,11 +34,7 @@ const outil = (p, plage, id, choix) => p.evaluate(async (plage, id, choix) => {
 // ---------- 1. Formatif mise en page (mode démo)
 let p = await page(B, "DEMO-ELV1");
 await ouvrir(p, B, "calc-02-f1");
-await p.evaluate(() => {
-  const t = window.__tableurCourant;
-  for (const r of [3, 4, 5, 6]) t.ecrire("E" + r, `=MOYENNE(B${r}:D${r})`);
-  for (const c of "BCD") t.ecrire(c + "7", `=MOYENNE(${c}3:${c}6)`);
-});
+await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f] of Object.entries(rep)) t.ecrire(c, f); }, R("calc-02-f1"));
 await outil(p, "A1:E1", "outilFusion");
 await outil(p, "A2:E2", "outilGras"); await outil(p, "A2:E2", "outilCentre");
 await outil(p, "A2:E2", "outilFond"); await p.evaluate(() => document.querySelector('.palette-couleur[data-couleur="#DEE6EF"]').click());
@@ -55,13 +53,13 @@ await p.screenshot({ path: "captures-formatif-mise-en-page.png" });
 
 // ---------- 2. Formatif MFC + concaténation, avec une erreur de condition (> au lieu de >=)
 await ouvrir(p, B, "calc-03-f1");
-await p.evaluate(async () => {
+await p.evaluate(async (rep) => {
   const t = window.__tableurCourant;
-  for (let r = 2; r <= 6; r++) { t.ecrire("D" + r, `=SI(C${r}>=10;"Réussi";"Échec")`); t.ecrire("E" + r, `=A${r}&" : "&D${r}`); }
+  for (const [c, f] of Object.entries(rep)) t.ecrire(c, f);
   const F = await import("/js/app/tableur-format.js");
   F.ajouterMfc(t, "D2:D6", "contient", ["Échec", ""], F.STYLES_CALC.Mauvais);
   F.ajouterMfc(t, "C2:C6", "superieur", ["10", ""], F.STYLES_CALC.Bon);
-});
+}, R("calc-03-f1"));
 await p.click("#boutonVerifier"); await wait(2500);
 bilan = await p.$eval("#retourCorrection", (x) => x.innerText);
 verifier(/12 \/ 14/.test(bilan) && /Avec la valeur 10/.test(bilan), "MFC « supérieure à » refusée avec explication : " + bilan.split("\n")[0]);
@@ -96,7 +94,7 @@ await p.close();
 const A = B.split("?")[0] + "?api=/api"; // serveur simulé par tools/dev-server.js (pas le vrai classeur)
 p = await page(A, codes.eleves[1]);
 await ouvrir(p, A, "calc-01-f1");
-await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B7", "=SOMME(B2:B6)"); t.ecrire("B8", "=MOYENNE(B2:B6)"); t.ecrire("B9", "=MAX(B2:B6)"); t.ecrire("B10", "=B7/E1"); });
+await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f] of Object.entries(rep)) t.ecrire(c, f); }, R("calc-01-f1"));
 await p.setOfflineMode(true);
 await p.click("#boutonVerifier"); await wait(9000); // 2 essais réseau espacés de 1 à 7 s avant la mise en attente
 const attente = await p.$eval("#retourCorrection", (x) => x.innerText).catch(() => "");

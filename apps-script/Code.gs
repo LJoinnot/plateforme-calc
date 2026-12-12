@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-12.5";
+var VERSION_API = "2026-12-12.6";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -32,13 +32,14 @@ var ONGLETS = {
   CARTES: "Cartes - Événements",
   CORRIGES: "Tableur - Corrigés",
   CONNEXIONS: "Tableur - Connexions sommatif",
+  COMPTES: "Tableur - Formatifs comptés",
 };
 
 var ENTETES = {};
 ENTETES[ONGLETS.CONFIG] = ["Clé", "Valeur", "Description"];
 ENTETES[ONGLETS.ELEVES] = ["Code", "Nom", "Prénom", "Classe", "Actif", "Créé le", "Message à envoyer"];
 ENTETES[ONGLETS.FORMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Exercice", "Essai", "Score", "Max", "Indice", "Validé", "Détail", "Id envoi"];
-ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi", "Remise", "Version"];
+ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi", "Remise", "Version", "Acceptée"];
 ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
 ENTETES[ONGLETS.PROGRESSION] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Activité", "Type", "État", "Score", "Max", "Id envoi"];
 ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en forme (JSON)", "Mis à jour"];
@@ -47,6 +48,8 @@ ENTETES[ONGLETS.BOOSTERS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "
 ENTETES[ONGLETS.CARTES] = ["Horodatage", "Code", "Carte", "Événement", "Éclats dépensés", "Id envoi"];
 ENTETES[ONGLETS.CORRIGES] = ["Id", "Type", "Titre", "Exercice (JSON)", "Mis à jour"];
 ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Événement", "Poste"];
+// Bulletin : formatifs qui comptent, choisis par le professeur pour une période et une classe (classe vide = toutes).
+ENTETES[ONGLETS.COMPTES] = ["Période", "Classe", "Formatifs comptés", "Mis à jour"];
 
 // Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
 var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
@@ -139,6 +142,8 @@ var ACTIONS = {
   "admin.eleves.importer": actionAdminElevesImporter,
   "admin.eleves.messages": actionAdminElevesMessages,
   "admin.bulletin": actionAdminBulletin,
+  "admin.bulletin.comptes": actionAdminBulletinComptes,
+  "admin.copie.accepter": actionAdminCopieAccepter,
   "admin.recommencer": actionAdminRecommencer,
   "admin.suivi": actionAdminSuivi,
   "admin.test.nettoyer": actionAdminTestNettoyer,
@@ -266,6 +271,12 @@ function chargerExercices() {
     FORMATIFS = EXEMPLE_FORMATIFS; SOMMATIFS = EXEMPLE_SOMMATIFS;
     SOURCE_EXERCICES = { source: "exemples", erreurs: erreurs };
   }
+}
+
+// Les exemples publics n'ont aucune réponse : sans onglet Corrigés rempli, rien n'est corrigé (ni noté au hasard).
+function exigerCorrige(ex) {
+  var manque = (ex.taches || []).some(function (t) { return t.type === "format" ? !t.attendu : !t.ref; });
+  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglet « Tableur - Corrigés »).");
 }
 
 function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); } catch (e) { /* ignore */ } }
@@ -578,6 +589,7 @@ function actionFormatifSoumettre(req) {
   var u = exigerEleve(req);
   var ex = FORMATIFS[req.exId];
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
+  exigerCorrige(ex);
   var reponses = nettoyerReponses(req.reponses, ex.taches);
   var grille = CalcEngine.gridFromRows(ex.grille, ex.origine || "A1");
   var correction = CalcEngine.gradeAll(ex.taches, reponses, grille, { variants: 3, seed: graine(req.exId), format: nettoyerMiseEnForme(req.miseEnForme) });
@@ -872,6 +884,7 @@ function actionSommatifOuvrir(req) {
   var exId = String(cfg.SommatifActif || "");
   var s = SOMMATIFS[exId];
   if (!s) throw new ErreurUtilisateur("Aucune épreuve n'est programmée.");
+  exigerCorrige(s);
   if (u.role === "eleve") {
     if (!sommatifEstOuvert(cfg)) throw new ErreurUtilisateur("L'épreuve n'est pas ouverte. Attends le signal de ton professeur.");
     if (copieRendue(u.code, exId)) throw new ErreurUtilisateur("Tu as déjà rendu cette épreuve.");
@@ -1200,7 +1213,7 @@ function suiviSommatif(exId, eleves) {
   return {
     enCours: enCours,
     copies: copies.map(function (l) {
-      return { code: String(l[1]), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), note20: l[8], remise: String(l[17] || "Élève"), version: String(l[18] || "A") };
+      return { code: String(l[1]), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), note20: l[8], remise: String(l[17] || "Élève"), version: String(l[18] || "A"), acceptee: String(l[19] || "").toUpperCase() === "OUI" };
     }),
   };
 }
@@ -1505,6 +1518,60 @@ function lirePeriodes() {
   });
 }
 
+// Formatifs qui comptent pour le bulletin : choix du professeur (onglet « Tableur - Formatifs comptés ») pour une
+// période et une classe, sinon pour la période et toutes les classes. Sans choix, règle automatique équitable :
+// un formatif compte pour une classe quand au moins la moitié de ses élèves actifs l'ont envoyé pendant la période
+// (un indice débloqué seul ne compte pas comme un envoi). Un élève seul en avance ne fait donc plus tomber de 0 aux autres.
+function lireComptes() {
+  var out = {};
+  lignes(ONGLETS.COMPTES).forEach(function (l) {
+    if (!l[0]) return;
+    var ids = String(l[2] || "").split(/[\s,;]+/).filter(function (id) { return id && FORMATIFS[id]; });
+    out[String(l[0]) + "|" + String(l[1] || "").trim().toLowerCase()] = ids;
+  });
+  return out;
+}
+
+function maxFormatif(id, observe) {
+  var ex = FORMATIFS[id];
+  if (!ex) return observe || 0;
+  return ex.taches.reduce(function (s, t) { return s + (t.points === undefined ? 2 : Number(t.points) || 0); }, 0) || observe || 0;
+}
+
+function formatifsComptes(periodes, eleves, formatif) {
+  var comptes = lireComptes();
+  var effectif = {}; // classe -> nombre d'élèves actifs
+  lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[4]).toUpperCase() !== "NON") { var c = String(l[3]); effectif[c] = (effectif[c] || 0) + 1; } });
+  var envois = {}; // période -> classe -> ex -> { code: true }
+  var observe = {};
+  formatif.forEach(function (l) {
+    if (String(l[11]) === "Indice débloqué") return;
+    var t = l[0] instanceof Date ? l[0] : new Date(l[0]);
+    var classe = String(l[4]), ex = String(l[5]);
+    observe[ex] = Math.max(observe[ex] || 0, Number(l[8]) || 0);
+    periodes.forEach(function (p) {
+      if (t < p.debut || t > p.fin) return;
+      var e = ((envois[p.nom] = envois[p.nom] || {})[classe] = envois[p.nom][classe] || {});
+      (e[ex] = e[ex] || {})[normaliserCode(l[1])] = true;
+    });
+  });
+  var classes = {};
+  eleves.forEach(function (l) { classes[String(l[3])] = true; });
+  var res = {}; // période -> classe -> { ids, source }
+  periodes.forEach(function (p) {
+    res[p.nom] = {};
+    Object.keys(classes).forEach(function (c) {
+      var choix = comptes[p.nom + "|" + c.toLowerCase()] || comptes[p.nom + "|"];
+      if (choix) { res[p.nom][c] = { ids: choix, source: "choix" }; return; }
+      var e = (envois[p.nom] || {})[c] || {};
+      var n = effectif[c] || 0;
+      var ids = Object.keys(e).filter(function (ex) { return n && Object.keys(e[ex]).length * 2 >= n; }).sort();
+      res[p.nom][c] = { ids: ids, source: "auto" };
+    });
+  });
+  return { parPeriode: res, observe: observe };
+}
+
 function calculerBulletin(filtreClasse) {
   var periodes = lirePeriodes();
   var eleves = lignes(ONGLETS.ELEVES).filter(function (l) {
@@ -1516,22 +1583,20 @@ function calculerBulletin(filtreClasse) {
   sommatif.forEach(function (l) { var id = String(l[5]); if (epreuves.indexOf(id) < 0) epreuves.push(id); });
   epreuves.sort();
 
-  // meilleur[période][code][exId] = { score, max } ; travailles[période][classe][exId] = max
-  var meilleur = {}, travailles = {};
+  // meilleur[période][code][exId] = score
+  var meilleur = {};
   formatif.forEach(function (l) {
+    if (String(l[11]) === "Indice débloqué") return;
     var t = l[0] instanceof Date ? l[0] : new Date(l[0]);
-    var code = normaliserCode(l[1]), classe = String(l[4]), ex = String(l[5]);
+    var code = normaliserCode(l[1]), ex = String(l[5]);
     periodes.forEach(function (p) {
       if (t < p.debut || t > p.fin) return;
-      var m = meilleur[p.nom] || (meilleur[p.nom] = {});
-      var e = m[code] || (m[code] = {});
-      var sc = Number(l[7]) || 0, mx = Number(l[8]) || 0;
-      if (!e[ex] || sc > e[ex].score) e[ex] = { score: sc, max: mx };
-      var tc = travailles[p.nom] || (travailles[p.nom] = {});
-      var c = tc[classe] || (tc[classe] = {});
-      c[ex] = Math.max(c[ex] || 0, mx);
+      var e = ((meilleur[p.nom] = meilleur[p.nom] || {})[code] = meilleur[p.nom][code] || {});
+      var sc = Number(l[7]) || 0;
+      if (e[ex] === undefined || sc > e[ex]) e[ex] = sc;
     });
   });
+  var comptes = formatifsComptes(periodes, eleves, formatif);
 
   var entetes = ["Classe", "Nom", "Prénom", "Code"];
   periodes.forEach(function (p) { entetes.push(p.nom + " formatif (%)", p.nom + " exercices faits"); });
@@ -1542,36 +1607,77 @@ function calculerBulletin(filtreClasse) {
     var code = normaliserCode(l[0]), classe = String(l[3]);
     var ligne = [classe, String(l[1]), String(l[2]), formaterCode(code)];
     periodes.forEach(function (p) {
-      var exos = (travailles[p.nom] || {})[classe] || {};
-      var ids = Object.keys(exos);
+      var ids = ((comptes.parPeriode[p.nom] || {})[classe] || { ids: [] }).ids;
       if (!ids.length) { ligne.push("", ""); return; }
       var tot = 0, mx = 0, faits = 0;
       ids.forEach(function (id) {
-        var e = ((meilleur[p.nom] || {})[code] || {})[id];
-        mx += exos[id];
-        if (e) { tot += e.score; faits++; }
+        var sc = ((meilleur[p.nom] || {})[code] || {})[id];
+        mx += maxFormatif(id, comptes.observe[id]);
+        if (sc !== undefined) { tot += sc; faits++; }
       });
       ligne.push(mx ? Math.round(tot / mx * 1000) / 10 : "", faits + " / " + ids.length);
     });
+    // Copie « Hors délai » : affichée mais hors de la moyenne tant que le professeur ne l'a pas acceptée.
     var notes = [];
     epreuves.forEach(function (id) {
       var copie = sommatif.filter(function (s) { return normaliserCode(s[1]) === code && String(s[5]) === id; })[0];
-      var n = copie ? Number(copie[8]) : "";
+      if (!copie) { ligne.push(""); return; }
+      var n = Number(copie[8]);
+      if (/^Hors délai/.test(String(copie[17] || "")) && String(copie[19] || "").toUpperCase() !== "OUI") { ligne.push("Hors délai (" + n + ")"); return; }
       ligne.push(n);
-      if (copie) notes.push(n);
+      notes.push(n);
     });
     ligne.push(notes.length ? Math.round(notes.reduce(function (a, b) { return a + b; }, 0) / notes.length * 10) / 10 : "");
     return ligne;
   });
   lignesB.sort(function (a, b) { return (a[0] + a[1] + a[2]).localeCompare(b[0] + b[1] + b[2], "fr"); });
-  return { entetes: entetes, lignes: lignesB, periodes: periodes.map(function (p) { return p.nom; }) };
+  return { entetes: entetes, lignes: lignesB, periodes: periodes.map(function (p) { return p.nom; }), comptes: comptes.parPeriode };
 }
 
 function actionAdminBulletin(req) {
   exigerProf(req);
   ramasserCopies();
   var b = calculerBulletin(req.classe || "");
-  return { ok: true, entetes: b.entetes, lignes: b.lignes, periodes: b.periodes };
+  return { ok: true, entetes: b.entetes, lignes: b.lignes, periodes: b.periodes, comptes: b.comptes,
+    formatifs: Object.keys(FORMATIFS).map(function (id) { return { id: id, titre: FORMATIFS[id].titre }; }) };
+}
+
+// Le professeur choisit les formatifs qui comptent pour une période (et une classe, ou toutes si classe vide).
+// formatifs = null : on revient à la règle automatique.
+function actionAdminBulletinComptes(req) {
+  exigerProf(req);
+  var periode = String(req.periode || "");
+  if (!lirePeriodes().some(function (p) { return p.nom === periode; })) throw new ErreurUtilisateur("Période inconnue.");
+  var classe = String(req.classe || "").trim();
+  var ids = req.formatifs === null ? null : (req.formatifs || []).map(String).filter(function (id) { return !!FORMATIFS[id]; });
+  avecVerrou(function () {
+    var sh = onglet(ONGLETS.COMPTES), data = lignes(ONGLETS.COMPTES);
+    for (var i = data.length - 1; i >= 0; i--) {
+      if (String(data[i][0]) === periode && String(data[i][1] || "").trim().toLowerCase() === classe.toLowerCase()) sh.deleteRow(i + 2);
+    }
+    if (ids) ajouterLigne(ONGLETS.COMPTES, [periode, classe, ids.join(", "), new Date()]);
+    oublier(ONGLETS.COMPTES);
+  });
+  journaliser("admin.bulletin.comptes", "", periode + " / " + (classe || "toutes") + " : " + (ids ? ids.join(", ") || "aucun" : "automatique"));
+  return actionAdminBulletin({ jeton: req.jeton, poste: req.poste, code: req.code, classe: req.classeBulletin || "" });
+}
+
+// Copie « Hors délai » : le professeur l'accepte (elle compte dans la moyenne) ou la refuse à nouveau.
+function actionAdminCopieAccepter(req) {
+  exigerProf(req);
+  var code = normaliserCode(req.cible), exId = String(req.exId || "");
+  var valeur = req.accepter === false ? "" : "OUI";
+  var n = 0;
+  avecVerrou(function () {
+    var sh = onglet(ONGLETS.SOMMATIF);
+    lignes(ONGLETS.SOMMATIF).forEach(function (l, i) {
+      if (normaliserCode(l[1]) === code && (!exId || String(l[5]) === exId)) { sh.getRange(i + 2, 20).setValue(valeur); n++; }
+    });
+    oublier(ONGLETS.SOMMATIF);
+  });
+  if (!n) throw new ErreurUtilisateur("Copie introuvable.");
+  journaliser("admin.copie.accepter", code, exId + " : " + (valeur ? "acceptée" : "refusée"));
+  return { ok: true, message: valeur ? "Copie acceptée : elle compte dans la moyenne." : "Copie hors délai à nouveau exclue de la moyenne." };
 }
 
 /** Écrit l'export dans l'onglet « Bulletin » (menu Plateforme › Générer l'export bulletin). */
@@ -1631,7 +1737,11 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(onglet);
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.COMPTES, ONGLETS.JOURNAL].forEach(function (nom) {
+    // Onglet existant d'une version précédente : les nouvelles colonnes reçoivent leur titre (ex. « Acceptée »).
+    var sh = onglet(nom), ent = ENTETES[nom];
+    if (ent && sh.getLastColumn && sh.getLastColumn() < ent.length) sh.getRange(1, 1, 1, ent.length).setValues([ent]).setFontWeight("bold");
+  });
   proteger(onglet(ONGLETS.CORRIGES));
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();

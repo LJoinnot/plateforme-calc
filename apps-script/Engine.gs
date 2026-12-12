@@ -906,6 +906,76 @@
    * Cascade : les autres cellules à compléter contiennent les formules DE L'ÉLÈVE,
    * donc une erreur en amont n'est pas pénalisée deux fois.
    */
+  // ---------------------------------------------------------------------------
+  // Grilles « frontière » des SI : pour chaque condition A op B de la formule de référence, la cellule de données
+  // d'un des côtés reçoit la valeur de l'autre côté, puis un peu plus et un peu moins. Une condition fausse
+  // (mauvaise cellule, seuil recopié, > au lieu de >=, SI(VRAI;…)) donne alors un autre résultat que la référence,
+  // quelles que soient les données tirées au hasard (même traitement pour les versions A et B).
+  // ---------------------------------------------------------------------------
+  function argumentsSI(texte) {
+    var out = [], re = /(^|[^A-Z0-9_.])SI\(/gi, m;
+    while ((m = re.exec(texte))) {
+      var i = m.index + m[0].length, prof = 0, guill = false, debut = i, args = [];
+      for (; i < texte.length; i++) {
+        var c = texte.charAt(i);
+        if (c === '"') guill = !guill;
+        if (guill) continue;
+        if (c === "(") prof++;
+        else if (c === ")") { if (prof === 0) { args.push(texte.slice(debut, i)); break; } prof--; }
+        else if (c === ";" && prof === 0) { args.push(texte.slice(debut, i)); debut = i + 1; }
+      }
+      if (args.length) out.push(args[0]);
+    }
+    return out;
+  }
+  function couperComparaison(cond) {
+    var prof = 0, guill = false, trouve = null;
+    for (var i = 0; i < cond.length; i++) {
+      var c = cond.charAt(i);
+      if (c === '"') guill = !guill;
+      if (guill) continue;
+      if (c === "(") prof++; else if (c === ")") prof--;
+      else if (prof === 0 && (c === "<" || c === ">" || c === "=")) {
+        if (trouve) return null; // plusieurs comparaisons : on ne sait pas faire
+        var op = cond.substr(i, 2);
+        var l = op === "<=" || op === ">=" || op === "<>" ? 2 : 1;
+        trouve = { gauche: cond.slice(0, i).trim(), droite: cond.slice(i + l).trim() };
+        i += l - 1;
+      }
+    }
+    return trouve;
+  }
+  function grillesFrontiere(t, grille, cellulesTaches, gelees, options) {
+    var out = [];
+    argumentsSI(String(t.ref || "")).forEach(function (cond) {
+      var cmp = couperComparaison(cond);
+      if (!cmp) return;
+      var estDonnee = function (cote) {
+        var m = /^\$?([A-Z]{1,3})\$?(\d+)$/i.exec(cote);
+        if (!m) return null;
+        var nom = (m[1] + m[2]).toUpperCase();
+        return typeof grille[nom] === "number" && cellulesTaches.indexOf(nom) < 0 && gelees.indexOf(nom) < 0 ? nom : null;
+      };
+      [[cmp.droite, cmp.gauche], [cmp.gauche, cmp.droite]].some(function (paire) {
+        var cible = estDonnee(paire[0]);
+        if (!cible) return false;
+        var autre = paire[1];
+        if (new RegExp("(^|[^A-Z$])\\$?" + cible.replace(/(\d+)$/, "\\$?$1") + "(?![0-9])", "i").test(autre)) return false;
+        var v = evaluate("=" + autre, grille, options);
+        if (typeof v !== "number" || !isFinite(v)) return false;
+        var a = Math.abs(v), delta = a >= 20 ? Math.round(a * 0.05 * 100) / 100 : a >= 1 ? 1 : 0.05;
+        [v, v + delta, v - delta].forEach(function (nv) {
+          var g = {};
+          Object.keys(grille).forEach(function (k) { g[k] = grille[k]; });
+          g[cible] = nv; // valeur exacte : pile sur le seuil, sans arrondi
+          out.push(g);
+        });
+        return true;
+      });
+    });
+    return out;
+  }
+
   function gradeTasks(tasks, answers, baseGrid, options) {
     options = options || {};
     var nVar = options.variants === undefined ? 3 : options.variants;
@@ -937,9 +1007,11 @@
       var missing = (t.mustUse || []).filter(function (f) { return used.indexOf(f) < 0; });
       // Comparaison sur la grille de l'élève et sur les variantes
       var ok = true, firstStudent = null, firstRef = null;
-      for (var i = 0; i < grids.length; i++) {
+      var cellulesTaches = tasks.map(function (x) { return x.cell; });
+      var grillesT = /SI\(/i.test(String(t.ref || "")) ? grids.concat(grillesFrontiere(t, studentGrid, cellulesTaches, frozen, options)) : grids;
+      for (var i = 0; i < grillesT.length; i++) {
         var g = {};
-        Object.keys(grids[i]).forEach(function (k) { g[k] = grids[i][k]; });
+        Object.keys(grillesT[i]).forEach(function (k) { g[k] = grillesT[i][k]; });
         var sv = evaluate(formula, g, options);
         var rv = evaluate(t.ref, g, options);
         if (i === 0) { firstStudent = sv; firstRef = rv; }

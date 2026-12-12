@@ -36,7 +36,7 @@ Un élève peut aussi être tapé à la main (Nom, Prénom, Classe) : le menu **
 Score retenu pour un élève et un exercice = **maximum** de la colonne `Score`.
 
 ## `Tableur - Sommatif` (une ligne par copie)
-`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi` | `Remise` (`Élève`, `Automatique (heure limite)`, `Ramassée (dernière sauvegarde)` ou `Hors délai (+N min)`) | `Version` (`A`/`B`)
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Épreuve` | `Score` | `Max` | `Note /20` | `Note /10` | `Début` | `Fin` | `Durée (min)` | `Sorties d'onglet` | `Collages` | `Détail` (JSON, même format) | `Id envoi` | `Remise` (`Élève`, `Automatique (heure limite)`, `Ramassée (dernière sauvegarde)` ou `Hors délai (+N min)`) | `Version` (`A`/`B`) | `Acceptée` (`OUI` quand le professeur accepte une copie « Hors délai » ; sinon elle reste hors de la moyenne du bulletin)
 
 Après l'heure limite + 10 minutes, les élèves qui avaient commencé sans que leur copie arrive (PC éteint, page fermée) sont notés sur leur dernière sauvegarde (onglet Brouillons) : ligne « Ramassée ». Cela se fait automatiquement toutes les 5 minutes (déclencheur `ramasserAuto` installé par `initialiserClasseur`), à l'ouverture du panneau enseignant ou de l'export bulletin, ou par le menu Plateforme › Ramasser les copies. Une modification à la main des onglets Configuration ou Élèves est prise en compte immédiatement (`onEdit` vide le cache).
 
@@ -82,6 +82,9 @@ Erreurs du serveur (pour le dépannage).
 ## Tableur - Corrigés (caché, protégé)
 Vraies épreuves et corrigés, jamais publiés : `Id` · `Type` (formatif ou sommatif) · `Titre` · `Exercice (JSON)` (même format que `apps-script/Exercices.exemple.gs`) · `Mis à jour`.
 Rempli par `importerCorriges` (fichier privé `Import-corriges.gs`). Onglet vide = exemples publics du dépôt (avertissement dans le panneau).
+
+## Tableur - Formatifs comptés
+`Période` · `Classe` (vide = toutes) · `Formatifs comptés` (identifiants séparés par des virgules) · `Mis à jour`. Écrit par le panneau enseignant (Export pour le bulletin › Formatifs qui comptent). Sans ligne pour une période et une classe, un formatif compte dès que la moitié des élèves actifs de la classe l'ont envoyé pendant la période (un indice débloqué seul ne compte pas).
 
 ## Tableur - Connexions sommatif
 Une ligne par tentative : `Horodatage` · `Code` · `Nom` · `Prénom` · `Classe` · `Épreuve` · `Événement` (Début de l'épreuve, Reprise, Code d'épreuve faux, Refusé : autre PC, Changement de PC autorisé, Nouveau PC enregistré ; « (PC sans clé) » si le navigateur ne sait pas créer de clé) · `Poste` (identifiant aléatoire du navigateur, sans donnée personnelle).

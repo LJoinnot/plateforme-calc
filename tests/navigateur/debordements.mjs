@@ -1,5 +1,7 @@
 // Vérifie qu'aucun texte ne déborde de son cadre, dans toutes les vues et fenêtres, à plusieurs largeurs d'écran.
 import puppeteer from "puppeteer-core";
+import { createRequire } from "module";
+const { reponses: R } = createRequire(import.meta.url)("../aide-corriges.js");
 const codes = { prof: 'DEMO-PROF-2026', eleves: ['DEMO-ELV1', 'DEMO-ELV2'] };
 const B = process.env.BASE || 'http://localhost:8080/?demo';
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 90000 });
@@ -49,7 +51,7 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.type('#champCode', codes.eleves[1]); await p.click('#boutonConnexion'); await wait(1000); await noter('accueil');
   // Remédiation : formatif raté sur SOMME → encart, panneau d'accueil, entraînement conseillé à données variables
   await p.goto(B + '#/exercice/calc-01-f1'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(400);
-  await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire('B7', '=B2+B3'); t.ecrire('B8', '=MOYENNE(B2:B6)'); t.ecrire('B9', '=MAX(B2:B6)'); t.ecrire('B10', '=B7/E1'); });
+  await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f] of Object.entries(rep)) t.ecrire(c, f); }, { ...R('calc-01-f1'), B7: '=B2+B3' });
   await p.click('#boutonVerifier'); await p.waitForSelector('#encartRemediation', { timeout: 15000 }).catch(() => {}); await noter('formatif remédiation');
   await p.goto(B + '#/accueil'); await wait(800); await noter('accueil remédiation');
   await p.goto(B + '#/exercice/calc-01-e5'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(500); await noter('entraînement remédiation');

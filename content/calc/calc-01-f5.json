@@ -1,6 +1,6 @@
 {
  "titre": "Répétition générale : devis BureauPlus",
- "consigne": "<p><strong>Répétition générale</strong> : même présentation et mêmes compétences que l'évaluation sommative du module, avec d'autres données. Utilise toujours des références de cellules : les paramètres de la colonne G doivent pouvoir changer sans modifier tes formules.</p><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
+ "consigne": "<p><strong>Répétition générale</strong> : mêmes compétences que l'évaluation sommative « facture », avec d'autres données. Utilise toujours des références de cellules : les paramètres de la colonne G doivent pouvoir changer sans modifier tes formules.</p><p>Ton travail est corrigé par le serveur. Un indice coûte 0,5 point.</p>",
  "grille": [
   [
    "Article",
@@ -84,7 +84,7 @@
    ""
   ],
   [
-   "Lignes avec quantité ≥ 5",
+   "Prix unitaire moyen",
    "",
    "",
    "",
@@ -118,25 +118,25 @@
   {
    "id": "d2",
    "cell": "D2",
-   "consigne": "Total de la ligne (prix × quantité).",
+   "consigne": "Total de la ligne avec la fonction PRODUIT.",
    "points": 1
   },
   {
    "id": "d3",
    "cell": "D3",
-   "consigne": "Total de la ligne.",
+   "consigne": "Total de la ligne (PRODUIT).",
    "points": 1
   },
   {
    "id": "d4",
    "cell": "D4",
-   "consigne": "Total de la ligne.",
+   "consigne": "Total de la ligne (PRODUIT).",
    "points": 1
   },
   {
    "id": "d5",
    "cell": "D5",
-   "consigne": "Total de la ligne.",
+   "consigne": "Total de la ligne (PRODUIT).",
    "points": 1
   },
   {
@@ -166,7 +166,7 @@
   {
    "id": "d10",
    "cell": "D10",
-   "consigne": "Nombre de lignes dont la quantité est d'au moins 5 (NB.SI).",
+   "consigne": "Prix unitaire moyen des articles (MOYENNE).",
    "points": 2
   }
  ]

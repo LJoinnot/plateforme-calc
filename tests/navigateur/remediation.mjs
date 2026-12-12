@@ -3,6 +3,8 @@
 // gardés au rechargement, renouvelés par « Nouvelles données ») → remédiation terminée → booster de révision → panneau prof.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/remediation.mjs
 import puppeteer from "puppeteer-core";
+import { createRequire } from "module";
+const { reponses: R } = createRequire(import.meta.url)("../aide-corriges.js");
 const B = process.env.BASE || "http://localhost:8080/?demo";
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 90000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,7 +24,7 @@ ok(!(await p.$("#panneauRemediation")), "pas de remédiation au départ");
 
 // Formatif raté sur SOMME
 await p.goto(B + "#/exercice/calc-01-f1"); await tableurPret(p); await wait(400);
-await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B7", "=B2+B3"); t.ecrire("B8", "=MOYENNE(B2:B6)"); t.ecrire("B9", "=MAX(B2:B6)"); t.ecrire("B10", "=B7/E1"); });
+await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f] of Object.entries(rep)) t.ecrire(c, f); }, { ...R("calc-01-f1"), B7: "=B2+B3" });
 await p.click("#boutonVerifier");
 await p.waitForSelector("#encartRemediation", { timeout: 15000 }).catch(() => {});
 ok(await p.$eval("#encartRemediation", (x) => x.textContent.includes("SOMME") && x.querySelectorAll("a").length === 2).catch(() => false), "encart « À revoir : SOMME » avec 2 entraînements sous la correction");
@@ -61,6 +63,10 @@ ok(await p.$eval("#vueExercice", (x) => !/\{\{|\}\}/.test(x.textContent)), "cons
 const f1 = (await valeurs(p, ["F1"]))[0];
 ok(await p.$eval("#texteConsigne", (x, f1) => x.textContent.includes("au moins " + f1), f1), "consigne remplie avec le seuil tiré (" + f1 + ")");
 await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B7", "=SOMME(B2:B6)"); t.ecrire("B8", "=MOYENNE(B2:B6)"); for (let r = 2; r <= 6; r++) t.ecrire("C" + r, `=SI(B${r}>=$F$1;"Oui";"Non")`); });
+await p.click("#boutonVerifier"); await wait(1500);
+// Deuxième entraînement conseillé pour SOMME : « Total, moyenne et recette » (calc-01-e2)
+await p.goto(B + "#/exercice/calc-01-e2"); await tableurPret(p); await wait(500);
+await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B9", "=SOMME(B2:B8)"); t.ecrire("B10", "=MOYENNE(B2:B8)"); t.ecrire("B11", "=PRODUIT(B9;E1)"); t.ecrire("B12", "=500-B11"); });
 await p.click("#boutonVerifier");
 await p.waitForFunction(() => [...document.querySelectorAll(".notification")].some((n) => n.textContent.includes("révision")), { timeout: 15000 }).catch(() => {});
 ok(await p.evaluate(() => [...document.querySelectorAll(".notification")].some((n) => n.textContent.includes("Booster de révision (SOMME)"))), "booster de révision (SOMME) gagné");

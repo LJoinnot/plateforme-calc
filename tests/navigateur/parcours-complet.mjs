@@ -1,4 +1,6 @@
 import puppeteer from 'puppeteer-core';
+import { createRequire } from "module";
+const { reponses: R } = createRequire(import.meta.url)("../aide-corriges.js");
 
 const codes = { prof: 'DEMO-PROF-2026', eleves: ['DEMO-ELV1', 'DEMO-ELV2'] };
 const B = process.env.BASE || 'http://localhost:8080/?demo';
@@ -39,11 +41,12 @@ console.log('e3 essai1:', (await el.$eval('#retourCorrection', x => x.innerText.
 await shot(el, '05-entrainement-erreurs');
 // Formatif f1
 await el.goto(B + '#/exercice/calc-01-f1'); await tableurPret(el);
-await saisir(el, 'B7', '=SOMME(B2:B6)'); await saisir(el, 'B8', '=MOYENNE(B2:B6)'); await saisir(el, 'B9', '1280'); await saisir(el, 'B10', '=B7/24');
+const f1 = R('calc-01-f1');
+await saisir(el, 'B7', f1.B7); await saisir(el, 'B8', f1.B8); await saisir(el, 'B9', '1280'); await saisir(el, 'B10', '=B7/24');
 await el.click('#boutonVerifier'); await el.waitForFunction(() => document.querySelector('#retourCorrection').innerText.length > 5, { timeout: 15000 });
 console.log('f1 essai1:', await el.$eval('#retourCorrection', x => x.innerText.replace(/\n+/g, ' | ')));
 await shot(el, '06-formatif-retour');
-await saisir(el, 'B9', '=MAX(B2:B6)'); await saisir(el, 'B10', '=B7/E1');
+await saisir(el, 'B9', f1.B9); await saisir(el, 'B10', f1.B10);
 await el.click('#boutonVerifier'); await wait(1000);
 console.log('f1 essai2:', await el.$eval('#retourCorrection', x => x.innerText.replace(/\n+/g, ' | ')));
 // Sommatif fermé
@@ -53,7 +56,7 @@ const pr = await page(); await login(pr, codes.prof); await pr.waitForSelector('
 await pr.bringToFront(); await pr.click('#profDans50'); await pr.click('#boutonOuvrir'); await pr.waitForSelector('#modaleOk'); await pr.click('#modaleOk'); await pr.waitForSelector('#boutonFermer'); const codeEpreuve = await pr.$eval('#profCodeEpreuveValeur', x => x.textContent.trim()); console.log('prof:', await pr.$eval('#profEtatEpreuve', x => x.innerText));
 // élève : attend la vérif auto (15 s) puis commence
 await el.bringToFront(); await el.waitForSelector('#boutonCommencer', { timeout: 25000 }); await el.type('#sommatifCodeEpreuve', codeEpreuve); await el.click('#boutonCommencer'); await tableurPret(el);
-const rep = { D2: '=B2*C2', D3: '=B3*C3', D4: '=B4*C4', D5: '=B5*C5', D6: '=SOMME(D2:D5)', D7: '=SI(D6>=G2;D6*G3;0)', D8: '=(D6-D7)*G4', D9: '=D6-D7+D8', D10: '=NB.SI(C2:C5;">=5")' };
+const rep = R('S1');
 for (const [c, f] of Object.entries(rep)) await saisir(el, c, f);
 await shot(el, '08-sommatif');
 await el.click('#boutonRendre'); await el.waitForSelector('#modaleOk'); await el.click('#modaleOk'); await el.waitForSelector('#sommatifConfirmation', { timeout: 15000 });
