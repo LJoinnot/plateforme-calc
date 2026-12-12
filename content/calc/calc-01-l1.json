@@ -15,7 +15,7 @@
     },
     {
       "titre": "Les fonctions et les plages",
-      "html": "<p>Une <strong>fonction</strong> est un calcul tout prêt : <code>=SOMME(B2:B5)</code> additionne les cellules de B2 à B5. Les deux-points <code>:</code> désignent une <strong>plage continue</strong> (« de B2 jusqu'à B5 »).</p><p>Dans LibreOffice Calc en français, les <strong>arguments</strong> d'une fonction sont séparés par un <strong>point-virgule</strong> <code>;</code> : <code>=SOMME(B2:B5;D2)</code> additionne la plage B2:B5 <em>et</em> la cellule D2.</p><ul><li><code>SOMME</code> : total</li><li><code>MOYENNE</code> : moyenne</li><li><code>MIN</code> / <code>MAX</code> : plus petite / plus grande valeur</li></ul><p class=\"piege\">Piège fréquent : <code>=SOMME(B2;B5)</code> n'additionne que <strong>deux</strong> cellules (B2 et B5), pas toute la plage !</p>"
+      "html": "<p>Une <strong>fonction</strong> est un calcul tout prêt : <code>=SOMME(B2:B5)</code> additionne les cellules de B2 à B5. Les deux-points <code>:</code> désignent une <strong>plage continue</strong> (« de B2 jusqu'à B5 »).</p><p>Dans LibreOffice Calc en français, les <strong>arguments</strong> d'une fonction sont séparés par un <strong>point-virgule</strong> <code>;</code> : <code>=SOMME(B2:B5;D2)</code> additionne la plage B2:B5 <em>et</em> la cellule D2.</p><ul><li><code>SOMME</code> : total</li><li><code>MOYENNE</code> : moyenne</li><li><code>PRODUIT</code> : multiplication, par exemple <code>=PRODUIT(B2;C2)</code></li></ul><p class=\"piege\">Piège fréquent : <code>=SOMME(B2;B5)</code> n'additionne que <strong>deux</strong> cellules (B2 et B5), pas toute la plage !</p>"
     }
   ],
   "demo": {

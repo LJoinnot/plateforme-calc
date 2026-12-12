@@ -61,9 +61,9 @@ Menu **Plateforme › Purger l'année scolaire** (après Fichier › Créer une 
 ## Remarque sur la confidentialité des corrigés
 
 Le site est public (GitHub Pages gratuit) : **tout ce qui est dans le dépôt est lisible par tous**.
-C'est pourquoi le dépôt ne contient que `Exercices.exemple.gs` (exercices de démonstration).
-Les **vraies** épreuves et leurs corrigés doivent vivre **uniquement dans l'éditeur Apps Script** (fichier `Exercices.gs`).
-Si tu les gardes aussi sur ton ordinateur, nomme le fichier `apps-script/Exercices.gs` : il est ignoré par Git et ne sera jamais publié.
+C'est pourquoi le dépôt ne contient **aucune réponse** : `Exercices.exemple.gs` ne garde que la structure des exercices (grille, cellules, points), sans formule de référence, sans indice et sans critère de mise en forme. Les tests ne contiennent pas non plus de réponse en clair.
+Les vrais exercices (formatifs et sommatifs) et leurs corrigés vivent **uniquement dans l'onglet caché « Tableur - Corrigés »** du classeur, rempli par le fichier privé `Import-corriges.gs` (à exécuter une fois dans Apps Script, puis à supprimer). Tant que cet onglet est vide, le serveur refuse de corriger.
+Pour un développeur : `node tools/corriges.js <Import-corriges.gs> <exemples-tests.json>` régénère `Exercices.exemple.gs` (public, sans réponses) et `apps-script/Exercices.gs` (privé, ignoré par Git), utilisé par les tests et le mode démo local. En ligne, le mode démo (`?demo`) montre les exercices mais ne peut pas les corriger.
 Les énoncés et corrigés du sommatif n'apparaissent jamais dans le site lui-même : ils ne sont envoyés par Apps Script qu'à l'ouverture de l'épreuve, et les formules de référence ne quittent jamais Google.
 
 ## Tester en local (facultatif, pour un développeur)

@@ -51,7 +51,9 @@ Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur
 | `admin.boosters.activer` | `jeton`, `actif` | comme `admin.boosters` | prof |
 | `admin.eleves.importer` | `jeton`, `liste` (texte : une ligne `Nom;Prénom;Classe`), `classe?` | `ajoutes`, `messages[]` `{code, nom, prenom, classe, texte}` | prof |
 | `admin.eleves.messages` | `jeton`, `classe?` | `messages[]` | prof |
-| `admin.bulletin` | `jeton`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |
+| `admin.bulletin` | `jeton`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]`, `comptes` ({ période: { classe: { ids, source: "choix"|"auto" } } }), `formatifs[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |
+| `admin.bulletin.comptes` | `jeton`, `periode`, `classe` (vide = toutes), `formatifs[]` (`null` = règle automatique), `classeBulletin?` | comme `admin.bulletin` | prof |
+| `admin.copie.accepter` | `jeton`, `cible` (code élève), `exId`, `accepter?` (false = refuser à nouveau) | `message` | prof |
 
 `progression` : `{ "<exId>": { score, max, essais, indice, valide } }` (formatifs).
 `activites` : `{ "<exId>": { type, etat, score, max } }` (leçons et entraînements, onglet Progression).

@@ -15,7 +15,7 @@
     },
     {
       "titre": "SI avec un calcul et un paramètre",
-      "html": "<p>Les deux résultats de <code>SI</code> peuvent être des calculs :</p><p class=\"syntaxe\"><code>=SI(B2&gt;=$F$1;B2*$F$2;0)</code></p><p>Si les ventes en B2 atteignent l'objectif (F1), la prime vaut ventes × taux (F2), sinon 0. Pour compter les primes versées : <code>=NB.SI(C2:C6;\"&gt;0\")</code>.</p>"
+      "html": "<p>Les deux résultats de <code>SI</code> peuvent être des calculs :</p><p class=\"syntaxe\"><code>=SI(C2&gt;=$H$1;C2*$H$2;0)</code></p><p>Si le montant d'une commande en C2 atteint le seuil (H1), la remise vaut montant × taux (H2), sinon 0. Les dollars gardent H1 et H2 quand on recopie la formule vers le bas.</p>"
     }
   ],
   "demo": {

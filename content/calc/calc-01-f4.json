@@ -1,15 +1,15 @@
 {
   "titre": "Primes des vendeurs",
-  "consigne": "<p>Un vendeur touche une prime s'il atteint l'objectif de ventes (cellule <strong>F1</strong>). La prime vaut alors ses ventes × le taux de prime (cellule <strong>F2</strong>) ; sinon, elle vaut 0.</p><ul><li><strong>C2</strong> : la prime de Nadia avec la fonction <code>SI</code>, puis recopie jusqu'en <strong>C6</strong> (pense aux références figées) ;</li><li><strong>B8</strong> : le nombre de vendeurs qui touchent une prime, avec <code>NB.SI</code>.</li></ul><p>Attention : atteindre l'objectif signifie « au moins égal ». Un indice coûte 0,5 point.</p>",
-  "grille": [["Vendeur", "Ventes (€)", "Prime (€)", "", "Objectif (€)", 2000], ["Nadia", 2450, "", "", "Taux de prime", 0.05], ["Hugo", 1800, ""], ["Inès", 3100, ""], ["Tom", 1950, ""], ["Zoé", 2000, ""], ["", "", ""], ["Vendeurs avec prime", "", ""]],
+  "consigne": "<p>Un vendeur touche une prime s'il atteint l'objectif de ventes (cellule <strong>F1</strong>). La prime vaut alors ses ventes × le taux de prime (cellule <strong>F2</strong>) ; sinon, elle vaut 0.</p><ul><li><strong>C2</strong> : la prime de Nadia avec la fonction <code>SI</code>, puis recopie jusqu'en <strong>C6</strong> (pense aux références figées) ;</li><li><strong>C8</strong> : le total des primes, avec <code>SOMME</code>.</li></ul><p>Attention : atteindre l'objectif signifie « au moins égal ». Un indice coûte 0,5 point.</p>",
+  "grille": [["Vendeur", "Ventes (€)", "Prime (€)", "", "Objectif (€)", 2000], ["Nadia", 2450, "", "", "Taux de prime", 0.05], ["Hugo", 1800, ""], ["Inès", 3100, ""], ["Tom", 1950, ""], ["Zoé", 2000, ""], ["", "", ""], ["Total des primes", "", ""]],
   "taches": [
-    { "id": "c2", "cell": "C2", "consigne": "Prime de Nadia (SI)", "points": 1 },
-    { "id": "c3", "cell": "C3", "consigne": "Prime de Hugo", "points": 1 },
-    { "id": "c4", "cell": "C4", "consigne": "Prime d'Inès", "points": 1 },
-    { "id": "c5", "cell": "C5", "consigne": "Prime de Tom", "points": 1 },
-    { "id": "c6", "cell": "C6", "consigne": "Prime de Zoé", "points": 1 },
-    { "id": "nb", "cell": "B8", "consigne": "Nombre de primes (NB.SI)", "points": 3 }
+    {"id": "c2", "cell": "C2", "consigne": "Prime de Nadia (SI)", "points": 1},
+    {"id": "c3", "cell": "C3", "consigne": "Prime de Hugo", "points": 1},
+    {"id": "c4", "cell": "C4", "consigne": "Prime d'Inès", "points": 1},
+    {"id": "c5", "cell": "C5", "consigne": "Prime de Tom", "points": 1},
+    {"id": "c6", "cell": "C6", "consigne": "Prime de Zoé", "points": 1},
+    {"id": "total", "cell": "C8", "consigne": "Total des primes (SOMME)", "points": 2}
   ],
-  "largeurs": { "A": 150, "B": 100, "C": 100, "E": 110 },
-  "mise_en_forme": { "gras": ["A1:C1", "A8", "E1:E2"], "monetaire": ["B2:C6", "F1"], "pourcent": ["F2"] }
+  "largeurs": {"A": 150, "B": 100, "C": 100, "E": 110},
+  "mise_en_forme": {"gras": ["A1:C1", "A8", "E1:E2"], "monetaire": ["B2:C6", "F1"], "pourcent": ["F2"]}
 }

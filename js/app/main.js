@@ -103,7 +103,9 @@ window.addEventListener("session-perdue", (e) => {
 });
 
 // Déconnexion automatique après 20 minutes sans activité (PC de classe laissé ouvert), sauf pendant une épreuve.
+// Le professeur a 2 heures : pendant un sommatif, il projette le code d'épreuve et suit les copies sans toucher la souris.
 const INACTIVITE_MS = 20 * 60 * 1000;
+const INACTIVITE_PROF_MS = 120 * 60 * 1000;
 const CLE_ACTIVITE = "plateforme-calc-activite";
 let derniereNote = 0;
 function noterActivite() {
@@ -114,9 +116,11 @@ function noterActivite() {
 }
 ["pointerdown", "keydown", "mousemove", "wheel", "touchstart", "scroll"].forEach((ev) => window.addEventListener(ev, noterActivite, { passive: true, capture: true }));
 setInterval(() => {
-  if (!session.get() || garde.epreuve) { noterActivite(); return; }
+  // Page du sommatif (attente de l'ouverture comprise) : pas de déconnexion, l'élève attend le signal du professeur.
+  if (!session.get() || garde.epreuve || location.hash.startsWith("#/sommatif")) { noterActivite(); return; }
   const t = Number(sessionStorage.getItem(CLE_ACTIVITE) || Date.now());
-  if (Date.now() - t > INACTIVITE_MS) deconnecter({ message: "Tu as été déconnecté après 20 minutes sans activité. Retape ton code pour continuer.", auto: true });
+  const prof = session.get().role === "prof";
+  if (Date.now() - t > (prof ? INACTIVITE_PROF_MS : INACTIVITE_MS)) deconnecter({ message: prof ? "Déconnexion après 2 heures sans activité. Retape ton code pour continuer." : "Tu as été déconnecté après 20 minutes sans activité. Retape ton code pour continuer.", auto: true });
 }, 30000);
 
 // Toutes les minutes (et au retour sur l'onglet) : la session est-elle encore valable ? Si quelqu'un s'est connecté

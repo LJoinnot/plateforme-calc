@@ -1,5 +1,6 @@
 // Tests des cartes à collectionner (Boosters.gs + Cartes.gs) sur le faux Apps Script.
 const assert = require("assert");
+const { reponses: R, recopieSansDollar } = require("./aide-corriges.js");
 const H = require("../tools/gas-harness.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 
@@ -129,7 +130,7 @@ t("défi d'une carte non possédée refusé", () => {
 
 // ---- Formatif : premium au premier essai sans indice
 t("formatif validé au premier essai : booster premium (6 cartes)", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: noah, exId: "calc-01-f1", reponses: { B7: "=SOMME(B2:B6)", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/E1" } });
+  const r = gas.post({ action: "formatif.soumettre", code: noah, exId: "calc-01-f1", reponses: R("calc-01-f1") });
   assert.strictEqual(r.valide, true); assert.strictEqual(r.gains[0].type, "premium");
   const contenu = JSON.parse(gas.rows("Cartes - Boosters").find((l) => l[1] === noah)[8]);
   assert.strictEqual(contenu.length, 6);

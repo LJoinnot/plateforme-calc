@@ -12,7 +12,7 @@ export async function vueProf() {
   const zoneBulletin = el("section", { className: "carte", id: "profBulletin" });
   const zoneCompetences = el("section", { className: "carte", id: "profCompetences" });
   const zoneBoosters = el("section", { className: "carte", id: "profBoosters" });
-  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
+  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve"), " · ", el("a", { href: "outils/essai-cle.html", target: "_blank", rel: "noopener", id: "lienEssaiCle" }, "Essai de la clé du PC (avant le premier sommatif)")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
   let rafraichissement = null;
   const recharger = async () => afficherEtat(await appeler("admin.etat", {}));
 
@@ -174,6 +174,9 @@ export async function vueProf() {
       if (!(await confirmer("Autoriser à recommencer ?", `La copie de ${cp.prenom} ${cp.nom} sera retirée du classeur et l'élève pourra repasser l'épreuve (pendant qu'elle est ouverte).`, "Autoriser"))) return;
       try { notifier((await appeler("admin.recommencer", { cible: cp.code, exId: c.SommatifActif })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
     };
+    const accepter = async (cp) => {
+      try { notifier((await appeler("admin.copie.accepter", { cible: cp.code, exId: c.SommatifActif, accepter: !cp.acceptee })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
+    };
     const c = e.config;
     const silencieux = sv.enCours.filter((x) => x.silenceMin >= 5);
     return el("div", { className: "suivi-direct", id: "profSuivi" },
@@ -188,7 +191,8 @@ export async function vueProf() {
         el("thead", {}, el("tr", {}, el("th", {}, "Copie reçue"), el("th", {}, "Classe"), el("th", {}, "Note /20"), el("th", {}, "Remise"), el("th", {}, "Version"), el("th", {}, ""))),
         el("tbody", {}, ...sv.copies.map((cp) => el("tr", { className: /Hors délai/.test(cp.remise) ? "ligne-alerte" : "" },
           el("td", {}, `${cp.prenom} ${cp.nom}`), el("td", {}, cp.classe), el("td", {}, String(cp.note20).replace(".", ",")), el("td", {}, cp.remise), el("td", {}, cp.version),
-          el("td", {}, el("button", { className: "bouton petit", type: "button", onclick: () => recommencer(cp) }, "Autoriser à recommencer"))))))) : null);
+          el("td", {}, /Hors délai/.test(cp.remise) ? el("button", { className: "bouton petit secondaire bouton-accepter", type: "button", onclick: () => accepter(cp) }, cp.acceptee ? "Ne plus compter" : "Accepter la copie") : null,
+            el("button", { className: "bouton petit", type: "button", onclick: () => recommencer(cp) }, "Autoriser à recommencer"))))))) : null);
   }
 
   // Suivi par compétence + essais supplémentaires au formatif
@@ -273,8 +277,53 @@ export async function vueProf() {
   const filtreBulletin = el("input", { id: "profClasseBulletin", className: "champ", placeholder: "Classe (vide = toutes)" });
   const apercu = el("div", { className: "defilement-horizontal", id: "profApercuBulletin" });
   let dernier = null;
+  const zoneComptes = el("div", { className: "comptes-bulletin", id: "profComptes" });
+  const afficherComptes = () => {
+    zoneComptes.innerHTML = "";
+    if (!dernier || !dernier.periodes.length) return;
+    const classe = filtreBulletin.value.trim();
+    const choixPeriode = el("select", { className: "champ", id: "profComptesPeriode", "aria-label": "Période" }, ...dernier.periodes.map((p) => el("option", { value: p }, p)));
+    const cases = el("div", { className: "cases-formatifs", id: "profComptesCases" });
+    const resume = el("ul", { className: "petit resume-comptes" });
+    const cleClasse = (p) => { const parC = dernier.comptes[p] || {}; return classe ? Object.keys(parC).find((c) => c.toLowerCase() === classe.toLowerCase()) : Object.keys(parC)[0]; };
+    const remplir = () => {
+      const p = choixPeriode.value, c = cleClasse(p);
+      const actuel = c ? dernier.comptes[p][c] : { ids: [], source: "auto" };
+      cases.innerHTML = "";
+      dernier.formatifs.forEach((f) => cases.append(el("label", { className: "case-formatif" },
+        el("input", { type: "checkbox", value: f.id, checked: actuel.ids.includes(f.id) }), ` ${f.titre}`)));
+    };
+    dernier.periodes.forEach((p) => {
+      const c = cleClasse(p), x = c ? dernier.comptes[p][c] : null;
+      if (x) resume.append(el("li", {}, `${p} (${c}) : ${x.ids.length} formatif(s), ${x.source === "choix" ? "choisis par toi" : "règle automatique (envoyés par au moins la moitié de la classe)"}`));
+    });
+    choixPeriode.addEventListener("change", remplir);
+    const enregistrer = async (formatifs) => {
+      dernier = await appeler("admin.bulletin.comptes", { periode: choixPeriode.value, classe, formatifs, classeBulletin: classe });
+      const garde = choixPeriode.value;
+      dessinerApercu(); afficherComptes();
+      const sel = document.getElementById("profComptesPeriode"); if (sel) { sel.value = garde; sel.dispatchEvent(new Event("change")); }
+      notifier(formatifs ? "Choix enregistré." : "Règle automatique rétablie.", "succes");
+    };
+    zoneComptes.append(
+      el("h3", {}, "Formatifs qui comptent"),
+      el("p", { className: "petit" }, `Sans choix de ta part, un formatif compte pour une classe dès que la moitié de ses élèves l'ont envoyé pendant la période. Tu peux choisir toi-même, pour ${classe ? "la classe " + classe : "toutes les classes (tape une classe ci-dessus pour une seule)"}.`),
+      resume, el("div", { className: "actions" }, choixPeriode), cases,
+      el("div", { className: "actions" },
+        el("button", { className: "bouton secondaire", type: "button", id: "profComptesEnregistrer", onclick: () => enregistrer([...cases.querySelectorAll("input:checked")].map((i) => i.value)).catch((x) => notifier(x.message, "erreur")) }, "Enregistrer ce choix"),
+        el("button", { className: "bouton lien", type: "button", id: "profComptesAuto", onclick: () => enregistrer(null).catch((x) => notifier(x.message, "erreur")) }, "Revenir à la règle automatique")));
+    remplir();
+  };
+  const dessinerApercu = () => {
+    apercu.innerHTML = "";
+    if (!dernier.lignes.length) { apercu.append(el("p", {}, "Aucun élève pour ce filtre.")); return; }
+    apercu.append(el("table", { className: "tableau" },
+      el("thead", {}, el("tr", {}, ...dernier.entetes.map((h) => el("th", {}, h)))),
+      el("tbody", {}, ...dernier.lignes.slice(0, 50).map((l) => el("tr", {}, ...l.map((v) => el("td", {}, typeof v === "number" ? String(v).replace(".", ",") : String(v))))))));
+  };
   const chargerBulletin = async () => {
     dernier = await appeler("admin.bulletin", { classe: filtreBulletin.value.trim() });
+    afficherComptes();
     apercu.innerHTML = "";
     if (!dernier.lignes.length) { apercu.append(el("p", {}, "Aucun élève pour ce filtre.")); return; }
     apercu.append(el("table", { className: "tableau" },
@@ -290,11 +339,11 @@ export async function vueProf() {
   };
   zoneBulletin.append(
     el("h2", {}, "Export pour le bulletin"),
-    el("p", {}, "Formatif par période (pourcentage, selon les dates de l'onglet « Périodes » du classeur) et notes des sommatifs. Le fichier CSV s'ouvre dans Calc ou Excel."),
+    el("p", {}, "Formatif par période (pourcentage, selon les dates de l'onglet « Périodes » du classeur) et notes des sommatifs. Une copie « Hors délai » n'entre dans la moyenne que si tu l'acceptes (suivi de l'épreuve). Le fichier CSV s'ouvre dans Calc ou Excel."),
     el("div", { className: "actions" }, filtreBulletin,
       el("button", { className: "bouton secondaire", type: "button", id: "boutonApercuBulletin", onclick: () => chargerBulletin().catch((x) => notifier(x.message, "erreur")) }, "Afficher"),
       el("button", { className: "bouton principal", type: "button", id: "boutonExportBulletin", onclick: () => telecharger().catch((x) => notifier(x.message, "erreur")) }, "Télécharger l'export (CSV)")),
-    apercu);
+    apercu, zoneComptes);
 
   // ---- Cartes à collectionner : interrupteur, cadeau à une classe, avancement des albums
   function afficherBoosters(b) {

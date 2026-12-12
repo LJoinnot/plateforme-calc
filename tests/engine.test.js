@@ -46,6 +46,17 @@ t("grade plage incomplète", () => assert.deepStrictEqual(E.gradeTasks(task, {B6
 const g2 = E.gridFromRows([["Prix", 10], ["Qté", 3], ["", ""], ["", ""]]);
 const tasks2 = [{ id: "a", cell: "B3", ref: "=B1*B2" }, { id: "b", cell: "B4", ref: "=B3*1,21" }];
 t("cascade sans double peine", () => { const r = E.gradeTasks(tasks2, {B3: "=B1+B2", B4: "=B3*1,21"}, g2); assert.strictEqual(r.results[0].ok, false); assert.strictEqual(r.results[1].ok, true); });
+// SI : la condition est vérifiée de part et d'autre du seuil et pile dessus (grilles « frontière »)
+{
+  const gf = E.gridFromRows([["Total", ""], ["Seuil", 400], ["Taux", 0.05], ["Remise", ""], ["a", 120], ["b", 410]]);
+  const T = [{ id: "tot", cell: "B1", ref: "=B5+B6", points: 1 }, { id: "rem", cell: "B4", ref: "=SI(B1>=B2;B1*B3;0)", mustUse: ["SI"], points: 1 }];
+  const note = (f) => E.gradeAll(T, { B1: "=B5+B6", B4: f }, gf, { variants: 3, seed: 1 }).results[1].ok;
+  t("SI : condition juste, écrite autrement", () => { assert.ok(note("=SI(B1>=B2;B1*B3;0)")); assert.ok(note("=SI(B2<=B1;B1*B3;0)")); assert.ok(note("=SI(B1<B2;0;B1*B3)")); assert.ok(note("=SI(B1>=$B$2;B1*$B$3;0)")); });
+  t("SI : condition toujours vraie refusée", () => assert.ok(!note("=SI(VRAI;B1*B3;0)")));
+  t("SI : mauvaise condition refusée", () => assert.ok(!note("=SI(B1>0;B1*B3;0)")));
+  t("SI : seuil recopié refusé", () => assert.ok(!note("=SI(B1>=400;B1*B3;0)")));
+  t("SI : > au lieu de >= refusé", () => assert.ok(!note("=SI(B1>B2;B1*B3;0)")));
+}
 console.log(n + " tests réussis");
 // Chaque entraînement : la formule de référence obtient tous les points, une cellule vide aucun
 const fs = require("fs"), path = require("path");

@@ -1,4 +1,5 @@
 const assert = require("assert");
+const { reponses: R, recopieSansDollar } = require("./aide-corriges.js");
 const H = require("../tools/gas-harness.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 const gas = H();
@@ -35,7 +36,7 @@ t("import refusé pour élève", () => assert.strictEqual(gas.post({ action: "ad
 const eleve = imp.messages[0].code;
 t("connexion élève (code sans tiret, minuscules)", () => { const r = gas.post({ action: "connexion", code: eleve.replace("-", "").toLowerCase() }); assert.strictEqual(r.prenom, "Camille"); });
 t("formatif faux", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f1", reponses: { B7: "=SOMME(B2:B5)", B8: "=MOYENNE(B2:B6)", B9: "1280", B10: "=B7/24" } });
+  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f1", reponses: { ...R("calc-01-f1"), B7: "=SOMME(B2:B5)", B9: "1280", B10: "=B7/24" } });
   assert.strictEqual(r.valide, false);
   assert.deepStrictEqual(r.resultats.map(x => x.ok), [false, true, false, false]);
   assert.ok(r.resultats[2].conseils[0].includes("nombre"));
@@ -43,7 +44,7 @@ t("formatif faux", () => {
 });
 t("indice", () => assert.ok(gas.post({ action: "formatif.indice", code: eleve, exId: "calc-01-f1" }).indice.length > 10));
 t("formatif juste avec pénalité", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f1", reponses: { B7: "=SOMME(B2:B6)", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/$E$1" } });
+  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f1", reponses: R("calc-01-f1") });
   assert.strictEqual(r.valide, true); assert.strictEqual(r.score, 7.5); assert.strictEqual(r.essai, 2);
 });
 t("progression", () => { const p = gas.post({ action: "connexion", code: eleve }).progression["calc-01-f1"]; assert.strictEqual(p.valide, true); assert.strictEqual(p.score, 7.5); assert.strictEqual(p.indice, true); });
@@ -65,7 +66,7 @@ t("sauvegarde de la copie en cours et reprise", () => {
   assert.strictEqual(b.reponses.D3, "=B3*C3");
 });
 t("rendre : aucun score renvoyé", () => {
-  const r = gas.post({ action: "sommatif.rendre", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=500;D6*0,1;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" }, journal: { sortiesOnglet: 2, collages: 0 } });
+  const r = gas.post({ action: "sommatif.rendre", code: eleve, exId: "S1", reponses: { ...R("S1"), D7: "=SI(D6>=500;D6*0,1;0)" }, journal: { sortiesOnglet: 2, collages: 0 } });
   assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).filter(k => k !== "version").sort(), ["enregistre", "message", "ok"]);
   const row = gas.rows("Tableur - Sommatif")[0];
   assert.strictEqual(row[6], 12); assert.strictEqual(row[7], 15); assert.strictEqual(row[13], 2);
@@ -94,7 +95,7 @@ t("énoncés formatifs identiques", () => {
 t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "js", "engine", "calc-engine.js"), "utf8"))));
 t("formatif : un renvoi du même envoi n'est enregistré qu'une fois", () => {
   const avant = gas.rows("Tableur - Formatif").length;
-  const req = { action: "formatif.soumettre", code: imp.messages[1].code, exId: "calc-01-f2", reponses: { D2: "=SI(B2<C2;\"Commander\";\"OK\")" }, idEnvoi: "abc-123" };
+  const req = { action: "formatif.soumettre", code: imp.messages[1].code, exId: "calc-01-f2", reponses: { D2: R("calc-01-f2").D2 }, idEnvoi: "abc-123" };
   const r1 = gas.post(req), r2 = gas.post(req);
   assert.strictEqual(gas.rows("Tableur - Formatif").length, avant + 1);
   assert.strictEqual(r1.essai, 1); assert.strictEqual(r2.essai, 1); assert.strictEqual(r2.enregistre, true);
@@ -157,7 +158,7 @@ t("corrigés formatifs complets", () => {
   }
 });
 t("f4 : =SI sans $ refusé après recopie", () => {
-  const r = gas.post({ action: "formatif.soumettre", code: prof, exId: "calc-01-f4", reponses: { C2: "=SI(B2>=F1;B2*F2;0)", C3: "=SI(B3>=F2;B3*F3;0)" } });
+  const r = gas.post({ action: "formatif.soumettre", code: prof, exId: "calc-01-f4", reponses: { C2: R("calc-01-f4").C2.replace(/\$/g, ""), C3: recopieSansDollar(R("calc-01-f4").C2) } });
   assert.strictEqual(r.resultats.find(x => x.cell === "C2").ok, true);
   assert.strictEqual(r.resultats.find(x => x.cell === "C3").ok, false);
 });
@@ -311,6 +312,47 @@ t("nettoyage TEST-CHARGE", () => {
   assert.strictEqual(gas.rows("Élèves").length, avant - 2);
   assert.strictEqual(gas.post({ action: "connexion", code: imp2.messages[0].code }).ok, false);
   assert.strictEqual(gas.post({ action: "connexion", code: eleve }).ok, true);
+});
+// ---- Bulletin équitable : formatifs qui comptent, copies hors délai
+t("bulletin : un formatif envoyé par un seul élève sur trois ne compte pas pour les autres", () => {
+  const imp3 = gas.post({ action: "admin.eleves.importer", code: prof, liste: "Un;Élève;4TQ\nDeux;Élève;4TQ\nTrois;Élève;4TQ" });
+  const seul = imp3.messages[0].code;
+  gas.post({ action: "formatif.soumettre", code: seul, exId: "calc-01-f2", reponses: { D2: R("calc-01-f2").D2 }, idEnvoi: "bq1" });
+  const b = gas.post({ action: "admin.bulletin", code: prof, classe: "4TQ" });
+  const p = b.periodes.find((x) => b.comptes[x] && b.comptes[x]["4TQ"]);
+  assert.deepStrictEqual(b.comptes[p]["4TQ"], { ids: [], source: "auto" });
+  const autre = b.lignes.find((l) => l[3] === imp3.messages[1].code);
+  assert.strictEqual(autre[b.entetes.indexOf(p + " formatif (%)")], "", "pas de 0 pour les autres");
+  // Le professeur choisit : le formatif compte pour toute la classe
+  const c = gas.post({ action: "admin.bulletin.comptes", code: prof, periode: p, classe: "4TQ", formatifs: ["calc-01-f2"], classeBulletin: "4TQ" });
+  assert.deepStrictEqual(c.comptes[p]["4TQ"], { ids: ["calc-01-f2"], source: "choix" });
+  assert.strictEqual(c.lignes.find((l) => l[3] === imp3.messages[1].code)[c.entetes.indexOf(p + " formatif (%)")], 0);
+  assert.strictEqual(gas.rows("Tableur - Formatifs comptés").length, 1);
+  const r = gas.post({ action: "admin.bulletin.comptes", code: prof, periode: p, classe: "4TQ", formatifs: null, classeBulletin: "4TQ" });
+  assert.strictEqual(r.comptes[p]["4TQ"].source, "auto");
+  assert.strictEqual(gas.rows("Tableur - Formatifs comptés").length, 0);
+  assert.strictEqual(gas.post({ action: "admin.bulletin.comptes", code: eleve, periode: p, classe: "4TQ", formatifs: [] }).ok, false);
+});
+t("bulletin : copie hors délai exclue de la moyenne, sauf si le professeur l'accepte", () => {
+  const code = gas.rows("Élèves").find((l) => l[3] === "4TQ")[0];
+  gas.run("ajouterLigne", "Tableur - Sommatif", [new Date(), code, "Un", "Élève", "4TQ", "S2", 10, 20, 15, 7.5, new Date(), new Date(), 30, 0, 0, "[]", "x1", "Hors délai (+14 min)", "A"]);
+  const ligne = () => { const b = gas.post({ action: "admin.bulletin", code: prof, classe: "4TQ" }); return [b, b.lignes.find((l) => l[3] === code)]; };
+  let [b, l] = ligne();
+  assert.strictEqual(l[b.entetes.indexOf(gas.context.SOMMATIFS.S2.titre + " (/20)")], "Hors délai (15)");
+  assert.strictEqual(l[b.entetes.indexOf("Moyenne sommatif (/20)")], "");
+  assert.match(gas.post({ action: "admin.copie.accepter", code: prof, cible: code, exId: "S2" }).message, /acceptée/);
+  [b, l] = ligne();
+  assert.strictEqual(l[b.entetes.indexOf("Moyenne sommatif (/20)")], 15);
+  assert.strictEqual(gas.post({ action: "admin.copie.accepter", code: eleve, cible: code, exId: "S2" }).ok, false);
+});
+// ---- Corrigés absents : rien n'est corrigé au hasard
+t("exemple public sans réponses : correction refusée avec un message clair", () => {
+  const ex = gas.context.FORMATIFS["calc-01-f3"];
+  const t0 = ex.taches[0], sauve = t0.ref;
+  delete t0.ref;
+  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f3", reponses: {} });
+  t0.ref = sauve;
+  assert.strictEqual(r.ok, false); assert.match(r.erreur, /corrigés/);
 });
 // ---- Purge de fin d'année
 t("purge annuelle des données personnelles", () => {

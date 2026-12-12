@@ -82,7 +82,7 @@ async function appelerBrut(action, donnees, essais = 5) {
   if (!ouv.ok) { console.error("Ouverture impossible :", ouv.erreur); process.exit(1); }
   await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "S1" })));
   console.log("Tous les élèves ont ouvert l'épreuve. Envoi simultané des copies…");
-  const reponses = { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=G2;D6*G3;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" };
+  const reponses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["D" + (i + 3), "=SOMME(B" + (i + 3) + ":C" + (i + 3) + ")"])); // copie fictive (aucune vraie réponse), corrigée comme une vraie
   const t0 = Date.now();
   const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "S1", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
   const total = Date.now() - t0;

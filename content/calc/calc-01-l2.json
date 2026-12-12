@@ -12,10 +12,6 @@
     {
       "titre": "Recopier une formule vers le bas",
       "html": "<p>Quand la même formule doit être écrite sur plusieurs lignes, on l'écrit une seule fois puis on la <strong>recopie</strong> : sélectionne la cellule, attrape le petit carré en bas à droite (la <em>poignée de recopie</em>) et tire vers le bas. Les références s'adaptent automatiquement : <code>B2</code> devient <code>B3</code>, <code>B4</code>…</p><p>Pour qu'une référence <strong>ne bouge pas</strong> pendant la recopie, on la fige avec des dollars : <code>$E$1</code> (référence absolue).</p>"
-    },
-    {
-      "titre": "Compter avec NB.SI",
-      "html": "<p><code>=NB.SI(plage;critère)</code> compte les cellules d'une plage qui respectent un critère : <code>=NB.SI(C2:C6;\"Réussi\")</code> compte les « Réussi », <code>=NB.SI(B2:B6;\">=10\")</code> compte les notes d'au moins 10 (le critère s'écrit entre guillemets).</p>"
     }
   ],
   "demo": {

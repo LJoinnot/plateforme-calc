@@ -45,6 +45,8 @@ export async function cleEpreuve(idLocal, exId) {
     const kid = b64url(crypto.getRandomValues(new Uint8Array(18)));
     const cle = { kid, privee: paire.privateKey, x: jwk.x, y: jwk.y, creee: Date.now() };
     await operation("readwrite", (m) => m.put(cle, id));
+    // Demande au navigateur de ne pas effacer ce stockage pour faire de la place (sans effet si le PC efface tout à la fermeture).
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* ignore */ }
     return cle;
   } catch (e) {
     console.warn("Clé d'épreuve indisponible", e);

@@ -1,6 +1,6 @@
 {
   "titre": "Gestion du stock",
-  "consigne": "<p>Le magasin de l'école doit savoir quels articles commander.</p><ul><li>En <strong>D2</strong>, affiche « Commander » si le stock est <strong>inférieur</strong> au seuil, sinon « OK ». Recopie jusqu'en <strong>D6</strong>.</li><li>En <strong>B8</strong>, compte le nombre d'articles à commander avec <code>NB.SI</code>.</li></ul>",
+  "consigne": "<p>Le magasin de l'école doit savoir quels articles commander.</p><ul><li>En <strong>D2</strong>, affiche « Commander » si le stock est <strong>inférieur</strong> au seuil, sinon « OK ». Recopie jusqu'en <strong>D6</strong>.</li><li>En <strong>B8</strong>, calcule le stock total avec <code>SOMME</code>.</li></ul>",
   "grille": [
     [
       "Article",
@@ -45,7 +45,7 @@
       ""
     ],
     [
-      "Articles à commander",
+      "Stock total",
       "",
       "",
       ""
@@ -83,10 +83,10 @@
       "points": 1
     },
     {
-      "id": "nb",
+      "id": "total",
       "cell": "B8",
-      "consigne": "Nombre d'articles à commander (NB.SI)",
-      "points": 3
+      "consigne": "Stock total (SOMME)",
+      "points": 2
     }
   ],
   "largeurs": {

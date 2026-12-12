@@ -18,7 +18,7 @@ css/theme.css         couleurs et polices (passe graphique)
 js/engine/            moteur de formules FR, partagé avec Apps Script (aucun corrigé)
 js/app/               application : connexion, vues, tableur, échanges serveur
 content/              catalogue, leçons, entraînements (avec corrigés, sans enjeu), énoncés formatifs (sans corrigés)
-apps-script/          serveur : Code.gs, Exercices.exemple.gs (démo ; les vrais corrigés restent dans Apps Script), Engine.gs (copie du moteur), Cartes.gs + Boosters.gs (cartes à collectionner), Remediation.gs (remédiation des compétences à revoir), Entrainements.gs (copie automatique)
+apps-script/          serveur : Code.gs, Exercices.exemple.gs (structure des exercices, sans aucune réponse ; les corrigés sont dans l'onglet caché « Tableur - Corrigés » du classeur), Engine.gs (copie du moteur), Cartes.gs + Boosters.gs (cartes à collectionner), Remediation.gs (remédiation des compétences à revoir), Entrainements.gs (copie automatique)
 vendor/univer/        tableur Univer (Apache-2.0), construit par tools/vendor
 tests/                tests automatiques (Node.js)
 tools/                simulateur Apps Script, serveur local, synchronisation du moteur

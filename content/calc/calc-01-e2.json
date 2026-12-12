@@ -1,13 +1,13 @@
 {
-  "titre": "Moyenne, minimum et maximum",
-  "consigne": "<p>Voici les températures relevées pendant une semaine. Complète :</p><ul><li>en <strong>B9</strong> la température moyenne (<code>MOYENNE</code>) ;</li><li>en <strong>B10</strong> la température la plus basse (<code>MIN</code>) ;</li><li>en <strong>B11</strong> la température la plus haute (<code>MAX</code>) ;</li><li>en <strong>B12</strong> l'écart entre la plus haute et la plus basse (une soustraction).</li></ul>",
-  "grille": [["Jour", "Température (°C)"], ["Lundi", 12.5], ["Mardi", 14], ["Mercredi", 9.5], ["Jeudi", 11], ["Vendredi", 15.5], ["Samedi", 17], ["Dimanche", 13], ["Moyenne", ""], ["Minimum", ""], ["Maximum", ""], ["Écart", ""]],
-  "variables": [{"plage": "B2:B8", "min": 4, "max": 22, "pas": 0.5}],
-  "largeurs": { "A": 110, "B": 140 },
+  "titre": "Total, moyenne et recette",
+  "consigne": "<p>Voici le nombre de crêpes vendues chaque jour de la semaine. Le prix d'une crêpe est en <strong>E1</strong>. Complète :</p><ul><li>en <strong>B9</strong> le nombre total de crêpes (<code>SOMME</code>) ;</li><li>en <strong>B10</strong> le nombre moyen de crêpes par jour (<code>MOYENNE</code>) ;</li><li>en <strong>B11</strong> la recette de la semaine : le total multiplié par le prix, avec <code>PRODUIT</code> ;</li><li>en <strong>B12</strong> ce qu'il manque pour atteindre l'objectif de 500 € (une soustraction).</li></ul>",
+  "grille": [["Jour", "Crêpes vendues", "", "Prix d'une crêpe (€)", 1.5], ["Lundi", 42], ["Mardi", 38], ["Mercredi", 65], ["Jeudi", 40], ["Vendredi", 57], ["Samedi", 88], ["Dimanche", 73], ["Total", ""], ["Moyenne par jour", ""], ["Recette (€)", ""], ["Manque pour 500 €", ""]],
+  "variables": [{"plage": "B2:B8", "min": 20, "max": 95, "pas": 1}],
+  "largeurs": {"A": 150, "B": 140, "D": 150},
   "taches": [
-    { "id": "moy", "cell": "B9", "consigne": "Moyenne de la semaine.", "ref": "=MOYENNE(B2:B8)", "mustUse": ["MOYENNE"], "points": 1, "astuce": "Les températures vont de B2 à B8." },
-    { "id": "min", "cell": "B10", "consigne": "Température minimale.", "ref": "=MIN(B2:B8)", "mustUse": ["MIN"], "points": 1, "astuce": "Même plage que pour la moyenne, avec la fonction MIN." },
-    { "id": "max", "cell": "B11", "consigne": "Température maximale.", "ref": "=MAX(B2:B8)", "mustUse": ["MAX"], "points": 1, "astuce": "Même plage, avec MAX." },
-    { "id": "ecart", "cell": "B12", "consigne": "Écart max − min.", "ref": "=B11-B10", "mustUse": [], "points": 1, "astuce": "Utilise les cellules que tu viens de calculer : =B11-B10." }
+    {"id": "total", "cell": "B9", "consigne": "Total de la semaine.", "ref": "=SOMME(B2:B8)", "mustUse": ["SOMME"], "points": 1, "astuce": "Les ventes vont de B2 à B8 : une plage continue avec deux-points."},
+    {"id": "moy", "cell": "B10", "consigne": "Moyenne par jour.", "ref": "=MOYENNE(B2:B8)", "mustUse": ["MOYENNE"], "points": 1, "astuce": "Même plage que pour le total, avec MOYENNE."},
+    {"id": "recette", "cell": "B11", "consigne": "Recette (PRODUIT).", "ref": "=PRODUIT(B9;E1)", "mustUse": ["PRODUIT"], "points": 1, "astuce": "=PRODUIT(B9;E1) : le total multiplié par la cellule du prix. Les arguments sont séparés par « ; »."},
+    {"id": "manque", "cell": "B12", "consigne": "Ce qu'il manque pour 500 €.", "ref": "=500-B11", "mustUse": [], "points": 1, "astuce": "Utilise la cellule que tu viens de calculer : =500-B11."}
   ]
 }
