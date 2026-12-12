@@ -21,8 +21,8 @@
 <h1>Test de charge du classeur</h1>
 <div class="carte">
   <p>Ce test vérifie que ton classeur tient quand toute une classe rend sa copie à la même seconde. Il dure environ 2 minutes.</p>
-  <p>Il crée des élèves fictifs (classe TEST-CHARGE), ouvre l'épreuve S1 pour 15 minutes, envoie toutes les copies en même temps, puis remet la configuration comme avant et efface tout ce qui concerne TEST-CHARGE.</p>
-  <p><strong>À lancer en dehors des heures de cours</strong> : pendant le test, l'épreuve S1 est ouverte.</p>
+  <p>Il crée des élèves fictifs (classe TEST-CHARGE), ouvre une épreuve fictive « TEST-CHARGE » (12 cellules, réservée à cette classe) pour 15 minutes, envoie toutes les copies en même temps, puis remet la configuration comme avant et efface tout ce qui concerne TEST-CHARGE.</p>
+  <p><strong>À lancer en dehors des heures de cours</strong> : pendant le test, l'épreuve active est remplacée par l'épreuve fictive (tes élèves ne pourraient pas ouvrir la leur).</p>
   <label for="code">Code professeur</label>
   <input id="code" type="password" autocomplete="off" placeholder="XXXX-XXXX-XXXX">
   <label for="nombre">Nombre de copies simultanées</label>
@@ -36,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
 const poste = "test-charge-" + Date.now().toString(36);
-const VERSION_ATTENDUE = "2026-12-12.5";
+const VERSION_ATTENDUE = "2026-12-12.7";
 // Depuis la version 2026-12-12.4 : le code ne sert qu'à se connecter (jeton de session ensuite) et chaque élève
 // fictif signe sa copie avec une clé ECDSA, comme le navigateur : la vérification des signatures est donc mesurée aussi.
 const sessionsTest = {}, clesTest = {};
@@ -109,14 +109,14 @@ $("lancer").addEventListener("click", async () => {
     if (!imp.ok) throw new Error("Import impossible : " + imp.erreur);
     const codes = imp.messages.map((m) => m.code);
     log(`${codes.length} élèves fictifs créés.`);
-    const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
+    const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "TEST-CHARGE", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
     if (!ouv.ok) throw new Error("Ouverture impossible : " + ouv.erreur);
     ouvert = true;
-    await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "S1" })));
+    await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "TEST-CHARGE" })));
     log("Tous les élèves fictifs ont ouvert l'épreuve. Envoi simultané des copies…");
-    const reponses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["D" + (i + 3), "=SOMME(B" + (i + 3) + ":C" + (i + 3) + ")"])); // copie fictive (aucune vraie réponse), corrigée comme une vraie
+    const reponses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["D" + (i + 3), "=SOMME(B" + (i + 3) + ":C" + (i + 3) + ")"])); // épreuve fictive TEST-CHARGE (12 cellules), corrigée comme une vraie
     const t0 = performance.now();
-    const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "S1", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
+    const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "TEST-CHARGE", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
     const total = performance.now() - t0;
     const okRes = res.filter((r) => r.json.ok && r.json.enregistre);
     const ms = okRes.map((r) => r.ms).sort((a, b) => a - b);
@@ -134,7 +134,7 @@ $("lancer").addEventListener("click", async () => {
     if (ancien) {
       log("Remise en état…");
       if (ouvert) await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
-      await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI" } });
+      await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI", FinSommatif: ancien.FinSommatif || "" } });
       const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
       log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s). Configuration remise comme avant.` : "Nettoyage impossible : " + net.erreur, net.ok ? "" : "ko");
     }

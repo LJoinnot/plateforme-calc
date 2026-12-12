@@ -49,6 +49,8 @@ function majIndicateur(etat) {
   indicateur.classList.toggle("en-attente", etat.attente > 0);
   if (!etat.attente) { indicateur.textContent = "✔ Tout est enregistré"; return; }
   const s = etat.prochainEssai ? Math.max(0, Math.round((etat.prochainEssai - Date.now()) / 1000)) : 0;
+  // Pas de réseau du tout : on le dit, et l'envoi repart tout seul au retour de la connexion (pas de faux « envoi en cours »).
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { indicateur.textContent = `⏳ ${etat.attente} envoi(s) en attente · pas de connexion, envoi dès son retour`; return; }
   indicateur.textContent = etat.enCours ? `⏳ Envoi en cours (${etat.attente})…` : `⏳ ${etat.attente} envoi(s) en attente · nouvel essai ${s ? "dans " + s + " s" : "imminent"} (cliquer pour réessayer)`;
 }
 setInterval(() => { if (!fileEnvoi.vide()) majIndicateur(fileEnvoi.etat()); }, 1000);

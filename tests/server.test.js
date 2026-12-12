@@ -73,7 +73,24 @@ t("rendre : aucun score renvoyé", () => {
 });
 t("double rendu refusé", () => assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: eleve }).ok, false));
 t("résultats non publiés", () => { const r = gas.post({ action: "resultats", code: eleve }); assert.strictEqual(r.publies, false); assert.strictEqual(r.sommatif.length, 0); });
-t("publication", () => {
+t("publication par classe : une autre classe ne publie rien", () => {
+  const p = gas.post({ action: "admin.publication", code: prof, exId: "S1", classe: "4TQ", publier: true });
+  assert.strictEqual(p.ok, true); assert.deepStrictEqual(p.publications, ["S1:4TQ"]);
+  const r = gas.post({ action: "resultats", code: eleve });
+  assert.strictEqual(r.publies, false); assert.strictEqual(r.sommatif.length, 0);
+  assert.strictEqual(gas.post({ action: "admin.publication", code: eleve, exId: "S1", classe: "3TID", publier: true }).ok, false);
+  const e = gas.post({ action: "admin.etat", code: prof });
+  assert.strictEqual(e.copiesParEpreuve.S1["3TID"], 1);
+});
+t("publication pour la classe de l'élève", () => {
+  gas.post({ action: "admin.publication", code: prof, exId: "S1", classe: "3TID", publier: true });
+  assert.strictEqual(gas.post({ action: "resultats", code: eleve }).sommatif.length, 1);
+  assert.strictEqual(gas.post({ action: "sommatif.etat", code: eleve }).resultatsPublies, true);
+  gas.post({ action: "admin.publication", code: prof, exId: "S1", classe: "3TID", publier: false });
+  assert.strictEqual(gas.post({ action: "resultats", code: eleve }).sommatif.length, 0);
+  gas.post({ action: "admin.publication", code: prof, exId: "S1", classe: "4TQ", publier: false });
+});
+t("publication (ancien réglage PublierResultats = tout)", () => {
   gas.post({ action: "admin.config", code: prof, changements: { PublierResultats: "OUI" } });
   const r = gas.post({ action: "resultats", code: eleve });
   assert.strictEqual(r.sommatif[0].note20, 16);
@@ -163,7 +180,7 @@ t("f4 : =SI sans $ refusé après recopie", () => {
   assert.strictEqual(r.resultats.find(x => x.cell === "C3").ok, false);
 });
 t("sommatif relié aux formatifs", () => {
-  for (const [id, s] of Object.entries(gas.context.SOMMATIFS)) for (const x of s.taches) assert.ok(gas.context.FORMATIFS[x.formatif], id + " " + x.cell + " : formatif lié manquant");
+  for (const [id, s] of Object.entries(gas.context.SOMMATIFS)) if (!s.interne) for (const x of s.taches) assert.ok(gas.context.FORMATIFS[x.formatif], id + " " + x.cell + " : formatif lié manquant");
 });
 t("préparation : élève et professeur", () => {
   const e = gas.post({ action: "sommatif.etat", code: eleve });
@@ -312,6 +329,47 @@ t("nettoyage TEST-CHARGE", () => {
   assert.strictEqual(gas.rows("Élèves").length, avant - 2);
   assert.strictEqual(gas.post({ action: "connexion", code: imp2.messages[0].code }).ok, false);
   assert.strictEqual(gas.post({ action: "connexion", code: eleve }).ok, true);
+});
+// ---- Envois d'élèves sans verrou long (audit P1-14) et index par élève (P1-16)
+t("deux envois du même élève : le second attend (erreur temporaire, réessayée par le navigateur)", () => {
+  const code = eleve.replace("-", "");
+  gas.cache["res_" + code] = "encours:" + Date.now() + ":x";
+  const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: "calc-01-f3", reponses: {} });
+  assert.strictEqual(r.ok, false); assert.strictEqual(r.temporaire, true);
+  delete gas.cache["res_" + code];
+  assert.strictEqual(gas.post({ action: "progression.enregistrer", code: eleve, exId: "calc-01-l1", type: "lecon", etat: "vue" }).ok, true);
+  assert.ok(!gas.cache["res_" + code], "réservation libérée");
+});
+t("index par élève : à jour après chaque envoi, refait après une modification à la main", () => {
+  const code = eleve.replace("-", "");
+  const avant = gas.post({ action: "connexion", code: eleve }).activites;
+  assert.ok(Object.keys(gas.cache).some(k => k.startsWith("ix_") && k.endsWith("_p_" + code)), "index créé");
+  gas.post({ action: "progression.enregistrer", code: eleve, exId: "calc-02-l1", type: "lecon", etat: "vue" });
+  assert.ok(gas.post({ action: "connexion", code: eleve }).activites["calc-02-l1"], "ligne ajoutée visible");
+  const d = gas.sheets["Tableur - Progression"].data; const i = d.findIndex(l => l[5] === "calc-02-l1" && l[1] === eleve);
+  d.splice(i, 1); gas.run("oublier"); gas.run("onEdit", { range: { getSheet: () => ({ getName: () => "Tableur - Progression" }) } });
+  assert.ok(!gas.post({ action: "connexion", code: eleve }).activites["calc-02-l1"], "modification à la main prise en compte");
+  assert.ok(avant);
+});
+// ---- Test de charge sur une épreuve fictive (audit P1-15) : jamais le vrai sommatif
+t("test de charge : épreuve fictive TEST-CHARGE, réservée à sa classe, puis tout est remis", () => {
+  assert.ok(!gas.post({ action: "admin.etat", code: prof }).sommatifs.some(s => s.id === "TEST-CHARGE"), "pas proposée dans le panneau");
+  const avant = gas.post({ action: "admin.etat", code: prof }).config;
+  const imp2 = gas.post({ action: "admin.eleves.importer", code: prof, liste: "Charge;Un;TEST-CHARGE" });
+  const ch = imp2.messages[0].code;
+  gas.post({ action: "admin.config", code: prof, changements: { SommatifActif: "TEST-CHARGE", FinSommatif: new Date(Date.now() + 15 * 60e3).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } });
+  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: eleve }).ok, false, "un vrai élève ne l'ouvre pas");
+  const o = gas.post({ action: "sommatif.ouvrir", code: ch });
+  assert.strictEqual(o.ok, true); assert.strictEqual(o.taches.length, 12); assert.ok(!o.taches.some(x => x.ref));
+  const reponses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["D" + (i + 3), "=SOMME(B" + (i + 3) + ":C" + (i + 3) + ")"]));
+  assert.strictEqual(gas.post({ action: "sommatif.rendre", code: ch, exId: "TEST-CHARGE", reponses, journal: {} }).enregistre, true);
+  assert.strictEqual(gas.rows("Tableur - Sommatif").find(l => l[1] === ch)[6], 12);
+  gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
+  gas.post({ action: "admin.config", code: prof, changements: { SommatifActif: avant.SommatifActif, CodeEpreuve: avant.CodeEpreuve, FinSommatif: avant.FinSommatif } });
+  gas.post({ action: "admin.test.nettoyer", code: prof, classe: "TEST-CHARGE" });
+  const apres = gas.post({ action: "admin.etat", code: prof }).config;
+  assert.strictEqual(apres.SommatifActif, avant.SommatifActif); assert.strictEqual(apres.FinSommatif, avant.FinSommatif);
+  assert.ok(!gas.rows("Tableur - Sommatif").some(l => l[4] === "TEST-CHARGE"));
 });
 // ---- Bulletin équitable : formatifs qui comptent, copies hors délai
 t("bulletin : un formatif envoyé par un seul élève sur trois ne compte pas pour les autres", () => {

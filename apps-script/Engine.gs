@@ -976,6 +976,56 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------------
+  // Fonction imposée « décorative » : =SOMME(0)+B1+B2+B3 contient le mot SOMME sans s'en servir.
+  // Chaque appel de la fonction est remplacé par son élément neutre (0 pour SOMME et MOYENNE, 1 pour PRODUIT) :
+  // si la formule donne encore le bon résultat partout, la fonction ne sert à rien. La fonction doit aussi porter
+  // sur des cellules, et sur une plage (A1:B5) ou plusieurs cellules quand la référence utilise une plage.
+  // ---------------------------------------------------------------------------
+  var NEUTRE_FONCTION = { SOMME: "0", MOYENNE: "0", PRODUIT: "1" };
+  function appelsFonction(texte, nom) {
+    var out = [], re = new RegExp("(^|[^A-Z0-9_.])" + nom + "\\(", "gi"), m;
+    while ((m = re.exec(texte))) {
+      var debut = m.index + m[1].length, i = m.index + m[0].length, prof = 0, guill = false;
+      for (; i < texte.length; i++) {
+        var c = texte.charAt(i);
+        if (c === '"') guill = !guill;
+        if (guill) continue;
+        if (c === "(") prof++;
+        else if (c === ")") { if (prof === 0) { out.push({ debut: debut, fin: i + 1, args: texte.slice(m.index + m[0].length, i) }); break; } prof--; }
+      }
+    }
+    return out;
+  }
+  function sansAppels(texte, nom) {
+    var appels = appelsFonction(texte, nom);
+    for (var k = appels.length - 1; k >= 0; k--) texte = texte.slice(0, appels[k].debut) + NEUTRE_FONCTION[nom] + texte.slice(appels[k].fin);
+    return texte;
+  }
+  var RE_REFS = /\$?[A-Z]{1,3}\$?\d+/gi;
+  var RE_REF = /\$?[A-Z]{1,3}\$?\d+/i, RE_PLAGE = /\$?[A-Z]{1,3}\$?\d+\s*:\s*\$?[A-Z]{1,3}\$?\d+/i;
+  function fonctionsDecoratives(t, formula, grids, options) {
+    var out = [];
+    (t.mustUse || []).forEach(function (nomBrut) {
+      var nom = String(nomBrut).toUpperCase();
+      if (!NEUTRE_FONCTION[nom]) return;
+      var f = String(formula), appels = appelsFonction(f, nom);
+      if (!appels.length) return; // absente : signalé par FONCTION_IMPOSEE
+      var refPlage = appelsFonction(String(t.ref || ""), nom).some(function (a) { return RE_PLAGE.test(a.args); });
+      var utile = appels.some(function (a) { return refPlage ? RE_PLAGE.test(a.args) || (a.args.match(RE_REFS) || []).length >= 2 : RE_REF.test(a.args); });
+      if (utile) {
+        var sans = sansAppels(f, nom);
+        utile = grids.some(function (g0) {
+          var g = {};
+          Object.keys(g0).forEach(function (k) { g[k] = g0[k]; });
+          return !sameValue(evaluate(sans, g, options), evaluate(t.ref, g, options));
+        });
+      }
+      if (!utile) out.push(nom);
+    });
+    return out;
+  }
+
   function gradeTasks(tasks, answers, baseGrid, options) {
     options = options || {};
     var nVar = options.variants === undefined ? 3 : options.variants;
@@ -1018,7 +1068,11 @@
         if (!sameValue(sv, rv)) { ok = false; break; }
       }
       res.value = displayValue(firstStudent);
-      if (ok && missing.length === 0) {
+      var decoratives = ok && missing.length === 0 ? fonctionsDecoratives(t, formula, grids, options) : [];
+      if (ok && decoratives.length) {
+        res.reasons.push("FONCTION_DECORATIVE");
+        res.conseils.push("Le résultat est juste, mais " + decoratives.join(", ") + " ne fait pas le calcul : la fonction doit porter sur " + (decoratives.length > 1 ? "les cellules" : "la plage de cellules") + " (par exemple B2:B6), sans additionner ou multiplier les cellules à côté.");
+      } else if (ok && missing.length === 0) {
         res.ok = true; res.points = pts;
       } else if (ok && missing.length) {
         res.reasons.push("FONCTION_IMPOSEE");
@@ -1273,9 +1327,51 @@
   }
 
   /** Corrige formules ET mise en forme. Tâches de mise en forme : { type: "format", plage, attendu, points }. */
+  // ---------------------------------------------------------------------------
+  // Recopie (tâche type "recopie", plage "C2:C7") : le geste lui-même est noté. Chaque cellule de la plage doit contenir
+  // la formule de la première cellule recopiée (références relatives décalées, références avec $ gardées), comme le fait
+  // la poignée de recopie. Retaper une autre formule qui donne le même résultat ne compte pas pour cette tâche.
+  // ---------------------------------------------------------------------------
+  function decalerFormule(f, dl, dc) {
+    var out = "", guill = false, texte = String(f);
+    var re = /(^|[^A-Z0-9_$.])(\$?)([A-Z]{1,3})(\$?)([0-9]{1,7})(?![A-Z0-9_(])/gi;
+    // Les morceaux entre guillemets ne sont jamais modifiés.
+    var morceaux = texte.split('"');
+    for (var i = 0; i < morceaux.length; i++) {
+      guill = i % 2 === 1;
+      out += (i ? '"' : "") + (guill ? morceaux[i] : morceaux[i].replace(re, function (m, avant, dCol, col, dLig, lig) {
+        var c = dCol ? col.toUpperCase() : indexToCol(Math.max(0, colToIndex(col.toUpperCase()) + dc));
+        var l = dLig ? lig : String(Math.max(1, parseInt(lig, 10) + dl));
+        return avant + dCol + c + dLig + l;
+      }));
+    }
+    return out;
+  }
+  function normaliserFormule(f) {
+    return String(f || "").split('"').map(function (m, i) { return i % 2 ? m : m.replace(/\s+/g, "").toUpperCase(); }).join('"');
+  }
+  function noterRecopie(t, answers) {
+    var pts = t.points === undefined ? 1 : t.points;
+    var cellules = [].concat.apply([], rangeCells(t.plage));
+    var premiere = cellules[0], f0 = String(answers[premiere] || "").trim();
+    var base = parseRef(premiere), conseils = [];
+    if (f0.charAt(0) !== "=") conseils.push("Écris d'abord la formule en " + premiere + ", puis recopie-la jusqu'en " + cellules[cellules.length - 1] + " avec la poignée de recopie.");
+    else {
+      var fausses = cellules.slice(1).filter(function (ref) {
+        var p = parseRef(ref);
+        return normaliserFormule(answers[ref]) !== normaliserFormule(decalerFormule(f0, p.row - base.row, p.col - base.col));
+      });
+      if (fausses.length) conseils.push((fausses.length > 1 ? fausses.join(", ") + " ne contiennent" : fausses[0] + " ne contient") + " pas la recopie de " + premiere + ". Sélectionne " + premiere + ", puis tire la poignée de recopie (le petit carré en bas à droite) jusqu'en " + cellules[cellules.length - 1] + " : Calc adapte les références tout seul.");
+    }
+    var ok = conseils.length === 0;
+    return { id: t.id, type: "recopie", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["RECOPIE"], conseils: conseils, resume: t.consigne || "Recopie vers le bas", value: ok ? "✔" : "✘" };
+  }
+
   function gradeAll(tasks, answers, baseGrid, options) {
     options = options || {};
-    var formules = tasks.filter(function (t) { return t.type !== "format"; });
+    var ordre = tasks; // résultats rendus dans l'ordre des tâches
+    var recopies = tasks.filter(function (t) { return t.type === "recopie"; });
+    var formules = tasks.filter(function (t) { return t.type !== "format" && t.type !== "recopie"; });
     var formats = tasks.filter(function (t) { return t.type === "format"; });
     var gf = gradeTasks(formules, answers || {}, baseGrid, options);
     var parId = {};
@@ -1298,7 +1394,12 @@
       if (ok) total += pts;
       parId[t.id] = { id: t.id, type: "format", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["MISE_EN_FORME"], conseils: pb, resume: t.consigne || "Mise en forme", value: ok ? "✔" : "✘" };
     });
-    return { total: total, max: max, results: tasks.map(function (t) { return parId[t.id]; }) };
+    recopies.forEach(function (t) {
+      var r = noterRecopie(t, answers || {});
+      max += r.max; total += r.points;
+      parId[t.id] = r;
+    });
+    return { total: total, max: max, results: ordre.map(function (t) { return parId[t.id]; }) };
   }
 
   // Compétence travaillée par une tâche (pour le retour par compétence et le suivi du professeur).
@@ -1306,6 +1407,7 @@
   function competence(t) {
     if (!t) return "Calculs";
     if (t.competence) return String(t.competence);
+    if (t.type === "recopie") return "Recopie";
     if (t.type === "format") {
       var a = t.attendu || {};
       if (a.mfc) return "Mise en forme conditionnelle";
@@ -1418,6 +1520,7 @@
     functionsUsed: functionsUsed,
     gradeTasks: gradeTasks,
     gradeAll: gradeAll,
+    decalerFormule: decalerFormule,
     checkFormat: checkFormat,
     classerFormat: classerFormat,
     decimalesFormat: decimalesFormat,

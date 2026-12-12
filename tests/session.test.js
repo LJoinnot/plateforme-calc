@@ -40,9 +40,23 @@ t("déconnexion : le jeton ne vaut plus rien", () => {
   assert.strictEqual(gas.brut({ action: "deconnexion", jeton: j, poste: "pc-a" }).ok, true);
   assert.strictEqual(gas.brut({ action: "resultats", jeton: j, poste: "pc-a" }).session, "expiree");
 });
+t("cache de Google vidé avant 2 h : la session est retrouvée (audit P1-3)", () => {
+  const j = gas.brut({ action: "connexion", code: cam, poste: "pc-a" }).jeton;
+  Object.keys(gas.cache).forEach((k) => delete gas.cache[k]);
+  assert.strictEqual(gas.brut({ action: "resultats", jeton: j, poste: "pc-a" }).ok, true);
+  assert.ok(gas.cache["jt_" + j], "remise dans le cache");
+  assert.strictEqual(gas.brut({ action: "resultats", jeton: j, poste: "pc-autre" }).session, "expiree", "toujours liée au PC");
+});
+t("cache vidé : une connexion ailleurs coupe quand même l'ancienne session", () => {
+  const j1 = gas.brut({ action: "connexion", code: cam, poste: "pc-a" }).jeton;
+  gas.brut({ action: "connexion", code: cam, poste: "pc-b" });
+  Object.keys(gas.cache).forEach((k) => delete gas.cache[k]);
+  assert.strictEqual(gas.brut({ action: "resultats", jeton: j1, poste: "pc-a" }).session, "remplacee");
+});
 t("session expirée (2 h sans activité) : reconnexion demandée", () => {
   const j = gas.brut({ action: "connexion", code: cam, poste: "pc-a" }).jeton;
   delete gas.cache["jt_" + j];
+  const d = JSON.parse(gas.props["jt_" + j]); d.t = Date.now() - 2 * 3600e3 - 1000; gas.props["jt_" + j] = JSON.stringify(d);
   assert.strictEqual(gas.brut({ action: "resultats", jeton: j, poste: "pc-a" }).session, "expiree");
 });
 t("élève désactivé : sa session tombe", () => {

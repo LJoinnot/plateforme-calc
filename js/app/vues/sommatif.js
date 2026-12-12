@@ -13,7 +13,8 @@ export async function vueSommatif(ctx) {
   const noeud = el("div", { className: "sommatif", id: "vueSommatif" });
   let tableur = null, minuterie = null, epreuve = null, cle = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false, sauverSiCache = null;
   const journal = { sortiesOnglet: 0, collages: 0 };
-  const surVisibilite = () => { if (document.hidden && epreuve && !rendu) journal.sortiesOnglet++; };
+  // Sortie d'onglet : comptée, puis envoyée à la sauvegarde suivante (le professeur la voit en direct).
+  const surVisibilite = () => { if (document.hidden && epreuve && !rendu) { journal.sortiesOnglet++; modifie = true; } };
 
   async function attente() {
     noeud.innerHTML = "";
@@ -62,13 +63,13 @@ export async function vueSommatif(ctx) {
     const preuve = cle ? { kid: cle.kid, cle: { x: cle.x, y: cle.y }, sig: await signer(cle, "ouvrir|" + exId + "|" + cle.kid + "|" + u.jeton) } : {};
     epreuve = await appeler("sommatif.ouvrir", { codeEpreuve: String(codeEpreuve || "").trim(), ...preuve });
     garde.epreuve = u.role === "eleve";
-    const cellules = epreuve.taches.filter((t) => t.type !== "format").map((t) => t.cell);
+    const cellules = epreuve.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
     const aMiseEnForme = epreuve.taches.some((t) => t.type === "format");
     const cleBrouillon = "sommatif-" + epreuve.exId;
     noeud.innerHTML = "";
     const hote = el("div", { className: "exercice-tableur", id: "sommatifTableur" });
     const liste = el("ol", { className: "liste-taches" });
-    epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
+    epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : t.type === "recopie" ? el("span", { className: "etiquette-format" }, "Recopie") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
     const rendre = el("button", { className: "bouton principal", type: "button", id: "boutonRendre" }, "Rendre ma copie");
     const etatSauvegarde = el("p", { className: "petit etat-sauvegarde", id: "etatSauvegarde", "aria-live": "polite" }, "");
     const compteur = el("div", { className: "compte-a-rebours", id: "compteARebours", role: "timer", "aria-live": "off" }, "");
@@ -84,6 +85,8 @@ export async function vueSommatif(ctx) {
     const local = brouillons.lire(cleBrouillon);
     const serveur = epreuve.brouillon;
     const tServeur = serveur && serveur.le ? new Date(serveur.le).getTime() : 0;
+    // Page rechargée : les compteurs repartent de ceux déjà connus du classeur.
+    if (serveur && serveur.journal) { journal.sortiesOnglet = Math.max(journal.sortiesOnglet, serveur.journal.sortiesOnglet || 0); journal.collages = Math.max(journal.collages, serveur.journal.collages || 0); }
     const choisi = local && local.le >= tServeur ? local : serveur;
     if (choisi) {
       tableur.restaurer(choisi.reponses);
@@ -98,7 +101,8 @@ export async function vueSommatif(ctx) {
       const complet = modifie || Date.now() - dernierEnvoi >= 115000;
       if (complet) { modifie = false; dernierEnvoi = Date.now(); }
       try {
-        const corps = complet ? await envoiSigne(cle, "sauver", epreuve.exId, instantane()) : { ping: true, kid: cle ? cle.kid : undefined };
+        if (tableur.journal) journal.collages = Math.max(journal.collages, tableur.journal.collages || 0);
+        const corps = complet ? await envoiSigne(cle, "sauver", epreuve.exId, { ...instantane(), journal }) : { ping: true, kid: cle ? cle.kid : undefined };
         const r = await appeler("sommatif.sauver", { exId: epreuve.exId, ...corps }, { essais: 1 });
         if (r.enregistre) etatSauvegarde.textContent = "Sauvegardé dans le classeur à " + new Date().toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
         else if (r.delaiDepasse) { modifie = true; etatSauvegarde.textContent = "Heure limite atteinte : ta copie part maintenant."; }
@@ -133,7 +137,7 @@ export async function vueSommatif(ctx) {
       rendre.disabled = true; rendre.textContent = auto ? "Temps écoulé : envoi…" : "Envoi…";
       tableur.verrouiller(true);
       try {
-        journal.collages = tableur.journal.collages;
+        journal.collages = Math.max(journal.collages, tableur.journal.collages || 0);
         const signe = await envoiSigne(cle, "rendre", epreuve.exId, { ...i, journal, auto: !!auto });
         const r = await fileEnvoi.envoyer("sommatif.rendre", { exId: epreuve.exId, ...signe }, { libelle: `Copie « ${epreuve.titre} »` });
         if (r.statut === "enregistre") { afficherRecu(r.reponse.message, auto); return; }

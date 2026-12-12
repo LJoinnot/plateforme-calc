@@ -99,6 +99,8 @@ export const fileEnvoi = {
   /** Renvoie tout ce qui attend sur ce PC (élève connecté d'abord, puis les autres), dans l'ordre. */
   async relancer() {
     if (enCours) return;
+    // Hors connexion (le navigateur le sait) : inutile d'essayer, l'événement « online » relancera la file.
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { planifier(); return; }
     enCours = true; prevenir();
     try {
       const moi = cle();
@@ -131,6 +133,7 @@ export const fileEnvoi = {
 };
 
 window.addEventListener("online", () => { delai = 3000; fileEnvoi.relancer(); });
+window.addEventListener("offline", () => prevenir());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) fileEnvoi.relancer(); });
 window.addEventListener("beforeunload", (e) => {
   if (!fileEnvoi.videPC()) { e.preventDefault(); e.returnValue = "Des réponses ne sont pas encore enregistrées dans le classeur."; }

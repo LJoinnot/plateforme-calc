@@ -445,6 +445,12 @@ var ENTRAINEMENTS = {
      "MOYENNE"
     ],
     "points": 2
+   },
+   {
+    "id": "recopie",
+    "type": "recopie",
+    "plage": "C2:C7",
+    "points": 1
    }
   ]
  },
@@ -705,6 +711,134 @@ var ENTRAINEMENTS = {
    }
   ]
  },
+ "calc-02-e3": {
+  "titre": "Bordures et contour",
+  "module": "calc-02",
+  "grille": [
+   [
+    "Horaire de la semaine",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Heure",
+    "Lundi",
+    "Mardi",
+    "Mercredi",
+    "",
+    "Légende",
+    ""
+   ],
+   [
+    "8 h 20",
+    "Français",
+    "Math",
+    "Bureautique",
+    "",
+    "B",
+    "Bureautique"
+   ],
+   [
+    "9 h 10",
+    "Math",
+    "Bureautique",
+    "Sciences",
+    "",
+    "S",
+    "Sciences"
+   ],
+   [
+    "10 h 15",
+    "Sciences",
+    "Français",
+    "Math",
+    "",
+    "",
+    ""
+   ],
+   [
+    "11 h 05",
+    "Bureautique",
+    "Sciences",
+    "Français",
+    "",
+    "",
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "B3:D6",
+    "liste": [
+     "Français",
+     "Math",
+     "Sciences",
+     "Bureautique",
+     "Histoire",
+     "Anglais",
+     "Géographie",
+     "Éducation physique"
+    ]
+   },
+   {
+    "plage": "A3:A6",
+    "liste": [
+     "8 h 20",
+     "9 h 10",
+     "10 h 15",
+     "11 h 05",
+     "13 h 10",
+     "14 h 00",
+     "14 h 50"
+    ],
+    "unique": true
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "quadrillage",
+    "type": "format",
+    "plage": "A2:D6",
+    "attendu": {
+     "bordures": "toutes"
+    },
+    "points": 1
+   },
+   {
+    "id": "contour",
+    "type": "format",
+    "plage": "A2:D6",
+    "attendu": {
+     "bordures": "exterieur",
+     "exterieurEpais": true
+    },
+    "points": 1
+   },
+   {
+    "id": "legende",
+    "type": "format",
+    "plage": "F2:G3",
+    "attendu": {
+     "bordures": "exterieur"
+    },
+    "points": 1
+   },
+   {
+    "id": "titre",
+    "type": "format",
+    "plage": "A1:D1",
+    "attendu": {
+     "fusion": true
+    },
+    "points": 1
+   }
+  ]
+ },
  "calc-02-e2": {
   "titre": "Préparer l'impression",
   "module": "calc-02",
@@ -913,6 +1047,12 @@ var ENTRAINEMENTS = {
     "id": "d5",
     "cell": "D5",
     "ref": "=A5&\" \"&B5&\" - \"&C5",
+    "points": 1
+   },
+   {
+    "id": "recopie",
+    "type": "recopie",
+    "plage": "D2:D5",
     "points": 1
    },
    {

@@ -98,6 +98,7 @@ await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f]
 await p.setOfflineMode(true);
 await p.click("#boutonVerifier"); await wait(9000); // 2 essais réseau espacés de 1 à 7 s avant la mise en attente
 const attente = await p.$eval("#retourCorrection", (x) => x.innerText).catch(() => "");
+await p.waitForFunction(() => /en attente/.test(document.querySelector("#etatEnregistrement").innerText), { timeout: 15000 }).catch(() => {});
 const indic = await p.$eval("#etatEnregistrement", (x) => x.innerText);
 verifier(/En attente d'enregistrement/.test(attente) && !/Tout est juste/.test(attente), "hors ligne : réponse en attente, pas de résultat affiché");
 verifier(/en attente/.test(indic), "indicateur : " + indic);
@@ -111,13 +112,13 @@ await p.close();
 
 // ---------- 5. Leçons animées des nouveaux modules
 p = await page(B, "DEMO-ELV2");
-for (const id of ["calc-02-l1", "calc-03-l1"]) {
+for (const id of ["calc-02-l1", "calc-03-l1", "calc-03-l2"]) {
   await p.goto(B + "#/lecon/" + id); await wait(1500);
   await p.evaluate(() => document.querySelector("#demo button").click());
   await wait(id === "calc-02-l1" ? 21000 : 17000);
   const m = await p.evaluate(() => window.__tableurCourant && window.__tableurCourant.lireMiseEnForme());
   if (id === "calc-02-l1") verifier(m && m.fusions.includes("A1:C1") && m.cellules.B3 && /€/.test(m.cellules.B3.fmt || ""), "démo mise en page : titre fusionné, format monétaire");
-  else verifier(m && m.mfc.length === 2, "démo MFC : 2 règles créées");
+  else if (id === "calc-03-l2") verifier(m && m.mfc.length === 2, "démo MFC : 2 règles créées");
   await p.screenshot({ path: `captures-demo-${id}.png` });
 }
 await p.close();

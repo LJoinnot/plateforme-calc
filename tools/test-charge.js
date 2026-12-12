@@ -5,7 +5,7 @@
  *   node tools/test-charge.js --url "https://script.google.com/macros/s/…/exec" --prof "XXXX-XXXX-XXXX" [--eleves 30]
  *
  * 1. crée N élèves fictifs dans la classe TEST-CHARGE ;
- * 2. ouvre l'épreuve S1 pour 15 minutes (heure limite) ;
+ * 2. ouvre l'épreuve fictive TEST-CHARGE pour 15 minutes (heure limite) ;
  * 3. chaque élève ouvre l'épreuve, puis les N copies sont rendues AU MÊME MOMENT, avec les mêmes réessais que le navigateur ;
  * 4. affiche les temps de réponse et les erreurs, ferme l'épreuve et efface tout ce qui concerne TEST-CHARGE.
  * À lancer en dehors des heures de cours : l'épreuve active du classeur est utilisée pendant le test.
@@ -78,13 +78,13 @@ async function appelerBrut(action, donnees, essais = 5) {
   if (!imp.ok) { console.error("Import impossible :", imp.erreur); process.exit(1); }
   const codes = imp.messages.map((m) => m.code);
   console.log(`${codes.length} élèves fictifs créés.`);
-  const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
+  const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "TEST-CHARGE", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
   if (!ouv.ok) { console.error("Ouverture impossible :", ouv.erreur); process.exit(1); }
-  await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "S1" })));
+  await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "TEST-CHARGE" })));
   console.log("Tous les élèves ont ouvert l'épreuve. Envoi simultané des copies…");
   const reponses = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["D" + (i + 3), "=SOMME(B" + (i + 3) + ":C" + (i + 3) + ")"])); // copie fictive (aucune vraie réponse), corrigée comme une vraie
   const t0 = Date.now();
-  const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "S1", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
+  const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "TEST-CHARGE", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
   const total = Date.now() - t0;
   const okRes = res.filter((r) => r.json.ok && r.json.enregistre);
   const ms = okRes.map((r) => r.ms).sort((a, b) => a - b);
@@ -97,7 +97,7 @@ async function appelerBrut(action, donnees, essais = 5) {
   console.log(`Copies visibles dans le classeur : ${fin.suivi ? fin.suivi.copies.filter((c) => c.classe === "TEST-CHARGE").length : "?"}`);
   // Remise en état
   await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
-  await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI" } });
+  await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI", FinSommatif: ancien.FinSommatif || "" } });
   const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
   console.log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s).` : "Nettoyage impossible : " + net.erreur);
   console.log(okRes.length === N ? "\n✔ Le classeur tient la charge." : "\n⚠ Des copies ont échoué : la file d'attente du navigateur les aurait renvoyées, mais regarde les erreurs ci-dessus.");

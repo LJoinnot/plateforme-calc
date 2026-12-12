@@ -25,7 +25,7 @@ Application Tableur (préfixe « Tableur - ») :
 - Tableur - Formatif : Horodatage · Code · Nom · Prénom · Classe · Exercice · Essai · Score · Max · Indice · Validé · Détail · Id envoi (une ligne par essai).
 - Tableur - Sommatif : Horodatage · Code · Nom · Prénom · Classe · Épreuve · Score · Max · Note /20 · Note /10 · Début · Fin · Durée (min) · Sorties d'onglet · Collages · Détail · Id envoi · Remise · Version · Acceptée (une ligne par copie ; Remise = « Élève », « Automatique (heure limite) », « Ramassée (dernière sauvegarde) » ou « Hors délai (+N min) » ; Version = A ou B ; Acceptée = OUI quand le professeur accepte une copie hors délai, sinon vide : une copie hors délai non acceptée ne compte pas dans la moyenne).
 - Tableur - Progression : Horodatage · Code · Nom · Prénom · Classe · Activité · Type · État · Score · Max · Id envoi (leçons vues et entraînements ; État = vue, commence ou reussi).
-- Tableur - Brouillons : Code · Épreuve · Réponses (JSON) · Mise en forme (JSON) · Mis à jour (sauvegarde des copies en cours).
+- Tableur - Brouillons : Code · Épreuve · Réponses (JSON) · Mise en forme (JSON) · Mis à jour · Journal (JSON) (sauvegarde des copies en cours).
 - Tableur - Bulletin : Classe · Nom · Prénom · Code · puis pour chaque période « Pn formatif (%) » et « Pn exercices faits » · puis une colonne « (/20) » par épreuve · Moyenne sommatif (/20). Cet onglet est régénéré par le menu Plateforme › Générer l'export bulletin : ne recalcule pas ces valeurs avec des formules.
 - Tableur - Synthèse : deux formules QUERY en A2 et K2 (meilleur score formatif par élève et par exercice ; liste des copies).
 

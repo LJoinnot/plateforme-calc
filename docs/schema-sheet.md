@@ -16,7 +16,8 @@ et mettre en forme librement.
 | `EtatSommatif` | `FERME` / `OUVERT` | Ouverture de l'épreuve |
 | `FinSommatif` | date-heure | Heure limite (obligatoire pour ouvrir l'épreuve). À cette heure, les copies partent automatiquement ; une copie peut encore arriver pendant 10 minutes (réseau). Fermer l'épreuve à la main met l'heure limite à « maintenant ». |
 | `CodeEpreuve` | OUI / NON | OUI (défaut) : pour commencer l'épreuve, l'élève tape le code de 4 caractères affiché dans le panneau enseignant ; il change toutes les 3 minutes (le précédent reste accepté 1 minute) et n'est plus demandé pour une reprise |
-| `PublierResultats` | `NON` / `OUI` | Les élèves voient-ils leur note et le corrigé ? |
+| `ResultatsPublies` | ex. `S1:3TTi, S2:*` | Épreuves publiées, classe par classe (`*` = toutes). Réglé depuis le panneau enseignant (Publication des résultats) |
+| `PublierResultats` | `NON` / `OUI` | Ancien réglage : `OUI` publie tout. Remis à `NON` dès que tu publies depuis le panneau |
 | `PenaliteIndice` | nombre (0.5) | Points retirés quand un indice est débloqué au formatif |
 | `EssaisMaxFormatif` | nombre (5) | Essais permis par formatif (0 = illimité) ; le panneau enseignant peut accorder 2 essais de plus à un élève |
 | `BoostersActifs` | `OUI` / `NON` | Les entraînements et formatifs réussis rapportent des boosters de cartes |
@@ -58,7 +59,7 @@ Le contenu est tiré par le script au moment du gain : l'élève ne peut pas le 
 La collection d'un élève = cartes des boosters ouverts + échanges ; les doubles donnent des éclats. Catalogue des cartes : `apps-script/Cartes.gs`.
 
 ## `Tableur - Brouillons` (copie de sommatif en cours, une ligne par élève et par épreuve)
-`Code` | `Épreuve` | `Réponses (JSON)` | `Mise en forme (JSON)` | `Mis à jour`
+`Code` | `Épreuve` | `Réponses (JSON)` | `Mise en forme (JSON)` | `Mis à jour` | `Journal (JSON)` (sorties d'onglet et collages, envoyés à chaque sauvegarde)
 
 Mis à jour toutes les 30 secondes pendant l'épreuve : permet de reprendre après une coupure, même sur un autre PC. Peut être vidé après l'épreuve.
 

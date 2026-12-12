@@ -40,6 +40,27 @@ t("diag ok", () => assert.deepStrictEqual(codes("=SOMME(B2:B5)"), []));
 const task = [{ id: "t1", cell: "B6", ref: "=SOMME(B2:B5)", mustUse: ["SOMME"], points: 2 }];
 t("grade ok", () => assert.strictEqual(E.gradeTasks(task, {B6: "=SOMME(B2:B5)"}, g).total, 2));
 t("grade ok variante écriture", () => assert.strictEqual(E.gradeTasks(task, {B6: "=SOMME(B2;B3;B4;B5)"}, g).total, 2));
+// Fonction imposée « décorative » (audit P1-8) : le mot seul ne suffit pas.
+["=SOMME(0)+B2+B3+B4+B5", "=SOMME(B2)+B3+B4+B5"].forEach((f) => t("fonction décorative refusée " + f, () => {
+  const r = E.gradeTasks(task, { B6: f }, g).results[0];
+  assert.strictEqual(r.ok, false); assert.ok(r.reasons.includes("FONCTION_DECORATIVE"));
+}));
+// Recopie notée (audit P1-13)
+t("recopie : décalage des références, $ et textes gardés", () => assert.strictEqual(E.decalerFormule('=SI(B2>=$K$2;"B2";A2&B$1)', 2, 0), '=SI(B4>=$K$2;"B2";A4&B$1)'));
+t("recopie : notée seulement si chaque cellule contient la formule recopiée", () => {
+  const gr = E.gridFromRows([["n", "v", "r"], ["a", 12, ""], ["b", 8, ""], ["c", 10, ""]], "A1");
+  const T = ["C2", "C3", "C4"].map((c) => ({ id: c, cell: c, ref: `=SI(B${c[1]}>=10;"R";"E")`, points: 1 })).concat([{ id: "rec", type: "recopie", plage: "C2:C4", points: 1 }]);
+  const bon = { C2: '=SI(B2>=10;"R";"E")', C3: '=si(B3 >= 10;"R";"E")', C4: '=SI(B4>=10;"R";"E")' };
+  assert.strictEqual(E.gradeAll(T, bon, gr, {}).total, 4);
+  const r = E.gradeAll(T, { ...bon, C3: '=SI(B3>9,99;"R";"E")' }, gr, {});
+  assert.strictEqual(r.results[3].ok, false); assert.strictEqual(r.results[3].type, "recopie"); assert.ok(r.results[3].conseils[0].includes("C3"));
+  assert.strictEqual(E.competence(T[3]), "Recopie");
+});
+t("PRODUIT décoratif refusé", () => {
+  const tp = [{ id: "p", cell: "B6", ref: "=PRODUIT(B2;B3)", mustUse: ["PRODUIT"], points: 2 }];
+  assert.ok(E.gradeTasks(tp, { B6: "=PRODUIT(1)*B2*B3" }, g).results[0].reasons.includes("FONCTION_DECORATIVE"));
+  assert.strictEqual(E.gradeTasks(tp, { B6: "=PRODUIT(B2;B3)" }, g).total, 2);
+});
 t("grade SOMME(5700) refusé", () => { const r = E.gradeTasks(task, {B6: "=SOMME(5700)"}, g); assert.strictEqual(r.total, 0); assert.deepStrictEqual(r.results[0].reasons, ["NON_GENERALE"]); });
 t("grade addition sans SOMME", () => { const r = E.gradeTasks(task, {B6: "=B2+B3+B4+B5"}, g); assert.strictEqual(r.total, 0); assert.deepStrictEqual(r.results[0].reasons, ["FONCTION_IMPOSEE"]); });
 t("grade plage incomplète", () => assert.deepStrictEqual(E.gradeTasks(task, {B6: "=SOMME(B2:B4)"}, g).results[0].reasons, ["VALEUR_FAUSSE"]));

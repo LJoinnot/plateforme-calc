@@ -63,7 +63,7 @@ await el.click('#boutonRendre'); await el.waitForSelector('#modaleOk'); await el
 console.log('confirmation:', await el.$eval('#sommatifConfirmation', x => x.innerText.replace(/\n+/g, ' | ')));
 await shot(el, '09-copie-rendue');
 await el.goto(B + '#/resultats'); await wait(800); console.log('résultats avant publication:', await el.$eval('#resultatsSommatif', x => x.innerText.replace(/\n+/g, ' | ')));
-await pr.bringToFront(); await pr.click('#boutonPublier'); await el.bringToFront(); await wait(800);
+await pr.bringToFront(); await pr.goto(B + '#/accueil'); await pr.goto(B + '#/prof'); await pr.waitForSelector('#profTablePublication .bouton-publier'); await pr.click('#profTablePublication .bouton-publier'); await wait(1500); await el.bringToFront(); await wait(800);
 await el.goto(B + '#/accueil'); await el.goto(B + '#/resultats'); await wait(800); console.log('après publication:', (await el.$eval('#resultatsSommatif', x => x.innerText.replace(/\n+/g, ' | '))).slice(0, 300));
 await shot(el, '10-resultats');
 // messages prof
