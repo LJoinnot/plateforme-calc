@@ -64,6 +64,17 @@ const prof = cfg().CodeProfesseur;
 const imp = gas.post({ action: "admin.eleves.importer", code: prof, liste: "Dupont;Camille;3TID\nMartin;Léa;3TID" });
 const [cam, lea] = imp.messages.map((m) => m.code);
 const C = gas.context;
+// Horloge du faux Apps Script : chaque new Date() avance d'une seconde. Sans cela, deux lignes écrites dans la même
+// milliseconde (formatif raté puis entraînement réussi) ont le même horodatage et l'ordre « après le formatif » devient aléatoire.
+{
+  const VraieDate = Date;
+  let horloge = VraieDate.now();
+  class DateTest extends VraieDate {
+    constructor(...a) { if (a.length) super(...a); else super(horloge += 1000); }
+    static now() { return horloge; }
+  }
+  C.Date = DateTest;
+}
 const juste = (id) => { const ex = C.ENTRAINEMENTS[id]; const r = {}; ex.taches.filter((x) => x.cell).forEach((x) => { r[x.cell] = x.ref; }); return r; };
 
 t("chaque compétence du programme a au moins un entraînement de remédiation", () => {

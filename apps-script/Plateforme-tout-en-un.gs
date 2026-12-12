@@ -4540,7 +4540,7 @@ function remediationDe(d) {
     if (!c.total || c.ok / c.total >= SEUIL_A_REVOIR) return;
     var depuis = dernierRate[k] || 0;
     var ents = (idx.entrainements[k] || []).slice(0, REMEDIATION_ENTRAINEMENTS).map(function (e) {
-      var fait = d.reussites.some(function (l) { return String(l[5]) === e.id && tempsDe(l[0]) >= depuis; });
+      var fait = d.reussites.some(function (l) { return String(l[5]) === e.id && tempsDe(l[0]) > depuis; });
       return { id: e.id, titre: ENTRAINEMENTS[e.id].titre, fait: fait };
     });
     liste.push({
