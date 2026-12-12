@@ -18,6 +18,7 @@ Gemini ne peut ni coller ni déployer le script : ces étapes sont manuelles.
 3. Choisir la fonction `initialiserClasseur`, cliquer sur Exécuter et accepter les autorisations. Elle crée tous les onglets et leurs en-têtes, le code professeur (onglet `Configuration`), 4 périodes par défaut et le déclencheur qui ramasse les copies après l'heure limite.
 4. Déployer › Nouveau déploiement › Application Web. Exécuter en tant que « Moi », accès « Tout le monde ». Copier l'URL qui finit par `/exec` et l'envoyer au développeur (elle va dans `js/app/config.js`).
 5. Recharger le classeur : le menu **Plateforme** apparaît.
+   **Élèves** : le plus simple est le panneau enseignant du site (coller la liste Nom;Prénom;Classe, « Créer les codes »). On peut aussi taper les élèves directement dans l'onglet `Élèves` (Nom, Prénom, Classe, sans code), puis menu Plateforme › Créer les codes et messages des élèves. Dans les deux cas, la colonne G « Message à envoyer » contient le message prêt à copier pour chaque élève (double-cliquer la cellule, Ctrl+A, Ctrl+C, pour copier sans guillemets).
 6. Ouvrir Gemini dans le classeur et coller le prompt de la section 2. S'il est trop long pour Gemini, le coller en deux fois : les sections 1 à 4, puis les sections 5 à 7 (en recollant la section 1, les règles).
 
 Si l'ancien classeur du tableur existe déjà avec des onglets sans préfixe (`Formatif`, `Sommatif`…), le plus
@@ -47,7 +48,7 @@ Réponds et écris tout en français. Le classeur est réglé en Français (Belg
 
 Onglets communs à toute la plateforme :
 - Configuration : Clé · Valeur · Description (réglages, modifiés depuis le panneau enseignant du site).
-- Élèves : Code · Nom · Prénom · Classe · Actif · Créé le. Un seul code par élève pour toutes les applications.
+- Élèves : Code · Nom · Prénom · Classe · Actif · Créé le · Message à envoyer. Un seul code par élève pour toutes les applications. La colonne G contient, pour chaque élève, le message prêt à copier (prénom, adresse du site, code) ; elle est écrite par le script.
 - Périodes : Période · Début · Fin (P1 à P4, dates à adapter par moi).
 - Journal : Horodatage · Action · Code · Message (erreurs techniques).
 
@@ -77,7 +78,7 @@ Range les onglets dans cet ordre, par groupes :
 
 Partout : ligne 1 figée, en gras, fond #1F6F43, texte blanc, hauteur 28 px, retour à la ligne ; police Arial 10 ; filtre sur la ligne 1.
 
-- Élèves : largeurs A 110 px, B et C 160 px, D 80 px. Colonne Actif : validation par liste OUI,NON ; mise en forme conditionnelle : NON sur fond #EEEEEE, texte gris.
+- Élèves : largeurs A 110 px, B et C 160 px, D 80 px, G 380 px avec retour à la ligne et alignement en haut. Colonne Actif : validation par liste OUI,NON ; mise en forme conditionnelle : NON sur fond #EEEEEE, texte gris (sur toute la ligne). Ne modifie pas le texte de la colonne G.
 - Configuration : colonne A en gras, colonne C en gris, retour à la ligne. Protège la ligne de la clé CodeProfesseur en mode « avertissement ».
 - Périodes : B et C au format date jj/mm/aaaa, validation « date valide ».
 - Tableur - Formatif : A au format jj/mm/aaaa hh:mm ; H et I au format 0,0 ; colonne K (Validé) : OUI fond #D9F2D0, NON fond #FAD4D4 ; colonne L (Détail) largeur 80 px sans retour à la ligne ; colonne M masquée.

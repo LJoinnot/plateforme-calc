@@ -26,7 +26,9 @@ et mettre en forme librement.
 | `EclatsParCarte` | nombre (10) | Éclats nécessaires pour choisir une carte manquante |
 
 ## `Élèves`
-`Code` | `Nom` | `Prénom` | `Classe` | `Actif` (`OUI`/`NON` : `NON` désactive le code) | `Créé le`
+`Code` | `Nom` | `Prénom` | `Classe` | `Actif` (`OUI`/`NON` : `NON` désactive le code) | `Créé le` | `Message à envoyer` (texte prêt à copier pour l'élève : prénom, adresse, code)
+
+Un élève peut aussi être tapé à la main (Nom, Prénom, Classe) : le menu **Plateforme › Créer les codes et messages des élèves** lui crée un code et réécrit tous les messages (utile aussi si `UrlSite` change). Pour copier un message sans guillemets : double-cliquer la cellule, Ctrl+A, Ctrl+C.
 
 ## `Tableur - Formatif` (une ligne par essai, jamais modifiée)
 `Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Exercice` | `Essai` | `Score` | `Max` | `Indice` (`OUI`/`NON`) | `Validé` (`OUI`/`NON`) | `Détail` (JSON : `[{c: cellule ou plage, ok, f: formule ou tâche de mise en forme, v: valeur}]`) | `Id envoi` (anti-doublon)

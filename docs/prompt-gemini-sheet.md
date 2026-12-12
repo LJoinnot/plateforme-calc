@@ -17,7 +17,7 @@ Réponds et écris tout en français. Le classeur est réglé en Français (Belg
 
 Onglets communs à toute la plateforme :
 - Configuration : Clé · Valeur · Description (réglages, modifiés depuis le panneau enseignant du site).
-- Élèves : Code · Nom · Prénom · Classe · Actif · Créé le. Un seul code par élève pour toutes les applications.
+- Élèves : Code · Nom · Prénom · Classe · Actif · Créé le · Message à envoyer. Un seul code par élève pour toutes les applications. La colonne G contient, pour chaque élève, le message prêt à copier (prénom, adresse du site, code) ; elle est écrite par le script.
 - Périodes : Période · Début · Fin (P1 à P4, dates à adapter par moi).
 - Journal : Horodatage · Action · Code · Message (erreurs techniques).
 
@@ -47,7 +47,7 @@ Range les onglets dans cet ordre, par groupes :
 
 Partout : ligne 1 figée, en gras, fond #1F6F43, texte blanc, hauteur 28 px, retour à la ligne ; police Arial 10 ; filtre sur la ligne 1.
 
-- Élèves : largeurs A 110 px, B et C 160 px, D 80 px. Colonne Actif : validation par liste OUI,NON ; mise en forme conditionnelle : NON sur fond #EEEEEE, texte gris.
+- Élèves : largeurs A 110 px, B et C 160 px, D 80 px, G 380 px avec retour à la ligne et alignement en haut. Colonne Actif : validation par liste OUI,NON ; mise en forme conditionnelle : NON sur fond #EEEEEE, texte gris (sur toute la ligne). Ne modifie pas le texte de la colonne G.
 - Configuration : colonne A en gras, colonne C en gris, retour à la ligne. Protège la ligne de la clé CodeProfesseur en mode « avertissement ».
 - Périodes : B et C au format date jj/mm/aaaa, validation « date valide ».
 - Tableur - Formatif : A au format jj/mm/aaaa hh:mm ; H et I au format 0,0 ; colonne K (Validé) : OUI fond #D9F2D0, NON fond #FAD4D4 ; colonne L (Détail) largeur 80 px sans retour à la ligne ; colonne M masquée.

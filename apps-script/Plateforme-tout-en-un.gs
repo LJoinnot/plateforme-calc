@@ -2789,7 +2789,7 @@ var ONGLETS = {
 
 var ENTETES = {};
 ENTETES[ONGLETS.CONFIG] = ["Clé", "Valeur", "Description"];
-ENTETES[ONGLETS.ELEVES] = ["Code", "Nom", "Prénom", "Classe", "Actif", "Créé le"];
+ENTETES[ONGLETS.ELEVES] = ["Code", "Nom", "Prénom", "Classe", "Actif", "Créé le", "Message à envoyer"];
 ENTETES[ONGLETS.FORMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Exercice", "Essai", "Score", "Max", "Indice", "Validé", "Détail", "Id envoi"];
 ENTETES[ONGLETS.SOMMATIF] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Score", "Max", "Note /20", "Note /10", "Début", "Fin", "Durée (min)", "Sorties d'onglet", "Collages", "Détail", "Id envoi", "Remise", "Version"];
 ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
@@ -3759,7 +3759,7 @@ function actionAdminElevesImporter(req) {
       if (dejaLa[cle]) return;
       dejaLa[cle] = true;
       var code = genererCode(8, existants);
-      ajouterLigne(ONGLETS.ELEVES, [formaterCode(code), nom, prenom, classe, "OUI", new Date()]);
+      ajouterLigne(ONGLETS.ELEVES, [formaterCode(code), nom, prenom, classe, "OUI", new Date(), texteMessage(prenom, formaterCode(code), String(lireConfig().UrlSite || ""))]);
       nouveaux.push({ code: formaterCode(code), nom: nom, prenom: prenom, classe: classe });
     });
   });
@@ -3776,19 +3776,56 @@ function actionAdminElevesMessages(req) {
   return { ok: true, messages: messagesPour(liste) };
 }
 
+function texteMessage(prenom, code, url) {
+  return "Bonjour " + prenom + ",\n\n" +
+    "Voici ton accès à la plateforme d'exercices de tableur :\n" +
+    "• Adresse : " + url + "\n" +
+    "• Ton code personnel : " + code + "\n\n" +
+    "Ce code est personnel : ne le partage pas, il sert à enregistrer tes résultats.\n" +
+    "Bon travail !";
+}
+
 function messagesPour(liste) {
   var url = String(lireConfig().UrlSite || "");
   return liste.map(function (e) {
-    return {
-      code: e.code, nom: e.nom, prenom: e.prenom, classe: e.classe,
-      texte: "Bonjour " + e.prenom + ",\n\n" +
-        "Voici ton accès à la plateforme d'exercices de tableur :\n" +
-        "• Adresse : " + url + "\n" +
-        "• Ton code personnel : " + e.code + "\n\n" +
-        "Ce code est personnel : ne le partage pas, il sert à enregistrer tes résultats.\n" +
-        "Bon travail !",
-    };
+    return { code: e.code, nom: e.nom, prenom: e.prenom, classe: e.classe, texte: texteMessage(e.prenom, e.code, url) };
   });
+}
+
+// Onglet Élèves : crée le code des élèves tapés à la main (nom et prénom remplis, code vide)
+// et (ré)écrit la colonne « Message à envoyer » de tout le monde. Menu Plateforme, et après chaque import.
+function completerEleves() {
+  var sh = onglet(ONGLETS.ELEVES);
+  var entetes = ENTETES[ONGLETS.ELEVES];
+  sh.getRange(1, 1, 1, entetes.length).setValues([entetes]);
+  var n = sh.getLastRow();
+  if (n < 2) return { codes: 0, messages: 0 };
+  var url = String(lireConfig().UrlSite || "");
+  var nouveaux = 0, messages = 0;
+  avecVerrou(function () {
+    var data = sh.getRange(2, 1, n - 1, entetes.length).getValues();
+    var existants = {};
+    data.forEach(function (l) { if (l[0]) existants[normaliserCode(l[0])] = true; });
+    data.forEach(function (l) {
+      if (!String(l[1] || "").trim() && !String(l[2] || "").trim()) return;
+      if (!String(l[0] || "").trim()) {
+        l[0] = formaterCode(genererCode(8, existants));
+        if (!l[4]) l[4] = "OUI";
+        if (!l[5]) l[5] = new Date();
+        nouveaux++;
+      }
+      l[6] = texteMessage(String(l[2] || "").trim(), String(l[0]), url);
+      messages++;
+    });
+    sh.getRange(2, 1, data.length, entetes.length).setValues(data);
+  });
+  oublier(ONGLETS.ELEVES); oublierPartage(ONGLETS.ELEVES);
+  return { codes: nouveaux, messages: messages };
+}
+
+function completerElevesMenu() {
+  var r = completerEleves();
+  try { SpreadsheetApp.getUi().alert(r.codes + " code(s) créé(s). Message prêt pour " + r.messages + " élève(s) : colonne « Message à envoyer » de l'onglet Élèves."); } catch (e) { /* hors classeur */ }
 }
 
 
@@ -3891,6 +3928,7 @@ function genererBulletin() {
 function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu("Plateforme")
+      .addItem("Créer les codes et messages des élèves", "completerElevesMenu")
       .addItem("Générer l'export bulletin", "genererBulletin")
       .addItem("Ramasser les copies après l'heure limite", "ramasserCopiesMaintenant")
       .addSeparator()
@@ -3945,6 +3983,7 @@ function initialiserClasseur() {
     ecrireConfig("CodeProfesseur", code.slice(0, 4) + "-" + code.slice(4, 8) + "-" + code.slice(8));
   }
   creerSynthese();
+  completerEleves();
   try { installerDeclencheurs(); } catch (e) { Logger.log("Déclencheur de ramassage non installé : " + e); }
   Logger.log("Classeur prêt. Code professeur : " + lireConfig().CodeProfesseur);
 }

@@ -15,6 +15,20 @@ t("import élèves", () => {
   assert.match(imp.messages[0].texte, /Bonjour Camille/);
   assert.match(imp.messages[0].texte, new RegExp(imp.messages[0].code));
 });
+t("message prêt dans l'onglet Élèves", () => {
+  const l = gas.rows("Élèves").find(r => r[2] === "Camille");
+  assert.match(l[6], /Bonjour Camille/); assert.ok(l[6].includes(l[0]));
+});
+t("élève tapé à la main : code et message créés par le menu", () => {
+  gas.sheets["Élèves"].appendRow(["", "Durand", "Noa", "3TID"]);
+  const r = gas.run("completerEleves");
+  assert.strictEqual(r.codes, 1);
+  const l = gas.rows("Élèves").find(x => x[2] === "Noa");
+  assert.match(l[0], /^[A-Z0-9]{4}-[A-Z0-9]{4}$/); assert.strictEqual(l[4], "OUI"); assert.match(l[6], /Bonjour Noa/);
+  assert.strictEqual(gas.post({ action: "connexion", code: l[0] }).prenom, "Noa");
+  assert.strictEqual(gas.run("completerEleves").codes, 0, "pas de second code");
+  const d = gas.sheets["Élèves"].data; d.splice(d.findIndex(x => x[2] === "Noa"), 1); gas.run("oublier"); gas.run("oublierPartage", "Élèves");
+});
 t("import refusé pour élève", () => assert.strictEqual(gas.post({ action: "admin.eleves.importer", code: imp.messages[0].code, liste: "A;B" }).ok, false));
 const eleve = imp.messages[0].code;
 t("connexion élève (code sans tiret, minuscules)", () => { const r = gas.post({ action: "connexion", code: eleve.replace("-", "").toLowerCase() }); assert.strictEqual(r.prenom, "Camille"); });
