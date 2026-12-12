@@ -31,6 +31,76 @@ const nf = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 10 });
 // Commandes qui déplaceraient les cellules (les réponses ne seraient plus aux cellules attendues) ou ajouteraient des feuilles
 const COMMANDES_BLOQUEES = /insert-(row|col|range|multi)|remove-(row|col|range)|delete-range|insert-sheet|remove-sheet|copy-sheet|move-(rows|cols|range)|delete-worksheet|insert-worksheet/;
 
+// Fonctions qui portent le même nom en français et en anglais (Univer les connaît déjà).
+const MEME_NOM_QU_EN_ANGLAIS = new Set(["MIN", "MAX", "ABS", "MOD", "INDEX", "DATE", "CONCAT"]);
+const TYPE_UNIVER = { "Mathématiques": 2, "Statistiques": 3, "Logique": 7, "Texte": 6, "Date et heure": 1, "Recherche": 4 };
+const DETAILS_ARGUMENTS = [
+  [/^Nombre/, "Nombre, cellule ou plage de cellules."],
+  [/^Plage/, "Plage de cellules, par exemple B2:B9."],
+  [/^Critère/, "Condition entre guillemets, par exemple \">10\" ou \"Nord\"."],
+  [/^Texte/, "Texte entre guillemets ou cellule qui contient du texte."],
+  [/^Test/, "Comparaison qui donne VRAI ou FAUX, par exemple B2>=10."],
+  [/^Alors_valeur/, "Résultat affiché si le test est VRAI."],
+  [/^Sinon_valeur/, "Résultat affiché si le test est FAUX."],
+  [/^Valeur logique/, "Comparaison qui donne VRAI ou FAUX."],
+  [/^Valeur si erreur/, "Résultat affiché si le calcul produit une erreur."],
+  [/^Valeur/, "Valeur, cellule ou plage de cellules."],
+  [/^Décimales/, "Nombre de chiffres après la virgule."],
+  [/^Matrice|^Données|^Référence/, "Plage de cellules où chercher."],
+  [/^Date/, "Date ou cellule qui contient une date."],
+];
+
+// Bulle d'erreur affichée quand on sélectionne une cellule en erreur : explication courte, pour un élève.
+const MESSAGES_ERREURS = {
+  divByZero: "#DIV/0! : division par zéro. Le diviseur est vide ou vaut 0.",
+  name: "#NOM? : nom inconnu. Vérifie l'orthographe de la fonction et les guillemets autour du texte.",
+  value: "#VALEUR! : un argument n'a pas le bon type (du texte au lieu d'un nombre ?).",
+  num: "#NOMBRE! : calcul impossible avec ce nombre (racine d'un nombre négatif…).",
+  na: "#N/D : valeur non disponible. La recherche n'a rien trouvé.",
+  cycle: "Référence circulaire : la formule utilise sa propre cellule.",
+  ref: "#REF! : la formule fait référence à une cellule qui n'existe pas.",
+  spill: "#SPILL! : les cellules où le résultat doit s'étendre ne sont pas vides.",
+  calc: "#CALC! : le calcul n'a pas pu aboutir.",
+  error: "La formule contient une erreur.",
+  connect: "Récupération des données…",
+  null: "#NUL! : les deux plages ne se croisent pas (un espace à la place de « ; » ?).",
+};
+
+/** Textes français d'Univer + nos retouches (mergeLocales ne fusionne que le premier niveau). */
+function localeFrancaise(U) {
+  const base = U.mergeLocales(U.frFR, U.cfFR || {});
+  const formules = base["sheets-formula-ui"] || {};
+  return { ...base, "sheets-formula-ui": { ...formules, error: { ...(formules.error || {}), ...MESSAGES_ERREURS } } };
+}
+
+/** Découpe « B2;"a;b";C(1;2) » en arguments, sans couper dans les guillemets ni les parenthèses. */
+function decouperArguments(texte) {
+  const args = []; let courant = "", prof = 0, guillemets = false;
+  for (const c of texte) {
+    if (c === '"') guillemets = !guillemets;
+    else if (!guillemets && c === "(") prof++;
+    else if (!guillemets && c === ")") prof--;
+    if (c === ";" && !guillemets && prof === 0) { args.push(courant); courant = ""; } else courant += c;
+  }
+  if (courant !== "" || args.length) args.push(courant);
+  return args;
+}
+
+/** Description d'une fonction du catalogue au format attendu par Univer (suggestions + bulle d'aide). */
+function descriptionUniver(f) {
+  const noms = f.syntaxe.slice(f.syntaxe.indexOf("(") + 1, f.syntaxe.lastIndexOf(")")).split(";").map((x) => x.trim()).filter(Boolean);
+  const repetable = noms[noms.length - 1] === "…";
+  if (repetable) noms.pop();
+  const exemples = decouperArguments(f.exemple.slice(f.exemple.indexOf("(") + 1, f.exemple.lastIndexOf(")")));
+  const functionParameter = noms.map((nom, i) => {
+    const dernier = i === noms.length - 1;
+    const facultatif = repetable && dernier && i > 0 && /\s2$/.test(nom);
+    const detail = (DETAILS_ARGUMENTS.find(([re]) => re.test(nom)) || [, ""])[1];
+    return { name: nom, detail, example: exemples[i] ?? "", require: facultatif ? 0 : 1, repeat: repetable && dernier ? 1 : 0 };
+  });
+  return { functionName: f.nom, functionType: TYPE_UNIVER[f.categorie] ?? 2, description: f.description, abstract: f.description, functionParameter };
+}
+
 export class Tableur {
   /**
    * @param {HTMLElement} hote
@@ -66,7 +136,7 @@ export class Tableur {
 
     const { univer, univerAPI } = U.createUniver({
       locale: U.LocaleType.FR_FR,
-      locales: { [U.LocaleType.FR_FR]: U.mergeLocales(U.frFR, U.cfFR || {}) },
+      locales: { [U.LocaleType.FR_FR]: localeFrancaise(U) },
       presets: [
         // Barre d'outils d'Univer masquée : la barre « Formatage » de Calc est reproduite dans tableur-format.js
         // Clic droit et barre des feuilles d'Univer remplacés par les nôtres (en français, sans insertion/suppression).
@@ -86,6 +156,7 @@ export class Tableur {
     window.__tableurCourant = this; // utile pour les tests automatisés
     this.remplir();
     this.brancherEvenements();
+    this.garderFenetresDansEcran();
     this.selectionner(this.options.cibles && this.options.cibles[0] || "A1");
     if (this.options.lectureSeule) this.verrouiller(true);
     return this;
@@ -164,15 +235,57 @@ export class Tableur {
       el("div", { className: "tableur-saisie-conteneur" }, this.saisie, this.suggestions, this.infobulle));
   }
 
-  /** Les fonctions françaises apparaissent dans les suggestions d'Univer pendant la saisie dans une cellule. */
+  /**
+   * Les fonctions françaises apparaissent dans les suggestions d'Univer pendant la saisie dans une cellule,
+   * avec leur bulle d'aide en français (arguments séparés par « ; »). Les fonctions anglaises d'Univer
+   * (SUM, SORT, MATCH…) n'y apparaissent plus : seul le catalogue de fonctions-fr.js est proposé.
+   */
   enregistrerFonctionsFr() {
     try {
       const formule = this.api.getFormula();
       FONCTIONS.forEach((f) => {
-        if (f.nom === "MIN" || f.nom === "MAX" || f.nom === "ABS" || f.nom === "MOD" || f.nom === "INDEX" || f.nom === "DATE" || f.nom === "CONCAT") return; // même nom qu'en anglais
-        this.ecouteurs.push(formule.registerFunction(f.nom, () => 0, `${f.syntaxe} — ${f.description}`));
+        if (MEME_NOM_QU_EN_ANGLAIS.has(f.nom)) return; // déjà connue d'Univer
+        // Fonction « fantôme » : seulement pour que le nom soit reconnu pendant la frappe
+        // (la formule est traduite en anglais à la validation par CalcEngine.frToEn).
+        this.ecouteurs.push(formule.registerFunction(f.nom, () => 0, f.description));
       });
     } catch (e) { /* suggestions en français facultatives */ }
+    try {
+      const descriptions = this.univer.__getInjector().get(window.UniverBundle.IDescriptionService);
+      this.ecouteurs.push(descriptions.registerDescriptions(FONCTIONS.map(descriptionUniver)));
+      const francaise = (item) => !!PAR_NOM[String(item.name || "").toUpperCase()];
+      const tri = (a, b) => a.name.localeCompare(b.name, "fr");
+      for (const m of ["getSearchListByNameFirstLetter", "getSearchListByName", "getSearchListByType"]) {
+        const origine = descriptions[m].bind(descriptions);
+        descriptions[m] = (...args) => origine(...args).filter(francaise).sort(tri);
+      }
+      const infoOrigine = descriptions.getFunctionInfo.bind(descriptions);
+      descriptions.getFunctionInfo = (nom) => (PAR_NOM[String(nom || "").toUpperCase()] ? infoOrigine(nom) : undefined);
+    } catch (e) { /* bulle d'aide en français facultative */ }
+  }
+
+  /**
+   * Les fenêtres d'Univer (bulle d'erreur à droite de la cellule, suggestions, aide) sont placées sans
+   * tenir compte du bord de l'écran : une cellule proche du bord droit ferait sortir la bulle.
+   * On la ramène à l'intérieur dès qu'Univer la positionne.
+   */
+  garderFenetresDansEcran() {
+    const MARGE = 8;
+    const recaler = (s) => {
+      if (!s.isConnected || s.tagName !== "SECTION" || !s.classList.contains("univer-fixed")) return;
+      const r = s.getBoundingClientRect();
+      if (!r.width) return;
+      const max = Math.max(MARGE, window.innerWidth - r.width - MARGE);
+      if (r.left > max || r.left < 0) s.style.left = Math.min(Math.max(r.left, MARGE), max) + "px";
+    };
+    const obs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "attributes") recaler(m.target);
+        else m.addedNodes.forEach((n) => { if (n.nodeType === 1) { recaler(n); n.querySelectorAll && n.querySelectorAll("section.univer-fixed").forEach(recaler); } });
+      }
+    });
+    obs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+    this.ecouteurs.push({ dispose: () => obs.disconnect() });
   }
 
   remplir() {
