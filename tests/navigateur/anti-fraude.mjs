@@ -82,8 +82,9 @@ const c1 = await page();
 await login(c1, 'DEMO-ELV1');
 const c2 = await page();
 await login(c2, 'DEMO-ELV1');
-await c1.bringToFront(); await c1.goto(B + '#/resultats');
-await c1.waitForSelector('#champCode', { timeout: 15000 }).catch(() => {});
+// sans rien toucher : la vérification de chaque minute (ou le retour sur l'onglet) suffit
+await c1.bringToFront();
+await c1.waitForSelector('#champCode', { timeout: 75000 }).catch(() => {});
 verifier('une seule session : l\'ancienne est coupée', /autre ordinateur/.test(await texte(c1, '#messageConnexion')), await texte(c1, '#messageConnexion'));
 
 // Déconnexion automatique après 20 minutes sans activité

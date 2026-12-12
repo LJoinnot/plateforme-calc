@@ -119,6 +119,17 @@ setInterval(() => {
   if (Date.now() - t > INACTIVITE_MS) deconnecter({ message: "Tu as été déconnecté après 20 minutes sans activité. Retape ton code pour continuer.", auto: true });
 }, 30000);
 
+// Toutes les minutes (et au retour sur l'onglet) : la session est-elle encore valable ? Si quelqu'un s'est connecté
+// avec ce code ailleurs, la déconnexion se voit tout de suite (événement « session-perdue »), même sans rien toucher.
+// Pendant une épreuve, les sauvegardes toutes les 30 s font déjà ce travail.
+function verifierSession() {
+  const u = session.get();
+  if (!u || garde.epreuve || document.hidden) return;
+  appeler("session", {}, { essais: 1 }).catch(() => {});
+}
+setInterval(verifierSession, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifierSession(); });
+
 const CLE_MESSAGE = "plateforme-calc-message-connexion";
 
 function vueConnexion() {
