@@ -7,14 +7,14 @@ import { el, chargerJson, notifier, confirmer } from "./outils.js";
 import { fileEnvoi } from "./file-envoi.js";
 import { progression } from "./progression.js";
 import { vueAccueil } from "./vues/accueil.js";
-import { vueLecon } from "./vues/lecon.js";
-import { vueExercice } from "./vues/exercice.js";
-import { vueSommatif } from "./vues/sommatif.js";
+import { vueLecon } from "../../modules/tableur/js/vues/lecon.js";
+import { vueExercice } from "../../modules/tableur/js/vues/exercice.js";
+import { vueSommatif } from "../../modules/tableur/js/vues/sommatif.js";
 import { vueResultats } from "./vues/resultats.js";
 import { vueProf } from "./vues/prof.js";
 import { vueDonnees } from "./vues/donnees.js";
 import { vueAlbum } from "./vues/album.js";
-import { vueDefi } from "./vues/defi.js";
+import { vueDefi } from "../../modules/tableur/js/vues/defi.js";
 import { album, lienAlbum } from "./boosters.js";
 
 const racine = document.getElementById("app");
@@ -22,7 +22,7 @@ let vueCourante = null;
 let catalogue = null;
 
 export const contexte = {
-  async catalogue() { return catalogue || (catalogue = await chargerJson("content/catalogue.json")); },
+  async catalogue() { return catalogue || (catalogue = await chargerJson("modules/tableur/contenu/catalogue.json")); },
   async etape(id) {
     const cat = await this.catalogue();
     for (const m of cat.modules) for (const e of m.etapes) if (e.id === id) return { module: m, etape: e };

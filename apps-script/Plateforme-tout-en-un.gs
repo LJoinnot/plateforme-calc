@@ -4,13 +4,13 @@
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
 // ===== Engine.gs =====
-// Engine.gs — COPIE AUTOMATIQUE de js/engine/calc-engine.js (ne pas modifier ici : lancer tools/sync-engine.js)
+// Engine.gs — COPIE AUTOMATIQUE de modules/tableur/js/moteur/calc-engine.js (ne pas modifier ici : lancer tools/sync-engine.js)
 /*
  * calc-engine.js — Moteur de formules « façon LibreOffice Calc » (syntaxe française).
  *
  * Ce fichier est PARTAGÉ entre :
- *   - le site (chargé par <script src="js/engine/calc-engine.js">) ;
- *   - Google Apps Script (copie identique dans apps-script/Engine.gs).
+ *   - le site (chargé par <script src="modules/tableur/js/moteur/calc-engine.js">) ;
+ *   - Google Apps Script (copie identique dans apps-script/tableur/Engine.gs).
  * Il ne doit donc utiliser ni DOM, ni modules ES, ni API spécifique au navigateur.
  *
  * Fonctions principales exposées dans l'objet global CalcEngine :
@@ -1475,7 +1475,7 @@ var SOMMATIFS = {
 
 
 // ===== Entrainements.gs =====
-// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (content/calc). Ne pas modifier : lancer node tools/sync-engine.js
+// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (modules/tableur/contenu). Ne pas modifier : lancer node tools/sync-engine.js
 // Le serveur les recorrige pour décider qu'un entraînement est réussi (et donc qu'il rapporte un booster).
 var ENTRAINEMENTS = {
  "calc-01-e1": {
@@ -2864,7 +2864,7 @@ var CryptoEpreuve = (function () {
 var VERSION_API = "2026-12-12.6";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
-// et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
+// et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
 var ONGLETS = {
   CONFIG: "Configuration",
   ELEVES: "Élèves",

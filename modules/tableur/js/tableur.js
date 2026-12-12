@@ -10,7 +10,7 @@
  *   - nombres affichés à la française (12,5), erreurs en français (#NOM?, #VALEUR!, #N/D : voir tools/vendor/franciser.js) ;
  *   - barre de menus, barre d'état (Moyenne ; Somme), police Liberation Sans 10, tailles de lignes/colonnes de Calc.
  */
-import { chargerScript, chargerCss, el } from "./outils.js";
+import { chargerScript, chargerCss, el } from "../../../noyau/js/outils.js";
 import { FONCTIONS, PAR_NOM, CATEGORIES } from "./fonctions-fr.js";
 import * as F from "./tableur-format.js";
 

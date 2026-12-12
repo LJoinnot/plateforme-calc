@@ -7,9 +7,9 @@
  * - [exemples-tests.json] : sommatifs d'exemple AVEC formules, utilisés seulement par les tests locaux.
  *
  * Écrit :
- * - apps-script/Exercices.gs (ignoré par Git) : formatifs complets + sommatifs d'exemple complets, pour les tests
+ * - apps-script/tableur/Exercices.gs (ignoré par Git) : formatifs complets + sommatifs d'exemple complets, pour les tests
  *   (tools/gas-harness.js) et le mode démo local (tools/dev-server.js) ;
- * - apps-script/Exercices.exemple.gs (public) : les mêmes exercices SANS aucune réponse (ni formule de référence,
+ * - apps-script/tableur/Exercices.exemple.gs (public) : les mêmes exercices SANS aucune réponse (ni formule de référence,
  *   ni indice, ni critère de mise en forme). Le dépôt public ne contient ainsi aucune réponse.
  */
 const fs = require("fs");
@@ -38,7 +38,7 @@ function squelette(ex) {
 }
 const objet = (o, f) => "{\n" + Object.keys(o).map((k) => "  " + JSON.stringify(k) + ": " + JSON.stringify(f ? f(o[k]) : o[k])).join(",\n") + ",\n}";
 
-const dir = path.join(__dirname, "..", "apps-script");
+const dir = path.join(__dirname, "..", "apps-script", "tableur");
 const entetePublic = `/**
  * Exercices.exemple.gs — SQUELETTES PUBLICS (aucune réponse). Généré par tools/corriges.js : ne pas modifier à la main.
  *

@@ -95,7 +95,7 @@ await p.click("#boutonDefi");
 await p.waitForFunction(() => window.__tableurCourant && document.querySelector("#zoneTableur canvas"), { timeout: 30000 }); await wait(600);
 // Réponses de référence (le catalogue public est lu par le test, comme un élève pourrait le faire : un défi n'est pas noté)
 const refs = await p.evaluate(async (id) => {
-  const t = await (await fetch("apps-script/Cartes.gs")).text();
+  const t = await (await fetch("apps-script/noyau/Cartes.gs")).text();
   const ctx = {}; new Function("ctx", t + "\nctx.CARTES = CARTES;")(ctx);
   return ctx.CARTES.find((c) => c.id === id).defi.taches;
 }, cible);

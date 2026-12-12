@@ -1,7 +1,7 @@
 // tableur-format.js — Mise en forme « comme LibreOffice Calc » : barre d'outils Formatage, boîtes de dialogue
 // (Formatage des cellules, largeur de colonne, hauteur de ligne, mise en forme conditionnelle), et
 // lecture / restauration de la mise en forme pour la correction automatique (voir CalcEngine.checkFormat).
-import { el } from "./outils.js";
+import { el } from "../../../noyau/js/outils.js";
 
 const E = window.CalcEngine;
 export const CM = 37.8; // pixels par centimètre (Calc affiche les largeurs en cm)

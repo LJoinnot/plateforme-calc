@@ -1,12 +1,12 @@
 # Fiche de passation pour la refonte visuelle (Gemini)
 
 ## Ce que tu peux modifier librement
-- `css/theme.css` : couleurs, polices, arrondis, ombres (variables CSS). **C'est le fichier prévu pour la passe graphique.**
-- Les textes affichés dans `js/app/vues/*.js` (libellés, phrases), sans changer la logique.
+- `noyau/css/theme.css` : couleurs, polices, arrondis, ombres (variables CSS). **C'est le fichier prévu pour la passe graphique.**
+- Les textes affichés dans `noyau/js/vues/*.js` et `modules/*/js/vues/*.js` (libellés, phrases), sans changer la logique.
 - La mise en forme du classeur Google (couleurs, largeurs, onglets supplémentaires, graphiques dans `Tableur - Synthèse`).
 
 ## À ne pas modifier sans repasser par le développeur
-- `js/engine/calc-engine.js` et `apps-script/*.gs` (correction et sécurité).
+- `modules/tableur/js/moteur/calc-engine.js` et `apps-script/*/*.gs` (correction et sécurité).
 - Les noms d'onglets et l'ordre des colonnes : voir `schema-sheet.md`.
 - Le format des échanges : voir `contrat-api.md`.
 - `vendor/univer/*` (tableur, fichier généré).
