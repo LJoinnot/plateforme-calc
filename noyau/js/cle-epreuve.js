@@ -54,7 +54,7 @@ export async function cleEpreuve(idLocal, exId) {
   }
 }
 
-/** Signature ECDSA P-256 / SHA-256 du texte (format r||s en base64url, vérifié par apps-script/Crypto.gs). */
+/** Signature ECDSA P-256 / SHA-256 du texte (format r||s en base64url, vérifié par apps-script/noyau/Crypto.gs). */
 export async function signer(cle, texte) {
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, cle.privee, new TextEncoder().encode(texte));
   return b64url(sig);

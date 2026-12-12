@@ -1,4 +1,4 @@
-// remediation.js — Remédiation des compétences « à revoir » (calculée par le classeur, voir apps-script/Remediation.gs).
+// remediation.js — Remédiation des compétences « à revoir » (calculée par le classeur, voir apps-script/noyau/Remediation.gs).
 // Le navigateur ne fait qu'afficher : entraînements conseillés (données nouvelles à chaque essai) et cartes de la compétence.
 import { el, notifier } from "./outils.js";
 import { session } from "./session.js";

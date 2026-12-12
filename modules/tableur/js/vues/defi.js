@@ -1,10 +1,10 @@
 // vues/defi.js — Défi d'une carte : un mini-exercice dans le vrai tableur, corrigé par le serveur.
 // Réussi, la carte devient shiny (enregistré dans le classeur).
-import { el, notifier } from "../outils.js";
-import { session } from "../session.js";
-import { appeler } from "../api.js";
-import { album } from "../boosters.js";
-import { recto } from "../carte-ui.js";
+import { el, notifier } from "../../../../noyau/js/outils.js";
+import { session } from "../../../../noyau/js/session.js";
+import { appeler } from "../../../../noyau/js/api.js";
+import { album } from "../../../../noyau/js/boosters.js";
+import { recto } from "../../../../noyau/js/carte-ui.js";
 import { Tableur } from "../tableur.js";
 
 export async function vueDefi(id, ctx) {

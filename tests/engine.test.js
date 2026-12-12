@@ -1,5 +1,5 @@
 const assert = require("assert");
-const E = require("../js/engine/calc-engine.js");
+const E = require("../modules/tableur/js/moteur/calc-engine.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.message); process.exitCode = 1; } }
 const g = E.gridFromRows([["Trimestre","Ventes"],["T1",1250],["T2",1480],["T3",1120],["T4",1850],["Total",""]]);
 t("SOMME", () => assert.strictEqual(E.evaluate("=SOMME(B2:B5)", g), 5700));
@@ -61,8 +61,8 @@ console.log(n + " tests réussis");
 // Chaque entraînement : la formule de référence obtient tous les points, une cellule vide aucun
 const fs = require("fs"), path = require("path");
 const parfait = require("./aide-format.js");
-for (const f of fs.readdirSync(path.join(__dirname, "..", "content", "calc")).filter(f => /-e\d+\.json$/.test(f))) {
-  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", f), "utf8"));
+for (const f of fs.readdirSync(path.join(__dirname, "..", "modules", "tableur", "contenu")).filter(f => /-e\d+\.json$/.test(f))) {
+  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", f), "utf8"));
   const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
   const ref = Object.fromEntries(ex.taches.filter(t => t.cell).map(t => [t.cell, t.ref]));
   t("contenu " + f, () => {

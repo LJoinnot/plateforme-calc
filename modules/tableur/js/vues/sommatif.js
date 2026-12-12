@@ -1,9 +1,9 @@
 // vues/sommatif.js — Épreuve : ouverte par l'enseignant, aucune note ni correction affichée à l'élève
-import { el, confirmer, notifier } from "../outils.js";
-import { session, brouillons, garde } from "../session.js";
-import { cleEpreuve, signer, envoiSigne } from "../cle-epreuve.js";
-import { appeler } from "../api.js";
-import { fileEnvoi } from "../file-envoi.js";
+import { el, confirmer, notifier } from "../../../../noyau/js/outils.js";
+import { session, brouillons, garde } from "../../../../noyau/js/session.js";
+import { cleEpreuve, signer, envoiSigne } from "../../../../noyau/js/cle-epreuve.js";
+import { appeler } from "../../../../noyau/js/api.js";
+import { fileEnvoi } from "../../../../noyau/js/file-envoi.js";
 import { Tableur } from "../tableur.js";
 
 const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });

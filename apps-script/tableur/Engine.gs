@@ -1,10 +1,10 @@
-// Engine.gs — COPIE AUTOMATIQUE de js/engine/calc-engine.js (ne pas modifier ici : lancer tools/sync-engine.js)
+// Engine.gs — COPIE AUTOMATIQUE de modules/tableur/js/moteur/calc-engine.js (ne pas modifier ici : lancer tools/sync-engine.js)
 /*
  * calc-engine.js — Moteur de formules « façon LibreOffice Calc » (syntaxe française).
  *
  * Ce fichier est PARTAGÉ entre :
- *   - le site (chargé par <script src="js/engine/calc-engine.js">) ;
- *   - Google Apps Script (copie identique dans apps-script/Engine.gs).
+ *   - le site (chargé par <script src="modules/tableur/js/moteur/calc-engine.js">) ;
+ *   - Google Apps Script (copie identique dans apps-script/tableur/Engine.gs).
  * Il ne doit donc utiliser ni DOM, ni modules ES, ni API spécifique au navigateur.
  *
  * Fonctions principales exposées dans l'objet global CalcEngine :

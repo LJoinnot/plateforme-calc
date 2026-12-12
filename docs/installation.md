@@ -26,7 +26,7 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 ## 2. Le site (GitHub Pages)
 
-1. **Envoie-moi simplement l'URL `/exec`** et je fais ce réglage. Ou bien, toi-même : dans `js/app/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
+1. **Envoie-moi simplement l'URL `/exec`** et je fais ce réglage. Ou bien, toi-même : dans `noyau/js/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
 2. Vérifie dans `Configuration` → `UrlSite` l'adresse du site (elle apparaît dans les messages envoyés aux élèves).
    Par défaut : `https://ljoinnot.github.io/plateforme-calc/`.
 
@@ -63,7 +63,7 @@ Menu **Plateforme › Purger l'année scolaire** (après Fichier › Créer une 
 Le site est public (GitHub Pages gratuit) : **tout ce qui est dans le dépôt est lisible par tous**.
 C'est pourquoi le dépôt ne contient **aucune réponse** : `Exercices.exemple.gs` ne garde que la structure des exercices (grille, cellules, points), sans formule de référence, sans indice et sans critère de mise en forme. Les tests ne contiennent pas non plus de réponse en clair.
 Les vrais exercices (formatifs et sommatifs) et leurs corrigés vivent **uniquement dans l'onglet caché « Tableur - Corrigés »** du classeur, rempli par le fichier privé `Import-corriges.gs` (à exécuter une fois dans Apps Script, puis à supprimer). Tant que cet onglet est vide, le serveur refuse de corriger.
-Pour un développeur : `node tools/corriges.js <Import-corriges.gs> <exemples-tests.json>` régénère `Exercices.exemple.gs` (public, sans réponses) et `apps-script/Exercices.gs` (privé, ignoré par Git), utilisé par les tests et le mode démo local. En ligne, le mode démo (`?demo`) montre les exercices mais ne peut pas les corriger.
+Pour un développeur : `node tools/corriges.js <Import-corriges.gs> <exemples-tests.json>` régénère `Exercices.exemple.gs` (public, sans réponses) et `apps-script/tableur/Exercices.gs` (privé, ignoré par Git), utilisé par les tests et le mode démo local. En ligne, le mode démo (`?demo`) montre les exercices mais ne peut pas les corriger.
 Les énoncés et corrigés du sommatif n'apparaissent jamais dans le site lui-même : ils ne sont envoyés par Apps Script qu'à l'ouverture de l'épreuve, et les formules de référence ne quittent jamais Google.
 
 ## Tester en local (facultatif, pour un développeur)
@@ -74,6 +74,6 @@ node tests/engine.test.js     # moteur de formules
 node tests/server.test.js     # serveur Apps Script simulé
 node tools/dev-server.js      # site + serveur simulé : http://localhost:8080/?api=/api
 ```
-Après toute modification de `js/engine/calc-engine.js` : `node tools/sync-engine.js` puis recopier `Engine.gs` dans Apps Script.
+Après toute modification de `modules/tableur/js/moteur/calc-engine.js` : `node tools/sync-engine.js` puis recopier `Engine.gs` dans Apps Script.
 
-Après toute modification d'un entraînement (`content/calc/*-e*.json`) ou des cartes (`apps-script/Cartes.gs`) : `node tools/sync-engine.js` (régénère `Entrainements.gs` et `Plateforme-tout-en-un.gs`) puis recoller le fichier tout-en-un dans Apps Script. Une installation existante se met à jour en recollant ce fichier puis en relançant `initialiserClasseur` : les onglets `Cartes - Boosters` et `Cartes - Événements` et les réglages des boosters sont ajoutés sans toucher aux données.
+Après toute modification d'un entraînement (`modules/tableur/contenu/*-e*.json`) ou des cartes (`apps-script/noyau/Cartes.gs`) : `node tools/sync-engine.js` (régénère `Entrainements.gs` et `Plateforme-tout-en-un.gs`) puis recoller le fichier tout-en-un dans Apps Script. Une installation existante se met à jour en recollant ce fichier puis en relançant `initialiserClasseur` : les onglets `Cartes - Boosters` et `Cartes - Événements` et les réglages des boosters sont ajoutés sans toucher aux données.

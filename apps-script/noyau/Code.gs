@@ -16,7 +16,7 @@
 var VERSION_API = "2026-12-12.6";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
-// et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
+// et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
 var ONGLETS = {
   CONFIG: "Configuration",
   ELEVES: "Élèves",

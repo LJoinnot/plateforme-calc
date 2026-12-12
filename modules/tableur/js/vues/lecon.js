@@ -1,6 +1,6 @@
 // vues/lecon.js — Théorie + démonstration animée rejouée dans le vrai tableur
-import { el, chargerJson } from "../outils.js";
-import { progression } from "../progression.js";
+import { el, chargerJson } from "../../../../noyau/js/outils.js";
+import { progression } from "../../../../noyau/js/progression.js";
 import { Tableur, attendre } from "../tableur.js";
 
 const E = window.CalcEngine;
@@ -8,7 +8,7 @@ const E = window.CalcEngine;
 export async function vueLecon(id, ctx) {
   const info = await ctx.etape(id);
   if (!info) throw new Error("Leçon introuvable.");
-  const lecon = await chargerJson(`content/calc/${id}.json`);
+  const lecon = await chargerJson(`modules/tableur/contenu/${id}.json`);
   const noeud = el("div", { className: "lecon", id: "vueLecon" });
   noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Parcours"));
   const n = lecon.sections.length;

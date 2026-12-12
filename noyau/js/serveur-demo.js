@@ -43,8 +43,8 @@ function feuille(etat, nom) {
 async function creer() {
   // Exercices.gs (corrigés privés, jamais publiés) n'existe que sur le PC de développement ; en ligne, l'exemple public
   // n'a aucune réponse : la démonstration montre les exercices mais ne peut pas les corriger.
-  const exercices = await fetch("apps-script/Exercices.gs", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-  const sources = await Promise.all(["apps-script/Engine.gs", exercices ? null : "apps-script/Exercices.exemple.gs", "apps-script/Entrainements.gs", "apps-script/Cartes.gs", "apps-script/Crypto.gs", "apps-script/Code.gs", "apps-script/Boosters.gs", "apps-script/Remediation.gs"].map((f) => (f ? fetch(f, { cache: "no-cache" }).then((r) => r.text()) : exercices)));
+  const exercices = await fetch("apps-script/tableur/Exercices.gs", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+  const sources = await Promise.all(["apps-script/tableur/Engine.gs", exercices ? null : "apps-script/tableur/Exercices.exemple.gs", "apps-script/tableur/Entrainements.gs", "apps-script/noyau/Cartes.gs", "apps-script/noyau/Crypto.gs", "apps-script/noyau/Code.gs", "apps-script/noyau/Boosters.gs", "apps-script/noyau/Remediation.gs"].map((f) => (f ? fetch(f, { cache: "no-cache" }).then((r) => r.text()) : exercices)));
   const etat = charger();
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
   const SpreadsheetApp = { getActiveSpreadsheet: () => ({

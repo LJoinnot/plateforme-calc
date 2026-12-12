@@ -61,7 +61,7 @@ Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur
 ## Enregistrement fiable (`idEnvoi`)
 
 Les actions qui écrivent (`formatif.soumettre`, `progression.enregistrer`, `entrainement.valider`, `sommatif.rendre`) passent par une file d'attente
-dans le navigateur (`js/app/file-envoi.js`) : chaque envoi reçoit un identifiant unique `idEnvoi` et n'est retiré de la file
+dans le navigateur (`noyau/js/file-envoi.js`) : chaque envoi reçoit un identifiant unique `idEnvoi` et n'est retiré de la file
 que lorsque le serveur répond `ok`. Tant que ce n'est pas le cas, le site affiche « En attente d'enregistrement » et renvoie
 automatiquement (retour du réseau, toutes les 3 à 30 s, onglet de nouveau visible, prochaine connexion sur ce PC).
 Le serveur ignore un `idEnvoi` déjà enregistré (colonne `Id envoi`) : un renvoi ne crée jamais de doublon.
@@ -85,6 +85,6 @@ entraînement conseillé réussi après le dernier formatif raté sur la compét
 
 ## Données variables des entraînements
 
-Champ `variables` des fichiers `content/calc/*-e*.json` (copié dans `Entrainements.gs`) : règles `{plage, min, max, pas}`,
+Champ `variables` des fichiers `modules/tableur/contenu/*-e*.json` (copié dans `Entrainements.gs`) : règles `{plage, min, max, pas}`,
 `{plage, liste, unique}`, `{cellule, egal}`. `CalcEngine.genererGrille(ex, graine)` tire les valeurs (même graine = même grille,
 côté navigateur et côté serveur) ; `{{B2}}` / `{{G1|%}}` dans la consigne et les astuces affichent les valeurs tirées.

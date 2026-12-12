@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "commentaire": "Registre des modules de la plateforme (ordre d'affichage). etat : actif (dans le parcours) ou bientot (annoncé sur l'accueil). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ».",
+  "modules": [
+    { "id": "cmd", "titre": "Ligne de commande (CMD)", "icone": "⌨️", "dossier": "cmd", "onglets": "CMD", "etat": "bientot" },
+    { "id": "tableur", "titre": "Tableur", "icone": "▦", "dossier": "tableur", "onglets": "Tableur", "etat": "actif", "catalogue": "modules/tableur/contenu/catalogue.json" },
+    { "id": "traitement-texte", "titre": "Traitement de texte", "icone": "📄", "dossier": "traitement-texte", "onglets": "Texte", "etat": "bientot" },
+    { "id": "materiel", "titre": "Le matériel (hardware)", "icone": "🖥️", "dossier": "materiel", "onglets": "Materiel", "etat": "bientot" },
+    { "id": "logiciels", "titre": "Les logiciels (software)", "icone": "💿", "dossier": "logiciels", "onglets": "Logiciels", "etat": "bientot" },
+    { "id": "systemes", "titre": "Les systèmes d'exploitation", "icone": "🪟", "dossier": "systemes", "onglets": "Systemes", "etat": "bientot" },
+    { "id": "clavier", "titre": "Utiliser le clavier", "icone": "🔤", "dossier": "clavier", "onglets": "Clavier", "etat": "bientot" },
+    { "id": "html-css", "titre": "HTML et CSS", "icone": "🌐", "dossier": "html-css", "onglets": "Web", "etat": "bientot" },
+    { "id": "blockly", "titre": "Programmer avec Blockly", "icone": "🧩", "dossier": "blockly", "onglets": "Blockly", "etat": "bientot" }
+  ]
+}

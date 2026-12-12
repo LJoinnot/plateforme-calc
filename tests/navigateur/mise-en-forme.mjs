@@ -56,7 +56,7 @@ await ouvrir(p, B, "calc-03-f1");
 await p.evaluate(async (rep) => {
   const t = window.__tableurCourant;
   for (const [c, f] of Object.entries(rep)) t.ecrire(c, f);
-  const F = await import("/js/app/tableur-format.js");
+  const F = await import("/modules/tableur/js/tableur-format.js");
   F.ajouterMfc(t, "D2:D6", "contient", ["Échec", ""], F.STYLES_CALC.Mauvais);
   F.ajouterMfc(t, "C2:C6", "superieur", ["10", ""], F.STYLES_CALC.Bon);
 }, R("calc-03-f1"));

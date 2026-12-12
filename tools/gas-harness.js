@@ -97,10 +97,12 @@ module.exports = function createHarness() {
   context.globalThis = context;
   vm.createContext(context);
   const dir = path.join(__dirname, "..", "apps-script");
+  // Sous-dossier de chaque fichier serveur : noyau/ (commun à tous les modules) ou tableur/ (module Tableur)
+  const SOUS_DOSSIER = { "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau" };
   // Exercices.gs (vrais corrigés, jamais versionné) s'il existe, sinon l'exemple du dépôt
-  const exercices = fs.existsSync(path.join(dir, "Exercices.gs")) ? "Exercices.gs" : "Exercices.exemple.gs";
+  const exercices = fs.existsSync(path.join(dir, "tableur", "Exercices.gs")) ? "Exercices.gs" : "Exercices.exemple.gs";
   for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs"]) {
-    vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), context, { filename: f });
+    vm.runInContext(fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"), context, { filename: f });
   }
   const brut = (obj) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
   // Les tests écrivent { code: … } comme avant : le harnais se connecte pour eux (jeton de session, par code et par PC)

@@ -6,7 +6,7 @@ Un seul Google Sheet pour toute la plateforme. Il contient des onglets communs (
 Le site écrit et lit ce classeur par le script `apps-script/Plateforme-tout-en-un.gs`. Le détail des colonnes
 est dans `schema-sheet.md`.
 
-Le jeu CMD (dossier `cmd/`) garde pour l'instant son propre script et son propre classeur, pour ne pas
+Le jeu CMD (dossier `modules/cmd/`) garde pour l'instant son propre script et son propre classeur, pour ne pas
 perturber les élèves. Il rejoindra ce classeur plus tard (voir la section 4).
 
 ## 1. À faire soi-même avant Gemini (une seule fois)
@@ -16,7 +16,7 @@ Gemini ne peut ni coller ni déployer le script : ces étapes sont manuelles.
 1. Créer un Google Sheet vide, nommé par exemple « Plateforme — 2026-2027 ». Dans Fichier › Paramètres : langue Français (Belgique), fuseau horaire Bruxelles.
 2. Extensions › Apps Script : remplacer le contenu de `Code.gs` par tout `apps-script/Plateforme-tout-en-un.gs`, enregistrer.
 3. Choisir la fonction `initialiserClasseur`, cliquer sur Exécuter et accepter les autorisations. Elle crée tous les onglets et leurs en-têtes, le code professeur (onglet `Configuration`), 4 périodes par défaut et le déclencheur qui ramasse les copies après l'heure limite.
-4. Déployer › Nouveau déploiement › Application Web. Exécuter en tant que « Moi », accès « Tout le monde ». Copier l'URL qui finit par `/exec` et l'envoyer au développeur (elle va dans `js/app/config.js`).
+4. Déployer › Nouveau déploiement › Application Web. Exécuter en tant que « Moi », accès « Tout le monde ». Copier l'URL qui finit par `/exec` et l'envoyer au développeur (elle va dans `noyau/js/config.js`).
 5. Recharger le classeur : le menu **Plateforme** apparaît.
    **Élèves** : le plus simple est le panneau enseignant du site (coller la liste Nom;Prénom;Classe, « Créer les codes »). On peut aussi taper les élèves directement dans l'onglet `Élèves` (Nom, Prénom, Classe, sans code), puis menu Plateforme › Créer les codes et messages des élèves. Dans les deux cas, la colonne G « Message à envoyer » contient le message prêt à copier pour chaque élève (double-cliquer la cellule, Ctrl+A, Ctrl+C, pour copier sans guillemets).
 6. Ouvrir Gemini dans le classeur et coller le prompt de la section 2. S'il est trop long pour Gemini, le coller en deux fois : les sections 1 à 4, puis les sections 5 à 7 (en recollant la section 1, les règles).
