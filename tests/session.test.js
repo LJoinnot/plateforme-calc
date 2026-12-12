@@ -68,4 +68,10 @@ t("signature ECDSA : vérification indépendante", () => {
   const autre = gas.clePour("X2", "Y", "Z");
   assert.strictEqual(gas.context.CryptoEpreuve.verifier(autre.x, autre.y, "abc é 😀", sig), false);
 });
+t("vérification de session toutes les minutes", () => {
+  const j = gas.brut({ action: "connexion", code: cam, poste: "pc-v" }).jeton;
+  assert.strictEqual(gas.brut({ action: "session", jeton: j, poste: "pc-v" }).ok, true);
+  gas.brut({ action: "connexion", code: cam, poste: "pc-w" });
+  assert.strictEqual(gas.brut({ action: "session", jeton: j, poste: "pc-v" }).session, "remplacee");
+});
 console.log(n + " tests session réussis");

@@ -34,6 +34,7 @@ jeton a expiré. Le professeur peut « Autoriser à changer de PC » (`admin.som
 | `admin.code.epreuve` | `jeton` | `codeEpreuve` (code actuel ou null) | prof |
 | `admin.sommatif.changerpc` | `jeton`, `cible` (code élève), `exId?` | `message` — la clé du PC de départ est oubliée : l'élève reprend sur un autre PC, avec sa dernière sauvegarde | prof |
 | `deconnexion` | `jeton` | — (le jeton est annulé) | tous |
+| `session` | `jeton` | — (vérifie seulement que la session est valable ; appelé toutes les minutes) | tous |
 | `admin.config` | `jeton`, `changements` `{EtatSommatif, SommatifActif, FinSommatif, CodeEpreuve, PublierResultats, UrlSite, EssaisMaxFormatif}` (ouvrir exige une `FinSommatif` future) | comme `admin.etat` | prof |
 | `admin.recommencer` | `jeton`, `cible` (code élève), `exId` | sommatif : copie et sauvegarde retirées ; formatif : +2 essais | prof |
 | `admin.suivi` | `jeton`, `classe?` | `competences[]`, `eleves[{code, nom, prenom, classe, parCompetence: {nom: {ok, total}}, remediation: [{competence, faits, total, faite}]}]` | prof |

@@ -36,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
 const poste = "test-charge-" + Date.now().toString(36);
-const VERSION_ATTENDUE = "2026-12-12.4";
+const VERSION_ATTENDUE = "2026-12-12.5";
 // Depuis la version 2026-12-12.4 : le code ne sert qu'à se connecter (jeton de session ensuite) et chaque élève
 // fictif signe sa copie avec une clé ECDSA, comme le navigateur : la vérification des signatures est donc mesurée aussi.
 const sessionsTest = {}, clesTest = {};

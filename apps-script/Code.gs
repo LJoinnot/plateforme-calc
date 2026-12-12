@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-12.4";
+var VERSION_API = "2026-12-12.5";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -124,6 +124,8 @@ function ErreurUtilisateur(message) {
 var ACTIONS = {
   "connexion": actionConnexion,
   "deconnexion": actionDeconnexion,
+  // Vérification légère (toutes les minutes) : une session coupée ailleurs se voit tout de suite, sans lire le classeur.
+  "session": function (r) { exigerEleve(r); return { ok: true }; },
   "formatif.soumettre": actionFormatifSoumettre,
   "formatif.indice": actionFormatifIndice,
   "progression.enregistrer": actionProgressionEnregistrer,
