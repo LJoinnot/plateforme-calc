@@ -1,6 +1,6 @@
 {
   "titre": "Étiquettes de colis",
-  "consigne": "<ul><li>En <strong>D2</strong>, assemble le prénom, le nom et la ville pour obtenir <strong>Léa Dubois - Arlon</strong>, puis recopie jusqu'en D5 ;</li><li>avec une <strong>mise en forme conditionnelle</strong>, affiche en rouge (style « Mauvais ») les poids de <strong>plus de 5 kg</strong> (E2:E5).</li></ul>",
+  "consigne": "<ul><li>En <strong>D2</strong>, assemble le prénom, le nom et la ville pour obtenir <strong>{{A2}} {{B2}} - {{C2}}</strong>, puis recopie jusqu'en D5 ;</li><li>avec une <strong>mise en forme conditionnelle</strong>, affiche en rouge (style « Mauvais ») les poids de <strong>plus de 5 kg</strong> (E2:E5).</li></ul>",
   "grille": [
     [
       "Prénom",
@@ -38,6 +38,65 @@
       12.5
     ]
   ],
+  "variables": [
+    {
+      "plage": "A2:A5",
+      "liste": [
+        "Léa",
+        "Noah",
+        "Emma",
+        "Lucas",
+        "Inès",
+        "Hugo",
+        "Zoé",
+        "Adam",
+        "Lina",
+        "Jules"
+      ],
+      "unique": true
+    },
+    {
+      "plage": "B2:B5",
+      "liste": [
+        "Dubois",
+        "Lejeune",
+        "Collin",
+        "Renard",
+        "Lambert",
+        "Martin",
+        "Simon",
+        "Laurent",
+        "Dupont",
+        "Fontaine"
+      ],
+      "unique": true
+    },
+    {
+      "plage": "C2:C5",
+      "liste": [
+        "Arlon",
+        "Namur",
+        "Liège",
+        "Mons",
+        "Bastogne",
+        "Virton",
+        "Charleroi",
+        "Wavre"
+      ]
+    },
+    {
+      "plage": "E2:E3",
+      "min": 0.5,
+      "max": 4.9,
+      "pas": 0.1
+    },
+    {
+      "plage": "E4:E5",
+      "min": 5.1,
+      "max": 15,
+      "pas": 0.1
+    }
+  ],
   "largeurs": {
     "D": 180,
     "E": 85
@@ -47,7 +106,7 @@
       "id": "d2",
       "cell": "D2",
       "ref": "=A2&\" \"&B2&\" - \"&C2",
-      "consigne": "Étiquette : « Léa Dubois - Arlon ».",
+      "consigne": "Étiquette : « {{A2}} {{B2}} - {{C2}} ».",
       "points": 1,
       "astuce": "=A2&\" \"&B2&\" - \"&C2 : attention aux espaces autour du tiret, ils sont dans les guillemets."
     },

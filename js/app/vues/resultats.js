@@ -2,6 +2,7 @@
 import { el, nombre } from "../outils.js";
 import { session } from "../session.js";
 import { appeler } from "../api.js";
+import { remediation, panneauRemediation } from "../remediation.js";
 
 export async function vueResultats(ctx) {
   const u = session.get();
@@ -19,6 +20,11 @@ export async function vueResultats(ctx) {
   if (r.competences && Object.keys(r.competences).length) noeud.append(el("section", { className: "carte", id: "resultatsCompetences" },
     el("h2", {}, "Où j'en suis, compétence par compétence"),
     el("p", { className: "petit" }, "D'après ton meilleur essai à chaque formatif."), bilanCompetences(r.competences)));
+  if (r.remediation) {
+    remediation.mettreAJour(r.remediation);
+    const panneau = panneauRemediation(r.remediation, { naviguer: ctx.naviguer, toutes: true, titre: "🔁 Ma remédiation" });
+    if (panneau) noeud.append(panneau);
+  }
 
   const som = el("section", { className: "carte", id: "resultatsSommatif" }, el("h2", {}, "Évaluation sommative"));
   if (!r.publies) som.append(el("p", {}, "Les résultats n'ont pas encore été publiés par ton professeur."));

@@ -121,7 +121,28 @@ export async function vueProf() {
       tableC.append(el("table", { className: "tableau tableau-competences" },
         el("thead", {}, el("tr", {}, el("th", {}, "Élève"), ...r.competences.map((k) => el("th", {}, k)))),
         el("tbody", {}, ...r.eleves.map((x) => el("tr", {}, el("td", {}, `${x.prenom} ${x.nom}`, el("small", {}, ` ${x.classe}`)),
-          ...r.competences.map((k) => { const v = x.parCompetence[k]; return el("td", { className: "niveau " + niveau(v), title: v ? `${v.ok} tâche(s) réussie(s) sur ${v.total}` : "pas encore travaillé" }, v ? `${Math.round(v.ok / v.total * 100)} %` : "–"); }))))));
+          ...r.competences.map((k) => {
+            const v = x.parCompetence[k];
+            const rem = (x.remediation || []).find((y) => y.competence === k);
+            const titre = (v ? `${v.ok} tâche(s) réussie(s) sur ${v.total}` : "pas encore travaillé") + (rem ? (rem.faite ? " · remédiation terminée" : ` · remédiation : ${rem.faits} entraînement(s) refait(s) sur ${rem.total}`) : "");
+            return el("td", { className: "niveau " + niveau(v), title: titre }, v ? `${Math.round(v.ok / v.total * 100)} %` : "–",
+              rem ? el("small", { className: "marque-remediation" + (rem.faite ? " faite" : "") }, rem.faite ? " 🔁✔" : ` 🔁${rem.faits}/${rem.total}`) : null);
+          }))))));
+      tableC.append(resumeRemediation(r.eleves));
+    };
+    // Qui est en remédiation, compétence par compétence
+    const resumeRemediation = (eleves) => {
+      const parComp = {};
+      eleves.forEach((x) => (x.remediation || []).forEach((y) => (parComp[y.competence] = parComp[y.competence] || []).push({ x, y })));
+      const comps = Object.keys(parComp);
+      return el("div", { className: "resume-remediation", id: "profRemediation" },
+        el("h3", {}, "Remédiation automatique"),
+        el("p", { className: "petit" }, "Une compétence à revoir (moins de 50 % au meilleur essai des formatifs) propose à l'élève 1 ou 2 entraînements ciblés, avec des nombres nouveaux à chaque essai, et les cartes de la compétence. 🔁 1/2 = entraînements refaits depuis le dernier formatif raté ; terminée = booster de révision. Les notes ne changent pas."),
+        comps.length ? el("ul", { className: "liste-remediation-prof" }, ...comps.map((k) => {
+          const l = parComp[k], finies = l.filter((e) => e.y.faite).length;
+          return el("li", {}, el("strong", {}, k), ` : ${l.length} élève(s), ${finies} remédiation(s) terminée(s). `,
+            el("span", { className: "petit" }, l.map((e) => `${e.x.prenom} ${e.x.nom} (${e.y.faite ? "✔" : e.y.faits + "/" + e.y.total})`).join(", ")));
+        })) : el("p", {}, "Aucune compétence à revoir pour ce filtre."));
     };
     const codeEssais = el("input", { id: "profCodeEssais", className: "champ", placeholder: "Code de l'élève (ex. AB12-CD34)" });
     const choixFormatif = el("select", { id: "profFormatifEssais", className: "champ" }, ...(formatifs || []).map((f) => el("option", { value: f.id }, f.titre)));

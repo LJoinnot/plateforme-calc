@@ -315,7 +315,7 @@ function formaterCode(c) { return c.length === 8 ? c.slice(0, 4) + "-" + c.slice
 function actionConnexion(req) {
   var u = exigerEleve(req);
   var reponse = { ok: true, role: u.role, prenom: u.prenom, nom: u.nom, classe: u.classe };
-  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; }
+  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; reponse.remediation = remediationEleve(u.code); }
   return reponse;
 }
 
@@ -432,6 +432,8 @@ function actionFormatifSoumettre(req) {
     rep.essaisMax = essaisMax;
     // Cartes à collectionner : booster à la première validation (premium si parfait au premier essai, sans indice)
     rep.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
+    // Remédiation (Remediation.gs) : compétences à revoir après cet essai, avec les entraînements et cartes conseillés
+    rep.remediation = u.role === "eleve" ? remediationEleve(u.code) : [];
     return rep;
   });
 }
@@ -690,7 +692,7 @@ function actionResultats(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
   var publies = String(cfg.PublierResultats).toUpperCase() === "OUI";
-  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code) };
+  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code), remediation: u.role === "eleve" ? remediationEleve(u.code) : [] };
   if (!publies) return rep;
   lignes(ONGLETS.SOMMATIF).forEach(function (l) {
     if (normaliserCode(l[1]) !== u.code) return;
@@ -913,6 +915,8 @@ function actionAdminTestNettoyer(req) {
 function actionAdminSuivi(req) {
   exigerProf(req);
   var r = competencesEleves(String(req.classe || "").trim());
+  var rem = remediationsClasse();
+  r.eleves.forEach(function (e) { e.remediation = rem[normaliserCode(e.code)] || []; });
   r.ok = true;
   return r;
 }

@@ -45,6 +45,20 @@
       ""
     ]
   ],
+  "variables": [
+    {
+      "plage": "B3:B6",
+      "min": 2,
+      "max": 60,
+      "pas": 0.05
+    },
+    {
+      "plage": "C3:C6",
+      "min": 1,
+      "max": 10,
+      "pas": 1
+    }
+  ],
   "largeurs": {
     "B": 100,
     "C": 80,

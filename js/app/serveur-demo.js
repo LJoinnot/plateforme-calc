@@ -41,7 +41,7 @@ function feuille(etat, nom) {
 }
 
 async function creer() {
-  const sources = await Promise.all(["apps-script/Engine.gs", "apps-script/Exercices.exemple.gs", "apps-script/Entrainements.gs", "apps-script/Cartes.gs", "apps-script/Code.gs", "apps-script/Boosters.gs"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.text())));
+  const sources = await Promise.all(["apps-script/Engine.gs", "apps-script/Exercices.exemple.gs", "apps-script/Entrainements.gs", "apps-script/Cartes.gs", "apps-script/Code.gs", "apps-script/Boosters.gs", "apps-script/Remediation.gs"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.text())));
   const etat = charger();
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
   const SpreadsheetApp = { getActiveSpreadsheet: () => ({

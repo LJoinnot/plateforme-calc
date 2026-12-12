@@ -19,7 +19,7 @@ const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content
 const entrainements = {};
 catalogue.modules.forEach((m) => m.etapes.filter((e) => e.type === "entrainement").forEach((e) => {
   const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", e.id + ".json"), "utf8"));
-  entrainements[e.id] = { titre: ex.titre, grille: ex.grille, origine: ex.origine || "A1", taches: ex.taches.map(({ astuce, consigne, ...t }) => t) };
+  entrainements[e.id] = { titre: ex.titre, module: m.id, grille: ex.grille, variables: ex.variables || null, origine: ex.origine || "A1", taches: ex.taches.map(({ astuce, consigne, ...t }) => t) };
 }));
 fs.writeFileSync(path.join(dir, "Entrainements.gs"),
   "// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (content/calc). Ne pas modifier : lancer node tools/sync-engine.js\n" +
@@ -28,7 +28,7 @@ fs.writeFileSync(path.join(dir, "Entrainements.gs"),
 console.log("Entrainements.gs mis à jour (" + Object.keys(entrainements).length + " entraînements).");
 
 // Fichier unique à coller dans Apps Script (installation simplifiée) : moteur + exercices d'exemple + serveur
-const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, f), "utf8"));
+const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs", "Remediation.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, f), "utf8"));
 fs.writeFileSync(path.join(dir, "Plateforme-tout-en-un.gs"),
   "// Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.\n" +
   "// Pour vos vraies épreuves : modifiez la partie « Exercices » directement dans Apps Script, jamais dans le dépôt public.\n\n" +

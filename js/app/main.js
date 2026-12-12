@@ -35,6 +35,7 @@ export const contexte = {
     u.progression = r.progression || {};
     u.activites = r.activites || {};
     u.essaisMax = r.essaisMax || 0;
+    u.remediation = r.remediation || [];
     session.set(u);
   },
   naviguer(hash) { location.hash = hash; },
@@ -108,7 +109,7 @@ function vueConnexion() {
     bouton.disabled = true; bouton.textContent = "Connexion…";
     try {
       const r = await appeler("connexion", { code: champ.value });
-      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {}, essaisMax: r.essaisMax || 0 });
+      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {}, essaisMax: r.essaisMax || 0, remediation: r.remediation || [] });
       fileEnvoi.relancer(); // envois restés en attente sur ce PC lors d'une session précédente
       const cible = r.role === "prof" ? "#/prof" : "#/accueil";
       if (location.hash === cible) route(); else location.hash = cible;

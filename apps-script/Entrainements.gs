@@ -3,6 +3,7 @@
 var ENTRAINEMENTS = {
  "calc-01-e1": {
   "titre": "Le total des ventes",
+  "module": "calc-01",
   "grille": [
    [
     "Trimestre",
@@ -29,6 +30,14 @@ var ENTRAINEMENTS = {
     ""
    ]
   ],
+  "variables": [
+   {
+    "plage": "B2:B5",
+    "min": 800,
+    "max": 2600,
+    "pas": 10
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -44,6 +53,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e2": {
   "titre": "Moyenne, minimum et maximum",
+  "module": "calc-01",
   "grille": [
    [
     "Jour",
@@ -94,6 +104,14 @@ var ENTRAINEMENTS = {
     ""
    ]
   ],
+  "variables": [
+   {
+    "plage": "B2:B8",
+    "min": 4,
+    "max": 22,
+    "pas": 0.5
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -134,6 +152,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e5": {
   "titre": "Les pièges des formules",
+  "module": "calc-01",
   "grille": [
    [
     "Produit",
@@ -176,6 +195,33 @@ var ENTRAINEMENTS = {
     "Moyenne",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "F1",
+    "liste": [
+     8,
+     10,
+     12,
+     15
+    ]
+   },
+   {
+    "plage": "B2",
+    "min": 15,
+    "max": 40,
+    "pas": 1
+   },
+   {
+    "cellule": "B3",
+    "egal": "F1"
+   },
+   {
+    "plage": "B4:B6",
+    "min": 2,
+    "max": 30,
+    "pas": 1
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -246,6 +292,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e3": {
   "titre": "Réussi ou échec ?",
+  "module": "calc-01",
   "grille": [
    [
     "Élève",
@@ -292,6 +339,44 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A7",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé",
+     "Hugo",
+     "Manon"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B5",
+    "min": 3,
+    "max": 19,
+    "pas": 0.5
+   },
+   {
+    "plage": "B7",
+    "min": 3,
+    "max": 19,
+    "pas": 0.5
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -362,6 +447,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e4": {
   "titre": "Les soldes",
+  "module": "calc-01",
   "grille": [
    [
     "Article",
@@ -390,6 +476,25 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "G1",
+    "liste": [
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "plage": "B2:B4",
+    "min": 20,
+    "max": 150,
+    "pas": 5
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -433,6 +538,7 @@ var ENTRAINEMENTS = {
  },
  "calc-02-e1": {
   "titre": "Mettre en page une facture",
+  "module": "calc-02",
   "grille": [
    [
     "Facture n° 2026-118",
@@ -476,6 +582,20 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "B3:B6",
+    "min": 2,
+    "max": 60,
+    "pas": 0.05
+   },
+   {
+    "plage": "C3:C6",
+    "min": 1,
+    "max": 10,
+    "pas": 1
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -584,6 +704,7 @@ var ENTRAINEMENTS = {
  },
  "calc-02-e2": {
   "titre": "Préparer l'impression",
+  "module": "calc-02",
   "grille": [
    [
     "Planning des exposés",
@@ -616,6 +737,38 @@ var ENTRAINEMENTS = {
     8
    ]
   ],
+  "variables": [
+   {
+    "plage": "B3:B5",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé",
+     "Hugo",
+     "Manon"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "D3:D5",
+    "min": 5,
+    "max": 15,
+    "pas": 1
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -636,6 +789,7 @@ var ENTRAINEMENTS = {
  },
  "calc-03-e1": {
   "titre": "Étiquettes de colis",
+  "module": "calc-03",
   "grille": [
    [
     "Prénom",
@@ -672,6 +826,65 @@ var ENTRAINEMENTS = {
     "",
     12.5
    ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A5",
+    "liste": [
+     "Léa",
+     "Noah",
+     "Emma",
+     "Lucas",
+     "Inès",
+     "Hugo",
+     "Zoé",
+     "Adam",
+     "Lina",
+     "Jules"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B5",
+    "liste": [
+     "Dubois",
+     "Lejeune",
+     "Collin",
+     "Renard",
+     "Lambert",
+     "Martin",
+     "Simon",
+     "Laurent",
+     "Dupont",
+     "Fontaine"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "C2:C5",
+    "liste": [
+     "Arlon",
+     "Namur",
+     "Liège",
+     "Mons",
+     "Bastogne",
+     "Virton",
+     "Charleroi",
+     "Wavre"
+    ]
+   },
+   {
+    "plage": "E2:E3",
+    "min": 0.5,
+    "max": 4.9,
+    "pas": 0.1
+   },
+   {
+    "plage": "E4:E5",
+    "min": 5.1,
+    "max": 15,
+    "pas": 0.1
+   }
   ],
   "origine": "A1",
   "taches": [

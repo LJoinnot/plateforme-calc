@@ -6,6 +6,7 @@ import { fileEnvoi } from "../file-envoi.js";
 import { progression } from "../progression.js";
 import { Tableur } from "../tableur.js";
 import { annoncerGains } from "../boosters.js";
+import { remediation, encartRemediation } from "../remediation.js";
 
 const E = window.CalcEngine;
 
@@ -20,13 +21,25 @@ export async function vueExercice(id, ctx) {
   const aMiseEnForme = ex.taches.some((t) => t.type === "format");
   const cleTache = (t) => t.cell || t.plage;
   const essaisLocaux = {};
+  // Entraînement à données variables : nouvelles valeurs à chaque essai (graine gardée dans le brouillon)
+  const variable = !formatif && E.aDonneesVariables(ex);
+  let graine = null;
+  let grilleCourante = ex.grille;
+  const texte = (t) => (variable && t ? E.remplirTexte(t, grilleCourante, ex.origine) : t);
 
   const noeud = el("div", { className: "exercice " + (formatif ? "mode-formatif" : "mode-entrainement"), id: "vueExercice" });
   const hote = el("div", { className: "exercice-tableur", id: "exerciceTableur" });
   const retour = el("div", { className: "retour-correction", id: "retourCorrection", "aria-live": "polite" });
   const boutonVerifier = el("button", { className: "bouton principal", type: "button", id: "boutonVerifier" }, formatif ? "Vérifier et enregistrer" : "Vérifier");
   const boutonIndice = formatif ? el("button", { className: "bouton indice", type: "button", id: "boutonIndice" }, prog.indice ? "Revoir l'indice" : "Indice (−0,5 pt)") : null;
-  const boutonReinit = el("button", { className: "bouton secondaire", type: "button", id: "boutonRecommencer" }, "Recommencer");
+  const boutonReinit = el("button", { className: "bouton secondaire", type: "button", id: "boutonRecommencer", title: variable ? "Effacer et recommencer avec d'autres nombres" : "Effacer et recommencer" }, variable ? "🎲 Nouvelles données" : "Recommencer");
+  const zoneConsigne = el("div", { id: "texteConsigne", html: ex.consigne });
+  const bandeauRemediation = el("p", { className: "message-remediation", id: "bandeauRemediation", hidden: true });
+  function majBandeauRemediation() {
+    const comps = formatif ? [] : remediation.pourEntrainement(id);
+    bandeauRemediation.hidden = !comps.length;
+    bandeauRemediation.textContent = comps.length ? `🔁 Conseillé pour revoir : ${comps.join(", ")}. Réussis-le pour avancer dans ta remédiation.` : "";
+  }
   const zoneIndice = el("div", { className: "indice-texte", id: "zoneIndice", hidden: true });
   const compteurEssais = formatif ? el("p", { className: "petit compteur-essais", id: "compteurEssais" }) : null;
   function majEssais(essais, max, valide) {
@@ -39,16 +52,23 @@ export async function vueExercice(id, ctx) {
   }
 
   const listeTaches = el("ol", { className: "liste-taches", id: "listeTaches" });
-  ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", t.consigne || "Recopie de la formule.")));
+  function rendreTextes() {
+    zoneConsigne.innerHTML = texte(ex.consigne);
+    listeTaches.innerHTML = "";
+    ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", texte(t.consigne) || "Recopie de la formule.")));
+  }
+  rendreTextes();
 
   noeud.append(
     el("div", { className: "exercice-entete" },
       el("a", { className: "retour", href: "#/accueil" }, "← Parcours"),
       el("span", { className: "pastille " + (formatif ? "pastille-formatif" : "pastille-entrainement") }, formatif ? "Formatif · compte pour la période" : "Entraînement · droit à l'erreur"),
+      variable ? el("span", { className: "pastille pastille-variable", id: "pastilleVariable" }, "🎲 Nombres différents à chaque essai") : null,
       el("h1", {}, ex.titre)),
     el("div", { className: "exercice-corps" },
       el("aside", { className: "carte consigne", id: "consigne" },
-        el("h2", {}, "Consigne"), el("div", { html: ex.consigne }),
+        bandeauRemediation,
+        el("h2", {}, "Consigne"), zoneConsigne,
         el("h3", {}, "Cellules à compléter"), listeTaches,
         el("div", { className: "actions" }, boutonVerifier, boutonIndice, boutonReinit),
         compteurEssais, zoneIndice, retour),
@@ -58,7 +78,7 @@ export async function vueExercice(id, ctx) {
   let tableur = null;
   let sauvegarde = null;
   const instantane = () => ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
-  const sauverMaintenant = () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(id, i.reponses, i.miseEnForme); } };
+  const sauverMaintenant = () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(id, i.reponses, i.miseEnForme, graine); } };
   const sauver = () => { clearTimeout(sauvegarde); sauvegarde = setTimeout(sauverMaintenant, 400); };
 
   function afficherResultats(resultats, opts = {}) {
@@ -67,6 +87,7 @@ export async function vueExercice(id, ctx) {
     retour.append(el("p", { className: "bilan " + (ok === resultats.length ? "bilan-ok" : "bilan-ko") },
       ok === resultats.length ? "✔ Tout est juste, bravo !" : `${ok} réponse(s) juste(s) sur ${resultats.length}.`,
       opts.score !== undefined ? ` Score : ${nombre(opts.score)} / ${opts.max}` : ""));
+    if (variable && ok === resultats.length) retour.append(el("p", { className: "petit", id: "conseilNouvellesDonnees" }, "🎲 Pour t'entraîner encore, clique sur « Nouvelles données » : mêmes calculs, autres nombres."));
     resultats.forEach((r) => {
       if (r.type !== "format") tableur.marquer(r.cell, r.ok ? "ok" : "faux");
       const li = (r.id && listeTaches.querySelector(`[data-tache="${r.id}"]`)) || listeTaches.querySelector(`[data-cell="${r.cell}"]`);
@@ -91,6 +112,11 @@ export async function vueExercice(id, ctx) {
   function afficherFormatif(r) {
     afficherResultats(r.resultats, { score: r.score, max: r.max });
     annoncerGains(r.gains);
+    if (r.remediation) {
+      remediation.mettreAJour(r.remediation);
+      const encart = encartRemediation(remediation.enCours());
+      if (encart) retour.append(encart);
+    }
     if (r.penalite) retour.append(el("p", { className: "petit" }, `Pénalité d'indice : −${nombre(r.penalite)} pt.`));
     if (r.valide) {
       boutonVerifier.disabled = true;
@@ -106,29 +132,33 @@ export async function vueExercice(id, ctx) {
 
   async function verifier() {
     const { reponses, miseEnForme } = instantane();
-    brouillons.ecrire(id, reponses, miseEnForme);
+    brouillons.ecrire(id, reponses, miseEnForme, graine);
     if (!formatif) {
-      const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
+      const grille = E.gridFromRows(grilleCourante, ex.origine || "A1");
       const res = E.gradeAll(ex.taches, reponses, grille, { variants: 3, format: miseEnForme || {} });
       const resultats = res.results.map((r) => {
         const t = ex.taches.find((x) => x.id === r.id);
         const k = r.cell;
         essaisLocaux[k] = (essaisLocaux[k] || 0) + (r.ok ? 0 : 1);
         // L'astuce n'apparaît qu'après deux essais ratés sur la même cellule
-        return { ...r, valeur: r.value, astuce: !r.ok && essaisLocaux[k] >= 2 ? t.astuce : null };
+        return { ...r, valeur: r.value, astuce: !r.ok && essaisLocaux[k] >= 2 ? texte(t.astuce) : null };
       });
       afficherResultats(resultats);
       const reussi = res.total === res.max;
       // Le classeur recorrige lui-même l'entraînement : c'est lui qui le déclare réussi et qui donne le booster.
       // On envoie la réussite, et le premier essai raté (il montre que l'exercice n'a pas été réussi du premier coup).
+      // Un entraînement déjà réussi est renvoyé s'il fait partie d'une remédiation en cours (il la fait avancer).
       const actuel = progression.lire(id);
-      if (u.role !== "eleve" || actuel.etat === "reussi" || (!reussi && actuel.etat)) return;
-      const r = await fileEnvoi.envoyer("entrainement.valider", { exId: id, reponses, miseEnForme }, { libelle: "progression:" + id }).catch((e) => { notifier(e.message, "erreur"); return null; });
+      const remed = remediation.pourEntrainement(id);
+      if (u.role !== "eleve") return;
+      if (reussi ? actuel.etat === "reussi" && !remed.length : !!actuel.etat) return;
+      const r = await fileEnvoi.envoyer("entrainement.valider", { exId: id, reponses, miseEnForme, graine }, { libelle: "progression:" + id }).catch((e) => { notifier(e.message, "erreur"); return null; });
       if (!r) return;
       const traiter = (rep) => {
         progression.mettreAJour(rep.activites);
+        if (rep.remediation) { remediation.mettreAJour(rep.remediation); majBandeauRemediation(); }
         if (!reussi) return;
-        if (rep.reussi) { notifier("Entraînement réussi et enregistré ✔", "succes"); annoncerGains(rep.gains); }
+        if (rep.reussi) { notifier(remed.length ? `Entraînement réussi : remédiation ${remed.join(", ")} mise à jour ✔` : "Entraînement réussi et enregistré ✔", "succes"); annoncerGains(rep.gains); }
         else notifier("Le classeur n'a pas validé toutes tes réponses : vérifie-les encore.", "erreur");
       };
       if (r.statut === "enregistre") traiter(r.reponse);
@@ -167,16 +197,23 @@ export async function vueExercice(id, ctx) {
   }
 
   async function recommencer() {
-    if (!(await confirmer("Recommencer ?", "Tes formules seront effacées de la feuille.", "Effacer"))) return;
+    if (!(await confirmer(variable ? "Nouvelles données ?" : "Recommencer ?", variable ? "Tes formules seront effacées et de nouveaux nombres seront tirés." : "Tes formules seront effacées de la feuille.", variable ? "Tirer" : "Effacer"))) return;
     brouillons.effacer(id);
     tableur.detruire();
     await monter();
   }
 
   async function monter() {
-    tableur = new Tableur(hote, { titre: ex.titre, grille: ex.grille, origine: ex.origine, largeurs: ex.largeurs, cibles: cellules, miseEnForme: ex.mise_en_forme, surChangement: sauver, outilsMiseEnForme: aMiseEnForme || ex.outils_mise_en_forme });
-    await tableur.monter();
     const b = brouillons.lire(id);
+    if (variable) {
+      graine = (b && b.graine) || (Math.floor(Math.random() * 2147483646) + 1);
+      grilleCourante = E.genererGrille(ex, graine);
+      rendreTextes();
+      Object.keys(essaisLocaux).forEach((k) => delete essaisLocaux[k]);
+    }
+    majBandeauRemediation();
+    tableur = new Tableur(hote, { titre: ex.titre, grille: grilleCourante, origine: ex.origine, largeurs: ex.largeurs, cibles: cellules, miseEnForme: ex.mise_en_forme, surChangement: sauver, outilsMiseEnForme: aMiseEnForme || ex.outils_mise_en_forme });
+    await tableur.monter();
     if (b) { tableur.restaurer(b.reponses); if (b.miseEnForme) tableur.appliquerMiseEnForme(b.miseEnForme); }
     if (formatif && prog.valide) {
       tableur.verrouiller(true);
