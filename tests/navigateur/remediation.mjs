@@ -3,7 +3,7 @@
 // gardés au rechargement, renouvelés par « Nouvelles données ») → remédiation terminée → booster de révision → panneau prof.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/remediation.mjs
 import puppeteer from "puppeteer-core";
-const B = process.env.BASE || "http://localhost:8080/";
+const B = process.env.BASE || "http://localhost:8080/?demo";
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 90000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0;
