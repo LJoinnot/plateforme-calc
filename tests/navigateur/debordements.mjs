@@ -53,7 +53,7 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.click('#boutonVerifier'); await p.waitForSelector('#encartRemediation', { timeout: 15000 }).catch(() => {}); await noter('formatif remédiation');
   await p.goto(B + '#/accueil'); await wait(800); await noter('accueil remédiation');
   await p.goto(B + '#/exercice/calc-01-e5'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(500); await noter('entraînement remédiation');
-  await p.goto(B + '#/lecon/calc-01-l1'); await wait(800); await noter('leçon');
+  for (const l of ['calc-01-l1', 'calc-01-l2', 'calc-01-l3', 'calc-02-l1', 'calc-03-l1']) { await p.goto(B + '#/lecon/' + l); await p.waitForSelector('#vueLecon'); await wait(600); await noter('leçon ' + l); }
   await p.goto(B + '#/exercice/calc-01-e3'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(800);
   await noter('exercice');
   await p.evaluate(() => { window.__tableurCourant.ecrire('C2', '=SI(B2>10;Réussi;"Échec")'); }); await p.click('#boutonVerifier'); await wait(300); await p.click('#boutonVerifier'); await wait(300); await noter('exercice-retour');
