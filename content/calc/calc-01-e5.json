@@ -1,6 +1,6 @@
 {
  "titre": "Les pièges des formules",
- "consigne": "<p>Chacune de ces formules contient un piège classique. Écris la bonne formule :</p><ul><li><strong>B7</strong> : le total de B2 à B6. Piège : <code>=SOMME(B2;B6)</code> n'additionne que deux cellules ; une plage s'écrit avec <strong>deux-points</strong>.</li><li><strong>C2 à C6</strong> : « Oui » si le stock est d'au moins 10 (cellule <strong>F1</strong>), sinon « Non ». Pièges : les textes s'écrivent <strong>entre guillemets</strong>, « au moins » se dit <code>&gt;=</code>, et F1 doit être figée.</li><li><strong>B8</strong> : la moyenne de B2 à B6 (pas <code>=B2+B3+B4+B5+B6/5</code> : la division passe avant l'addition).</li></ul>",
+ "consigne": "<p>Chacune de ces formules contient un piège classique. Écris la bonne formule :</p><ul><li><strong>B7</strong> : le total de B2 à B6. Piège : <code>=SOMME(B2;B6)</code> n'additionne que deux cellules ; une plage s'écrit avec <strong>deux-points</strong>.</li><li><strong>C2 à C6</strong> : « Oui » si le stock est d'au moins {{F1}} (cellule <strong>F1</strong>), sinon « Non ». Pièges : les textes s'écrivent <strong>entre guillemets</strong>, « au moins » se dit <code>&gt;=</code>, et F1 doit être figée.</li><li><strong>B8</strong> : la moyenne de B2 à B6 (pas <code>=B2+B3+B4+B5+B6/5</code> : la division passe avant l'addition).</li></ul>",
  "grille": [
   [
    "Produit",
@@ -43,6 +43,33 @@
    "Moyenne",
    ""
   ]
+ ],
+ "variables": [
+  {
+   "plage": "F1",
+   "liste": [
+    8,
+    10,
+    12,
+    15
+   ]
+  },
+  {
+   "plage": "B2",
+   "min": 15,
+   "max": 40,
+   "pas": 1
+  },
+  {
+   "cellule": "B3",
+   "egal": "F1"
+  },
+  {
+   "plage": "B4:B6",
+   "min": 2,
+   "max": 30,
+   "pas": 1
+  }
  ],
  "largeurs": {
   "A": 100,
@@ -87,7 +114,7 @@
     "SI"
    ],
    "points": 1,
-   "astuce": "Les Stylos ont exactement 10 : avec > au lieu de >=, tu obtiens « Non » à tort."
+   "astuce": "Les Stylos ont exactement {{F1}} : avec > au lieu de >=, tu obtiens « Non » à tort."
   },
   {
    "id": "c4",

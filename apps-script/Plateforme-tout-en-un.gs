@@ -1257,6 +1257,76 @@
     return "Calculs";
   }
 
+  // ---------------------------------------------------------------------------
+  // Données variables des entraînements : à chaque essai, de nouvelles valeurs sont tirées.
+  // Même graine = mêmes valeurs : le serveur recorrige exactement la grille que l'élève a eue.
+  // ex.variables = liste de règles, appliquées dans l'ordre :
+  //   { plage: "B2:B5", min: 800, max: 2500, pas: 10 }   nombre tiré entre min et max, multiple de pas
+  //   { plage: "A2:A7", liste: ["Alex", …], unique: true } valeur tirée dans la liste (sans doublon si unique)
+  //   { cellule: "B3", egal: "F1" }                       recopie la valeur (déjà tirée) d'une autre cellule
+  // Dans les textes (consigne, astuces), {{B2}} affiche la valeur tirée et {{G1|%}} l'affiche en pourcentage.
+  // ---------------------------------------------------------------------------
+  function aleaGraine(graine) {
+    var a = (Math.abs(Math.floor(Number(graine) || 0)) >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function aDonneesVariables(ex) { return !!(ex && ex.variables && ex.variables.length); }
+
+  function genererGrille(ex, graine) {
+    var rows = JSON.parse(JSON.stringify((ex && ex.grille) || []));
+    if (!aDonneesVariables(ex) || graine === undefined || graine === null || graine === "") return rows;
+    var o = parseRef(ex.origine || "A1"), alea = aleaGraine(graine);
+    var position = function (ref) { var p = parseRef(ref); return p ? { r: p.row - o.row, c: p.col - o.col } : null; };
+    var ecrire = function (ref, v) {
+      var p = position(ref);
+      if (!p || p.r < 0 || p.c < 0) return;
+      while (rows.length <= p.r) rows.push([]);
+      while (rows[p.r].length <= p.c) rows[p.r].push("");
+      rows[p.r][p.c] = v;
+    };
+    var lire = function (ref) { var p = position(ref); var l = p && rows[p.r]; var v = l ? l[p.c] : ""; return v === undefined ? "" : v; };
+    ex.variables.forEach(function (d) {
+      var cells = [];
+      rangeCells(d.plage || d.cellule).forEach(function (l) { cells = cells.concat(l); });
+      if (d.egal) { cells.forEach(function (c) { ecrire(c, lire(d.egal)); }); return; }
+      var deja = {};
+      cells.forEach(function (c) {
+        var v, essais = 0;
+        do {
+          if (d.liste) v = d.liste[Math.floor(alea() * d.liste.length)];
+          else {
+            var pas = Number(d.pas) || 1;
+            var n = Math.floor((Number(d.max) - Number(d.min)) / pas + 1e-9) + 1;
+            v = Math.round((Number(d.min) + Math.floor(alea() * n) * pas) * 1e6) / 1e6;
+          }
+          essais++;
+        } while (d.unique && deja[String(v)] && essais < 60);
+        deja[String(v)] = true;
+        ecrire(c, v);
+      });
+    });
+    return rows;
+  }
+
+  function texteValeur(v, pourcent) {
+    if (typeof v !== "number") return String(v === undefined || v === null ? "" : v);
+    if (pourcent) return String(Math.round(v * 10000) / 100).replace(".", ",") + " %";
+    return String(v).replace(".", ",");
+  }
+
+  function remplirTexte(texte, rows, origine) {
+    if (!texte || String(texte).indexOf("{{") < 0) return texte;
+    var g = gridFromRows(rows || [], origine || "A1");
+    return String(texte).replace(/\{\{\s*([A-Z]+[0-9]+)\s*(\|\s*%)?\s*\}\}/g, function (m, ref, pc) { return texteValeur(g[ref], !!pc); });
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -1286,6 +1356,9 @@
     famille: famille,
     rangeCells: rangeCells,
     competence: competence,
+    aDonneesVariables: aDonneesVariables,
+    genererGrille: genererGrille,
+    remplirTexte: remplirTexte,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 
@@ -1490,6 +1563,7 @@ var SOMMATIFS = {
 var ENTRAINEMENTS = {
  "calc-01-e1": {
   "titre": "Le total des ventes",
+  "module": "calc-01",
   "grille": [
    [
     "Trimestre",
@@ -1516,6 +1590,14 @@ var ENTRAINEMENTS = {
     ""
    ]
   ],
+  "variables": [
+   {
+    "plage": "B2:B5",
+    "min": 800,
+    "max": 2600,
+    "pas": 10
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -1531,6 +1613,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e2": {
   "titre": "Moyenne, minimum et maximum",
+  "module": "calc-01",
   "grille": [
    [
     "Jour",
@@ -1581,6 +1664,14 @@ var ENTRAINEMENTS = {
     ""
    ]
   ],
+  "variables": [
+   {
+    "plage": "B2:B8",
+    "min": 4,
+    "max": 22,
+    "pas": 0.5
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -1621,6 +1712,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e5": {
   "titre": "Les pièges des formules",
+  "module": "calc-01",
   "grille": [
    [
     "Produit",
@@ -1663,6 +1755,33 @@ var ENTRAINEMENTS = {
     "Moyenne",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "F1",
+    "liste": [
+     8,
+     10,
+     12,
+     15
+    ]
+   },
+   {
+    "plage": "B2",
+    "min": 15,
+    "max": 40,
+    "pas": 1
+   },
+   {
+    "cellule": "B3",
+    "egal": "F1"
+   },
+   {
+    "plage": "B4:B6",
+    "min": 2,
+    "max": 30,
+    "pas": 1
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -1733,6 +1852,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e3": {
   "titre": "Réussi ou échec ?",
+  "module": "calc-01",
   "grille": [
    [
     "Élève",
@@ -1779,6 +1899,44 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A7",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé",
+     "Hugo",
+     "Manon"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B5",
+    "min": 3,
+    "max": 19,
+    "pas": 0.5
+   },
+   {
+    "plage": "B7",
+    "min": 3,
+    "max": 19,
+    "pas": 0.5
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -1849,6 +2007,7 @@ var ENTRAINEMENTS = {
  },
  "calc-01-e4": {
   "titre": "Les soldes",
+  "module": "calc-01",
   "grille": [
    [
     "Article",
@@ -1877,6 +2036,25 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "G1",
+    "liste": [
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "plage": "B2:B4",
+    "min": 20,
+    "max": 150,
+    "pas": 5
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -1920,6 +2098,7 @@ var ENTRAINEMENTS = {
  },
  "calc-02-e1": {
   "titre": "Mettre en page une facture",
+  "module": "calc-02",
   "grille": [
    [
     "Facture n° 2026-118",
@@ -1963,6 +2142,20 @@ var ENTRAINEMENTS = {
     "",
     ""
    ]
+  ],
+  "variables": [
+   {
+    "plage": "B3:B6",
+    "min": 2,
+    "max": 60,
+    "pas": 0.05
+   },
+   {
+    "plage": "C3:C6",
+    "min": 1,
+    "max": 10,
+    "pas": 1
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -2071,6 +2264,7 @@ var ENTRAINEMENTS = {
  },
  "calc-02-e2": {
   "titre": "Préparer l'impression",
+  "module": "calc-02",
   "grille": [
    [
     "Planning des exposés",
@@ -2103,6 +2297,38 @@ var ENTRAINEMENTS = {
     8
    ]
   ],
+  "variables": [
+   {
+    "plage": "B3:B5",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé",
+     "Hugo",
+     "Manon"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "D3:D5",
+    "min": 5,
+    "max": 15,
+    "pas": 1
+   }
+  ],
   "origine": "A1",
   "taches": [
    {
@@ -2123,6 +2349,7 @@ var ENTRAINEMENTS = {
  },
  "calc-03-e1": {
   "titre": "Étiquettes de colis",
+  "module": "calc-03",
   "grille": [
    [
     "Prénom",
@@ -2159,6 +2386,65 @@ var ENTRAINEMENTS = {
     "",
     12.5
    ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A5",
+    "liste": [
+     "Léa",
+     "Noah",
+     "Emma",
+     "Lucas",
+     "Inès",
+     "Hugo",
+     "Zoé",
+     "Adam",
+     "Lina",
+     "Jules"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B5",
+    "liste": [
+     "Dubois",
+     "Lejeune",
+     "Collin",
+     "Renard",
+     "Lambert",
+     "Martin",
+     "Simon",
+     "Laurent",
+     "Dupont",
+     "Fontaine"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "C2:C5",
+    "liste": [
+     "Arlon",
+     "Namur",
+     "Liège",
+     "Mons",
+     "Bastogne",
+     "Virton",
+     "Charleroi",
+     "Wavre"
+    ]
+   },
+   {
+    "plage": "E2:E3",
+    "min": 0.5,
+    "max": 4.9,
+    "pas": 0.1
+   },
+   {
+    "plage": "E4:E5",
+    "min": 5.1,
+    "max": 15,
+    "pas": 0.1
+   }
   ],
   "origine": "A1",
   "taches": [
@@ -2787,7 +3073,7 @@ function formaterCode(c) { return c.length === 8 ? c.slice(0, 4) + "-" + c.slice
 function actionConnexion(req) {
   var u = exigerEleve(req);
   var reponse = { ok: true, role: u.role, prenom: u.prenom, nom: u.nom, classe: u.classe };
-  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; }
+  if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; reponse.remediation = remediationEleve(u.code); }
   return reponse;
 }
 
@@ -2904,6 +3190,8 @@ function actionFormatifSoumettre(req) {
     rep.essaisMax = essaisMax;
     // Cartes à collectionner : booster à la première validation (premium si parfait au premier essai, sans indice)
     rep.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
+    // Remédiation (Remediation.gs) : compétences à revoir après cet essai, avec les entraînements et cartes conseillés
+    rep.remediation = u.role === "eleve" ? remediationEleve(u.code) : [];
     return rep;
   });
 }
@@ -3162,7 +3450,7 @@ function actionResultats(req) {
   var u = exigerEleve(req);
   var cfg = lireConfig();
   var publies = String(cfg.PublierResultats).toUpperCase() === "OUI";
-  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code) };
+  var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code), remediation: u.role === "eleve" ? remediationEleve(u.code) : [] };
   if (!publies) return rep;
   lignes(ONGLETS.SOMMATIF).forEach(function (l) {
     if (normaliserCode(l[1]) !== u.code) return;
@@ -3385,6 +3673,8 @@ function actionAdminTestNettoyer(req) {
 function actionAdminSuivi(req) {
   exigerProf(req);
   var r = competencesEleves(String(req.classe || "").trim());
+  var rem = remediationsClasse();
+  r.eleves.forEach(function (e) { e.remediation = rem[normaliserCode(e.code)] || []; });
   r.ok = true;
   return r;
 }
@@ -3687,6 +3977,7 @@ function creerSynthese() {
  *   - pitié : après PitieBoosters boosters sans carte épique ou mieux, le suivant en contient une ;
  *   - doubles → éclats ; EclatsParCarte éclats = une carte manquante au choix (hors légendaire) ;
  *   - série complète → booster « Récompense » avec sa légendaire shiny ;
+ *   - remédiation terminée (Remediation.gs) → booster de révision, avec des cartes de la compétence travaillée ;
  *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose.
  *
  * Onglets : Boosters (un booster par ligne) et Cartes (événements : shiny gagnée au défi, échange d'éclats).
@@ -3702,6 +3993,7 @@ var TYPES_BOOSTER = {
   serie: { nom: "Booster de série (3 jours)", rarePlus: 1, bonus: 0 },
   cadeau: { nom: "Cadeau du professeur", rarePlus: 1, bonus: 0 },
   recompense: { nom: "Récompense de série", rarePlus: 0, bonus: 0 },
+  revision: { nom: "Booster de révision", rarePlus: 1, bonus: 0 },
 };
 var COL_BOOSTERS = { CODE: 1, ID: 5, SOURCE: 6, TYPE: 7, CONTENU: 8, ETAT: 9, DELIVRE: 10, OUVERT: 11, ID_ENVOI: 12 };
 
@@ -3786,8 +4078,9 @@ function piocher(pool, rarete, deja) {
   return reste.length ? reste[hasard(reste.length)] : pool[hasard(pool.length)];
 }
 
-/** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier). */
-function tirerBooster(code, type, cb) {
+/** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier).
+ * cibles (facultatif) : cartes à mettre en avant (booster de révision) ; les manquantes passent d'abord. */
+function tirerBooster(code, type, cb, cibles) {
   var def = TYPES_BOOSTER[type] || TYPES_BOOSTER.entrainement;
   var ouvertes = seriesOuvertes(code);
   var idsOuverts = {}; ouvertes.forEach(function (s) { idsOuverts[s.id] = true; });
@@ -3820,6 +4113,19 @@ function tirerBooster(code, type, cb) {
     var communes = CARTES.filter(function (c) { return c.serie === suivante.id && c.rarete === "commune" && !deja[c.id]; });
     if (communes.length) tirage[0] = { id: communes[hasard(communes.length)].id, shiny: false, apercu: true };
   }
+  if (cibles && cibles.length) {
+    var possedees = collectionDe(code).cartes;
+    var candidates = cibles.filter(function (id) { return carteParId(id) && !tirage.some(function (c) { return c.id === id; }); });
+    var manquantes = candidates.filter(function (id) { return !possedees[id]; });
+    var autres = candidates.filter(function (id) { return possedees[id]; });
+    var choix = [];
+    while (choix.length < REMEDIATION_CARTES_DANS_BOOSTER && (manquantes.length || autres.length)) {
+      var src = manquantes.length ? manquantes : autres;
+      choix.push(src.splice(hasard(src.length), 1)[0]);
+    }
+    // Les premières places (cartes ordinaires) sont remplacées : les places rares restent tirées au sort
+    choix.forEach(function (id, i) { tirage[i] = { id: id, shiny: Math.random() < cb.tauxShiny, cible: true }; });
+  }
   if (def.shinyGaranti && !tirage.some(function (c) { return c.shiny; })) tirage[hasard(tirage.length)].shiny = true;
   tirage.sort(function (a, b) { return RARETES.indexOf(carteParId(a.id).rarete) - RARETES.indexOf(carteParId(b.id).rarete); });
   return tirage;
@@ -3838,7 +4144,7 @@ function livresAujourdhui(code) {
  * Donne un booster à l'élève pour « source » (identifiant d'exercice, « cadeau:… », « serie:… »).
  * Une même source ne rapporte qu'une fois. Renvoie { id, type, nom, etat } ou null.
  */
-function gagnerBooster(u, source, type, horsPlafond) {
+function gagnerBooster(u, source, type, horsPlafond, cibles) {
   if (!u || u.role !== "eleve") return null;
   var cfg = lireConfig(), cb = cfgBoosters(cfg);
   if (!cb.actif) return null;
@@ -3848,7 +4154,7 @@ function gagnerBooster(u, source, type, horsPlafond) {
     var serie = SERIES_CARTES.filter(function (x) { return "serie:" + x.id === source; })[0];
     if (!serie) return null;
     contenu = [{ id: serie.legendaire, shiny: true }];
-  } else contenu = tirerBooster(u.code, type, cb);
+  } else contenu = tirerBooster(u.code, type, cb, cibles);
   var enReserve = !horsPlafond && livresAujourdhui(u.code) >= cb.parJour;
   var id = "B" + Date.now().toString(36).toUpperCase() + hasard(1296).toString(36).toUpperCase();
   var maintenant = new Date();
@@ -4042,16 +4348,22 @@ function actionCarteEchanger(req) {
   });
 }
 
+function graineEntrainement(g) {
+  var n = parseInt(g, 10);
+  return isNaN(n) ? null : Math.abs(n) % 4294967296;
+}
+
 // Recorrection d'un entraînement : seul le serveur décide qu'il est réussi (et donc qu'il rapporte un booster).
 function actionEntrainementValider(req) {
   var u = exigerEleve(req);
   var ex = ENTRAINEMENTS[String(req.exId || "")];
   if (!ex) throw new ErreurUtilisateur("Entraînement inconnu.");
   var reponses = nettoyerReponses(req.reponses, ex.taches);
-  var grille = CalcEngine.gridFromRows(ex.grille, ex.origine || "A1");
+  // Données variables : la graine envoyée par le navigateur redonne exactement la grille que l'élève a eue.
+  var grille = CalcEngine.gridFromRows(CalcEngine.genererGrille(ex, graineEntrainement(req.graine)), ex.origine || "A1");
   var correction = CalcEngine.gradeAll(ex.taches, reponses, grille, { variants: 3, format: nettoyerMiseEnForme(req.miseEnForme) });
   var reussi = correction.total === correction.max;
-  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [] };
+  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecVerrou(function () {
     var gains = [];
@@ -4062,8 +4374,9 @@ function actionEntrainementValider(req) {
         reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
       // Parfait = réussi sans aucun essai raté enregistré avant
       if (reussi && !dejaReussi) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
+      if (reussi) gains = gains.concat(gainsRemediation(u));
     }
-    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains };
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: remediationEleve(u.code) };
   });
 }
 
@@ -4106,4 +4419,145 @@ function actionAdminBoostersActiver(req) {
   avecVerrou(function () { ecrireConfig("BoostersActifs", req.actif ? "OUI" : "NON"); });
   oublierPartage(ONGLETS.CONFIG);
   return actionAdminBoosters(req);
+}
+
+
+// ===== Remediation.gs =====
+/**
+ * Remediation.gs — Remédiation automatique des compétences « à revoir ».
+ *
+ * Une compétence est « à revoir » quand l'élève réussit moins de la moitié de ses tâches (meilleur essai de
+ * chaque formatif, comme dans « Mes résultats »). Pour chacune, l'élève reçoit une remédiation ciblée :
+ *   - jusqu'à REMEDIATION_ENTRAINEMENTS entraînements qui travaillent cette compétence (leurs données changent
+ *     à chaque essai : refaire un entraînement déjà réussi a donc du sens) ;
+ *   - jusqu'à REMEDIATION_CARTES cartes de la compétence (théorie, exemple animé, défi shiny).
+ * La remédiation est terminée quand chaque entraînement conseillé a été réussi (recorrigé par le serveur)
+ * APRÈS le dernier essai de formatif raté sur cette compétence. Récompense : un « booster de révision »
+ * dont plusieurs cartes viennent de la compétence. Aucun effet sur les notes.
+ * Le professeur voit l'avancement dans le suivi par compétence (admin.suivi).
+ */
+
+var SEUIL_A_REVOIR = 0.5;
+var REMEDIATION_ENTRAINEMENTS = 2;
+var REMEDIATION_CARTES = 3;
+var REMEDIATION_CARTES_DANS_BOOSTER = 2;
+
+function tempsDe(d) { var t = d instanceof Date ? d.getTime() : new Date(d).getTime(); return isNaN(t) ? 0 : t; }
+
+/** Entraînements et cartes de chaque compétence (calculé une fois par exécution). */
+function indexRemediation() {
+  if (indexRemediation.memo) return indexRemediation.memo;
+  var ent = {}, cartes = {};
+  Object.keys(ENTRAINEMENTS).forEach(function (id, rang) {
+    var taches = ENTRAINEMENTS[id].taches || [], n = {};
+    taches.forEach(function (t) { var k = CalcEngine.competence(t); n[k] = (n[k] || 0) + 1; });
+    // Les entraînements les plus centrés sur la compétence d'abord, puis l'ordre du parcours
+    Object.keys(n).forEach(function (k) { (ent[k] = ent[k] || []).push({ id: id, part: n[k] / taches.length, rang: rang }); });
+  });
+  Object.keys(ent).forEach(function (k) { ent[k].sort(function (a, b) { return b.part - a.part || a.rang - b.rang; }); });
+  CARTES.forEach(function (c) {
+    if (!c.defi || !c.defi.taches || !c.defi.taches.length || c.rarete === "legendaire") return;
+    var k = c.competence || CalcEngine.competence(c.defi.taches[0]);
+    (cartes[k] = cartes[k] || []).push(c.id);
+  });
+  indexRemediation.memo = { entrainements: ent, cartes: cartes };
+  return indexRemediation.memo;
+}
+
+/** Formatifs corrigés et entraînements réussis, regroupés par élève (une seule lecture des onglets). */
+function donneesRemediation() {
+  var parCode = {};
+  var de = function (code) { return parCode[code] || (parCode[code] = { formatif: [], reussites: [] }); };
+  lignes(ONGLETS.FORMATIF).forEach(function (l) { if (String(l[11]).charAt(0) === "[") de(normaliserCode(l[1])).formatif.push(l); });
+  lignes(ONGLETS.PROGRESSION).forEach(function (l) { if (String(l[6]) === "entrainement" && String(l[7]) === "reussi") de(normaliserCode(l[1])).reussites.push(l); });
+  return parCode;
+}
+
+/** Remédiations d'un élève, à partir de ses lignes : [{ competence, ok, total, depuis, entrainements, faite, source }] */
+function remediationDe(d) {
+  d = d || { formatif: [], reussites: [] };
+  var meilleur = {}, dernierRate = {};
+  d.formatif.forEach(function (l) {
+    var ex = String(l[5]);
+    if (!meilleur[ex] || Number(l[7]) >= Number(meilleur[ex][7])) meilleur[ex] = l;
+    var detail;
+    try { detail = JSON.parse(l[11]); } catch (e) { return; }
+    if (!detail || !detail.forEach) return;
+    var taches = tachesDe(ex), t0 = tempsDe(l[0]);
+    detail.forEach(function (x) {
+      if (x.ok) return;
+      var t = taches.filter(function (y) { return (x.i && y.id === x.i) || (!x.i && (y.cell === x.c || y.plage === x.c)); })[0];
+      if (!t) return;
+      var k = CalcEngine.competence(t);
+      dernierRate[k] = Math.max(dernierRate[k] || 0, t0);
+    });
+  });
+  var cumul = {};
+  Object.keys(meilleur).forEach(function (ex) { competencesDeLigne(ex, meilleur[ex][11], cumul); });
+  var idx = indexRemediation();
+  var liste = [];
+  Object.keys(cumul).forEach(function (k) {
+    var c = cumul[k];
+    if (!c.total || c.ok / c.total >= SEUIL_A_REVOIR) return;
+    var depuis = dernierRate[k] || 0;
+    var ents = (idx.entrainements[k] || []).slice(0, REMEDIATION_ENTRAINEMENTS).map(function (e) {
+      var fait = d.reussites.some(function (l) { return String(l[5]) === e.id && tempsDe(l[0]) >= depuis; });
+      return { id: e.id, titre: ENTRAINEMENTS[e.id].titre, fait: fait };
+    });
+    liste.push({
+      competence: k, ok: c.ok, total: c.total,
+      depuis: depuis ? new Date(depuis).toISOString() : "",
+      entrainements: ents,
+      faite: ents.length > 0 && ents.every(function (e) { return e.fait; }),
+      source: "revision:" + k + ":" + depuis,
+      cartes: (idx.cartes[k] || []).slice(),
+    });
+  });
+  liste.sort(function (a, b) { return a.ok / a.total - b.ok / b.total; });
+  return liste;
+}
+
+/** Ce que voit l'élève : remédiations avec ses cartes (possédées ou à gagner) et l'état de la récompense. */
+function remediationEleve(code) {
+  var liste = remediationDe(donneesRemediation()[code]);
+  if (!liste.length) return [];
+  var col = collectionDe(code).cartes;
+  var sources = {};
+  boostersDe(code).forEach(function (l) { sources[String(l[COL_BOOSTERS.SOURCE])] = true; });
+  return liste.map(function (r) {
+    // D'abord les cartes à rendre shiny (défi), puis celles à gagner, puis celles déjà shiny (à relire)
+    var rang = function (x) { return x.possedee && !x.shiny ? 0 : !x.possedee ? 1 : 2; };
+    var cartes = r.cartes.map(function (id, i) {
+      var c = carteParId(id), p = col[id];
+      return { id: id, nom: c.nom, icone: c.icone, rarete: c.rarete, possedee: !!p, shiny: !!(p && p.shiny), i: i };
+    }).sort(function (a, b) { return rang(a) - rang(b) || a.i - b.i; }).slice(0, REMEDIATION_CARTES);
+    cartes.forEach(function (c) { delete c.i; });
+    return { competence: r.competence, ok: r.ok, total: r.total, depuis: r.depuis, entrainements: r.entrainements, faite: r.faite,
+      boosterGagne: !!sources[r.source], cartes: cartes };
+  });
+}
+
+/** Appelé sous verrou après un entraînement réussi : booster de révision pour chaque remédiation qui vient de se terminer. */
+function gainsRemediation(u) {
+  if (!u || u.role !== "eleve") return [];
+  var gains = [];
+  remediationDe(donneesRemediation()[u.code]).forEach(function (r) {
+    if (!r.faite) return;
+    var g = gagnerBooster(u, r.source, "revision", false, r.cartes);
+    if (g) { g.competence = r.competence; gains.push(g); }
+  });
+  return gains;
+}
+
+/** Résumé par élève pour le panneau enseignant : { CODE: [{ competence, faits, total, faite }] } */
+function remediationsClasse() {
+  var data = donneesRemediation(), r = {};
+  Object.keys(data).forEach(function (code) {
+    var liste = remediationDe(data[code]);
+    if (!liste.length) return;
+    r[code] = liste.map(function (x) {
+      return { competence: x.competence, faits: x.entrainements.filter(function (e) { return e.fait; }).length, total: x.entrainements.length, faite: x.faite };
+    });
+  });
+  return r;
 }

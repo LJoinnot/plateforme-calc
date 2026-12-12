@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/b
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const verif = () => {
   // Pour chaque élément visible contenant du texte : son contenu dépasse-t-il de son conteneur « cadre » le plus proche ?
-  const cadres = '.apercu-barre,.apercu-entete,.apercu-pied,.tableur-avertissement,.heure-limite,.alerte,.bilan-competences li,.compte-a-rebours,.compteur-essais,.tableur-onglets,.pied,.tableur-outils,.tableur-flottant,.palette,.dialogue-calc,.mfc-ligne,.attente-envoi,.etat-enregistrement,.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
+  const cadres = '.apercu-barre,.apercu-entete,.apercu-pied,.tableur-avertissement,.heure-limite,.alerte,.bilan-competences li,.remediation-item,.remediation-carte,.encart-remediation,.message-remediation,.compte-a-rebours,.compteur-essais,.tableur-onglets,.pied,.tableur-outils,.tableur-flottant,.palette,.dialogue-calc,.mfc-ligne,.attente-envoi,.etat-enregistrement,.carte,.modale,.notification,.conseil,.tableur-suggestions,.tableur-infobulle,.tableur-sous-menu,.assistant-detail,.assistant-liste,.message-acces,.bilan,.indice-texte,.piege,.demo-legende,.etape a,.bouton,.pastille,.tableur-barre,.tableur-statut,.tableur-menus,.tableur-titre,.barre-haut,td,th';
   const out = [];
   document.querySelectorAll(cadres).forEach((c) => {
     const st = getComputedStyle(c); if (st.display === 'none' || st.visibility === 'hidden' || c.closest('[hidden]')) return;
@@ -30,6 +30,12 @@ for (const largeur of [1366, 1024, 800, 390]) {
   const noter = async (etat) => { const r = await p.evaluate(verif); if (r.length) rapport[`${largeur}px ${etat}`] = r.slice(0, 6); };
   await p.goto(B); await p.waitForSelector('#champCode'); await noter('connexion');
   await p.type('#champCode', codes.eleves[1]); await p.click('#boutonConnexion'); await wait(1000); await noter('accueil');
+  // Remédiation : formatif raté sur SOMME → encart, panneau d'accueil, entraînement conseillé à données variables
+  await p.goto(B + '#/exercice/calc-01-f1'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(400);
+  await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire('B7', '=B2+B3'); t.ecrire('B8', '=MOYENNE(B2:B6)'); t.ecrire('B9', '=MAX(B2:B6)'); t.ecrire('B10', '=B7/E1'); });
+  await p.click('#boutonVerifier'); await p.waitForSelector('#encartRemediation', { timeout: 15000 }).catch(() => {}); await noter('formatif remédiation');
+  await p.goto(B + '#/accueil'); await wait(800); await noter('accueil remédiation');
+  await p.goto(B + '#/exercice/calc-01-e5'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(500); await noter('entraînement remédiation');
   await p.goto(B + '#/lecon/calc-01-l1'); await wait(800); await noter('leçon');
   await p.goto(B + '#/exercice/calc-01-e3'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(800);
   await noter('exercice');

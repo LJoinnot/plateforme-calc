@@ -1,7 +1,8 @@
 {
   "titre": "Les soldes",
-  "consigne": "<p>Le magasin applique la remise indiquée en <strong>G1</strong>.</p><ul><li>En <strong>C2</strong>, calcule le montant de la remise de la veste (prix × taux), en <strong>figeant</strong> la cellule du taux, puis recopie jusqu'en C4.</li><li>En <strong>D2</strong>, calcule le prix soldé (prix − remise), puis recopie jusqu'en D4.</li></ul><p>N'écris jamais 20 ou 0,2 dans une formule : utilise la cellule G1.</p>",
+  "consigne": "<p>Le magasin applique la remise indiquée en <strong>G1</strong>.</p><ul><li>En <strong>C2</strong>, calcule le montant de la remise de la veste (prix × taux), en <strong>figeant</strong> la cellule du taux, puis recopie jusqu'en C4.</li><li>En <strong>D2</strong>, calcule le prix soldé (prix − remise), puis recopie jusqu'en D4.</li></ul><p>N'écris jamais {{G1|%}} ou {{G1}} dans une formule : utilise la cellule G1.</p>",
   "grille": [["Article", "Prix (€)", "Remise (€)", "Prix soldé (€)", "", "Taux de remise", 0.2], ["Veste", 80, "", ""], ["Pull", 45, "", ""], ["Baskets", 95, "", ""]],
+  "variables": [{"plage": "G1", "liste": [0.1, 0.15, 0.2, 0.25, 0.3, 0.4]}, {"plage": "B2:B4", "min": 20, "max": 150, "pas": 5}],
   "largeurs": { "A": 110, "B": 90, "C": 100, "D": 110, "F": 120 },
   "mise_en_forme": { "gras": ["A1:D1", "F1"], "pourcent": ["G1"], "monetaire": ["B2:D4"] },
   "taches": [

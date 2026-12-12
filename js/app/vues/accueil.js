@@ -3,6 +3,7 @@ import { el } from "../outils.js";
 import { session } from "../session.js";
 import { progression } from "../progression.js";
 import { album } from "../boosters.js";
+import { remediation, panneauRemediation } from "../remediation.js";
 
 const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
 const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
@@ -35,6 +36,10 @@ export async function vueAccueil(ctx) {
     raccourciAlbum(u),
     u.role === "prof" ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
   ));
+  if (u.role === "eleve") {
+    const panneau = panneauRemediation(remediation.liste(), { naviguer: ctx.naviguer });
+    if (panneau) noeud.append(panneau);
+  }
   cat.modules.forEach((m) => {
     const liste = el("ol", { className: "etapes" });
     m.etapes.forEach((e) => {

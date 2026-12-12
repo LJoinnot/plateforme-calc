@@ -22,6 +22,7 @@ export const brouillons = {
       return b.reponses ? b : { reponses: b, miseEnForme: null, le: 0 }; // ancien format
     } catch (e) { return null; }
   },
-  ecrire(id, reponses, miseEnForme) { localStorage.setItem(cleLocale("brouillon", id), JSON.stringify({ reponses, miseEnForme: miseEnForme || null, le: Date.now() })); },
+  // graine : tirage des données variables d'un entraînement (recharger la page redonne les mêmes nombres)
+  ecrire(id, reponses, miseEnForme, graine) { localStorage.setItem(cleLocale("brouillon", id), JSON.stringify({ reponses, miseEnForme: miseEnForme || null, graine: graine || null, le: Date.now() })); },
   effacer(id) { localStorage.removeItem(cleLocale("brouillon", id)); },
 };

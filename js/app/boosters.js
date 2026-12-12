@@ -46,9 +46,10 @@ export const album = {
 export function annoncerGains(gains) {
   if (!gains || !gains.length) return;
   gains.forEach((g) => {
+    const nom = g.nom + (g.competence ? ` (${g.competence})` : "");
     const texte = g.etat === "RESERVE"
-      ? `🎁 ${g.nom} gagné ! Tu as atteint la limite du jour : il t'attend demain dans ton album.`
-      : `🎁 ${g.nom} gagné ! Ouvre-le dans ton album.`;
+      ? `🎁 ${nom} gagné ! Tu as atteint la limite du jour : il t'attend demain dans ton album.`
+      : `🎁 ${nom} gagné ! Ouvre-le dans ton album.`;
     notifier(texte, "succes");
   });
   album.charger().catch(() => {});

@@ -2,6 +2,7 @@
   "titre": "Le total des ventes",
   "consigne": "<p>Calcule en <strong>B6</strong> le total des ventes des quatre trimestres avec la fonction <code>SOMME</code>.</p>",
   "grille": [["Trimestre", "Ventes (€)"], ["T1", 1250], ["T2", 1480], ["T3", 1120], ["T4", 1850], ["Total", ""]],
+  "variables": [{"plage": "B2:B5", "min": 800, "max": 2600, "pas": 10}],
   "largeurs": { "A": 110, "B": 110 },
   "taches": [
     { "id": "total", "cell": "B6", "consigne": "Total des ventes (SOMME).", "ref": "=SOMME(B2:B5)", "mustUse": ["SOMME"], "points": 2,

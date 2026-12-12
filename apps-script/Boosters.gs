@@ -10,6 +10,7 @@
  *   - pitié : après PitieBoosters boosters sans carte épique ou mieux, le suivant en contient une ;
  *   - doubles → éclats ; EclatsParCarte éclats = une carte manquante au choix (hors légendaire) ;
  *   - série complète → booster « Récompense » avec sa légendaire shiny ;
+ *   - remédiation terminée (Remediation.gs) → booster de révision, avec des cartes de la compétence travaillée ;
  *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose.
  *
  * Onglets : Boosters (un booster par ligne) et Cartes (événements : shiny gagnée au défi, échange d'éclats).
@@ -25,6 +26,7 @@ var TYPES_BOOSTER = {
   serie: { nom: "Booster de série (3 jours)", rarePlus: 1, bonus: 0 },
   cadeau: { nom: "Cadeau du professeur", rarePlus: 1, bonus: 0 },
   recompense: { nom: "Récompense de série", rarePlus: 0, bonus: 0 },
+  revision: { nom: "Booster de révision", rarePlus: 1, bonus: 0 },
 };
 var COL_BOOSTERS = { CODE: 1, ID: 5, SOURCE: 6, TYPE: 7, CONTENU: 8, ETAT: 9, DELIVRE: 10, OUVERT: 11, ID_ENVOI: 12 };
 
@@ -109,8 +111,9 @@ function piocher(pool, rarete, deja) {
   return reste.length ? reste[hasard(reste.length)] : pool[hasard(pool.length)];
 }
 
-/** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier). */
-function tirerBooster(code, type, cb) {
+/** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier).
+ * cibles (facultatif) : cartes à mettre en avant (booster de révision) ; les manquantes passent d'abord. */
+function tirerBooster(code, type, cb, cibles) {
   var def = TYPES_BOOSTER[type] || TYPES_BOOSTER.entrainement;
   var ouvertes = seriesOuvertes(code);
   var idsOuverts = {}; ouvertes.forEach(function (s) { idsOuverts[s.id] = true; });
@@ -143,6 +146,19 @@ function tirerBooster(code, type, cb) {
     var communes = CARTES.filter(function (c) { return c.serie === suivante.id && c.rarete === "commune" && !deja[c.id]; });
     if (communes.length) tirage[0] = { id: communes[hasard(communes.length)].id, shiny: false, apercu: true };
   }
+  if (cibles && cibles.length) {
+    var possedees = collectionDe(code).cartes;
+    var candidates = cibles.filter(function (id) { return carteParId(id) && !tirage.some(function (c) { return c.id === id; }); });
+    var manquantes = candidates.filter(function (id) { return !possedees[id]; });
+    var autres = candidates.filter(function (id) { return possedees[id]; });
+    var choix = [];
+    while (choix.length < REMEDIATION_CARTES_DANS_BOOSTER && (manquantes.length || autres.length)) {
+      var src = manquantes.length ? manquantes : autres;
+      choix.push(src.splice(hasard(src.length), 1)[0]);
+    }
+    // Les premières places (cartes ordinaires) sont remplacées : les places rares restent tirées au sort
+    choix.forEach(function (id, i) { tirage[i] = { id: id, shiny: Math.random() < cb.tauxShiny, cible: true }; });
+  }
   if (def.shinyGaranti && !tirage.some(function (c) { return c.shiny; })) tirage[hasard(tirage.length)].shiny = true;
   tirage.sort(function (a, b) { return RARETES.indexOf(carteParId(a.id).rarete) - RARETES.indexOf(carteParId(b.id).rarete); });
   return tirage;
@@ -161,7 +177,7 @@ function livresAujourdhui(code) {
  * Donne un booster à l'élève pour « source » (identifiant d'exercice, « cadeau:… », « serie:… »).
  * Une même source ne rapporte qu'une fois. Renvoie { id, type, nom, etat } ou null.
  */
-function gagnerBooster(u, source, type, horsPlafond) {
+function gagnerBooster(u, source, type, horsPlafond, cibles) {
   if (!u || u.role !== "eleve") return null;
   var cfg = lireConfig(), cb = cfgBoosters(cfg);
   if (!cb.actif) return null;
@@ -171,7 +187,7 @@ function gagnerBooster(u, source, type, horsPlafond) {
     var serie = SERIES_CARTES.filter(function (x) { return "serie:" + x.id === source; })[0];
     if (!serie) return null;
     contenu = [{ id: serie.legendaire, shiny: true }];
-  } else contenu = tirerBooster(u.code, type, cb);
+  } else contenu = tirerBooster(u.code, type, cb, cibles);
   var enReserve = !horsPlafond && livresAujourdhui(u.code) >= cb.parJour;
   var id = "B" + Date.now().toString(36).toUpperCase() + hasard(1296).toString(36).toUpperCase();
   var maintenant = new Date();
@@ -365,16 +381,22 @@ function actionCarteEchanger(req) {
   });
 }
 
+function graineEntrainement(g) {
+  var n = parseInt(g, 10);
+  return isNaN(n) ? null : Math.abs(n) % 4294967296;
+}
+
 // Recorrection d'un entraînement : seul le serveur décide qu'il est réussi (et donc qu'il rapporte un booster).
 function actionEntrainementValider(req) {
   var u = exigerEleve(req);
   var ex = ENTRAINEMENTS[String(req.exId || "")];
   if (!ex) throw new ErreurUtilisateur("Entraînement inconnu.");
   var reponses = nettoyerReponses(req.reponses, ex.taches);
-  var grille = CalcEngine.gridFromRows(ex.grille, ex.origine || "A1");
+  // Données variables : la graine envoyée par le navigateur redonne exactement la grille que l'élève a eue.
+  var grille = CalcEngine.gridFromRows(CalcEngine.genererGrille(ex, graineEntrainement(req.graine)), ex.origine || "A1");
   var correction = CalcEngine.gradeAll(ex.taches, reponses, grille, { variants: 3, format: nettoyerMiseEnForme(req.miseEnForme) });
   var reussi = correction.total === correction.max;
-  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [] };
+  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecVerrou(function () {
     var gains = [];
@@ -385,8 +407,9 @@ function actionEntrainementValider(req) {
         reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
       // Parfait = réussi sans aucun essai raté enregistré avant
       if (reussi && !dejaReussi) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
+      if (reussi) gains = gains.concat(gainsRemediation(u));
     }
-    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains };
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: remediationEleve(u.code) };
   });
 }
 

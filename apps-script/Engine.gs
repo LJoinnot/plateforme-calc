@@ -1253,6 +1253,76 @@
     return "Calculs";
   }
 
+  // ---------------------------------------------------------------------------
+  // Données variables des entraînements : à chaque essai, de nouvelles valeurs sont tirées.
+  // Même graine = mêmes valeurs : le serveur recorrige exactement la grille que l'élève a eue.
+  // ex.variables = liste de règles, appliquées dans l'ordre :
+  //   { plage: "B2:B5", min: 800, max: 2500, pas: 10 }   nombre tiré entre min et max, multiple de pas
+  //   { plage: "A2:A7", liste: ["Alex", …], unique: true } valeur tirée dans la liste (sans doublon si unique)
+  //   { cellule: "B3", egal: "F1" }                       recopie la valeur (déjà tirée) d'une autre cellule
+  // Dans les textes (consigne, astuces), {{B2}} affiche la valeur tirée et {{G1|%}} l'affiche en pourcentage.
+  // ---------------------------------------------------------------------------
+  function aleaGraine(graine) {
+    var a = (Math.abs(Math.floor(Number(graine) || 0)) >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function aDonneesVariables(ex) { return !!(ex && ex.variables && ex.variables.length); }
+
+  function genererGrille(ex, graine) {
+    var rows = JSON.parse(JSON.stringify((ex && ex.grille) || []));
+    if (!aDonneesVariables(ex) || graine === undefined || graine === null || graine === "") return rows;
+    var o = parseRef(ex.origine || "A1"), alea = aleaGraine(graine);
+    var position = function (ref) { var p = parseRef(ref); return p ? { r: p.row - o.row, c: p.col - o.col } : null; };
+    var ecrire = function (ref, v) {
+      var p = position(ref);
+      if (!p || p.r < 0 || p.c < 0) return;
+      while (rows.length <= p.r) rows.push([]);
+      while (rows[p.r].length <= p.c) rows[p.r].push("");
+      rows[p.r][p.c] = v;
+    };
+    var lire = function (ref) { var p = position(ref); var l = p && rows[p.r]; var v = l ? l[p.c] : ""; return v === undefined ? "" : v; };
+    ex.variables.forEach(function (d) {
+      var cells = [];
+      rangeCells(d.plage || d.cellule).forEach(function (l) { cells = cells.concat(l); });
+      if (d.egal) { cells.forEach(function (c) { ecrire(c, lire(d.egal)); }); return; }
+      var deja = {};
+      cells.forEach(function (c) {
+        var v, essais = 0;
+        do {
+          if (d.liste) v = d.liste[Math.floor(alea() * d.liste.length)];
+          else {
+            var pas = Number(d.pas) || 1;
+            var n = Math.floor((Number(d.max) - Number(d.min)) / pas + 1e-9) + 1;
+            v = Math.round((Number(d.min) + Math.floor(alea() * n) * pas) * 1e6) / 1e6;
+          }
+          essais++;
+        } while (d.unique && deja[String(v)] && essais < 60);
+        deja[String(v)] = true;
+        ecrire(c, v);
+      });
+    });
+    return rows;
+  }
+
+  function texteValeur(v, pourcent) {
+    if (typeof v !== "number") return String(v === undefined || v === null ? "" : v);
+    if (pourcent) return String(Math.round(v * 10000) / 100).replace(".", ",") + " %";
+    return String(v).replace(".", ",");
+  }
+
+  function remplirTexte(texte, rows, origine) {
+    if (!texte || String(texte).indexOf("{{") < 0) return texte;
+    var g = gridFromRows(rows || [], origine || "A1");
+    return String(texte).replace(/\{\{\s*([A-Z]+[0-9]+)\s*(\|\s*%)?\s*\}\}/g, function (m, ref, pc) { return texteValeur(g[ref], !!pc); });
+  }
+
   var CalcEngine = {
     version: "1.0.0",
     ERR: ERR,
@@ -1282,6 +1352,9 @@
     famille: famille,
     rangeCells: rangeCells,
     competence: competence,
+    aDonneesVariables: aDonneesVariables,
+    genererGrille: genererGrille,
+    remplirTexte: remplirTexte,
     functionNames: function () { return Object.keys(FUNCS); },
   };
 

@@ -33,6 +33,38 @@
    8
   ]
  ],
+ "variables": [
+  {
+   "plage": "B3:B5",
+   "liste": [
+    "Alex",
+    "Bilal",
+    "Chloé",
+    "Dylan",
+    "Emma",
+    "Farid",
+    "Inès",
+    "Jules",
+    "Lina",
+    "Maël",
+    "Nora",
+    "Oscar",
+    "Sarah",
+    "Tom",
+    "Yasmine",
+    "Zoé",
+    "Hugo",
+    "Manon"
+   ],
+   "unique": true
+  },
+  {
+   "plage": "D3:D5",
+   "min": 5,
+   "max": 15,
+   "pas": 1
+  }
+ ],
  "largeurs": {
   "A": 80,
   "B": 90,
