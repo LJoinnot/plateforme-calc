@@ -11,10 +11,41 @@ export async function vueLecon(id, ctx) {
   const lecon = await chargerJson(`content/calc/${id}.json`);
   const noeud = el("div", { className: "lecon", id: "vueLecon" });
   noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Parcours"));
-  noeud.append(el("h1", {}, lecon.titre));
+  const n = lecon.sections.length;
+  noeud.append(el("header", { className: "lecon-entete" },
+    el("span", { className: "lecon-surtitre" }, "Leçon"),
+    el("h1", {}, lecon.titre),
+    el("p", { className: "lecon-resume" }, `${n} notion${n > 1 ? "s" : ""} à lire, puis une démonstration animée dans le tableur.`)));
+  // Sommaire : des boutons (et non des liens #ancre, réservés au routeur) qui font défiler jusqu'à la notion.
+  const blocs = [];
+  const sommaire = el("nav", { className: "lecon-sommaire", "aria-label": "Dans cette leçon" }, el("p", { className: "lecon-sommaire-titre" }, "Dans cette leçon"));
+  const liste = el("ol", {});
+  const aller = (cible) => cible.scrollIntoView({ behavior: "smooth", block: "start" });
+  lecon.sections.forEach((s, i) => liste.append(el("li", {}, el("button", { type: "button", onclick: () => aller(blocs[i]) }, el("span", { className: "lecon-num" }, String(i + 1)), el("span", {}, s.titre)))));
+  liste.append(el("li", {}, el("button", { type: "button", onclick: () => aller(document.getElementById("demo")) }, el("span", { className: "lecon-num" }, "▶"), el("span", {}, "Démonstration"))));
+  sommaire.append(liste);
   const theorie = el("div", { className: "theorie" });
-  lecon.sections.forEach((s) => theorie.append(el("section", { className: "carte section-lecon" }, el("h2", {}, s.titre), el("div", { html: s.html }))));
-  noeud.append(theorie);
+  lecon.sections.forEach((s, i) => {
+    const corps = el("div", { className: "lecon-texte", html: s.html });
+    // Les tableaux défilent horizontalement sur petit écran au lieu de couper les formules.
+    corps.querySelectorAll("table").forEach((t) => {
+      const d = el("div", { className: "tableau-defile defilement-horizontal" }); t.replaceWith(d); d.append(t);
+      // Sur téléphone, chaque ligne devient une fiche « Titre : valeur » (voir base.css) : on garde le titre de colonne sur chaque cellule.
+      const titres = [...(t.querySelector("tr")?.querySelectorAll("th") || [])].map((th) => th.textContent.trim());
+      if (titres.length) { t.classList.add("tableau-empilable"); t.querySelectorAll("tr").forEach((tr) => [...tr.children].forEach((c, k) => { if (c.tagName === "TD" && titres[k]) c.dataset.titre = titres[k]; })); }
+    });
+    // Une longue formule peut passer à la ligne, mais seulement après un point-virgule (jamais au milieu d'un nom ou d'une référence).
+    corps.querySelectorAll("code").forEach((c) => {
+      if (c.children.length || c.textContent.length < 22 || !c.textContent.includes(";")) return;
+      const morceaux = c.textContent.split(";");
+      c.textContent = "";
+      morceaux.forEach((m, k) => { if (k) c.append(";", document.createElement("wbr")); c.append(m); });
+      c.classList.add("code-coupable");
+    });
+    const bloc = el("section", { className: "carte section-lecon" }, el("h2", {}, el("span", { className: "lecon-num" }, String(i + 1)), el("span", {}, s.titre)), corps);
+    blocs.push(bloc); theorie.append(bloc);
+  });
+  noeud.append(el("div", { className: "lecon-corps" }, sommaire, theorie));
 
   let tableur = null, enCours = false, arret = false;
   const legende = el("div", { className: "demo-legende", id: "demoLegende", "aria-live": "polite" }, "Clique sur « Lancer la démonstration ».");
