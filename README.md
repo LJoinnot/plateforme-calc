@@ -32,6 +32,12 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 | Sommatif | Onglet caché `Tableur - Corrigés` du classeur (le dépôt n'a que des exemples publics) | Non : énoncé servi seulement pendant l'épreuve, à un élève qui a tapé le code d'épreuve du moment (il change toutes les 3 minutes) ; corrigé jamais envoyé avant publication |
 | Défi de carte | `apps-script/Cartes.gs` | Oui, comme un entraînement : il ne rapporte qu'un effet shiny, jamais de points |
 
+## Contre l'usage du code d'un camarade
+- Le code personnel ne sert qu'à se connecter : le navigateur ne garde qu'un jeton de session (lié au PC, valable 2 h après la dernière activité). Le code n'est jamais enregistré sur le PC, et le champ est masqué à la saisie.
+- Un élève n'a qu'une session : se connecter avec son code ailleurs coupe la session précédente (l'élève voit pourquoi).
+- Déconnexion automatique après 20 minutes sans activité (sauf pendant une épreuve).
+- Sommatif lié au PC de départ : le navigateur crée une clé non extractable (elle ne peut être ni lue ni copiée) ; chaque sauvegarde et la copie sont signées et vérifiées par le serveur (`apps-script/Crypto.gs`). Avec le code d'un camarade, on peut se connecter, mais pas reprendre ni rendre son épreuve : la tentative apparaît chez le professeur (« Autre PC refusé »), qui peut « Autoriser à changer de PC » en cas de panne.
+
 ## Cartes à collectionner (boosters)
 Chaque entraînement ou formatif réussi pour la première fois rapporte un booster de cartes (une carte = une notion : théorie, exemple animé, défi). Tout est décidé par Apps Script (`Boosters.gs`) : l'entraînement est recorrigé côté serveur avant de rapporter un booster (`entrainement.valider`), le contenu est tiré au moment du gain et enregistré dans l'onglet `Cartes - Boosters`, les cartes shiny et les échanges dans l'onglet `Cartes - Événements`. Catalogue : `apps-script/Cartes.gs` (champ `app` : `calc`, `word` ou `commun`, pour la future partie Word). Réglages dans l'onglet `Configuration` (`BoostersActifs`, `BoostersParJour`, `TauxShiny`, `PitieBoosters`, `EclatsParCarte`) ; interrupteur et cadeau à la classe dans le panneau enseignant. Aucun effet sur les notes.
 

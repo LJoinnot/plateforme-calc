@@ -64,7 +64,37 @@ t("bon code : l'élève commence ; une reprise n'en demande plus", () => {
   const o = gas.post({ action: "sommatif.ouvrir", code: camille, codeEpreuve: code.toLowerCase(), poste: "pc-classe-1" });
   assert.strictEqual(o.ok, true); assert.strictEqual(o.consigne, "Consigne privée.");
   assert.strictEqual(gas.post({ action: "sommatif.etat", code: camille }).codeEpreuveRequis, false);
-  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: camille, poste: "pc-maison" }).ok, true, "reprise sur un autre PC");
+  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: camille, poste: "pc-classe-1" }).ok, true, "reprise sur le même PC");
+});
+
+// ---- Épreuve liée au PC de départ (clé non extractable côté navigateur, signature vérifiée ici)
+t("autre PC : reprise, sauvegarde et copie refusées, même avec le bon code personnel", () => {
+  const o = gas.post({ action: "sommatif.ouvrir", code: camille, poste: "pc-maison" });
+  assert.strictEqual(o.ok, false); assert.match(o.erreur, /autre ordinateur/);
+  const sv = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=1" } });
+  assert.strictEqual(sv.ok, false);
+  const nonSigne = gas.post({ action: "sommatif.rendre", code: camille, poste: "pc-classe-1", exId: "S9", reponses: { D2: "=1" }, signer: false });
+  assert.strictEqual(nonSigne.ok, false, "même sur le bon PC, un envoi non signé est refusé");
+  assert.ok(gas.rows("Tableur - Connexions sommatif").filter(l => l[6] === "Refusé : autre PC").length >= 2);
+  assert.strictEqual(gas.rows("Tableur - Sommatif").filter(l => l[1] === camille).length, 0);
+});
+t("signature falsifiée ou contenu modifié : refusé", () => {
+  const cle = gas.clePour(camille, "S9", "pc-classe-1");
+  const contenu = JSON.stringify({ reponses: { D2: "=B2*C2" } });
+  const sig = gas.signer(cle, "sauver|S9|" + cle.kid + "|" + contenu);
+  const ok = gas.brut({ action: "sommatif.sauver", jeton: "x", poste: "pc-classe-1", exId: "S9", kid: cle.kid, contenu, sig });
+  assert.strictEqual(ok.enregistre, true, "la signature suffit, même sans jeton valable");
+  const triche = gas.brut({ action: "sommatif.sauver", jeton: "x", poste: "pc-maison", exId: "S9", kid: cle.kid, contenu: contenu.replace("B2*C2", "42"), sig });
+  assert.strictEqual(triche.ok, false);
+});
+t("le professeur autorise le changement de PC", () => {
+  const etat = gas.post({ action: "admin.etat", code: prof }).connexions.eleves.find(e => e.prenom === "Camille");
+  assert.strictEqual(etat.liePC, true); assert.ok(etat.refusAutrePC >= 1);
+  const r = gas.post({ action: "admin.sommatif.changerpc", code: prof, cible: camille, exId: "S9" });
+  assert.match(r.message, /peut reprendre/);
+  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: camille, poste: "pc-maison" }).ok, true);
+  assert.strictEqual(gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-classe-1", exId: "S9", reponses: { D2: "=1" } }).ok, false, "l'ancien PC n'y a plus accès");
+  assert.strictEqual(gas.post({ action: "admin.sommatif.changerpc", code: lea, cible: camille }).ok, false, "réservé à l'enseignant");
 });
 t("un code transmis plus tard ne marche plus", () => {
   const vrai = Date.now;
@@ -102,7 +132,7 @@ t("code d'épreuve désactivable", () => {
 t("connexions : qui, quand, quel PC ; jamais connectés de la classe", () => {
   const c = gas.post({ action: "admin.etat", code: prof }).connexions;
   const cam = c.eleves.find(e => e.prenom === "Camille");
-  assert.strictEqual(cam.connexions, 2); assert.strictEqual(cam.codesFaux, 2); assert.strictEqual(cam.nbPostes, 2);
+  assert.strictEqual(cam.connexions, 3); assert.strictEqual(cam.codesFaux, 2); assert.strictEqual(cam.nbPostes, 2);
   assert.strictEqual(cam.pc, "PC partagé", "pc-classe-1 a servi à Camille et Léa");
   assert.ok(c.jamaisConnectes.some(e => e.prenom === "Noé"), "Noé (3TID) ne s'est jamais connecté");
   assert.ok(!c.jamaisConnectes.some(e => e.prenom === "Zoé"), "4TQ n'a pas passé l'épreuve");
@@ -118,11 +148,11 @@ t("PC utilisé par un seul élève", () => {
 
 // ---- Heure limite transmise pendant l'épreuve
 t("chaque sauvegarde renvoie l'heure limite actuelle", () => {
-  const r1 = gas.post({ action: "sommatif.sauver", code: camille, exId: "S9", reponses: { D2: "=B2*C2" } });
+  const r1 = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=B2*C2" } });
   assert.strictEqual(r1.enregistre, true); assert.ok(r1.fin && r1.maintenant); assert.strictEqual(r1.ouvert, true);
   const fin = gas.post({ action: "admin.etat", code: prof }).config.FinSommatif;
   gas.post({ action: "admin.config", code: prof, changements: { FinSommatif: new Date(new Date(fin).getTime() + 5 * 60e3).toISOString() } });
-  const r2 = gas.post({ action: "sommatif.sauver", code: camille, exId: "S9", ping: true });
+  const r2 = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", ping: true });
   assert.strictEqual(r2.ping, true); assert.strictEqual(r2.enregistre, false);
   assert.strictEqual(new Date(r2.fin) - new Date(r1.fin), 5 * 60e3, "+5 min visible par l'élève");
   const b = gas.rows("Tableur - Brouillons").find(l => l[0] === camille);
@@ -130,10 +160,10 @@ t("chaque sauvegarde renvoie l'heure limite actuelle", () => {
 });
 t("fermeture anticipée : l'élève l'apprend à la sauvegarde suivante", () => {
   gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
-  const r = gas.post({ action: "sommatif.sauver", code: camille, exId: "S9", ping: true });
+  const r = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", ping: true });
   assert.strictEqual(r.ouvert, false);
   assert.ok(new Date(r.fin) <= new Date(r.maintenant));
-  const rendu = gas.post({ action: "sommatif.rendre", code: camille, exId: "S9", reponses: { D2: "=PRODUIT(B2;C2)", D3: "=B3*C3" }, auto: true });
+  const rendu = gas.post({ action: "sommatif.rendre", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=PRODUIT(B2;C2)", D3: "=B3*C3" }, auto: true });
   assert.strictEqual(rendu.enregistre, true);
   const l = gas.rows("Tableur - Sommatif").find(x => x[1] === camille);
   assert.strictEqual(l[6], 3); assert.match(l[17], /^Automatique/);

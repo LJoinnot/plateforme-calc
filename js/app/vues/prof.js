@@ -14,10 +14,10 @@ export async function vueProf() {
   const zoneBoosters = el("section", { className: "carte", id: "profBoosters" });
   noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
   let rafraichissement = null;
-  const recharger = async () => afficherEtat(await appeler("admin.etat", { code: u.code }));
+  const recharger = async () => afficherEtat(await appeler("admin.etat", {}));
 
   async function changer(changements, message) {
-    const r = await appeler("admin.config", { code: u.code, changements });
+    const r = await appeler("admin.config", { changements });
     afficherEtat(r);
     if (message) notifier(message, "succes");
   }
@@ -110,7 +110,7 @@ export async function vueProf() {
     const renouveler = async () => {
       if (!document.getElementById("vueProf")) return;
       try {
-        const r = await appeler("admin.code.epreuve", { code: u.code });
+        const r = await appeler("admin.code.epreuve", {});
         if (!r.codeEpreuve) { recharger().catch(() => {}); return; }
         valeur.textContent = r.codeEpreuve.code;
         grands.forEach((g) => { g.code.textContent = r.codeEpreuve.code; });
@@ -143,17 +143,24 @@ export async function vueProf() {
     if (!cx || (!cx.eleves.length && !cx.jamaisConnectes.length)) return null;
     const parClasse = {};
     cx.jamaisConnectes.forEach((x) => (parClasse[x.classe] = parClasse[x.classe] || []).push(`${x.prenom} ${x.nom}`));
+    const changerPC = async (x) => {
+      if (!(await confirmer("Autoriser à changer de PC ?", `${x.prenom} ${x.nom} pourra reprendre l'épreuve sur un autre ordinateur, avec son travail sauvegardé. L'ancien PC n'y aura plus accès. À faire seulement si son PC est en panne et que tu le vois changer de place.`, "Autoriser"))) return;
+      try { notifier((await appeler("admin.sommatif.changerpc", { cible: x.code })).message, "succes"); await recharger(); } catch (err) { notifier(err.message, "erreur"); }
+    };
     return el("div", { className: "connexions-epreuve", id: "profConnexions" },
       el("h3", {}, "Connexions à l'épreuve"),
       el("p", { className: "petit" }, "« PC partagé » : le même ordinateur a servi à plusieurs élèves pendant l'épreuve (PC de classe, en général). « PC utilisé par lui seul » : ordinateur personnel ou PC sur lequel personne d'autre ne s'est connecté. À comparer avec tes présences."),
+      el("p", { className: "petit" }, "Chaque épreuve est liée au PC où elle a commencé. « Autre PC refusé » : quelqu'un a essayé de la reprendre ailleurs avec le code de cet élève. Si un PC tombe en panne, « Autoriser à changer de PC » permet de continuer sur un autre."),
       cx.jamaisConnectes.length ? el("div", { className: "alerte", id: "profJamaisConnectes" }, el("strong", {}, "Jamais connectés : "),
         ...Object.keys(parClasse).map((k) => el("span", { className: "jamais-classe" }, `${k} : ${parClasse[k].join(", ")}. `))) : null,
       cx.eleves.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profTableConnexions" },
-        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), el("th", {}, "Classe"), el("th", {}, "Première connexion"), el("th", {}, "Dernière"), el("th", {}, "Connexions"), el("th", {}, "PC"), el("th", {}, "Codes faux"), el("th", {}, "Copie"))),
-        el("tbody", {}, ...cx.eleves.map((x) => el("tr", { className: x.codesFaux >= 3 || (!x.connexions && x.codesFaux) ? "ligne-alerte" : "" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), el("th", {}, "Classe"), el("th", {}, "Première connexion"), el("th", {}, "Dernière"), el("th", {}, "Connexions"), el("th", {}, "PC"), el("th", {}, "Codes faux"), el("th", {}, "Autre PC refusé"), el("th", {}, "Copie"), el("th", {}, "Action"))),
+        el("tbody", {}, ...cx.eleves.map((x) => el("tr", { className: x.codesFaux >= 3 || x.refusAutrePC || (!x.connexions && x.codesFaux) ? "ligne-alerte" : "" },
           el("td", {}, `${x.prenom} ${x.nom}`), el("td", {}, x.classe), el("td", {}, heureJour(x.premiere)), el("td", {}, heureJour(x.derniere)),
           el("td", {}, String(x.connexions)), el("td", {}, x.nbPostes > 1 ? `${x.pc} (${x.nbPostes} PC)` : x.pc), el("td", {}, String(x.codesFaux)),
-          el("td", {}, x.copie || (x.connexions ? "pas encore" : "—"))))))) : null);
+          el("td", {}, x.refusAutrePC ? `⚠ ${x.refusAutrePC}` : "0"),
+          el("td", {}, x.copie || (x.connexions ? "pas encore" : "—")),
+          el("td", {}, x.liePC && !x.copie ? el("button", { className: "bouton lien bouton-changer-pc", type: "button", onclick: () => changerPC(x) }, "Autoriser à changer de PC") : "—")))))) : null);
   }
 
   // Suivi en direct : élèves en cours (alerte s'ils ne sauvegardent plus) et copies reçues (avec « Autoriser à recommencer »).
@@ -165,7 +172,7 @@ export async function vueProf() {
     if (!sv.enCours.length && !sv.copies.length) return null;
     const recommencer = async (cp) => {
       if (!(await confirmer("Autoriser à recommencer ?", `La copie de ${cp.prenom} ${cp.nom} sera retirée du classeur et l'élève pourra repasser l'épreuve (pendant qu'elle est ouverte).`, "Autoriser"))) return;
-      try { notifier((await appeler("admin.recommencer", { code: u.code, cible: cp.code, exId: c.SommatifActif })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
+      try { notifier((await appeler("admin.recommencer", { cible: cp.code, exId: c.SommatifActif })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
     };
     const c = e.config;
     const silencieux = sv.enCours.filter((x) => x.silenceMin >= 5);
@@ -191,7 +198,7 @@ export async function vueProf() {
     const tableC = el("div", { className: "defilement-horizontal", id: "profTableCompetences" });
     const niveau = (v) => !v || !v.total ? "" : v.ok / v.total >= 0.75 ? "acquis" : v.ok / v.total >= 0.5 ? "en-cours" : "a-revoir";
     const charger = async () => {
-      const r = await appeler("admin.suivi", { code: u.code, classe: filtreC.value.trim() });
+      const r = await appeler("admin.suivi", { classe: filtreC.value.trim() });
       tableC.innerHTML = "";
       if (!r.eleves.length || !r.competences.length) { tableC.append(el("p", {}, "Pas encore de résultats pour ce filtre.")); return; }
       tableC.append(el("table", { className: "tableau tableau-competences" },
@@ -230,7 +237,7 @@ export async function vueProf() {
       el("h3", {}, "Accorder des essais au formatif"),
       el("div", { className: "actions" }, codeEssais, choixFormatif,
         el("button", { className: "bouton secondaire", type: "button", id: "boutonAccorderEssais", onclick: async () => {
-          try { notifier((await appeler("admin.recommencer", { code: u.code, cible: codeEssais.value, exId: choixFormatif.value })).message, "succes"); codeEssais.value = ""; } catch (x) { notifier(x.message, "erreur"); }
+          try { notifier((await appeler("admin.recommencer", { cible: codeEssais.value, exId: choixFormatif.value })).message, "succes"); codeEssais.value = ""; } catch (x) { notifier(x.message, "erreur"); }
         } }, "Accorder 2 essais")));
   }
 
@@ -254,11 +261,11 @@ export async function vueProf() {
     liste, classe,
     el("div", { className: "actions" },
       el("button", { className: "bouton principal", type: "button", id: "boutonImporter", onclick: async () => {
-        try { const r = await appeler("admin.eleves.importer", { code: u.code, liste: liste.value, classe: classe.value }); notifier(`${r.ajoutes} élève(s) ajouté(s).`, "succes"); liste.value = ""; afficherMessages(r.messages); }
+        try { const r = await appeler("admin.eleves.importer", { liste: liste.value, classe: classe.value }); notifier(`${r.ajoutes} élève(s) ajouté(s).`, "succes"); liste.value = ""; afficherMessages(r.messages); }
         catch (x) { notifier(x.message, "erreur"); } } }, "Créer les codes")),
     el("h3", {}, "Messages à envoyer aux élèves"),
     el("div", { className: "actions" }, filtre, el("button", { className: "bouton secondaire", type: "button", id: "boutonMessages", onclick: async () => {
-      try { afficherMessages((await appeler("admin.eleves.messages", { code: u.code, classe: filtre.value })).messages); } catch (x) { notifier(x.message, "erreur"); } } }, "Afficher les messages")),
+      try { afficherMessages((await appeler("admin.eleves.messages", { classe: filtre.value })).messages); } catch (x) { notifier(x.message, "erreur"); } } }, "Afficher les messages")),
     zoneMessages,
   );
 
@@ -267,7 +274,7 @@ export async function vueProf() {
   const apercu = el("div", { className: "defilement-horizontal", id: "profApercuBulletin" });
   let dernier = null;
   const chargerBulletin = async () => {
-    dernier = await appeler("admin.bulletin", { code: u.code, classe: filtreBulletin.value.trim() });
+    dernier = await appeler("admin.bulletin", { classe: filtreBulletin.value.trim() });
     apercu.innerHTML = "";
     if (!dernier.lignes.length) { apercu.append(el("p", {}, "Aucun élève pour ce filtre.")); return; }
     apercu.append(el("table", { className: "tableau" },
@@ -294,7 +301,7 @@ export async function vueProf() {
     zoneBoosters.innerHTML = "";
     const classes = [...new Set(b.eleves.map((x) => x.classe))].sort();
     const choixClasse = el("select", { className: "champ", id: "profClasseCadeau" }, el("option", { value: "" }, "Toutes les classes"), ...classes.map((c) => el("option", { value: c }, c)));
-    const action = (nom, donnees, message) => appeler(nom, Object.assign({ code: u.code }, donnees)).then((r) => { afficherBoosters(r); notifier(message(r), "succes"); }).catch((x) => notifier(x.message, "erreur"));
+    const action = (nom, donnees, message) => appeler(nom, Object.assign({}, donnees)).then((r) => { afficherBoosters(r); notifier(message(r), "succes"); }).catch((x) => notifier(x.message, "erreur"));
     zoneBoosters.append(
       el("h2", {}, "🎴 Cartes à collectionner"),
       el("p", {}, b.actif ? `Activées : chaque entraînement ou formatif réussi pour la première fois rapporte un booster (maximum ${b.parJour} par jour et par élève). Aucun effet sur les notes.` : "Désactivées : les élèves ne gagnent plus de boosters (leur album reste visible)."),
@@ -318,8 +325,8 @@ export async function vueProf() {
   return {
     noeud,
     apresAffichage: async () => {
-      const e = await appeler("admin.etat", { code: u.code }); construireCompetences(e.formatifs); afficherEtat(e);
-      appeler("admin.boosters", { code: u.code }).then(afficherBoosters).catch((x) => { zoneBoosters.textContent = x.message; });
+      const e = await appeler("admin.etat", {}); construireCompetences(e.formatifs); afficherEtat(e);
+      appeler("admin.boosters", {}).then(afficherBoosters).catch((x) => { zoneBoosters.textContent = x.message; });
     },
     quitter() { clearTimeout(rafraichissement); clearTimeout(minuterieCode); clearInterval(secondeCode); grands.forEach((g) => g.fermer()); },
   };

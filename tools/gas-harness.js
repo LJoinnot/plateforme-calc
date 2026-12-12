@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 
 function A1toRC(a1) {
   const m = /^([A-Z]+)([0-9]+)$/.exec(a1);
@@ -91,15 +92,59 @@ module.exports = function createHarness() {
     },
     Logger: { log: (m) => journal.push(m) },
     console,
-    Date, JSON, Math, String, Number, Object, Array, RegExp, isNaN, parseInt, parseFloat,
+    Date, JSON, Math, String, Number, Object, Array, RegExp, isNaN, parseInt, parseFloat, BigInt,
   };
   context.globalThis = context;
   vm.createContext(context);
   const dir = path.join(__dirname, "..", "apps-script");
   // Exercices.gs (vrais corrigés, jamais versionné) s'il existe, sinon l'exemple du dépôt
   const exercices = fs.existsSync(path.join(dir, "Exercices.gs")) ? "Exercices.gs" : "Exercices.exemple.gs";
-  for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs", "Remediation.gs"]) {
+  for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs"]) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), context, { filename: f });
+  }
+  const brut = (obj) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
+  // Les tests écrivent { code: … } comme avant : le harnais se connecte pour eux (jeton de session, par code et par PC)
+  // et signe les envois du sommatif avec une clé ECDSA propre à (code, épreuve, PC), comme le ferait le navigateur.
+  const jetons = {}, cles = {};
+  const sessionPour = (code, poste) => {
+    const k = code + "|" + poste;
+    if (!jetons[k]) { const r = brut({ action: "connexion", code, poste }); if (!r.ok) return null; jetons[k] = r.jeton; }
+    return jetons[k];
+  };
+  const clePour = (code, exId, poste) => {
+    const k = code + "|" + exId + "|" + poste;
+    if (!cles[k]) {
+      const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
+      const jwk = publicKey.export({ format: "jwk" });
+      cles[k] = { kid: "k" + crypto.randomBytes(9).toString("hex"), privateKey, x: jwk.x, y: jwk.y };
+    }
+    return cles[k];
+  };
+  const signer = (cle, texte) => crypto.sign("sha256", Buffer.from(texte, "utf8"), { key: cle.privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url");
+  function post(obj) {
+    obj = Object.assign({}, obj);
+    obj.poste = obj.poste || "poste-test";
+    const code = obj.code;
+    if (obj.action === "connexion" || !code || obj.jeton) return brut(obj);
+    delete obj.code;
+    const jeton = sessionPour(code, obj.poste);
+    if (!jeton) return brut(Object.assign({ jeton: "inconnu" }, obj));
+    obj.jeton = jeton;
+    const sign = obj.signer !== false; delete obj.signer;
+    if (sign && /^sommatif\.(ouvrir|sauver|rendre)$/.test(obj.action)) {
+      const exId = obj.action === "sommatif.ouvrir" ? String(context.lireConfig().SommatifActif || "") : String(obj.exId || "");
+      const cle = clePour(code, exId, obj.poste);
+      obj.kid = cle.kid;
+      if (obj.action === "sommatif.ouvrir") { obj.cle = { x: cle.x, y: cle.y }; obj.sig = signer(cle, "ouvrir|" + exId + "|" + cle.kid + "|" + jeton); }
+      else if (!obj.ping) {
+        const d = {}; ["reponses", "miseEnForme", "journal", "auto"].forEach((f) => { if (f in obj) { d[f] = obj[f]; delete obj[f]; } });
+        obj.contenu = JSON.stringify(d);
+        obj.sig = signer(cle, obj.action.slice(9) + "|" + exId + "|" + cle.kid + "|" + obj.contenu);
+      }
+    }
+    const r = brut(obj);
+    if (!r.ok && r.session) { delete jetons[code + "|" + obj.poste]; delete obj.jeton; return post(Object.assign(obj, { code, signer: sign })); }
+    return r;
   }
   return {
     context,
@@ -108,7 +153,11 @@ module.exports = function createHarness() {
     cache,
     journal,
     run: (fn, ...args) => context[fn](...args),
-    post: (obj) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent()),
+    post,
+    brut,
+    signer,
+    clePour,
+    oublierSessions: () => { for (const k of Object.keys(jetons)) delete jetons[k]; },
     rows: (name) => (sheets[name] ? sheets[name].data.slice(1) : []),
   };
 };

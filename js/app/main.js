@@ -1,5 +1,5 @@
 // main.js — Point d'entrée : connexion et navigation (#/accueil, #/lecon/<id>, #/exercice/<id>, #/sommatif, #/resultats, #/album, #/defi/<carte>, #/prof)
-import { session } from "./session.js";
+import { session, garde, migrerAnciennesCles } from "./session.js";
 import { appeler, ErreurApi } from "./api.js";
 import { API_CONFIGUREE } from "./config.js";
 import { CODES_DEMO, reinitialiserDemo } from "./serveur-demo.js";
@@ -31,7 +31,7 @@ export const contexte = {
   async rafraichirProgression() {
     const u = session.get();
     if (!u || u.role !== "eleve") return;
-    const r = await appeler("connexion", { code: u.code });
+    const r = await appeler("connexion", {});
     u.progression = r.progression || {};
     u.activites = r.activites || {};
     u.essaisMax = r.essaisMax || 0;
@@ -53,12 +53,18 @@ function majIndicateur(etat) {
 }
 setInterval(() => { if (!fileEnvoi.vide()) majIndicateur(fileEnvoi.etat()); }, 1000);
 
-async function deconnecter() {
-  if (!fileEnvoi.vide()) {
+// message : affiché sur la page de connexion (déconnexion automatique, session perdue…)
+async function deconnecter({ message = "", auto = false } = {}) {
+  if (!auto && !fileEnvoi.vide()) {
     const ok = await confirmer("Des réponses ne sont pas encore enregistrées", "Si tu te déconnectes maintenant, elles resteront sur ce PC et partiront à ta prochaine connexion ici. Il vaut mieux attendre que l'indicateur affiche « Tout est enregistré ».", "Se déconnecter quand même");
     if (!ok) return;
   }
+  const u = session.get();
+  // Le jeton est annulé sur le serveur, sauf si des envois de cet élève attendent encore sur ce PC
+  // (ils partent avec ce jeton dès que le réseau revient ; il expire seul 2 h après la dernière activité).
+  if (u && u.jeton && fileEnvoi.vide()) appeler("deconnexion", { jeton: u.jeton }, { essais: 1 }).catch(() => {});
   session.clear();
+  if (message) sessionStorage.setItem(CLE_MESSAGE, message);
   album.oublier();
   if (location.hash) location.hash = ""; else route();
 fileEnvoi.relancer();
@@ -83,20 +89,59 @@ function afficherEntete(u) {
   );
 }
 
-const pourMoi = (item) => { const u = session.get(); return u && item.donnees.code === u.code; };
+const pourMoi = (item) => { const u = session.get(); return u && item.idLocal === u.idLocal; };
 window.addEventListener("envoi-confirme", (e) => notifier(pourMoi(e.detail.item) ? `${libelleLisible(e.detail.item.libelle)} : enregistré dans le classeur ✔` : "Un envoi en attente d'un autre élève de ce PC vient d'être enregistré ✔", "succes"));
 window.addEventListener("envoi-refuse", (e) => notifier(`${libelleLisible(e.detail.item.libelle)} : refusé par le serveur (${e.detail.erreur.message})`, "erreur"));
 function libelleLisible(l) { return String(l).startsWith("progression:") ? "Progression" : l; }
 
+// Session perdue (expirée, ou quelqu'un s'est connecté avec ce code ailleurs) : retour à la page de connexion.
+// Pendant une épreuve, on ne coupe rien : la copie est signée par la clé de ce PC et part quand même.
+window.addEventListener("session-perdue", (e) => {
+  if (!session.get()) return;
+  if (garde.epreuve) { notifier(e.detail.message, "erreur"); return; }
+  deconnecter({ message: e.detail.message, auto: true });
+});
+
+// Déconnexion automatique après 20 minutes sans activité (PC de classe laissé ouvert), sauf pendant une épreuve.
+const INACTIVITE_MS = 20 * 60 * 1000;
+const CLE_ACTIVITE = "plateforme-calc-activite";
+let derniereNote = 0;
+function noterActivite() {
+  const t = Date.now();
+  if (t - derniereNote < 5000) return;
+  derniereNote = t;
+  sessionStorage.setItem(CLE_ACTIVITE, String(t));
+}
+["pointerdown", "keydown", "mousemove", "wheel", "touchstart", "scroll"].forEach((ev) => window.addEventListener(ev, noterActivite, { passive: true, capture: true }));
+setInterval(() => {
+  if (!session.get() || garde.epreuve) { noterActivite(); return; }
+  const t = Number(sessionStorage.getItem(CLE_ACTIVITE) || Date.now());
+  if (Date.now() - t > INACTIVITE_MS) deconnecter({ message: "Tu as été déconnecté après 20 minutes sans activité. Retape ton code pour continuer.", auto: true });
+}, 30000);
+
+const CLE_MESSAGE = "plateforme-calc-message-connexion";
+
 function vueConnexion() {
-  const champ = el("input", { id: "champCode", className: "champ-code", placeholder: "XXXX-XXXX", autocomplete: "off", spellcheck: false, maxLength: 20, "aria-label": "Code personnel" });
+  // Champ masqué comme un mot de passe : le code ne se lit pas par-dessus l'épaule.
+  const champ = el("input", { id: "champCode", type: "password", className: "champ-code", placeholder: "XXXX-XXXX", autocomplete: "off", spellcheck: false, maxLength: 20, "aria-label": "Code personnel" });
+  const voir = el("button", { type: "button", className: "bouton lien voir-code", id: "voirCode", "aria-pressed": "false", onclick: () => {
+    const visible = champ.type === "password";
+    champ.type = visible ? "text" : "password";
+    voir.textContent = visible ? "Masquer" : "Afficher";
+    voir.setAttribute("aria-pressed", String(visible));
+    champ.focus();
+  } }, "Afficher");
   const erreur = el("p", { className: "message-erreur", id: "erreurConnexion", role: "alert", hidden: true });
+  const messageAvant = sessionStorage.getItem(CLE_MESSAGE);
+  sessionStorage.removeItem(CLE_MESSAGE);
+  const info = messageAvant ? el("p", { className: "message-info", id: "messageConnexion", role: "status" }, messageAvant) : null;
   const bouton = el("button", { className: "bouton principal", type: "submit", id: "boutonConnexion" }, "Entrer");
   const form = el("form", { className: "carte connexion", id: "formConnexion" },
     el("h1", {}, "Atelier Tableur"),
     el("p", { className: "sous-titre" }, "Théorie, démonstrations et exercices pour apprendre le tableur pas à pas."),
+    info,
     el("label", { htmlFor: "champCode" }, "Ton code personnel"),
-    champ, erreur, bouton,
+    el("div", { className: "champ-code-ligne" }, champ, voir), erreur, bouton,
     !API_CONFIGUREE ? el("div", { className: "bandeau-demo", id: "bandeauDemo" },
       el("strong", {}, "Mode démonstration"),
       el("p", {}, "Le serveur Google n'est pas encore relié : la correction automatique tourne dans ce navigateur et les résultats y restent enregistrés."),
@@ -109,7 +154,11 @@ function vueConnexion() {
     bouton.disabled = true; bouton.textContent = "Connexion…";
     try {
       const r = await appeler("connexion", { code: champ.value });
-      session.set({ code: champ.value.trim().toUpperCase(), role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {}, essaisMax: r.essaisMax || 0, remediation: r.remediation || [] });
+      migrerAnciennesCles(champ.value, r.idLocal, r.jeton);
+      fileEnvoi.rattacher(r.idLocal, r.jeton);
+      champ.value = "";
+      sessionStorage.setItem(CLE_ACTIVITE, String(Date.now()));
+      session.set({ jeton: r.jeton, idLocal: r.idLocal, role: r.role, prenom: r.prenom, nom: r.nom, classe: r.classe, progression: r.progression || {}, activites: r.activites || {}, essaisMax: r.essaisMax || 0, remediation: r.remediation || [] });
       fileEnvoi.relancer(); // envois restés en attente sur ce PC lors d'une session précédente
       const cible = r.role === "prof" ? "#/prof" : "#/accueil";
       if (location.hash === cible) route(); else location.hash = cible;

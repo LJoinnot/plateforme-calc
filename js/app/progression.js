@@ -40,6 +40,6 @@ export const progression = {
 window.addEventListener("envoi-confirme", (e) => {
   const rep = e.detail && e.detail.reponse;
   const u = session.get();
-  if (!u || !e.detail.item || e.detail.item.donnees.code !== u.code) return; // envoi d'un autre élève de ce PC
+  if (!u || !e.detail.item || e.detail.item.idLocal !== u.idLocal) return; // envoi d'un autre élève de ce PC
   if (rep && rep.activites) progression.mettreAJour(rep.activites);
 });

@@ -93,12 +93,12 @@ verifier(JSON.stringify(prog).includes("calc-02-e1"), "progression écrite dans 
 await p.close();
 
 // ---------- 4. Hors connexion : rien n'est validé avant confirmation, renvoi automatique (serveur ?api)
-const A = B + "?api=/api";
+const A = B.split("?")[0] + "?api=/api"; // serveur simulé par tools/dev-server.js (pas le vrai classeur)
 p = await page(A, codes.eleves[1]);
 await ouvrir(p, A, "calc-01-f1");
 await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B7", "=SOMME(B2:B6)"); t.ecrire("B8", "=MOYENNE(B2:B6)"); t.ecrire("B9", "=MAX(B2:B6)"); t.ecrire("B10", "=B7/E1"); });
 await p.setOfflineMode(true);
-await p.click("#boutonVerifier"); await wait(5000);
+await p.click("#boutonVerifier"); await wait(9000); // 2 essais réseau espacés de 1 à 7 s avant la mise en attente
 const attente = await p.$eval("#retourCorrection", (x) => x.innerText).catch(() => "");
 const indic = await p.$eval("#etatEnregistrement", (x) => x.innerText);
 verifier(/En attente d'enregistrement/.test(attente) && !/Tout est juste/.test(attente), "hors ligne : réponse en attente, pas de résultat affiché");

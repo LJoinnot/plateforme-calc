@@ -67,6 +67,6 @@ export function encartRemediation(liste) {
 window.addEventListener("envoi-confirme", (e) => {
   const rep = e.detail && e.detail.reponse;
   const u = session.get();
-  if (!u || !e.detail.item || e.detail.item.donnees.code !== u.code) return;
+  if (!u || !e.detail.item || e.detail.item.idLocal !== u.idLocal) return;
   if (rep && Array.isArray(rep.remediation)) remediation.mettreAJour(rep.remediation);
 });

@@ -189,7 +189,7 @@ export async function vueExercice(id, ctx) {
       const ok = await confirmer("Débloquer l'indice ?", "Ton score maximum pour cet exercice baissera de 0,5 point.", "Débloquer (−0,5 pt)");
       if (!ok) return;
     }
-    const r = await appeler("formatif.indice", { code: u.code, exId: id });
+    const r = await appeler("formatif.indice", { exId: id });
     prog.indice = true;
     zoneIndice.hidden = false; zoneIndice.textContent = "💡 " + r.indice;
     boutonIndice.textContent = "Indice débloqué";

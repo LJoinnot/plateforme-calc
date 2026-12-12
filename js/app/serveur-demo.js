@@ -11,7 +11,7 @@ export const CODES_DEMO = { prof: "DEMO-PROF-2026", eleves: [["DEMO-ELV1", "Dupo
 
 let serveur = null;
 
-function charger() { try { return JSON.parse(localStorage.getItem(CLE)) || { feuilles: {}, props: {} }; } catch (e) { return { feuilles: {}, props: {} }; } }
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)) || { feuilles: {}, props: {}, cache: {} }; } catch (e) { return { feuilles: {}, props: {}, cache: {} }; } }
 
 function feuille(etat, nom) {
   const data = etat.feuilles[nom];
@@ -41,7 +41,7 @@ function feuille(etat, nom) {
 }
 
 async function creer() {
-  const sources = await Promise.all(["apps-script/Engine.gs", "apps-script/Exercices.exemple.gs", "apps-script/Entrainements.gs", "apps-script/Cartes.gs", "apps-script/Code.gs", "apps-script/Boosters.gs", "apps-script/Remediation.gs"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.text())));
+  const sources = await Promise.all(["apps-script/Engine.gs", "apps-script/Exercices.exemple.gs", "apps-script/Entrainements.gs", "apps-script/Cartes.gs", "apps-script/Crypto.gs", "apps-script/Code.gs", "apps-script/Boosters.gs", "apps-script/Remediation.gs"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => r.text())));
   const etat = charger();
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
   const SpreadsheetApp = { getActiveSpreadsheet: () => ({
@@ -57,7 +57,13 @@ async function creer() {
       deleteProperty: (k) => { delete etat.props[k]; },
       getProperties: () => Object.assign({}, etat.props),
     }) },
-    Utilities: { sleep: () => {} },
+    // Cache avec expiration (jetons de session, blocages), gardé avec le classeur de démonstration
+    CacheService: { getScriptCache: () => ({
+      get: (k) => { const e = (etat.cache || {})[k]; if (!e) return null; if (e.f < Date.now()) { delete etat.cache[k]; return null; } return e.v; },
+      put: (k, v, s) => { etat.cache = etat.cache || {}; etat.cache[k] = { v: String(v), f: Date.now() + (s || 600) * 1000 }; },
+      remove: (k) => { if (etat.cache) delete etat.cache[k]; },
+    }) },
+    Utilities: { sleep: () => {}, getUuid: () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)) },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ t, setMimeType() { return this; }, getContent() { return this.t; } }) },
     Logger: { log() {} },
   };
@@ -75,8 +81,9 @@ async function creer() {
     post(objet) {
       // Relire le classeur à chaque requête : un autre onglet (le professeur) a pu le modifier
       const frais = charger();
-      if (frais.feuilles["Configuration"]) { etat.feuilles = frais.feuilles; etat.props = frais.props; }
+      if (frais.feuilles["Configuration"]) { etat.feuilles = frais.feuilles; etat.props = frais.props; etat.cache = frais.cache || {}; }
       const rep = api.doPost({ postData: { contents: JSON.stringify(objet) } }).getContent();
+      Object.keys(etat.cache || {}).forEach((k) => { if (etat.cache[k].f < Date.now()) delete etat.cache[k]; });
       sauver();
       return JSON.parse(rep);
     },
