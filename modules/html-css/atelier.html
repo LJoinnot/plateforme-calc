@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Atelier HTML et CSS (en préparation)</title>
+<base href="../../">
+<link rel="stylesheet" href="noyau/css/base.css">
+<link rel="stylesheet" href="noyau/css/theme.css">
+<style>
+  .atelier { max-width: 1500px; margin: 0 auto; padding: 1rem; }
+  .atelier-consignes { display: grid; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+  .atelier-consignes li { background: var(--carte); border: 1px solid var(--bordure); border-radius: 8px; padding: .5rem .8rem; overflow-wrap: anywhere; }
+  .atelier-consignes li.ok { border-color: var(--succes); background: var(--succes-fond); }
+  .atelier-consignes li.ko { border-color: var(--erreur); background: var(--erreur-fond); }
+  .atelier-consignes small { display: block; color: var(--texte-doux); }
+  .atelier-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main class="atelier">
+  <h1>Atelier HTML et CSS <small>(en préparation, invisible pour les élèves)</small></h1>
+  <p id="enonce"></p>
+  <ol class="atelier-consignes" id="consignes"></ol>
+  <div id="editeur"></div>
+  <div class="atelier-actions">
+    <button class="bouton" id="verifier" type="button">Vérifier</button>
+    <button class="bouton secondaire" id="demo" type="button">Voir une démonstration animée</button>
+    <button class="bouton secondaire" id="zero" type="button">Recommencer</button>
+  </div>
+  <p id="score" aria-live="polite"></p>
+</main>
+<script type="module">
+import { EditeurWeb } from "./modules/html-css/js/editeur.js";
+const ex = await (await fetch("modules/html-css/contenu/web-01-e1.json", { cache: "no-cache" })).json();
+document.getElementById("enonce").textContent = ex.enonce;
+const liste = document.getElementById("consignes");
+const lignes = ex.taches.map((t) => { const li = document.createElement("li"); li.textContent = t.consigne; liste.append(li); return li; });
+const ed = await EditeurWeb.creer(document.getElementById("editeur"), { fichiers: { ...ex.fichiers, "style.css": "/* Les styles viendront à la leçon 2 */\n" } });
+document.getElementById("verifier").onclick = () => {
+  const r = WebEngine.gradeAll(ex.taches, ed.valeurs());
+  r.details.forEach((d, k) => { lignes[k].className = d.ok ? "ok" : "ko"; lignes[k].textContent = (d.ok ? "✔ " : "✘ ") + ex.taches[k].consigne; if (!d.ok) { const s = document.createElement("small"); s.textContent = d.message + (ex.taches[k].astuce ? " Astuce : " + ex.taches[k].astuce : ""); lignes[k].append(s); } });
+  document.getElementById("score").textContent = `Score : ${r.score} / ${r.max}`;
+};
+document.getElementById("zero").onclick = () => ed.remplacerTout(ex.fichiers);
+document.getElementById("demo").onclick = async () => {
+  ed.remplacerTout(ex.fichiers);
+  await ed.taper("index.html", "Club de lecture", { apres: "<title>" });
+  await ed.taper("index.html", "\n  <h1>Bienvenue au club de lecture</h1>\n  <p>On se retrouve <strong>chaque mardi</strong> à la bibliothèque.</p>\n  <p>Tout le monde est le bienvenu !</p>", { apres: "<body>" });
+};
+window.ed = ed;
+</script>
+</body>
+</html>
