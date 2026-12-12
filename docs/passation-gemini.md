@@ -18,9 +18,9 @@
 `vueLecon`, `demo`, `boutonDemo`, `demoLegende`, `demoTableur`,
 `vueExercice`, `consigne`, `listeTaches`, `boutonVerifier`, `boutonIndice`, `boutonRecommencer`, `zoneIndice`, `retourCorrection`, `exerciceTableur`,
 `barreFormule`, `zoneNom`, `ligneSaisie`, `zoneTableur`, `barreMenus`, `barreEtat`, `etatSelection`, `boutonAssistant`, `suggestionsFonctions`, `infobulleSyntaxe`, `assistantFonctions`, `assistantRecherche`, `assistantCategorie`, `assistantListe`, `assistantDetail`, `assistantInserer`,
-`vueSommatif`, `sommatifFerme`, `sommatifPreparation`, `sommatifOuvert`, `sommatifMotDePasse`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
+`vueSommatif`, `sommatifFerme`, `sommatifPreparation`, `sommatifOuvert`, `sommatifCodeEpreuve`, `boutonCommencer`, `sommatifTableur`, `boutonRendre`, `sommatifConfirmation`, `sommatifDejaRendu`,
 `vueResultats`, `resultatsSommatif`,
-`vueProf`, `profSommatif`, `profBulletin`, `profClasseBulletin`, `boutonApercuBulletin`, `boutonExportBulletin`, `profApercuBulletin`, `etatEnregistrement`, `attenteEnvoi`, `attenteCopie`, `sommatifEnFile`, `etatSauvegarde`, `barreOutils`, `outilGras`, `outilBordures`, `outilMfc`, `dialogueMfc`, `dialogueFormat`, `dialogueLargeur`, `dialogueHauteur`, `profEtatEpreuve`, `profPreparation`, `profElevesPrets`, `profChoixEpreuve`, `profFin`, `profMotDePasse`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
+`vueProf`, `profSommatif`, `profCodeEpreuveBloc`, `profCodeAuTableau`, `codeTableau`, `profConnexions`, `profJamaisConnectes`, `profCorrigesExemples`, `profBulletin`, `profClasseBulletin`, `boutonApercuBulletin`, `boutonExportBulletin`, `profApercuBulletin`, `etatEnregistrement`, `attenteEnvoi`, `attenteCopie`, `sommatifEnFile`, `etatSauvegarde`, `barreOutils`, `outilGras`, `outilBordures`, `outilMfc`, `dialogueMfc`, `dialogueFormat`, `dialogueLargeur`, `dialogueHauteur`, `profEtatEpreuve`, `profPreparation`, `profElevesPrets`, `profChoixEpreuve`, `profFin`, `profCodeEpreuve`, `boutonOuvrir`, `boutonFermer`, `boutonPublier`, `profEleves`, `profListe`, `profClasse`, `boutonImporter`, `profFiltre`, `boutonMessages`, `profMessages`,
 `modaleOk`.
 
 ## Classes CSS générées par le code (peuvent être restylées, pas renommées)

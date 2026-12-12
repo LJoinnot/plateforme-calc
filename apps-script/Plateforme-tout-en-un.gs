@@ -1,5 +1,7 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Pour vos vraies épreuves : modifiez la partie « Exercices » directement dans Apps Script, jamais dans le dépôt public.
+// Les vraies épreuves et leurs corrigés vivent dans l'onglet caché « Tableur - Corrigés » du classeur (jamais ici) :
+// ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
+// utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
 // ===== Engine.gs =====
 // Engine.gs — COPIE AUTOMATIQUE de js/engine/calc-engine.js (ne pas modifier ici : lancer tools/sync-engine.js)
@@ -1495,10 +1497,10 @@ var FORMATIFS = {
 
 var SOMMATIFS = {
   "S1": {
-    titre: "Facture Differt",
+    titre: "Exemple : facture de matériel",
     // Formatifs qui préparent cette épreuve (affichés au professeur avant l'ouverture)
     preparation: ["calc-01-f1", "calc-01-f2", "calc-01-f3", "calc-01-f4", "calc-01-f5"],
-    consigne: "Complète la facture de la société Differt. Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
+    consigne: "Complète la facture de la société (exemple public, pas une vraie épreuve). Utilise toujours des références de cellules (jamais de nombres recopiés) : les paramètres de la colonne G doivent pouvoir changer sans que tu doives modifier tes formules.",
     grille: [
       ["Article", "Prix unitaire (€)", "Quantité", "Total (€)", "", "Paramètres", ""],
       ["Écran 24 pouces", 149.9, 2, "", "", "Seuil de remise (€)", 500],
@@ -2769,7 +2771,7 @@ var CARTES = [
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-12.2";
+var VERSION_API = "2026-12-12.3";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -2786,6 +2788,8 @@ var ONGLETS = {
   BULLETIN: "Tableur - Bulletin",
   BOOSTERS: "Cartes - Boosters",
   CARTES: "Cartes - Événements",
+  CORRIGES: "Tableur - Corrigés",
+  CONNEXIONS: "Tableur - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -2799,6 +2803,8 @@ ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en 
 ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
 ENTETES[ONGLETS.BOOSTERS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Id booster", "Source", "Type", "Contenu (JSON)", "État", "Délivré le", "Ouvert le", "Id envoi"];
 ENTETES[ONGLETS.CARTES] = ["Horodatage", "Code", "Carte", "Événement", "Éclats dépensés", "Id envoi"];
+ENTETES[ONGLETS.CORRIGES] = ["Id", "Type", "Titre", "Exercice (JSON)", "Mis à jour"];
+ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Événement", "Poste"];
 
 // Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
 var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
@@ -2811,7 +2817,7 @@ var CONFIG_DEFAUT = [
   ["SommatifActif", "S1", "Identifiant de l'épreuve sommative en cours (voir Exercices.gs)"],
   ["EtatSommatif", "FERME", "FERME ou OUVERT (modifiable depuis le panneau enseignant)"],
   ["FinSommatif", "", "Heure limite de l'épreuve (obligatoire pour l'ouvrir) : à l'heure dite, les copies partent automatiquement"],
-  ["MotDePasseSommatif", "", "Mot de passe supplémentaire (facultatif, vide = aucun)"],
+  ["CodeEpreuve", "OUI", "OUI = pour commencer l'épreuve, l'élève tape le code de 4 caractères affiché dans le panneau enseignant ; il change toutes les 3 minutes"],
   ["PublierResultats", "NON", "OUI = les élèves peuvent consulter leur note et le corrigé du sommatif"],
   ["PenaliteIndice", "0.5", "Points retirés quand un élève débloque un indice au formatif"],
   ["EssaisMaxFormatif", "5", "Nombre d'essais permis par formatif (0 = illimité). Le panneau enseignant peut en accorder d'autres à un élève"],
@@ -2821,6 +2827,11 @@ var CONFIG_DEFAUT = [
   ["PitieBoosters", "8", "Après ce nombre de boosters sans carte épique ou mieux, le suivant en contient une"],
   ["EclatsParCarte", "10", "Éclats (gagnés avec les doubles) nécessaires pour choisir une carte manquante"],
 ];
+
+// Code d'épreuve : renouvelé toutes les 3 minutes ; le précédent reste accepté pendant 1 minute.
+var CODE_EPREUVE_PERIODE_S = 180;
+var CODE_EPREUVE_GRACE_S = 60;
+var CODE_EPREUVE_ESSAIS = 5;
 
 // Connexions : au-delà de ECHECS_MAX codes faux depuis un même poste, ce poste attend BLOCAGE_MIN minutes.
 var ECHECS_MAX = 10;
@@ -2844,6 +2855,7 @@ function doPost(e) {
   } catch (err) {
     return repondre({ ok: false, erreur: "Requête illisible" });
   }
+  try { chargerExercices(); } catch (err) { journaliser("corriges", "", String(err && err.stack || err)); }
   try {
     var action = String(requete.action || "");
     var gestionnaire = ACTIONS[action];
@@ -2885,6 +2897,7 @@ var ACTIONS = {
   "admin.recommencer": actionAdminRecommencer,
   "admin.suivi": actionAdminSuivi,
   "admin.test.nettoyer": actionAdminTestNettoyer,
+  "admin.code.epreuve": actionAdminCodeEpreuve,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
   "entrainement.valider": function (r) { return actionEntrainementValider(r); },
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
@@ -2967,6 +2980,81 @@ function avecVerrou(fn, sansRelire) {
 
 function journaliser(action, code, message) {
   try { ajouterLigne(ONGLETS.JOURNAL, [new Date(), action || "", code || "", String(message).slice(0, 2000)]); } catch (e) { /* ignore */ }
+}
+
+// ============================================================================
+// Exercices et corrigés : onglet « Tableur - Corrigés » du classeur (privé)
+// ============================================================================
+// Les vrais corrigés (formatifs et sommatifs) vivent dans cet onglet caché, jamais dans le dépôt public.
+// Une ligne par exercice : Id, Type (formatif ou sommatif), Titre, Exercice (JSON), Mis à jour.
+// Onglet vide : les exercices d'exemple du dépôt (publics) sont utilisés, et le panneau enseignant le signale.
+var EXEMPLE_FORMATIFS = FORMATIFS;
+var EXEMPLE_SOMMATIFS = SOMMATIFS;
+var SOURCE_EXERCICES = { source: "exemples", erreurs: [] };
+
+function lireCorriges() {
+  var sh = classeur().getSheetByName(ONGLETS.CORRIGES);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().filter(function (l) { return String(l[0]).trim(); })
+    .map(function (l) { return [String(l[0]).trim(), String(l[1]).trim().toLowerCase(), String(l[3])]; });
+}
+
+function chargerExercices() {
+  var c = cacheScript(), lignesC = null;
+  if (c) { var v = c.get("corriges"); if (v) try { lignesC = JSON.parse(v); } catch (e) { lignesC = null; } }
+  if (!lignesC) {
+    lignesC = lireCorriges();
+    if (c) try { c.put("corriges", JSON.stringify(lignesC), 120); } catch (e) { /* trop gros : pas de cache */ }
+  }
+  var f = {}, s = {}, erreurs = [];
+  lignesC.forEach(function (l) {
+    var ex;
+    try { ex = JSON.parse(l[2]); } catch (e) { erreurs.push(l[0] + " : JSON illisible"); return; }
+    if (!ex || !ex.taches || !ex.taches.length || !ex.grille) { erreurs.push(l[0] + " : grille ou tâches manquantes"); return; }
+    if (l[1] === "sommatif") s[l[0]] = ex; else if (l[1] === "formatif") f[l[0]] = ex; else erreurs.push(l[0] + " : type inconnu (formatif ou sommatif)");
+  });
+  if (Object.keys(f).length || Object.keys(s).length) {
+    FORMATIFS = f; SOMMATIFS = s;
+    SOURCE_EXERCICES = { source: "classeur", erreurs: erreurs };
+  } else {
+    FORMATIFS = EXEMPLE_FORMATIFS; SOMMATIFS = EXEMPLE_SOMMATIFS;
+    SOURCE_EXERCICES = { source: "exemples", erreurs: erreurs };
+  }
+}
+
+function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); } catch (e) { /* ignore */ } }
+
+/**
+ * Écrit des exercices dans l'onglet Corrigés (remplace ceux qui ont le même identifiant).
+ * Appelé par le fichier privé d'import (Import-corriges.gs), jamais publié.
+ * donnees = { formatifs: { id: exercice }, sommatifs: { id: exercice } }
+ */
+function importerCorriges(donnees) {
+  var sh = onglet(ONGLETS.CORRIGES);
+  var existants = {};
+  lignes(ONGLETS.CORRIGES).forEach(function (l, i) { if (l[0]) existants[String(l[0])] = i + 2; });
+  var n = 0;
+  [["formatif", donnees.formatifs || {}], ["sommatif", donnees.sommatifs || {}]].forEach(function (x) {
+    Object.keys(x[1]).forEach(function (id) {
+      var ex = x[1][id];
+      var ligne = [id, x[0], ex.titre || "", JSON.stringify(ex), new Date()];
+      if (existants[id]) sh.getRange(existants[id], 1, 1, 5).setValues([ligne]);
+      else { sh.appendRow(ligne); existants[id] = sh.getLastRow(); }
+      n++;
+    });
+  });
+  oublier(ONGLETS.CORRIGES); oublierCorriges();
+  proteger(sh);
+  return n;
+}
+
+// Onglet caché et protégé (seul le propriétaire du classeur peut le modifier).
+function proteger(sh) {
+  try { sh.hideSheet(); } catch (e) { /* ignore */ }
+  try {
+    var p = sh.protect().setDescription("Corrigés : ne pas partager");
+    if (p.removeEditors && typeof Session !== "undefined") { p.removeEditors(p.getEditors()); p.addEditor(Session.getEffectiveUser()); }
+  } catch (e) { /* ignore */ }
 }
 
 // ============================================================================
@@ -3251,7 +3339,7 @@ function actionSommatifEtat(req) {
     ouvert: sommatifEstOuvert(cfg),
     fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
     maintenant: new Date().toISOString(),
-    motDePasseRequis: !!cfg.MotDePasseSommatif,
+    codeEpreuveRequis: codeEpreuveExige(cfg) && !(u.role === "eleve" && aCommence(u.code, exId)),
     dejaRendu: u.role === "eleve" ? copieRendue(u.code, exId) : false,
     resultatsPublies: String(cfg.PublierResultats).toUpperCase() === "OUI",
     preparation: (function () {
@@ -3261,6 +3349,95 @@ function actionSommatifEtat(req) {
       });
     })(),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Code d'épreuve (change toutes les 3 minutes) et journal des connexions au sommatif
+// ---------------------------------------------------------------------------
+function codeEpreuveExige(cfg) { return String(cfg.CodeEpreuve === undefined || cfg.CodeEpreuve === "" ? "OUI" : cfg.CodeEpreuve).toUpperCase() !== "NON"; }
+
+function aCommence(code, exId) { return !!PropertiesService.getScriptProperties().getProperty("debut_" + exId + "_" + code); }
+
+function codeEpreuvePour(secret, fenetre) {
+  var h = graine(secret + "|" + fenetre), s = "";
+  for (var i = 0; i < 4; i++) { s += ALPHABET_CODE.charAt(h % ALPHABET_CODE.length); h = Math.floor(h / ALPHABET_CODE.length); }
+  return s;
+}
+
+function secretEpreuve() {
+  var props = PropertiesService.getScriptProperties();
+  var s = props.getProperty("secret_epreuve");
+  if (!s) { s = genererCode(16, {}); props.setProperty("secret_epreuve", s); }
+  return s;
+}
+
+function codeEpreuveActuel() {
+  var maintenant = Date.now(), periode = CODE_EPREUVE_PERIODE_S * 1000;
+  var fenetre = Math.floor(maintenant / periode);
+  return { code: codeEpreuvePour(secretEpreuve(), fenetre), resteS: Math.ceil(((fenetre + 1) * periode - maintenant) / 1000), periodeS: CODE_EPREUVE_PERIODE_S };
+}
+
+function codeEpreuveValide(saisi) {
+  var c = normaliserCode(saisi);
+  if (c.length !== 4) return false;
+  var maintenant = Date.now(), periode = CODE_EPREUVE_PERIODE_S * 1000;
+  var fenetre = Math.floor(maintenant / periode), secret = secretEpreuve();
+  if (c === codeEpreuvePour(secret, fenetre)) return true;
+  return maintenant - fenetre * periode < CODE_EPREUVE_GRACE_S * 1000 && c === codeEpreuvePour(secret, fenetre - 1);
+}
+
+function verifierCodeEpreuveEleve(u, exId, req) {
+  var c = cacheScript(), cle = "ce_" + u.code;
+  var echecs = c ? Number(c.get(cle) || 0) : 0;
+  if (echecs >= CODE_EPREUVE_ESSAIS) throw new ErreurUtilisateur("Trop de codes d'épreuve faux. Attends 3 minutes, puis tape le code affiché au tableau.");
+  if (codeEpreuveValide(req.codeEpreuve)) return;
+  if (c) try { c.put(cle, String(echecs + 1), CODE_EPREUVE_PERIODE_S); } catch (e) { /* ignore */ }
+  noterConnexion(u, exId, "Code d'épreuve faux", req.poste);
+  throw new ErreurUtilisateur(String(req.codeEpreuve || "").trim() ? "Code d'épreuve incorrect ou périmé. Tape le code affiché au tableau en ce moment." : "Tape le code d'épreuve affiché au tableau.");
+}
+
+function noterConnexion(u, exId, evenement, poste) {
+  try {
+    ajouterLigne(ONGLETS.CONNEXIONS, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, exId, evenement,
+      String(poste || "inconnu").replace(/[^A-Za-z0-9-]/g, "").slice(0, 12)]);
+  } catch (e) { /* le journal ne doit jamais empêcher de commencer */ }
+}
+
+function actionAdminCodeEpreuve(req) {
+  exigerProf(req);
+  var cfg = lireConfig();
+  if (!sommatifEstOuvert(cfg) || !codeEpreuveExige(cfg)) return { ok: true, codeEpreuve: null };
+  return { ok: true, codeEpreuve: codeEpreuveActuel() };
+}
+
+// Qui s'est connecté à l'épreuve, quand et depuis quel PC ; qui ne s'est jamais connecté (classes concernées).
+// « PC partagé » : le même navigateur a servi à au moins 2 élèves pendant cette épreuve (PC de classe, en général).
+function connexionsSommatif(exId, eleves) {
+  var parCode = {}, elevesParPoste = {};
+  lignes(ONGLETS.CONNEXIONS).forEach(function (l) {
+    if (String(l[5]) !== exId) return;
+    var code = normaliserCode(l[1]), poste = String(l[7] || "inconnu"), quand = l[0] instanceof Date ? l[0] : new Date(l[0]);
+    var e = parCode[code] || (parCode[code] = { code: formaterCode(code), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), premiere: quand, derniere: quand, connexions: 0, codesFaux: 0, postes: {} });
+    if (quand < e.premiere) e.premiere = quand;
+    if (quand > e.derniere) e.derniere = quand;
+    if (String(l[6]) === "Code d'épreuve faux") e.codesFaux++;
+    else { e.connexions++; e.postes[poste] = true; (elevesParPoste[poste] = elevesParPoste[poste] || {})[code] = true; }
+  });
+  var rendus = {};
+  lignes(ONGLETS.SOMMATIF).forEach(function (l) { if (String(l[5]) === exId) rendus[normaliserCode(l[1])] = String(l[17] || "Élève"); });
+  var classes = {};
+  var liste = Object.keys(parCode).map(function (code) {
+    var e = parCode[code];
+    classes[e.classe] = true;
+    var postes = Object.keys(e.postes);
+    var partage = postes.some(function (p) { return p !== "inconnu" && Object.keys(elevesParPoste[p] || {}).length > 1; });
+    return { code: e.code, nom: e.nom, prenom: e.prenom, classe: e.classe, premiere: e.premiere.toISOString(), derniere: e.derniere.toISOString(),
+      connexions: e.connexions, codesFaux: e.codesFaux, nbPostes: postes.length, pc: !postes.length ? "—" : partage ? "PC partagé" : "PC utilisé par lui seul",
+      copie: rendus[code] || "" };
+  }).sort(function (a, b) { return a.premiere < b.premiere ? -1 : 1; });
+  var jamais = eleves.filter(function (l) { return classes[String(l[3])] && String(l[4]).toUpperCase() !== "NON" && !(parCode[normaliserCode(l[0])] && parCode[normaliserCode(l[0])].connexions); })
+    .map(function (l) { return { code: formaterCode(normaliserCode(l[0])), nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]) }; });
+  return { eleves: liste, jamaisConnectes: jamais };
 }
 
 function copieRendue(code, exId) {
@@ -3275,13 +3452,14 @@ function actionSommatifOuvrir(req) {
   if (!s) throw new ErreurUtilisateur("Aucune épreuve n'est programmée.");
   if (u.role === "eleve") {
     if (!sommatifEstOuvert(cfg)) throw new ErreurUtilisateur("L'épreuve n'est pas ouverte. Attends le signal de ton professeur.");
-    if (cfg.MotDePasseSommatif && String(req.motDePasse || "").trim() !== String(cfg.MotDePasseSommatif).trim()) {
-      throw new ErreurUtilisateur("Mot de passe incorrect.");
-    }
     if (copieRendue(u.code, exId)) throw new ErreurUtilisateur("Tu as déjà rendu cette épreuve.");
     var props = PropertiesService.getScriptProperties();
     var cle = "debut_" + exId + "_" + u.code;
-    if (!props.getProperty(cle)) props.setProperty(cle, new Date().toISOString());
+    var reprise = !!props.getProperty(cle);
+    // Le code d'épreuve n'est demandé que pour commencer : une reprise (coupure, autre PC) n'en a pas besoin.
+    if (!reprise && codeEpreuveExige(cfg)) verifierCodeEpreuveEleve(u, exId, req);
+    if (!reprise) props.setProperty(cle, new Date().toISOString());
+    noterConnexion(u, exId, reprise ? "Reprise" : "Début de l'épreuve", req.poste);
   }
   // L'énoncé est envoyé SANS les formules de référence.
   return {
@@ -3317,10 +3495,16 @@ function actionSommatifSauver(req) {
   var exId = String(req.exId || "");
   var s = SOMMATIFS[exId];
   if (!s) throw new ErreurUtilisateur("Épreuve inconnue.");
-  if (u.role !== "eleve") return { ok: true, enregistre: false };
-  if (copieRendue(u.code, exId)) return { ok: true, enregistre: false, dejaRendu: true };
-  var limite = finSommatif(lireConfig());
-  if (limite && new Date() > limite) return { ok: true, enregistre: false, delaiDepasse: true };
+  var cfgS = lireConfig();
+  var limite = finSommatif(cfgS);
+  // Chaque sauvegarde renvoie l'heure limite actuelle : « +5 min » ou une fermeture anticipée arrivent ainsi chez l'élève.
+  var etat = { ok: true, fin: limite ? limite.toISOString() : "", maintenant: new Date().toISOString(), ouvert: String(cfgS.EtatSommatif).toUpperCase() === "OUVERT" && String(cfgS.SommatifActif) === exId };
+  var avec = function (o) { Object.keys(o).forEach(function (k) { etat[k] = o[k]; }); return etat; };
+  if (u.role !== "eleve") return avec({ enregistre: false });
+  if (limite && new Date() > limite) return avec({ enregistre: false, delaiDepasse: true });
+  // Signe de vie : aucune lecture ni écriture d'onglet (toute la classe en envoie un toutes les 30 s).
+  if (req.ping) return avec({ enregistre: false, ping: true });
+  if (copieRendue(u.code, exId)) return avec({ enregistre: false, dejaRendu: true });
   var reponses = JSON.stringify(nettoyerReponses(req.reponses, s.taches));
   var mef = JSON.stringify(nettoyerMiseEnForme(req.miseEnForme));
   // Ligne déjà créée : chaque élève n'écrit que sur sa ligne, sans verrou (les lignes de cet onglet ne sont jamais
@@ -3332,12 +3516,12 @@ function actionSommatifSauver(req) {
     return 0;
   };
   var ligne = trouver();
-  if (ligne) { sh.getRange(ligne, 3, 1, 3).setValues([[reponses, mef, new Date()]]); return { ok: true, enregistre: true }; }
+  if (ligne) { sh.getRange(ligne, 3, 1, 3).setValues([[reponses, mef, new Date()]]); return avec({ enregistre: true }); }
   return avecVerrou(function () {
     var l = trouver();
     if (l) sh.getRange(l, 3, 1, 3).setValues([[reponses, mef, new Date()]]);
     else ajouterLigne(ONGLETS.BROUILLONS, [formaterCode(u.code), exId, reponses, mef, new Date()]);
-    return { ok: true, enregistre: true };
+    return avec({ enregistre: true });
   });
 }
 
@@ -3406,7 +3590,7 @@ function actionSommatifRendre(req) {
     if (limite && maintenant > limite) {
       var retard = Math.round((maintenant - limite) / 60000);
       if (retard > TOLERANCE_MIN) remise = "Hors délai (+" + retard + " min)";
-      else fin = limite;
+      else { fin = limite; if (retard >= 1) remise += " (reçue +" + retard + " min, tolérée)"; }
     }
     ajouterLigne(ONGLETS.SOMMATIF, ligneCopie(u, exId, correction, new Date(debutIso), fin, journal, idEnvoi, remise, version));
   } catch (err) {
@@ -3451,7 +3635,7 @@ function ramasserCopies(exId) {
 
 // Déclencheur horaire (installé par initialiserClasseur) : ramasse les copies même si personne n'ouvre le panneau.
 function ramasserAuto() {
-  try { oublier(); ramasserCopies(); } catch (e) { journaliser("ramassage.auto", "", String(e && e.message || e)); }
+  try { oublier(); chargerExercices(); ramasserCopies(); } catch (e) { journaliser("ramassage.auto", "", String(e && e.message || e)); }
 }
 
 function installerDeclencheurs() {
@@ -3466,10 +3650,12 @@ function onEdit(e) {
   try {
     var nom = e && e.range ? e.range.getSheet().getName() : "";
     if (nom === ONGLETS.CONFIG || nom === ONGLETS.ELEVES) oublierPartage(nom);
+    if (nom === ONGLETS.CORRIGES) oublierCorriges();
   } catch (err) { /* ignore */ }
 }
 
 function ramasserCopiesMaintenant() {
+  chargerExercices();
   var n = ramasserCopies();
   SpreadsheetApp.getUi().alert(n ? n + " copie(s) ramassée(s) depuis la dernière sauvegarde." : "Aucune copie à ramasser (heure limite pas encore dépassée de " + TOLERANCE_MIN + " minutes, ou tout le monde a rendu).");
 }
@@ -3514,7 +3700,7 @@ function actionAdminEtat(req) {
       SommatifActif: String(cfg.SommatifActif || ""),
       EtatSommatif: String(cfg.EtatSommatif || "FERME"),
       FinSommatif: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
-      MotDePasseSommatif: String(cfg.MotDePasseSommatif || ""),
+      CodeEpreuve: codeEpreuveExige(cfg) ? "OUI" : "NON",
       PublierResultats: String(cfg.PublierResultats || "NON"),
       UrlSite: String(cfg.UrlSite || ""),
       EssaisMaxFormatif: String(cfg.EssaisMaxFormatif === undefined ? "5" : cfg.EssaisMaxFormatif),
@@ -3529,6 +3715,9 @@ function actionAdminEtat(req) {
     copiesRendues: copies.length,
     preparation: preparationClasse(String(cfg.SommatifActif || ""), eleves),
     suivi: suiviSommatif(String(cfg.SommatifActif || ""), eleves),
+    connexions: connexionsSommatif(String(cfg.SommatifActif || ""), eleves),
+    codeEpreuve: sommatifEstOuvert(cfg) && codeEpreuveExige(cfg) ? codeEpreuveActuel() : null,
+    corriges: { source: SOURCE_EXERCICES.source, erreurs: SOURCE_EXERCICES.erreurs, formatifs: Object.keys(FORMATIFS).length, sommatifs: Object.keys(SOMMATIFS).length },
   };
 }
 
@@ -3689,9 +3878,14 @@ function actionAdminTestNettoyer(req) {
   lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
   var props = PropertiesService.getScriptProperties();
   avecVerrou(function () {
-    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1]].forEach(function (x) {
+    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1], [ONGLETS.CONNEXIONS, 1]].forEach(function (x) {
       var data = lignes(x[0]), sh = onglet(x[0]);
-      for (var i = data.length - 1; i >= 0; i--) if (codes[normaliserCode(data[i][x[1]])]) { sh.deleteRow(i + 2); n++; }
+      for (var i = data.length - 1; i >= 0; i--) {
+        if (!codes[normaliserCode(data[i][x[1]])]) continue;
+        // Brouillons : ligne vidée, jamais supprimée (les élèves y écrivent par numéro de ligne, même pendant une épreuve)
+        if (x[0] === ONGLETS.BROUILLONS) sh.getRange(i + 2, 1, 1, 5).setValues([["", "", "", "", ""]]); else sh.deleteRow(i + 2);
+        n++;
+      }
       oublier(x[0]);
     });
     var toutes = props.getProperties();
@@ -3715,7 +3909,7 @@ function actionAdminSuivi(req) {
 function purgerAnneeScolaire() {
   var ui = SpreadsheetApp.getUi();
   var rep = ui.alert("Purger l'année scolaire ?",
-    "Les onglets Élèves, Formatif, Sommatif, Progression, Brouillons, Bulletin et Journal seront vidés (les en-têtes restent). " +
+    "Les onglets Élèves, Formatif, Sommatif, Progression, Brouillons, Bulletin, Connexions sommatif, Cartes et Journal seront vidés (les en-têtes restent). " +
     "Pense à faire d'abord Fichier › Créer une copie si tu dois archiver les notes. Continuer ?", ui.ButtonSet.YES_NO);
   if (rep !== ui.Button.YES) return;
   purgerDonnees();
@@ -3724,7 +3918,7 @@ function purgerAnneeScolaire() {
 
 function purgerDonnees() {
   avecVerrou(function () {
-    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(function (nom) {
+    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(function (nom) {
       var sh = classeur().getSheetByName(nom);
       if (!sh) return;
       var n = sh.getLastRow();
@@ -3740,7 +3934,7 @@ function purgerDonnees() {
 
 function actionAdminConfig(req) {
   exigerProf(req);
-  var permis = { SommatifActif: 1, EtatSommatif: 1, FinSommatif: 1, MotDePasseSommatif: 1, PublierResultats: 1, UrlSite: 1, EssaisMaxFormatif: 1 };
+  var permis = { SommatifActif: 1, EtatSommatif: 1, FinSommatif: 1, CodeEpreuve: 1, PublierResultats: 1, UrlSite: 1, EssaisMaxFormatif: 1 };
   var changements = req.changements || {};
   var cfg = lireConfig();
   var ouvrir = changements.EtatSommatif !== undefined && String(changements.EtatSommatif).toUpperCase() === "OUVERT";
@@ -3757,12 +3951,14 @@ function actionAdminConfig(req) {
       if (!permis[k]) return;
       var v = changements[k];
       if (k === "EtatSommatif") v = String(v).toUpperCase() === "OUVERT" ? "OUVERT" : "FERME";
-      if (k === "PublierResultats") v = String(v).toUpperCase() === "OUI" ? "OUI" : "NON";
+      if (k === "PublierResultats" || k === "CodeEpreuve") v = String(v).toUpperCase() === "OUI" ? "OUI" : "NON";
       if (k === "SommatifActif" && !SOMMATIFS[v]) throw new ErreurUtilisateur("Épreuve inconnue : " + v);
       if (k === "FinSommatif") v = v ? new Date(v) : "";
       if (k === "EssaisMaxFormatif") v = String(Math.max(0, Math.min(50, parseInt(v, 10) || 0)));
       ecrireConfig(k, v);
     });
+    // Nouvelle ouverture : nouveau secret, donc des codes d'épreuve que personne n'a encore vus.
+    if (ouvrir) PropertiesService.getScriptProperties().setProperty("secret_epreuve", genererCode(16, {}));
   });
   return actionAdminEtat(req);
 }
@@ -3947,6 +4143,7 @@ function actionAdminBulletin(req) {
 
 /** Écrit l'export dans l'onglet « Bulletin » (menu Plateforme › Générer l'export bulletin). */
 function genererBulletin() {
+  chargerExercices();
   var b = calculerBulletin("");
   var sh = onglet(ONGLETS.BULLETIN);
   sh.clear();
@@ -4001,7 +4198,8 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(onglet);
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(onglet);
+  proteger(onglet(ONGLETS.CORRIGES));
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {

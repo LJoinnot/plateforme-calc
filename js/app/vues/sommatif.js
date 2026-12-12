@@ -40,7 +40,7 @@ export async function vueSommatif(ctx) {
       minuterie = setTimeout(() => attente().catch(() => {}), 15000);
       return;
     }
-    const mdp = el("input", { type: "password", id: "sommatifMotDePasse", className: "champ", placeholder: "Mot de passe donné en classe", autocomplete: "off" });
+    const codeEpreuve = el("input", { type: "text", id: "sommatifCodeEpreuve", className: "champ champ-code-epreuve", placeholder: "Code au tableau", autocomplete: "off", spellcheck: false, maxLength: 4, autocapitalize: "characters", "aria-label": "Code d'épreuve affiché au tableau" });
     const go = el("button", { className: "bouton principal", type: "button", id: "boutonCommencer" }, "Commencer l'épreuve");
     noeud.append(el("div", { className: "carte centre", id: "sommatifOuvert" }, el("h1", {}, "🎯 " + (etat.titre || "Évaluation sommative")),
       el("ul", { className: "regles" },
@@ -48,13 +48,15 @@ export async function vueSommatif(ctx) {
         el("li", {}, "Ton travail est sauvegardé au fur et à mesure sur cet ordinateur et dans le classeur du professeur : en cas de coupure, reconnecte-toi, même sur un autre PC."),
         el("li", {}, "Reste sur cette page : les sorties d'onglet et les collages sont signalés au professeur.")),
       etat.fin ? el("p", { className: "heure-limite", id: "sommatifHeureLimite" }, "⏱ Heure limite : ", el("strong", {}, heure(etat.fin)), ". À cette heure, ta copie part automatiquement, même si tu n'as pas fini.") : null,
-      etat.motDePasseRequis ? mdp : null, go,
+      etat.codeEpreuveRequis ? el("label", { className: "etiquette-code-epreuve", htmlFor: "sommatifCodeEpreuve" }, "Code d'épreuve affiché au tableau (il change toutes les 3 minutes)") : null,
+      etat.codeEpreuveRequis ? codeEpreuve : null, go,
       u.role === "prof" ? el("p", { className: "message-info" }, "Mode test enseignant : l'épreuve s'ouvre même fermée et la copie n'est pas enregistrée.") : null));
-    go.addEventListener("click", () => commencer(mdp.value).catch((e) => notifier(e.message, "erreur")));
+    go.addEventListener("click", () => commencer(codeEpreuve.value).catch((e) => notifier(e.message, "erreur")));
+    codeEpreuve.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go.click(); });
   }
 
-  async function commencer(motDePasse) {
-    epreuve = await appeler("sommatif.ouvrir", { code: u.code, motDePasse });
+  async function commencer(codeEpreuve) {
+    epreuve = await appeler("sommatif.ouvrir", { code: u.code, codeEpreuve: String(codeEpreuve || "").trim() });
     const cellules = epreuve.taches.filter((t) => t.type !== "format").map((t) => t.cell);
     const aMiseEnForme = epreuve.taches.some((t) => t.type === "format");
     const cleBrouillon = "sommatif-" + epreuve.exId;
@@ -83,19 +85,20 @@ export async function vueSommatif(ctx) {
       if (choisi.miseEnForme && Object.keys(choisi.miseEnForme).length) tableur.appliquerMiseEnForme(choisi.miseEnForme);
       if (choisi === serveur) notifier("Ton travail a été repris depuis la dernière sauvegarde.", "info");
     }
-    // Sauvegarde dans le classeur toutes les 30 secondes si quelque chose a changé
-    // Envoi au moins toutes les 2 minutes même sans changement : le professeur voit ainsi qui est encore connecté.
+    // Toutes les 30 secondes : sauvegarde dans le classeur si quelque chose a changé, sinon un simple signe de vie
+    // (très léger). Chaque réponse donne l'heure limite actuelle : « +5 min » ou une fermeture arrivent ainsi ici.
     let dernierEnvoi = Date.now();
     const sauverServeur = async () => {
       if (!tableur || tableur.detruit || rendu || envoiEnCours) return;
-      if (!modifie && Date.now() - dernierEnvoi < 115000) return;
-      modifie = false; dernierEnvoi = Date.now();
+      const complet = modifie || Date.now() - dernierEnvoi >= 115000;
+      if (complet) { modifie = false; dernierEnvoi = Date.now(); }
       try {
-        const i = instantane();
-        await appeler("sommatif.sauver", { code: u.code, exId: epreuve.exId, ...i }, { essais: 1 });
-        etatSauvegarde.textContent = "Sauvegardé dans le classeur à " + new Date().toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+        const r = await appeler("sommatif.sauver", complet ? { code: u.code, exId: epreuve.exId, ...instantane() } : { code: u.code, exId: epreuve.exId, ping: true }, { essais: 1 });
+        if (r.enregistre) etatSauvegarde.textContent = "Sauvegardé dans le classeur à " + new Date().toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+        else if (r.delaiDepasse) { modifie = true; etatSauvegarde.textContent = "Heure limite atteinte : ta copie part maintenant."; }
+        recalerHeure(r);
       } catch (e) {
-        modifie = true;
+        if (complet) modifie = true;
         etatSauvegarde.textContent = "⚠ Sauvegarde dans le classeur impossible pour l'instant (ton travail reste sur ce PC).";
       }
     };
@@ -153,11 +156,32 @@ export async function vueSommatif(ctx) {
       if (ok) envoyerCopie(false);
     });
 
-    // Compte à rebours calé sur l'horloge du serveur (l'heure du PC peut être fausse).
-    if (epreuve.fin) {
-      const decalage = new Date(epreuve.maintenant).getTime() - Date.now();
-      const finLocale = new Date(epreuve.fin).getTime() - decalage;
-      const prevenu = {};
+    // Compte à rebours calé sur l'horloge du serveur (l'heure du PC peut être fausse), recalé à chaque sauvegarde.
+    let finLocale = null, finServeur = epreuve.fin;
+    let prevenu = {}, termine = false;
+    function recalerHeure(r) {
+      // Mode test enseignant : l'épreuve peut être fermée, rien n'est envoyé automatiquement.
+      if (u.role === "prof" || !r || rendu || envoiEnCours || termine || !r.fin || !r.maintenant) return;
+      const nouvelle = new Date(r.fin).getTime() - (new Date(r.maintenant).getTime() - Date.now());
+      finLocale = nouvelle;
+      if (r.fin !== finServeur) {
+        const plusTard = new Date(r.fin) > new Date(finServeur);
+        finServeur = r.fin;
+        epreuve.fin = r.fin;
+        if (plusTard) { prevenu = {}; notifier("Ton professeur a repoussé l'heure limite : fin à " + heure(r.fin) + ".", "info"); }
+      }
+      // Épreuve fermée par le professeur ou heure limite déjà passée : la copie part tout de suite.
+      if (r.ouvert === false || r.delaiDepasse || nouvelle <= Date.now()) {
+        termine = true;
+        clearInterval(chrono);
+        compteur.textContent = "⏱ Épreuve terminée";
+        notifier("L'épreuve est terminée : ta copie est envoyée automatiquement.", "info");
+        if (tableur) tableur.verrouiller(true);
+        rendre.disabled = true; rendre.textContent = "Temps écoulé : envoi…";
+        setTimeout(() => envoyerCopie(true), Math.floor(Math.random() * 5000));
+      }
+    }
+    function demarrerChrono() {
       const tic = () => {
         if (rendu) { clearInterval(chrono); return; }
         const reste = Math.max(0, Math.round((finLocale - Date.now()) / 1000));
@@ -166,7 +190,8 @@ export async function vueSommatif(ctx) {
         compteur.classList.toggle("urgent", reste <= 300);
         if (reste <= 300 && reste > 60 && !prevenu[5]) { prevenu[5] = true; notifier("Plus que 5 minutes : ta copie partira automatiquement à " + heure(epreuve.fin) + ".", "info"); }
         if (reste <= 60 && reste > 0 && !prevenu[1]) { prevenu[1] = true; notifier("Plus qu'une minute !", "info"); }
-        if (reste === 0) {
+        if (reste === 0 && !termine) {
+          termine = true;
           clearInterval(chrono);
           notifier("Temps écoulé : ta copie est envoyée automatiquement.", "info");
           // La grille est figée tout de suite ; l'envoi part dans les 15 s pour ne pas saturer le classeur
@@ -178,6 +203,10 @@ export async function vueSommatif(ctx) {
       };
       tic();
       chrono = setInterval(tic, 1000);
+    }
+    if (epreuve.fin) {
+      finLocale = new Date(epreuve.fin).getTime() - (new Date(epreuve.maintenant).getTime() - Date.now());
+      demarrerChrono();
     }
   }
 

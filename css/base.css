@@ -305,3 +305,18 @@ body { overflow-wrap: break-word; }
 .marque-remediation.faite { color: var(--succes); }
 .resume-remediation { margin-top: 1rem; }
 .liste-remediation-prof { padding-left: 1.2rem; overflow-wrap: anywhere; }
+
+/* Code d'épreuve (renouvelé toutes les 3 minutes) */
+.bloc-code-epreuve { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .7rem .9rem; border-radius: var(--rayon); background: rgba(0,0,0,.04); margin: .6rem 0; }
+.bloc-code-epreuve p { margin: 0; overflow-wrap: anywhere; }
+.code-epreuve { font-family: var(--police-code); font-size: 1.5rem; letter-spacing: .15em; }
+.modale.code-tableau { width: min(720px, calc(100vw - 2rem)); max-width: none; text-align: center; }
+.code-tableau-titre { font-size: 1.3rem; margin: 0; }
+.code-tableau-valeur { font-family: var(--police-code); font-weight: 700; font-size: clamp(2.5rem, 16vw, 8rem); letter-spacing: .12em; line-height: 1.1; margin: .3rem 0; max-width: 100%; overflow-wrap: anywhere; }
+.code-tableau-reste, .code-tableau-aide { overflow-wrap: anywhere; }
+.code-tableau .actions { justify-content: center; }
+.etiquette-code-epreuve { display: block; margin: .6rem 0 .3rem; overflow-wrap: anywhere; }
+.champ-code-epreuve { font-family: var(--police-code); font-size: 1.4rem; letter-spacing: .2em; text-transform: uppercase; width: min(12rem, 100%); text-align: center; margin-bottom: .6rem; }
+.case-a-cocher { display: flex; gap: .5rem; align-items: flex-start; overflow-wrap: anywhere; }
+.case-a-cocher input { margin-top: .25rem; flex: none; }
+.connexions-epreuve .alerte { overflow-wrap: anywhere; }

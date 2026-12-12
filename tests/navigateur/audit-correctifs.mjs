@@ -24,12 +24,14 @@ const finProche = await T(pr, () => { const d = new Date(Date.now() + 75000); d.
 await pr.click('#boutonOuvrir'); await pr.waitForSelector('#modaleOk'); await pr.click('#modaleOk');
 await pr.waitForSelector('#profHeureLimite');
 verifier('prof : heure limite affichée avec +5 min', !!(await pr.$('#profPlus5')), await pr.$eval('#profHeureLimite', x => x.innerText.slice(0, 80)));
+const codeEpreuve = await pr.$eval('#profCodeEpreuveValeur', x => x.textContent.trim());
 
 // ---------- 2. Élève : compte à rebours puis envoi automatique
 const el = await page();
 await login(el, 'DEMO-ELV2');
 await el.goto(B + '#/sommatif'); await el.waitForSelector('#boutonCommencer', { timeout: 20000 });
 verifier('élève : heure limite annoncée avant de commencer', !!(await el.$('#sommatifHeureLimite')));
+await el.type('#sommatifCodeEpreuve', codeEpreuve);
 await el.click('#boutonCommencer'); await tableurPret(el);
 await el.waitForSelector('#compteARebours');
 const cpt = await el.$eval('#compteARebours', x => x.innerText);

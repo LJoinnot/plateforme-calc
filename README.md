@@ -28,8 +28,8 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 | Type | Corrigé | Visible par un élève qui fouille le code ? |
 |---|---|---|
 | Entraînement | `content/calc/*-e*.json` | Oui, et ce n'est pas grave : rien n'est noté |
-| Formatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non (pas envoyé au navigateur) |
-| Sommatif | `Exercices.gs` dans Apps Script uniquement (le dépôt n'a qu'un exemple) | Non : énoncé servi seulement pendant l'épreuve, corrigé jamais envoyé avant publication |
+| Formatif | Onglet caché `Tableur - Corrigés` du classeur (le dépôt n'a que des exemples publics) | Non (pas envoyé au navigateur) |
+| Sommatif | Onglet caché `Tableur - Corrigés` du classeur (le dépôt n'a que des exemples publics) | Non : énoncé servi seulement pendant l'épreuve, à un élève qui a tapé le code d'épreuve du moment (il change toutes les 3 minutes) ; corrigé jamais envoyé avant publication |
 | Défi de carte | `apps-script/Cartes.gs` | Oui, comme un entraînement : il ne rapporte qu'un effet shiny, jamais de points |
 
 ## Cartes à collectionner (boosters)

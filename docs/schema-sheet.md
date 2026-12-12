@@ -15,7 +15,7 @@ et mettre en forme librement.
 | `SommatifActif` | `S1`… | Épreuve proposée (identifiants définis dans `Exercices.gs`) |
 | `EtatSommatif` | `FERME` / `OUVERT` | Ouverture de l'épreuve |
 | `FinSommatif` | date-heure | Heure limite (obligatoire pour ouvrir l'épreuve). À cette heure, les copies partent automatiquement ; une copie peut encore arriver pendant 10 minutes (réseau). Fermer l'épreuve à la main met l'heure limite à « maintenant ». |
-| `MotDePasseSommatif` | texte ou vide | Mot de passe supplémentaire |
+| `CodeEpreuve` | OUI / NON | OUI (défaut) : pour commencer l'épreuve, l'élève tape le code de 4 caractères affiché dans le panneau enseignant ; il change toutes les 3 minutes (le précédent reste accepté 1 minute) et n'est plus demandé pour une reprise |
 | `PublierResultats` | `NON` / `OUI` | Les élèves voient-ils leur note et le corrigé ? |
 | `PenaliteIndice` | nombre (0.5) | Points retirés quand un indice est débloqué au formatif |
 | `EssaisMaxFormatif` | nombre (5) | Essais permis par formatif (0 = illimité) ; le panneau enseignant peut accorder 2 essais de plus à un élève |
@@ -77,3 +77,12 @@ liste des copies sommatives (K2). Peut être enrichie (tableaux croisés, graphi
 
 ## `Journal`
 Erreurs du serveur (pour le dépannage).
+
+
+## Tableur - Corrigés (caché, protégé)
+Vraies épreuves et corrigés, jamais publiés : `Id` · `Type` (formatif ou sommatif) · `Titre` · `Exercice (JSON)` (même format que `apps-script/Exercices.exemple.gs`) · `Mis à jour`.
+Rempli par `importerCorriges` (fichier privé `Import-corriges.gs`). Onglet vide = exemples publics du dépôt (avertissement dans le panneau).
+
+## Tableur - Connexions sommatif
+Une ligne par tentative : `Horodatage` · `Code` · `Nom` · `Prénom` · `Classe` · `Épreuve` · `Événement` (Début de l'épreuve, Reprise, Code d'épreuve faux) · `Poste` (identifiant aléatoire du navigateur, sans donnée personnelle).
+Le panneau enseignant en tire : première et dernière connexion, nombre de PC, « PC partagé » (le même navigateur a servi à plusieurs élèves) ou « PC utilisé par lui seul », et les élèves des classes concernées jamais connectés.
