@@ -21,11 +21,11 @@ Réponse : toujours `{"ok": true, ...}` ou `{"ok": false, "erreur": "message lis
 | `admin.etat` | `code` | `config`, `ouvert`, `sommatifs[]`, `nbEleves`, `classes`, `copiesRendues`, `preparation` ({formatifs[{id, titre, commences, valides}], elevesPrets, taches[{cell, points, formatif, titreFormatif}]}) | prof |
 | `admin.config` | `code`, `changements` `{EtatSommatif, SommatifActif, FinSommatif, MotDePasseSommatif, PublierResultats, UrlSite, EssaisMaxFormatif}` (ouvrir exige une `FinSommatif` future) | comme `admin.etat` | prof |
 | `admin.recommencer` | `code`, `cible` (code élève), `exId` | sommatif : copie et sauvegarde retirées ; formatif : +2 essais | prof |
-| `admin.suivi` | `code`, `classe?` | `competences[]`, `eleves[{code, nom, prenom, classe, parCompetence: {nom: {ok, total}}}]` | prof |
+| `admin.suivi` | `code`, `classe?` | `competences[]`, `eleves[{code, nom, prenom, classe, parCompetence: {nom: {ok, total}}, remediation: [{competence, faits, total, faite}]}]` | prof |
 | `admin.test.nettoyer` | `code`, `classe: "TEST-CHARGE"` | `lignes` effacées (test de charge uniquement) | prof |
 
 Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur) : après 10 codes erronés depuis un même poste, ce poste attend 15 minutes. `sommatif.etat` et `sommatif.ouvrir` renvoient `fin` (heure limite) et `maintenant` (heure du serveur, pour le compte à rebours) ; `sommatif.ouvrir` renvoie aussi `version`. `sommatif.rendre` accepte `auto: true` (envoi à l'heure limite). `formatif.soumettre` renvoie `essaisMax` et refuse au-delà, et `gains[]` (boosters gagnés : {id, type, nom, etat}). `admin.etat` renvoie `suivi {enCours[], copies[]}`, `ramassees`, `formatifs[]`. `resultats` renvoie `competences` (formatifs) et, par sommatif publié, `competences`.
-| `entrainement.valider` | `code`, `exId`, `reponses`, `miseEnForme?`, `idEnvoi` | `enregistre`, `reussi`, `score`, `max`, `activites`, `gains[]` — l'entraînement est **recorrigé par le serveur** (seul moyen de le marquer réussi) | élève |
+| `entrainement.valider` | `code`, `exId`, `reponses`, `miseEnForme?`, `graine?`, `idEnvoi` | `enregistre`, `reussi`, `score`, `max`, `activites`, `gains[]`, `remediation[]` — l'entraînement est **recorrigé par le serveur** (seul moyen de le marquer réussi) sur la grille régénérée à partir de `graine` (données variables) | élève |
 | `boosters.etat` | `code` | `actif`, `pause` (sommatif en cours), `boosters[]` {id, type, nom} (à ouvrir), `reserve`, `parJour`, `eclats`, `eclatsParCarte`, `collection` {carte: {n, shiny}}, `series[]`, `cartes[]` (verso seulement pour les cartes possédées ; tout pour le prof) | tous |
 | `boosters.ouvrir` | `code`, `idBooster` | comme `boosters.etat` + `ouvert` {id, type, nom, cartes[] {…, shiny, nouvelle, apercu}} + `gains[]` (série complète) | élève |
 | `carte.defi` | `code`, `carteId`, `reponses`, `miseEnForme?` | comme `formatif.soumettre` (sans référence) + `shiny` (devenue shiny) + `album` | élève (prof : test) |
@@ -57,3 +57,16 @@ Une tâche de mise en forme dans `Exercices.gs` : `{ id, type: "format", plage, 
 
 Les `reponses` sont les contenus des cellules **en syntaxe LibreOffice Calc française** (`;` entre arguments, `,` décimale).
 La correction est refaite côté serveur avec `Engine.gs` : le site n'envoie jamais de note.
+
+## Remédiation (Remediation.gs)
+
+`connexion`, `resultats`, `formatif.soumettre` et `entrainement.valider` renvoient aussi `remediation` (élève) :
+`[{ competence, ok, total, depuis, entrainements: [{id, titre, fait}], faite, boosterGagne, cartes: [{id, nom, icone, rarete, possedee, shiny}] }]`.
+Une compétence est à revoir sous 50 % de tâches réussies (meilleur essai de chaque formatif). Remédiation terminée = chaque
+entraînement conseillé réussi après le dernier formatif raté sur la compétence → booster `revision` (cartes de la compétence).
+
+## Données variables des entraînements
+
+Champ `variables` des fichiers `content/calc/*-e*.json` (copié dans `Entrainements.gs`) : règles `{plage, min, max, pas}`,
+`{plage, liste, unique}`, `{cellule, egal}`. `CalcEngine.genererGrille(ex, graine)` tire les valeurs (même graine = même grille,
+côté navigateur et côté serveur) ; `{{B2}}` / `{{G1|%}}` dans la consigne et les astuces affichent les valeurs tirées.

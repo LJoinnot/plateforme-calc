@@ -18,7 +18,7 @@ css/theme.css         couleurs et polices (passe graphique)
 js/engine/            moteur de formules FR, partagé avec Apps Script (aucun corrigé)
 js/app/               application : connexion, vues, tableur, échanges serveur
 content/              catalogue, leçons, entraînements (avec corrigés, sans enjeu), énoncés formatifs (sans corrigés)
-apps-script/          serveur : Code.gs, Exercices.exemple.gs (démo ; les vrais corrigés restent dans Apps Script), Engine.gs (copie du moteur), Cartes.gs + Boosters.gs (cartes à collectionner), Entrainements.gs (copie automatique)
+apps-script/          serveur : Code.gs, Exercices.exemple.gs (démo ; les vrais corrigés restent dans Apps Script), Engine.gs (copie du moteur), Cartes.gs + Boosters.gs (cartes à collectionner), Remediation.gs (remédiation des compétences à revoir), Entrainements.gs (copie automatique)
 vendor/univer/        tableur Univer (Apache-2.0), construit par tools/vendor
 tests/                tests automatiques (Node.js)
 tools/                simulateur Apps Script, serveur local, synchronisation du moteur
@@ -34,6 +34,8 @@ tools/                simulateur Apps Script, serveur local, synchronisation du 
 
 ## Cartes à collectionner (boosters)
 Chaque entraînement ou formatif réussi pour la première fois rapporte un booster de cartes (une carte = une notion : théorie, exemple animé, défi). Tout est décidé par Apps Script (`Boosters.gs`) : l'entraînement est recorrigé côté serveur avant de rapporter un booster (`entrainement.valider`), le contenu est tiré au moment du gain et enregistré dans l'onglet `Cartes - Boosters`, les cartes shiny et les échanges dans l'onglet `Cartes - Événements`. Catalogue : `apps-script/Cartes.gs` (champ `app` : `calc`, `word` ou `commun`, pour la future partie Word). Réglages dans l'onglet `Configuration` (`BoostersActifs`, `BoostersParJour`, `TauxShiny`, `PitieBoosters`, `EclatsParCarte`) ; interrupteur et cadeau à la classe dans le panneau enseignant. Aucun effet sur les notes.
+
+**Remédiation et données variables.** Les entraînements tirent de nouveaux nombres à chaque essai (bouton « Nouvelles données ») ; le serveur recorrige sur la même grille grâce à la graine. Quand une compétence est à revoir (moins de 50 % au meilleur essai des formatifs), `Remediation.gs` propose à l'élève 1 ou 2 entraînements ciblés et les cartes de la compétence (accueil, résultats, sous la correction du formatif) ; une fois ces entraînements refaits, il gagne un booster de révision. Le professeur suit l'avancement dans « Suivi par compétence ».
 
 L'ancien quiz théorique (base de départ) est conservé dans [ancien-quiz/](ancien-quiz/).
 
