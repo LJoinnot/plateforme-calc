@@ -55,7 +55,7 @@ Le contenu est tiré par le script au moment du gain : l'élève ne peut pas le 
 ## `Cartes - Événements` (événements de la collection)
 `Horodatage` | `Code` | `Carte` | `Événement` (`SHINY` = défi de la carte réussi, `ECHANGE` = carte obtenue avec des éclats) | `Éclats dépensés` | `Id envoi`
 
-La collection d'un élève = cartes des boosters ouverts + échanges ; les doubles donnent des éclats. Catalogue des cartes : `apps-script/Cartes.gs`.
+La collection d'un élève = cartes des boosters ouverts + échanges ; les doubles donnent des éclats. Catalogue des cartes : `apps-script/noyau/Cartes.gs`.
 
 ## `Tableur - Brouillons` (copie de sommatif en cours, une ligne par élève et par épreuve)
 `Code` | `Épreuve` | `Réponses (JSON)` | `Mise en forme (JSON)` | `Mis à jour`

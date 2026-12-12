@@ -3,12 +3,12 @@ const assert = require("assert");
 const { reponses: R, recopieSansDollar } = require("./aide-corriges.js");
 const fs = require("fs");
 const path = require("path");
-const E = require("../js/engine/calc-engine.js");
+const E = require("../modules/tableur/js/moteur/calc-engine.js");
 const H = require("../tools/gas-harness.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 
-const dir = path.join(__dirname, "..", "content", "calc");
-const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "catalogue.json"), "utf8"));
+const dir = path.join(__dirname, "..", "modules", "tableur", "contenu");
+const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", "catalogue.json"), "utf8"));
 const entrainements = [];
 catalogue.modules.forEach((m) => m.etapes.filter((e) => e.type === "entrainement").forEach((e) => entrainements.push([e.id, JSON.parse(fs.readFileSync(path.join(dir, e.id + ".json"), "utf8"))])));
 

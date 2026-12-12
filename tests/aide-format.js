@@ -1,5 +1,5 @@
 // Construit l'instantané de mise en forme « parfait » qui satisfait des tâches de mise en forme (pour les tests).
-const E = require("../js/engine/calc-engine.js");
+const E = require("../modules/tableur/js/moteur/calc-engine.js");
 const COUL = { rouge: "#FFCCCC", vert: "#CCFFCC", jaune: "#FFFFCC", bleu: "#DEE6EF" };
 const MOTIF = { monetaire: '#,##0.00 "€"', pourcent: "0%", decimal: "#,##0.00", date: "DD/MM/YYYY", standard: "" };
 module.exports = function instantaneParfait(taches) {

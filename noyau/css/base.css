@@ -396,3 +396,7 @@ body { overflow-wrap: break-word; }
 .case-formatif { display: inline-flex; gap: .35rem; align-items: flex-start; max-width: 100%; overflow-wrap: anywhere; }
 .resume-comptes { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
 .tableau td .bouton-accepter { margin: 0 .3rem .3rem 0; }
+
+/* Accueil : modules annoncés (modules/modules.json, etat « bientot ») */
+.liste-bientot { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.liste-bientot li { display: flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; padding: .35rem .75rem; border: 1px dashed var(--bordure); border-radius: 999px; color: var(--texte-doux, inherit); overflow-wrap: anywhere; }

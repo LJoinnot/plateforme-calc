@@ -1,19 +1,19 @@
 // vues/exercice.js — Entraînement (corrigé dans le navigateur, non noté) et formatif (corrigé par le serveur)
-import { el, chargerJson, nombre, confirmer, notifier } from "../outils.js";
-import { session, brouillons } from "../session.js";
-import { appeler } from "../api.js";
-import { fileEnvoi } from "../file-envoi.js";
-import { progression } from "../progression.js";
+import { el, chargerJson, nombre, confirmer, notifier } from "../../../../noyau/js/outils.js";
+import { session, brouillons } from "../../../../noyau/js/session.js";
+import { appeler } from "../../../../noyau/js/api.js";
+import { fileEnvoi } from "../../../../noyau/js/file-envoi.js";
+import { progression } from "../../../../noyau/js/progression.js";
 import { Tableur } from "../tableur.js";
-import { annoncerGains } from "../boosters.js";
-import { remediation, encartRemediation } from "../remediation.js";
+import { annoncerGains } from "../../../../noyau/js/boosters.js";
+import { remediation, encartRemediation } from "../../../../noyau/js/remediation.js";
 
 const E = window.CalcEngine;
 
 export async function vueExercice(id, ctx) {
   const info = await ctx.etape(id);
   if (!info) throw new Error("Exercice introuvable.");
-  const ex = await chargerJson(`content/calc/${id}.json`);
+  const ex = await chargerJson(`modules/tableur/contenu/${id}.json`);
   const formatif = info.etape.type === "formatif";
   const u = session.get();
   const prog = (u.progression || {})[id] || {};

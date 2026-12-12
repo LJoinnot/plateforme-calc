@@ -85,14 +85,14 @@ t("messages par classe", () => assert.strictEqual(gas.post({ action: "admin.elev
 const fs = require("fs"), path = require("path");
 t("énoncés formatifs identiques", () => {
   for (const id of Object.keys(gas.context.FORMATIFS)) {
-    const pub = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", id + ".json"), "utf8"));
+    const pub = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", id + ".json"), "utf8"));
     const priv = gas.context.FORMATIFS[id];
     assert.strictEqual(JSON.stringify(pub.grille), JSON.stringify(priv.grille), id + " : grille");
     assert.strictEqual(pub.taches.map(x => x.cell).join(), priv.taches.map(x => x.cell).join(), id + " : cellules");
     assert.ok(!JSON.stringify(pub).includes('"ref"'), id + " : le fichier public ne doit pas contenir de corrigé");
   }
 });
-t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "js", "engine", "calc-engine.js"), "utf8"))));
+t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "tableur", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "js", "moteur", "calc-engine.js"), "utf8"))));
 t("formatif : un renvoi du même envoi n'est enregistré qu'une fois", () => {
   const avant = gas.rows("Tableur - Formatif").length;
   const req = { action: "formatif.soumettre", code: imp.messages[1].code, exId: "calc-01-f2", reponses: { D2: R("calc-01-f2").D2 }, idEnvoi: "abc-123" };
@@ -141,7 +141,7 @@ t("sommatifs : le corrigé obtient tous les points", () => {
 });
 t("énoncés formatifs : mêmes plages de mise en forme", () => {
   for (const id of Object.keys(gas.context.FORMATIFS)) {
-    const pub = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calc", id + ".json"), "utf8"));
+    const pub = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", id + ".json"), "utf8"));
     assert.strictEqual(pub.taches.map(x => x.plage || "").join(), gas.context.FORMATIFS[id].taches.map(x => x.plage || "").join(), id);
     assert.ok(!JSON.stringify(pub).includes('"attendu"'), id + " : critères de mise en forme cachés");
   }

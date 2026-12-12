@@ -1,4 +1,4 @@
-// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (content/calc). Ne pas modifier : lancer node tools/sync-engine.js
+// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (modules/tableur/contenu). Ne pas modifier : lancer node tools/sync-engine.js
 // Le serveur les recorrige pour décider qu'un entraînement est réussi (et donc qu'il rapporte un booster).
 var ENTRAINEMENTS = {
  "calc-01-e1": {
