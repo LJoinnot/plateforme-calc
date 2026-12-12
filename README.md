@@ -40,7 +40,7 @@ ancien-quiz/            ancien quiz théorique (base de départ)
 ```
 
 ### Ajouter un module
-1. Dans `modules/modules.json`, passer son état à `actif` (ou l'ajouter).
+1. Dans `modules/modules.json`, passer son état de `masque` à `bientot` (annoncé sur l'accueil) puis à `actif` (ou l'ajouter).
 2. Créer `modules/<dossier>/` (js/, js/vues/, contenu/) en important ce qu'il faut depuis `noyau/js/`.
 3. Si le module a un serveur : `apps-script/<dossier>/` puis l'ajouter à la liste de `tools/sync-engine.js` ; ses onglets du classeur sont préfixés comme dans `modules.json` (« Tableur - … », « CMD - … »).
 4. Ne jamais renommer les identifiants d'exercices déjà utilisés (ex. `calc-01-f1`) ni les clés de stockage `plateforme-calc…` du navigateur : ils sont enregistrés dans le classeur et sur les PC.
