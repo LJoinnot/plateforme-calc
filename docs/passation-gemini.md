@@ -3,7 +3,7 @@
 ## Ce que tu peux modifier librement
 - `css/theme.css` : couleurs, polices, arrondis, ombres (variables CSS). **C'est le fichier prévu pour la passe graphique.**
 - Les textes affichés dans `js/app/vues/*.js` (libellés, phrases), sans changer la logique.
-- La mise en forme du classeur Google (couleurs, largeurs, onglets supplémentaires, graphiques dans `Synthèse`).
+- La mise en forme du classeur Google (couleurs, largeurs, onglets supplémentaires, graphiques dans `Tableur - Synthèse`).
 
 ## À ne pas modifier sans repasser par le développeur
 - `js/engine/calc-engine.js` et `apps-script/*.gs` (correction et sécurité).
