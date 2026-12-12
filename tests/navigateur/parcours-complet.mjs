@@ -50,9 +50,9 @@ console.log('f1 essai2:', await el.$eval('#retourCorrection', x => x.innerText.r
 await el.goto(B + '#/sommatif'); await wait(800); console.log('sommatif fermé visible:', !!(await el.$('#sommatifFerme')));
 // Prof ouvre
 const pr = await page(); await login(pr, codes.prof); await pr.waitForSelector('#boutonOuvrir'); await shot(pr, '07-prof');
-await pr.bringToFront(); await pr.click('#profDans50'); await pr.click('#boutonOuvrir'); await pr.waitForSelector('#modaleOk'); await pr.click('#modaleOk'); await pr.waitForSelector('#boutonFermer'); console.log('prof:', await pr.$eval('#profEtatEpreuve', x => x.innerText));
+await pr.bringToFront(); await pr.click('#profDans50'); await pr.click('#boutonOuvrir'); await pr.waitForSelector('#modaleOk'); await pr.click('#modaleOk'); await pr.waitForSelector('#boutonFermer'); const codeEpreuve = await pr.$eval('#profCodeEpreuveValeur', x => x.textContent.trim()); console.log('prof:', await pr.$eval('#profEtatEpreuve', x => x.innerText));
 // élève : attend la vérif auto (15 s) puis commence
-await el.bringToFront(); await el.waitForSelector('#boutonCommencer', { timeout: 25000 }); await el.click('#boutonCommencer'); await tableurPret(el);
+await el.bringToFront(); await el.waitForSelector('#boutonCommencer', { timeout: 25000 }); await el.type('#sommatifCodeEpreuve', codeEpreuve); await el.click('#boutonCommencer'); await tableurPret(el);
 const rep = { D2: '=B2*C2', D3: '=B3*C3', D4: '=B4*C4', D5: '=B5*C5', D6: '=SOMME(D2:D5)', D7: '=SI(D6>=G2;D6*G3;0)', D8: '=(D6-D7)*G4', D9: '=D6-D7+D8', D10: '=NB.SI(C2:C5;">=5")' };
 for (const [c, f] of Object.entries(rep)) await saisir(el, c, f);
 await shot(el, '08-sommatif');

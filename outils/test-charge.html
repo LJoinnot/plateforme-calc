@@ -36,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
 const poste = "test-charge-" + Date.now().toString(36);
-const VERSION_ATTENDUE = "2026-12-12.2";
+const VERSION_ATTENDUE = "2026-12-12.3";
 async function appeler(action, donnees, essais = 5) {
   let derniere;
   const t0 = performance.now();
@@ -69,13 +69,14 @@ $("lancer").addEventListener("click", async () => {
       return;
     }
     log(`Script déployé : version ${etat.version} ✔`);
+    if (etat.ouvert) { log("⚠ Une épreuve est ouverte en ce moment : le test est refusé pour ne pas gêner tes élèves. Relance-le quand elle sera fermée.", "ko"); return; }
     ancien = etat.config;
     const liste = Array.from({ length: N }, (_, i) => `Charge;Élève ${String(i + 1).padStart(2, "0")};TEST-CHARGE`).join("\n");
     const imp = (await appeler("admin.eleves.importer", { code: PROF, liste, classe: "TEST-CHARGE" })).json;
     if (!imp.ok) throw new Error("Import impossible : " + imp.erreur);
     const codes = imp.messages.map((m) => m.code);
     log(`${codes.length} élèves fictifs créés.`);
-    const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), MotDePasseSommatif: "", EtatSommatif: "OUVERT" } })).json;
+    const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
     if (!ouv.ok) throw new Error("Ouverture impossible : " + ouv.erreur);
     ouvert = true;
     await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code })));
@@ -100,7 +101,7 @@ $("lancer").addEventListener("click", async () => {
     if (ancien) {
       log("Remise en état…");
       if (ouvert) await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
-      await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, MotDePasseSommatif: ancien.MotDePasseSommatif } });
+      await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI" } });
       const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
       log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s). Configuration remise comme avant.` : "Nettoyage impossible : " + net.erreur, net.ok ? "" : "ko");
     }

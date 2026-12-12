@@ -37,13 +37,14 @@ async function appeler(action, donnees, essais = 5) {
   console.log(`Test de charge : ${N} copies simultanées sur ${URL_API.slice(0, 60)}…`);
   const etat = (await appeler("admin.etat", { code: PROF })).json;
   if (!etat.ok) { console.error("Code enseignant refusé :", etat.erreur); process.exit(1); }
+  if (etat.ouvert) { console.error("Une épreuve est ouverte en ce moment : test refusé pour ne pas gêner les élèves."); process.exit(1); }
   const ancien = etat.config;
   const liste = Array.from({ length: N }, (_, i) => `Charge;Élève ${String(i + 1).padStart(2, "0")};TEST-CHARGE`).join("\n");
   const imp = (await appeler("admin.eleves.importer", { code: PROF, liste, classe: "TEST-CHARGE" })).json;
   if (!imp.ok) { console.error("Import impossible :", imp.erreur); process.exit(1); }
   const codes = imp.messages.map((m) => m.code);
   console.log(`${codes.length} élèves fictifs créés.`);
-  const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), MotDePasseSommatif: "", EtatSommatif: "OUVERT" } })).json;
+  const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
   if (!ouv.ok) { console.error("Ouverture impossible :", ouv.erreur); process.exit(1); }
   await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code })));
   console.log("Tous les élèves ont ouvert l'épreuve. Envoi simultané des copies…");
@@ -62,7 +63,7 @@ async function appeler(action, donnees, essais = 5) {
   console.log(`Copies visibles dans le classeur : ${fin.suivi ? fin.suivi.copies.filter((c) => c.classe === "TEST-CHARGE").length : "?"}`);
   // Remise en état
   await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
-  await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, MotDePasseSommatif: ancien.MotDePasseSommatif } });
+  await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, CodeEpreuve: ancien.CodeEpreuve || "OUI" } });
   const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
   console.log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s).` : "Nettoyage impossible : " + net.erreur);
   console.log(okRes.length === N ? "\n✔ Le classeur tient la charge." : "\n⚠ Des copies ont échoué : la file d'attente du navigateur les aurait renvoyées, mais regarde les erreurs ci-dessus.");

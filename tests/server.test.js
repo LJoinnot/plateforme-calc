@@ -5,6 +5,8 @@ const gas = H();
 gas.run("initialiserClasseur");
 const cfg = () => Object.fromEntries(gas.rows("Configuration").map(r => [r[0], r[1]]));
 const prof = cfg().CodeProfesseur;
+// Les tests historiques ouvrent l'épreuve sans code d'épreuve (testé à part, à la fin)
+gas.run("ecrireConfig", "CodeEpreuve", "NON");
 t("code prof généré", () => assert.match(prof, /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/));
 t("connexion prof", () => assert.strictEqual(gas.post({ action: "connexion", code: prof }).role, "prof"));
 t("code inconnu", () => assert.strictEqual(gas.post({ action: "connexion", code: "XXXX-YYYY" }).ok, false));
@@ -217,7 +219,7 @@ t("après l'heure limite : sauvegarde refusée, envoi automatique accepté (tol�
   assert.strictEqual(gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: {} }).delaiDepasse, true);
   assert.strictEqual(gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref, auto: true }).enregistre, true);
   const l = derniereCopie(lea);
-  assert.strictEqual(l[17], "Automatique (heure limite)");
+  assert.match(l[17], /^Automatique \(heure limite\) \(reçue \+5 min, tolérée\)$/, "arrivée réelle notée");
   assert.strictEqual(l[8], 20);
   assert.ok(Math.abs(new Date(l[11]) - (Date.now() - 5 * 60e3)) < 60e3, "fin = heure limite");
 });

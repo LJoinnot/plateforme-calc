@@ -6,7 +6,7 @@ Réponds et écris tout en français. Le classeur est réglé en Français (Belg
 
 1. Ne renomme, ne supprime et ne recrée aucun onglet existant.
 2. Dans les onglets existants, ne déplace, ne supprime et n'insère aucune colonne, et ne trie rien « en place ». Tu peux seulement ajouter des colonnes à droite de la dernière colonne utilisée.
-3. Ne modifie aucune valeur dans les onglets écrits par le site : 'Tableur - Formatif', 'Tableur - Sommatif', 'Tableur - Progression', 'Tableur - Brouillons', 'Cartes - Boosters', 'Cartes - Événements', 'Journal'. Ce sont des journaux (une ligne par envoi).
+3. Ne modifie aucune valeur dans les onglets écrits par le site : 'Tableur - Formatif', 'Tableur - Sommatif', 'Tableur - Progression', 'Tableur - Brouillons', 'Cartes - Boosters', 'Cartes - Événements', 'Tableur - Connexions sommatif', 'Tableur - Corrigés', 'Journal'. Ce sont des journaux (une ligne par envoi).
 4. Laisse la ligne 1 (en-têtes) en place partout. Tu peux la mettre en forme et la figer.
 5. Tes formules vont uniquement dans un nouvel onglet « Tableau de bord » ou dans 'Tableur - Synthèse'.
 6. N'affiche jamais la valeur de la clé CodeProfesseur (onglet Configuration) ailleurs que dans Configuration.
@@ -32,6 +32,8 @@ Application Tableur (préfixe « Tableur - ») :
 Cartes à collectionner (commun à toutes les applications, préfixe « Cartes - », aucun effet sur les notes) :
 - Cartes - Boosters : Horodatage · Code · Nom · Prénom · Classe · Id booster · Source · Type · Contenu (JSON) · État · Délivré le · Ouvert le · Id envoi (État = RESERVE, FERME ou OUVERT).
 - Cartes - Événements : Horodatage · Code · Carte · Événement · Éclats dépensés · Id envoi (Événement = SHINY ou ECHANGE).
+- Tableur - Connexions sommatif : Horodatage · Code · Nom · Prénom · Classe · Épreuve · Événement · Poste (A au format date-heure ; « Code d'épreuve faux » sur fond #FDE2E1).
+- Tableur - Corrigés : NE PAS TOUCHER, NE PAS AFFICHER. Onglet caché et protégé qui contient les corrigés des épreuves.
 
 Identifiants des exercices du tableur : calc-01-f1… (formatifs, lettre f), calc-02-e1… (entraînements, lettre e), calc-02-l1… (leçons, lettre l), S1, S2 (sommatifs).
 

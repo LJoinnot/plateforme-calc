@@ -31,6 +31,8 @@ console.log("Entrainements.gs mis à jour (" + Object.keys(entrainements).length
 const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs", "Remediation.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, f), "utf8"));
 fs.writeFileSync(path.join(dir, "Plateforme-tout-en-un.gs"),
   "// Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.\n" +
-  "// Pour vos vraies épreuves : modifiez la partie « Exercices » directement dans Apps Script, jamais dans le dépôt public.\n\n" +
+  "// Les vraies épreuves et leurs corrigés vivent dans l'onglet caché « Tableur - Corrigés » du classeur (jamais ici) :\n" +
+  "// ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,\n" +
+  "// utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).\n\n" +
   morceaux.join("\n\n"));
 console.log("Plateforme-tout-en-un.gs mis à jour.");
