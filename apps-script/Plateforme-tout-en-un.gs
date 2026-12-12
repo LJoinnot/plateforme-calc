@@ -1484,6 +1484,989 @@ var SOMMATIFS = {
 };
 
 
+// ===== Entrainements.gs =====
+// Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (content/calc). Ne pas modifier : lancer node tools/sync-engine.js
+// Le serveur les recorrige pour décider qu'un entraînement est réussi (et donc qu'il rapporte un booster).
+var ENTRAINEMENTS = {
+ "calc-01-e1": {
+  "titre": "Le total des ventes",
+  "grille": [
+   [
+    "Trimestre",
+    "Ventes (€)"
+   ],
+   [
+    "T1",
+    1250
+   ],
+   [
+    "T2",
+    1480
+   ],
+   [
+    "T3",
+    1120
+   ],
+   [
+    "T4",
+    1850
+   ],
+   [
+    "Total",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "total",
+    "cell": "B6",
+    "ref": "=SOMME(B2:B5)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "calc-01-e2": {
+  "titre": "Moyenne, minimum et maximum",
+  "grille": [
+   [
+    "Jour",
+    "Température (°C)"
+   ],
+   [
+    "Lundi",
+    12.5
+   ],
+   [
+    "Mardi",
+    14
+   ],
+   [
+    "Mercredi",
+    9.5
+   ],
+   [
+    "Jeudi",
+    11
+   ],
+   [
+    "Vendredi",
+    15.5
+   ],
+   [
+    "Samedi",
+    17
+   ],
+   [
+    "Dimanche",
+    13
+   ],
+   [
+    "Moyenne",
+    ""
+   ],
+   [
+    "Minimum",
+    ""
+   ],
+   [
+    "Maximum",
+    ""
+   ],
+   [
+    "Écart",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "moy",
+    "cell": "B9",
+    "ref": "=MOYENNE(B2:B8)",
+    "mustUse": [
+     "MOYENNE"
+    ],
+    "points": 1
+   },
+   {
+    "id": "min",
+    "cell": "B10",
+    "ref": "=MIN(B2:B8)",
+    "mustUse": [
+     "MIN"
+    ],
+    "points": 1
+   },
+   {
+    "id": "max",
+    "cell": "B11",
+    "ref": "=MAX(B2:B8)",
+    "mustUse": [
+     "MAX"
+    ],
+    "points": 1
+   },
+   {
+    "id": "ecart",
+    "cell": "B12",
+    "ref": "=B11-B10",
+    "mustUse": [],
+    "points": 1
+   }
+  ]
+ },
+ "calc-01-e5": {
+  "titre": "Les pièges des formules",
+  "grille": [
+   [
+    "Produit",
+    "Stock",
+    "Suffisant ?",
+    "",
+    "Stock minimum",
+    10
+   ],
+   [
+    "Cahiers",
+    25,
+    ""
+   ],
+   [
+    "Stylos",
+    10,
+    ""
+   ],
+   [
+    "Gommes",
+    7,
+    ""
+   ],
+   [
+    "Règles",
+    12,
+    ""
+   ],
+   [
+    "Compas",
+    9,
+    ""
+   ],
+   [
+    "Total",
+    ""
+   ],
+   [
+    "Moyenne",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "b7",
+    "cell": "B7",
+    "ref": "=SOMME(B2:B6)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=SI(B2>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=SI(B3>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=SI(B4>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=SI(B5>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c6",
+    "cell": "C6",
+    "ref": "=SI(B6>=$F$1;\"Oui\";\"Non\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "b8",
+    "cell": "B8",
+    "ref": "=MOYENNE(B2:B6)",
+    "mustUse": [
+     "MOYENNE"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "calc-01-e3": {
+  "titre": "Réussi ou échec ?",
+  "grille": [
+   [
+    "Élève",
+    "Note /20",
+    "Résultat"
+   ],
+   [
+    "Alex",
+    14,
+    ""
+   ],
+   [
+    "Bilal",
+    8,
+    ""
+   ],
+   [
+    "Chloé",
+    11,
+    ""
+   ],
+   [
+    "Dylan",
+    9.5,
+    ""
+   ],
+   [
+    "Emma",
+    10,
+    ""
+   ],
+   [
+    "Farid",
+    16.5,
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "Nombre de réussites",
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=SI(B2>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=SI(B3>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=SI(B4>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c6",
+    "cell": "C6",
+    "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c7",
+    "cell": "C7",
+    "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c9",
+    "cell": "C9",
+    "ref": "=NB.SI(C2:C7;\"Réussi\")",
+    "mustUse": [
+     "NB.SI"
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "calc-01-e4": {
+  "titre": "Les soldes",
+  "grille": [
+   [
+    "Article",
+    "Prix (€)",
+    "Remise (€)",
+    "Prix soldé (€)",
+    "",
+    "Taux de remise",
+    0.2
+   ],
+   [
+    "Veste",
+    80,
+    "",
+    ""
+   ],
+   [
+    "Pull",
+    45,
+    "",
+    ""
+   ],
+   [
+    "Baskets",
+    95,
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=B2*$G$1",
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=B3*$G$1",
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=B4*$G$1",
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=B2-C2",
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=B3-C3",
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=B4-C4",
+    "points": 1
+   }
+  ]
+ },
+ "calc-02-e1": {
+  "titre": "Mettre en page une facture",
+  "grille": [
+   [
+    "Facture n° 2026-118",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Article",
+    "Prix unitaire",
+    "Quantité",
+    "Total"
+   ],
+   [
+    "Clé USB 64 Go",
+    12.9,
+    4,
+    ""
+   ],
+   [
+    "Souris sans fil",
+    18.5,
+    2,
+    ""
+   ],
+   [
+    "Tapis de souris ergonomique",
+    6.75,
+    5,
+    ""
+   ],
+   [
+    "Hub USB-C",
+    34,
+    1,
+    ""
+   ],
+   [
+    "Total",
+    "",
+    "",
+    ""
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=PRODUIT(B3;C3)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=PRODUIT(B4;C4)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=PRODUIT(B5;C5)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d6",
+    "cell": "D6",
+    "ref": "=PRODUIT(B6;C6)",
+    "points": 1,
+    "mustUse": [
+     "PRODUIT"
+    ]
+   },
+   {
+    "id": "d7",
+    "cell": "D7",
+    "ref": "=SOMME(D3:D6)",
+    "points": 1,
+    "mustUse": [
+     "SOMME"
+    ]
+   },
+   {
+    "id": "titre",
+    "type": "format",
+    "plage": "A1:D1",
+    "attendu": {
+     "fusion": true,
+     "gras": true
+    },
+    "points": 1
+   },
+   {
+    "id": "entetes",
+    "type": "format",
+    "plage": "A2:D2",
+    "attendu": {
+     "gras": true,
+     "alignement": "centre"
+    },
+    "points": 1
+   },
+   {
+    "id": "prix",
+    "type": "format",
+    "plage": "B3:B6",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   },
+   {
+    "id": "totaux",
+    "type": "format",
+    "plage": "D3:D7",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   },
+   {
+    "id": "bordures",
+    "type": "format",
+    "plage": "A2:D7",
+    "attendu": {
+     "bordures": "toutes"
+    },
+    "points": 1
+   },
+   {
+    "id": "largeur",
+    "type": "format",
+    "plage": "A2:A7",
+    "attendu": {
+     "largeurMin": 120
+    },
+    "points": 1
+   }
+  ]
+ },
+ "calc-02-e2": {
+  "titre": "Préparer l'impression",
+  "grille": [
+   [
+    "Planning des exposés",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Date",
+    "Élève",
+    "Sujet",
+    "Durée (min)"
+   ],
+   [
+    "12 janvier",
+    "Alex",
+    "Le recyclage",
+    10
+   ],
+   [
+    "19 janvier",
+    "Bilal",
+    "Les volcans",
+    12
+   ],
+   [
+    "26 janvier",
+    "Chloé",
+    "L'énergie solaire",
+    8
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "page",
+    "type": "format",
+    "plage": "A1:D5",
+    "attendu": {
+     "page": {
+      "orientation": "paysage",
+      "centrerH": true,
+      "enTete": true,
+      "piedPage": "Page 1"
+     }
+    },
+    "points": 2
+   }
+  ]
+ },
+ "calc-03-e1": {
+  "titre": "Étiquettes de colis",
+  "grille": [
+   [
+    "Prénom",
+    "Nom",
+    "Ville",
+    "Étiquette",
+    "Poids (kg)"
+   ],
+   [
+    "Léa",
+    "Dubois",
+    "Arlon",
+    "",
+    2.4
+   ],
+   [
+    "Noah",
+    "Lejeune",
+    "Namur",
+    "",
+    7.8
+   ],
+   [
+    "Emma",
+    "Collin",
+    "Liège",
+    "",
+    4.1
+   ],
+   [
+    "Lucas",
+    "Renard",
+    "Mons",
+    "",
+    12.5
+   ]
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=A2&\" \"&B2&\" - \"&C2",
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=A3&\" \"&B3&\" - \"&C3",
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=A4&\" \"&B4&\" - \"&C4",
+    "points": 1
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=A5&\" \"&B5&\" - \"&C5",
+    "points": 1
+   },
+   {
+    "id": "lourds",
+    "type": "format",
+    "plage": "E2:E5",
+    "attendu": {
+     "mfc": {
+      "condition": {
+       "type": "nombre",
+       "op": "superieur",
+       "valeurs": [
+        5
+       ]
+      },
+      "couleur": "rouge"
+     }
+    },
+    "points": 2
+   }
+  ]
+ }
+};
+
+
+// ===== Cartes.gs =====
+/**
+ * Cartes.gs — Catalogue des cartes à collectionner (boosters des exercices non sommatifs).
+ *
+ * Une carte = un morceau de matière : recto (nom, icône, rareté), verso (mini-théorie, exemple animé)
+ * et un « défi de la carte » corrigé par le serveur. Réussir le défi rend la carte SHINY.
+ *
+ * Commun Tableur / Word : chaque série et chaque carte porte un champ app ("calc", "word" ou "commun").
+ * Une série se débloque dès que l'élève a une activité dans son module (préfixe de l'identifiant
+ * d'exercice : "calc-02-e1" → module "calc-02"). Le module listé dans MODULES_TOUJOURS_OUVERTS est ouvert d'office.
+ * Chaque série a une carte légendaire, offerte (shiny) quand la série est complète.
+ *
+ * Exemple animé (facultatif) :
+ *   - formule : { grille, cellule, formule }  → la formule est tapée puis le résultat s'affiche ;
+ *   - mise en forme : { grille, plage, effet } (effet : gras, monetaire, bordures, fusion, largeur, centre,
+ *     dieses, renvoi, exterieur, mfc) ; mise en page : { page } (paysage, centrer, entete, ajuster, marges, apercu).
+ * Défi : { consigne, grille, taches (mêmes clés que les exercices), outils (barre de mise en forme), largeurs }.
+ */
+
+var MODULES_TOUJOURS_OUVERTS = ["calc-01"];
+
+var SERIES_CARTES = [
+  { id: "calc-formules", app: "calc", module: "calc-01", nom: "Premières formules", icone: "🧮", legendaire: "calc-visicalc" },
+  { id: "calc-conditions", app: "calc", module: "calc-01", nom: "Conditions", icone: "🔀", legendaire: "calc-lotus" },
+  { id: "calc-recopie", app: "calc", module: "calc-01", nom: "Recopie et références", icone: "📌", legendaire: "calc-excel85" },
+  { id: "calc-forme", app: "calc", module: "calc-02", nom: "Mise en forme", icone: "🎨", legendaire: "calc-libreoffice" },
+  { id: "calc-page", app: "calc", module: "calc-02", nom: "Mise en page", icone: "🖨️", legendaire: "calc-ods" },
+  { id: "calc-texte", app: "calc", module: "calc-03", nom: "Texte et mise en forme conditionnelle", icone: "🔤", legendaire: "calc-million" },
+];
+
+function defiFormule_(consigne, grille, cell, ref, mustUse) {
+  return { consigne: consigne, grille: grille, taches: [{ id: "defi", cell: cell, ref: ref, mustUse: mustUse || [], points: 1 }] };
+}
+function defiFormat_(consigne, grille, plage, attendu, largeurs) {
+  return { consigne: consigne, grille: grille, outils: true, largeurs: largeurs || null, taches: [{ id: "defi", type: "format", plage: plage, attendu: attendu, points: 1 }] };
+}
+function defiAnnees_(consigne, l1, a1, l2, a2, l3) {
+  return defiFormule_(consigne, [[l1, a1], [l2, a2], [l3, ""]], "B3", "=B2-B1", []);
+}
+
+var CARTES = [
+  // ---------------------------------------------------------------- Premières formules
+  { id: "calc-egal", app: "calc", serie: "calc-formules", rarete: "commune", nom: "Le signe =", icone: "🟰",
+    theorie: "Une formule commence toujours par =. Sans lui, Calc affiche ce que tu tapes comme du texte, sans rien calculer.",
+    exemple: { grille: [["Prix", 12], ["Port", 5], ["Total", ""]], cellule: "B3", formule: "=B1+B2" },
+    defi: defiFormule_("En B3, calcule le total du prix et du port.", [["Prix", 18], ["Port", 4], ["Total", ""]], "B3", "=B1+B2") },
+  { id: "calc-reference", app: "calc", serie: "calc-formules", rarete: "commune", nom: "Référence de cellule", icone: "📍",
+    theorie: "B2 désigne la cellule de la colonne B, ligne 2. Écris la référence plutôt que le nombre : si la donnée change, le résultat suit.",
+    exemple: { grille: [["Largeur", 8], ["Longueur", 15], ["Surface", ""]], cellule: "B3", formule: "=B1*B2" },
+    defi: defiFormule_("En B3, calcule la surface (largeur × longueur) avec les références des cellules.", [["Largeur", 6], ["Longueur", 11], ["Surface", ""]], "B3", "=B1*B2") },
+  { id: "calc-plage", app: "calc", serie: "calc-formules", rarete: "commune", nom: "La plage A1:A4", icone: "▭",
+    theorie: "Le deux-points veut dire « de… jusqu'à… » : A1:A4 désigne les 4 cellules de A1 à A4. Le point-virgule sépare des cellules isolées : A1;A4.",
+    exemple: { grille: [[10], [20], [30], [40], [""]], cellule: "A5", formule: "=SOMME(A1:A4)" },
+    defi: defiFormule_("En A6, additionne toute la plage A1:A5 (deux-points).", [[7], [12], [9], [15], [4], [""]], "A6", "=SOMME(A1:A5)", ["SOMME"]) },
+  { id: "calc-somme", app: "calc", serie: "calc-formules", rarete: "commune", nom: "SOMME", icone: "Σ",
+    theorie: "=SOMME(B2:B5) additionne toutes les cellules de la plage. Plus sûr et plus court que =B2+B3+B4+B5.",
+    exemple: { grille: [["Lundi", 120], ["Mardi", 95], ["Mercredi", 140], ["Total", ""]], cellule: "B4", formule: "=SOMME(B1:B3)" },
+    defi: defiFormule_("En B5, calcule le total des ventes avec SOMME.", [["Lundi", 210], ["Mardi", 185], ["Mercredi", 240], ["Jeudi", 160], ["Total", ""]], "B5", "=SOMME(B1:B4)", ["SOMME"]) },
+  { id: "calc-moyenne", app: "calc", serie: "calc-formules", rarete: "commune", nom: "MOYENNE", icone: "⚖️",
+    theorie: "=MOYENNE(B2:B6) additionne les valeurs puis divise par leur nombre. Les cellules vides ne comptent pas.",
+    exemple: { grille: [["Interro 1", 12], ["Interro 2", 15], ["Interro 3", 9], ["Moyenne", ""]], cellule: "B4", formule: "=MOYENNE(B1:B3)" },
+    defi: defiFormule_("En B5, calcule la moyenne des quatre notes.", [["Note 1", 14], ["Note 2", 8], ["Note 3", 17], ["Note 4", 11], ["Moyenne", ""]], "B5", "=MOYENNE(B1:B4)", ["MOYENNE"]) },
+  { id: "calc-minmax", app: "calc", serie: "calc-formules", rarete: "commune", nom: "MIN et MAX", icone: "↕️",
+    theorie: "=MIN(plage) renvoie la plus petite valeur, =MAX(plage) la plus grande. Pratique pour un record ou un prix le plus bas.",
+    exemple: { grille: [["Course 1", 14.2], ["Course 2", 13.8], ["Course 3", 14.5], ["Record", ""]], cellule: "B4", formule: "=MIN(B1:B3)" },
+    defi: defiFormule_("En B5, affiche la température la plus haute de la semaine avec MAX.", [["Lundi", 18], ["Mardi", 23], ["Mercredi", 21], ["Jeudi", 16], ["Maximum", ""]], "B5", "=MAX(B1:B4)", ["MAX"]) },
+  { id: "calc-operateurs", app: "calc", serie: "calc-formules", rarete: "commune", nom: "Les opérateurs + − * /", icone: "➗",
+    theorie: "Calc multiplie avec * (pas x) et divise avec / (pas :). Les autres : + et −.",
+    exemple: { grille: [["Prix", 4.5], ["Quantité", 6], ["Montant", ""]], cellule: "B3", formule: "=B1*B2" },
+    defi: defiFormule_("En B4, calcule le montant à payer : prix × quantité, moins la remise.", [["Prix", 12], ["Quantité", 5], ["Remise", 7], ["À payer", ""]], "B4", "=B1*B2-B3") },
+  { id: "calc-priorite", app: "calc", serie: "calc-formules", rarete: "peu-commune", nom: "Priorité des opérations", icone: "🥇",
+    theorie: "Comme en maths : * et / passent avant + et −. Mets des parenthèses pour imposer l'ordre : =(B1+B2)/2.",
+    exemple: { grille: [["Note 1", 12], ["Note 2", 16], ["Moyenne", ""]], cellule: "B3", formule: "=(B1+B2)/2" },
+    defi: defiFormule_("En B3, calcule la moyenne des deux valeurs sans utiliser MOYENNE (pense aux parenthèses).", [["Valeur 1", 13], ["Valeur 2", 18], ["Moyenne", ""]], "B3", "=(B1+B2)/2") },
+  { id: "calc-produit", app: "calc", serie: "calc-formules", rarete: "peu-commune", nom: "PRODUIT", icone: "✖️",
+    theorie: "=PRODUIT(B1;B2) multiplie les valeurs, comme =B1*B2. Avec une plage, =PRODUIT(B1:B3) multiplie toutes les cellules.",
+    exemple: { grille: [["Prix", 3.2], ["Quantité", 25], ["Total", ""]], cellule: "B3", formule: "=PRODUIT(B1;B2)" },
+    defi: defiFormule_("En B3, calcule le total avec la fonction PRODUIT.", [["Prix unitaire", 2.75], ["Quantité", 40], ["Total", ""]], "B3", "=PRODUIT(B1;B2)", ["PRODUIT"]) },
+  { id: "calc-div0", app: "calc", serie: "calc-formules", rarete: "rare", nom: "Piège : #DIV/0!", icone: "⚠️",
+    theorie: "#DIV/0! apparaît quand on divise par une cellule vide ou égale à 0. Vérifie la cellule du diviseur, ou teste-la avec SI.",
+    exemple: { grille: [["Total", 120], ["Personnes", ""], ["Par personne", ""]], cellule: "B3", formule: "=B1/B2" },
+    defi: defiFormule_("En B3, calcule le prix par personne. Si B2 vaut 0, affiche 0 au lieu de l'erreur.", [["Total", 360], ["Personnes", 8], ["Par personne", ""]], "B3", "=SI(B2=0;0;B1/B2)", ["SI"]) },
+  { id: "calc-nom", app: "calc", serie: "calc-formules", rarete: "rare", nom: "Piège : #NOM?", icone: "❓",
+    theorie: "#NOM? veut dire que Calc ne connaît pas un mot de ta formule : fonction mal écrite (SOME au lieu de SOMME) ou texte oublié sans guillemets.",
+    exemple: { grille: [[5], [8], [""]], cellule: "A3", formule: "=SOME(A1:A2)" },
+    defi: defiFormule_("Un élève a écrit =SOME(B1:B4) en B5. Écris la bonne formule.", [["Article 1", 15], ["Article 2", 22], ["Article 3", 9], ["Article 4", 31], ["Total", ""]], "B5", "=SOMME(B1:B4)", ["SOMME"]) },
+  { id: "calc-visicalc", app: "calc", serie: "calc-formules", rarete: "legendaire", nom: "VisiCalc, 1979", icone: "💾",
+    theorie: "Le tout premier tableur, créé en 1979 par Dan Bricklin et Bob Frankston pour l'ordinateur Apple II. Beaucoup de gens achetaient l'ordinateur juste pour lui.",
+    defi: defiAnnees_("En B3, calcule l'âge de VisiCalc cette année.", "Création de VisiCalc", 1979, "Cette année", 2026, "Âge") },
+
+  // ---------------------------------------------------------------- Conditions
+  { id: "calc-si", app: "calc", serie: "calc-conditions", rarete: "commune", nom: "La fonction SI", icone: "🔀",
+    theorie: "=SI(test;valeur si vrai;valeur si faux). Exemple : =SI(B1>=10;\"Réussi\";\"Échec\").",
+    exemple: { grille: [["Note", 13], ["Résultat", ""]], cellule: "B2", formule: "=SI(B1>=10;\"Réussi\";\"Échec\")" },
+    defi: defiFormule_("En B2, affiche « Réussi » si la note est d'au moins 10, sinon « Échec ».", [["Note", 8], ["Résultat", ""]], "B2", "=SI(B1>=10;\"Réussi\";\"Échec\")", ["SI"]) },
+  { id: "calc-comparaisons", app: "calc", serie: "calc-conditions", rarete: "commune", nom: "Comparer : < > <= >= <>", icone: "🔍",
+    theorie: "<= veut dire « inférieur ou égal », >= « supérieur ou égal » et <> « différent de ». Attention : >= s'écrit dans cet ordre.",
+    exemple: { grille: [["Stock", 3], ["Seuil", 10], ["Action", ""]], cellule: "B3", formule: "=SI(B1<B2;\"Commander\";\"OK\")" },
+    defi: defiFormule_("En B3, affiche « Différent » si B1 et B2 sont différents, sinon « Égal ».", [["Code saisi", 4512], ["Code attendu", 4521], ["Contrôle", ""]], "B3", "=SI(B1<>B2;\"Différent\";\"Égal\")", ["SI"]) },
+  { id: "calc-guillemets", app: "calc", serie: "calc-conditions", rarete: "peu-commune", nom: "Le texte entre guillemets", icone: "💬",
+    theorie: "Dans une formule, un texte s'écrit entre guillemets droits : \"OK\". Un nombre ou une référence, jamais : 100, B1.",
+    exemple: { grille: [["Prix", 140], ["Avis", ""]], cellule: "B2", formule: "=SI(B1>100;\"Cher\";\"OK\")" },
+    defi: defiFormule_("En B2, affiche « Cher » si le prix dépasse 100, sinon « OK ».", [["Prix", 85], ["Avis", ""]], "B2", "=SI(B1>100;\"Cher\";\"OK\")", ["SI"]) },
+  { id: "calc-nbsi", app: "calc", serie: "calc-conditions", rarete: "peu-commune", nom: "NB.SI", icone: "🔢",
+    theorie: "=NB.SI(plage;critère) compte les cellules qui respectent le critère : =NB.SI(B1:B6;\">=10\") ou =NB.SI(C1:C6;\"Commander\").",
+    exemple: { grille: [[12], [7], [15], [9], [""]], cellule: "A5", formule: "=NB.SI(A1:A4;\">=10\")" },
+    defi: defiFormule_("En B7, compte combien de notes valent au moins 10 avec NB.SI.", [["Élève 1", 12], ["Élève 2", 7], ["Élève 3", 15], ["Élève 4", 10], ["Élève 5", 6], ["Élève 6", 14], ["Réussites", ""]], "B7", "=NB.SI(B1:B6;\">=10\")", ["NB.SI"]) },
+  { id: "calc-si-calcul", app: "calc", serie: "calc-conditions", rarete: "rare", nom: "SI qui calcule", icone: "🧠",
+    theorie: "SI ne renvoie pas que du texte : il peut renvoyer un calcul. =SI(B1>=500;B1*0,1;0) donne 10 % de remise à partir de 500 €.",
+    exemple: { grille: [["Montant", 640], ["Remise", ""]], cellule: "B2", formule: "=SI(B1>=500;B1*0,1;0)" },
+    defi: defiFormule_("En B2, la prime vaut 5 % des ventes si elles atteignent 1000 €, sinon 0.", [["Ventes", 1250], ["Prime", ""]], "B2", "=SI(B1>=1000;B1*0,05;0)", ["SI"]) },
+  { id: "calc-si-imbrique", app: "calc", serie: "calc-conditions", rarete: "epique", nom: "SI imbriqué", icone: "🪆",
+    theorie: "Un SI dans un SI pour trois cas : =SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\")). Teste du plus grand au plus petit.",
+    exemple: { grille: [["Note", 17], ["Mention", ""]], cellule: "B2", formule: "=SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\"))" },
+    defi: defiFormule_("En B2 : « Très bien » à partir de 16, « Réussi » à partir de 10, sinon « Échec ».", [["Note", 12], ["Mention", ""]], "B2", "=SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\"))", ["SI"]) },
+  { id: "calc-lotus", app: "calc", serie: "calc-conditions", rarete: "legendaire", nom: "Lotus 1-2-3, 1983", icone: "🌸",
+    theorie: "Sorti en janvier 1983 pour l'IBM PC, Lotus 1-2-3 a été le tableur le plus utilisé des années 1980, avant l'arrivée d'Excel.",
+    defi: defiAnnees_("En B3, calcule combien d'années séparent VisiCalc de Lotus 1-2-3.", "VisiCalc", 1979, "Lotus 1-2-3", 1983, "Écart (années)") },
+
+  // ---------------------------------------------------------------- Recopie et références
+  { id: "calc-poignee", app: "calc", serie: "calc-recopie", rarete: "commune", nom: "La poignée de recopie", icone: "➕",
+    theorie: "Le petit carré en bas à droite de la cellule : tire-le pour recopier la formule. Un double-clic dessus descend jusqu'au bout du tableau.",
+    exemple: { grille: [[3, 4, ""], [5, 2, ""], [6, 7, ""]], cellule: "C1", formule: "=A1*B1" },
+    defi: { consigne: "En C1, calcule A1 × B1, puis recopie la formule jusqu'en C3.", grille: [[3, 12, ""], [5, 8, ""], [2, 25, ""]],
+      taches: [{ id: "c1", cell: "C1", ref: "=A1*B1", points: 1 }, { id: "c2", cell: "C2", ref: "=A2*B2", points: 1 }, { id: "c3", cell: "C3", ref: "=A3*B3", points: 1 }] } },
+  { id: "calc-relative", app: "calc", serie: "calc-recopie", rarete: "commune", nom: "Référence relative", icone: "↘️",
+    theorie: "Recopiée d'une ligne vers le bas, =A1 devient =A2 : la référence se décale avec la formule. C'est ce qui rend la recopie si pratique.",
+    exemple: { grille: [[10, ""], [20, ""], [30, ""]], cellule: "B1", formule: "=A1*2" },
+    defi: { consigne: "En B2, calcule le double de A2, puis recopie jusqu'en B4.", grille: [["Valeur", "Double"], [14, ""], [27, ""], [8, ""]],
+      taches: [{ id: "b2", cell: "B2", ref: "=A2*2", points: 1 }, { id: "b3", cell: "B3", ref: "=A3*2", points: 1 }, { id: "b4", cell: "B4", ref: "=A4*2", points: 1 }] } },
+  { id: "calc-pourcentage", app: "calc", serie: "calc-recopie", rarete: "commune", nom: "Les pourcentages", icone: "％",
+    theorie: "20 % = 0,2. Pour calculer 20 % d'un prix : =prix*taux. Le format pourcentage ne change que l'affichage, pas la valeur.",
+    exemple: { grille: [["Prix", 80], ["Remise", 0.2], ["Montant remise", ""]], cellule: "B3", formule: "=B1*B2" },
+    defi: defiFormule_("En B3, calcule le montant de la remise (prix × taux).", [["Prix", 145], ["Taux de remise", 0.15], ["Remise", ""]], "B3", "=B1*B2") },
+  { id: "calc-absolue", app: "calc", serie: "calc-recopie", rarete: "peu-commune", nom: "Référence absolue $A$1", icone: "📌",
+    theorie: "Le $ fige la référence : recopiée, $E$1 reste $E$1. Indispensable pour un taux ou un prix écrit dans une seule cellule.",
+    exemple: { grille: [[100, "", "", "", 0.21], [250, "", "", "", ""]], cellule: "B1", formule: "=A1*$E$1" },
+    defi: { consigne: "En B2, calcule la TVA (A2 × taux en E1), puis recopie jusqu'en B4 : le taux doit rester figé.", grille: [["Prix HT", "TVA", "", "Taux", 0.21], [120, ""], [80, ""], [45, ""]],
+      taches: [{ id: "b2", cell: "B2", ref: "=A2*$E$1", points: 1 }, { id: "b3", cell: "B3", ref: "=A3*$E$1", points: 1 }, { id: "b4", cell: "B4", ref: "=A4*$E$1", points: 1 }] } },
+  { id: "calc-f4", app: "calc", serie: "calc-recopie", rarete: "peu-commune", nom: "La touche F4", icone: "⌨️",
+    theorie: "Pendant que tu tapes une référence, appuie sur F4 : Calc ajoute les $ pour toi. Appuie encore pour changer ($E1, E$1, E1).",
+    exemple: { grille: [[50, "", "", 1.21], [70, "", "", ""]], cellule: "B1", formule: "=A1*$D$1" },
+    defi: { consigne: "En B2, calcule le prix TTC (A2 × coefficient en D1, figé avec F4), puis recopie jusqu'en B3.", grille: [["Prix HT", "Prix TTC", "Coefficient", 1.21], [40, ""], [65, ""]],
+      taches: [{ id: "b2", cell: "B2", ref: "=A2*$D$1", points: 1 }, { id: "b3", cell: "B3", ref: "=A3*$D$1", points: 1 }] } },
+  { id: "calc-parametre", app: "calc", serie: "calc-recopie", rarete: "rare", nom: "Une cellule paramètre", icone: "🎛️",
+    theorie: "Écris les taux, prix et seuils dans une cellule à part, puis fais-y référence. Changer cette seule cellule met tout le tableau à jour.",
+    exemple: { grille: [["Prix HT", 200], ["TVA", 0.21], ["Prix TTC", ""]], cellule: "B3", formule: "=B1*(1+B2)" },
+    defi: defiFormule_("En B3, calcule le prix TTC à partir du prix HT et du taux de TVA en B2 (aucun nombre dans la formule).", [["Prix HT", 350], ["Taux de TVA", 0.21], ["Prix TTC", ""]], "B3", "=B1*(1+B2)") },
+  { id: "calc-decale", app: "calc", serie: "calc-recopie", rarete: "rare", nom: "Piège : la plage qui glisse", icone: "🛝",
+    theorie: "Recopiée vers le bas, =B2/B6 devient =B3/B7 : le diviseur glisse et le résultat est faux. Fige le total : =B2/$B$6.",
+    exemple: { grille: [["Part A", 30, ""], ["Part B", 70, ""], ["Total", 100, ""]], cellule: "C1", formule: "=B1/$B$3" },
+    defi: { consigne: "En C1, calcule la part de A dans le total (B4, figé), puis recopie jusqu'en C3.", grille: [["Pommes", 45, ""], ["Poires", 30, ""], ["Prunes", 25, ""], ["Total", 100, ""]],
+      taches: [{ id: "c1", cell: "C1", ref: "=B1/$B$4", points: 1 }, { id: "c2", cell: "C2", ref: "=B2/$B$4", points: 1 }, { id: "c3", cell: "C3", ref: "=B3/$B$4", points: 1 }] } },
+  { id: "calc-excel85", app: "calc", serie: "calc-recopie", rarete: "legendaire", nom: "Excel, 1985", icone: "📗",
+    theorie: "La toute première version d'Excel est sortie en 1985… sur Macintosh, pas sur PC. La version Windows n'est arrivée qu'en 1987.",
+    defi: defiAnnees_("En B3, calcule l'âge d'Excel cette année.", "Première version d'Excel", 1985, "Cette année", 2026, "Âge") },
+
+  // ---------------------------------------------------------------- Mise en forme
+  { id: "calc-gras", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Gras, italique, souligné", icone: "🅱️",
+    theorie: "Sélectionne les cellules puis Ctrl+B (gras), Ctrl+I (italique), Ctrl+U (souligné). Le gras sert surtout aux titres et en-têtes.",
+    exemple: { grille: [["Article", "Prix", "Stock"], ["Stylo", 1.2, 40]], plage: "A1:C1", effet: "gras" },
+    defi: defiFormat_("Mets les en-têtes A1:C1 en gras.", [["Article", "Prix", "Stock"], ["Stylo", 1.2, 40], ["Cahier", 2.5, 18]], "A1:C1", { gras: true }) },
+  { id: "calc-centre", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Centrer le contenu", icone: "↔️",
+    theorie: "Les boutons d'alignement placent le contenu à gauche, au centre ou à droite de la cellule. Les en-têtes sont souvent centrés.",
+    exemple: { grille: [["Nom", "Note"], ["Camille", 14]], plage: "A1:B1", effet: "centre" },
+    defi: defiFormat_("Centre les en-têtes A1:C1.", [["Jour", "Visiteurs", "Recette"], ["Lundi", 120, 960]], "A1:C1", { alignement: "centre" }) },
+  { id: "calc-monetaire", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Format monétaire", icone: "💶",
+    theorie: "Le format monétaire affiche 12,5 en 12,50 € sans changer la valeur. Ne tape jamais le symbole € toi-même dans la cellule.",
+    exemple: { grille: [["Prix", 12.5], ["Port", 4]], plage: "B1:B2", effet: "monetaire" },
+    defi: defiFormat_("Applique le format monétaire aux prix B2:B4.", [["Article", "Prix"], ["Clé USB", 12.9], ["Souris", 18.5], ["Câble", 6]], "B2:B4", { format: "monetaire" }) },
+  { id: "calc-bordures", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Toutes les bordures", icone: "▦",
+    theorie: "Par défaut, la grille grise ne s'imprime pas. Pour un vrai tableau, sélectionne-le et choisis « Toutes les bordures ».",
+    exemple: { grille: [["Article", "Prix"], ["Stylo", 1.2], ["Cahier", 2.5]], plage: "A1:B3", effet: "bordures" },
+    defi: defiFormat_("Mets toutes les bordures sur le tableau A1:C4.", [["Article", "Prix", "Stock"], ["Stylo", 1.2, 40], ["Cahier", 2.5, 18], ["Gomme", 0.8, 55]], "A1:C4", { bordures: "toutes" }) },
+  { id: "calc-largeur", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Largeur de colonne", icone: "📏",
+    theorie: "Tire la limite entre deux lettres de colonnes pour élargir. Double-clic sur cette limite : la colonne s'ajuste au texte le plus long.",
+    exemple: { grille: [["Tapis de souris ergonomique"], ["Stylo"]], plage: "A1:A2", effet: "largeur" },
+    defi: defiFormat_("Élargis la colonne A pour lire chaque article en entier.", [["Article"], ["Tapis de souris ergonomique"], ["Casque audio sans fil"]], "A1:A3", { largeurMin: 150 }, { A: 70 }) },
+  { id: "calc-fusion", app: "calc", serie: "calc-forme", rarete: "peu-commune", nom: "Fusionner et centrer", icone: "🔗",
+    theorie: "Fusionner A1:D1 en fait une seule grande cellule, idéale pour un titre au-dessus du tableau. À éviter dans les données.",
+    exemple: { grille: [["Facture", "", ""], ["Article", "Prix", "Total"]], plage: "A1:C1", effet: "fusion" },
+    defi: defiFormat_("Fusionne et centre le titre sur A1:C1.", [["Inventaire du local", "", ""], ["Article", "Quantité", "État"], ["Chaises", 24, "Bon"]], "A1:C1", { fusion: true }) },
+  { id: "calc-renvoi", app: "calc", serie: "calc-forme", rarete: "peu-commune", nom: "Renvoi à la ligne", icone: "↩️",
+    theorie: "Le renvoi à la ligne automatique écrit un long texte sur plusieurs lignes dans la même cellule, au lieu de déborder sur la voisine.",
+    exemple: { grille: [["Remarque : livraison prévue la semaine prochaine"]], plage: "A1", effet: "renvoi" },
+    defi: defiFormat_("Active le renvoi à la ligne automatique en A2.", [["Remarque"], ["Le matériel doit être rangé dans l'armoire du fond avant vendredi."]], "A2", { renvoi: true }) },
+  { id: "calc-dieses", app: "calc", serie: "calc-forme", rarete: "rare", nom: "Piège : ###", icone: "#️⃣",
+    theorie: "Des ### dans une cellule ? Le nombre est trop large pour la colonne. Rien n'est perdu : élargis la colonne.",
+    exemple: { grille: [[1234567.89]], plage: "A1", effet: "dieses" },
+    defi: defiFormat_("La colonne B affiche ### : élargis-la pour lire les montants.", [["Poste", "Montant"], ["Bâtiment", 1250000.75], ["Matériel", 987654.3]], "B1:B3", { largeurMin: 110 }, { B: 45 }) },
+  { id: "calc-exterieur", app: "calc", serie: "calc-forme", rarete: "epique", nom: "Bordure extérieure épaisse", icone: "🔲",
+    theorie: "Un tableau soigné : toutes les bordures fines à l'intérieur, et un contour épais autour. Fais d'abord les fines, puis le contour.",
+    exemple: { grille: [["Jour", "Recette"], ["Lundi", 960], ["Mardi", 1120]], plage: "A1:B3", effet: "exterieur" },
+    defi: defiFormat_("Sur A1:C3 : toutes les bordures, et une bordure extérieure épaisse.", [["Jour", "Visiteurs", "Recette"], ["Samedi", 310, 2480], ["Dimanche", 275, 2200]], "A1:C3", { bordures: "toutes", exterieurEpais: true }) },
+  { id: "calc-libreoffice", app: "calc", serie: "calc-forme", rarete: "legendaire", nom: "OpenOffice puis LibreOffice", icone: "🕊️",
+    theorie: "OpenOffice.org 1.0, suite bureautique gratuite et libre, sort en 2002. En 2010, ses développeurs créent LibreOffice, dont Calc est le tableur.",
+    defi: defiAnnees_("En B3, calcule combien d'années séparent OpenOffice.org 1.0 de LibreOffice.", "OpenOffice.org 1.0", 2002, "LibreOffice", 2010, "Écart (années)") },
+
+  // ---------------------------------------------------------------- Mise en page
+  { id: "calc-paysage", app: "calc", serie: "calc-page", rarete: "commune", nom: "Orientation paysage", icone: "🖼️",
+    theorie: "Un tableau large tient mieux sur une page couchée. Format › Page… › onglet Page › Orientation : Paysage.",
+    exemple: { page: "paysage" },
+    defi: defiFormat_("Mets la page en orientation paysage (Format › Page…).", [["Mois", "Janv.", "Févr.", "Mars", "Avril", "Mai", "Juin"], ["Ventes", 120, 135, 150, 142, 160, 171]], "A1:G2", { page: { orientation: "paysage" } }) },
+  { id: "calc-marges", app: "calc", serie: "calc-page", rarete: "commune", nom: "Les marges", icone: "📐",
+    theorie: "Les marges sont les bords blancs de la feuille. Les réduire laisse plus de place au tableau, mais garde au moins 1 cm.",
+    exemple: { page: "marges" },
+    defi: defiFormat_("Règle toutes les marges à 1,5 cm au maximum (Format › Page…).", [["Article", "Prix"], ["Stylo", 1.2]], "A1:B2", { page: { margesMax: 1.5 } }) },
+  { id: "calc-apercu", app: "calc", serie: "calc-page", rarete: "commune", nom: "L'aperçu avant impression", icone: "👁️",
+    theorie: "Avant d'imprimer, regarde toujours l'aperçu : tu vois les pages telles qu'elles sortiront, et tu évites de gaspiller du papier.",
+    exemple: { page: "apercu" },
+    defi: defiFormat_("Mets la page en paysage et centre le tableau horizontalement, puis vérifie avec l'aperçu.", [["Classe", "Garçons", "Filles", "Total"], ["3TID", 12, 9, 21]], "A1:D2", { page: { orientation: "paysage", centrerH: true } }) },
+  { id: "calc-centrer-page", app: "calc", serie: "calc-page", rarete: "peu-commune", nom: "Centrer sur la page", icone: "🎯",
+    theorie: "Un petit tableau collé en haut à gauche fait vide. Format › Page… › Centrer horizontalement le place au milieu de la feuille.",
+    exemple: { page: "centrer" },
+    defi: defiFormat_("Centre le tableau horizontalement sur la page.", [["Nom", "Note"], ["Camille", 14], ["Léa", 16]], "A1:B3", { page: { centrerH: true } }) },
+  { id: "calc-entete", app: "calc", serie: "calc-page", rarete: "peu-commune", nom: "En-tête et pied de page", icone: "📰",
+    theorie: "L'en-tête et le pied de page se répètent sur chaque page imprimée : titre, nom, date, numéro de page.",
+    exemple: { page: "entete" },
+    defi: defiFormat_("Active un en-tête et un pied de page (Format › Page…).", [["Article", "Prix"], ["Stylo", 1.2]], "A1:B2", { page: { enTete: true, piedPage: true } }) },
+  { id: "calc-ajuster", app: "calc", serie: "calc-page", rarete: "rare", nom: "Ajuster à la largeur", icone: "🗜️",
+    theorie: "Une colonne qui part seule sur une 2e page ? Demande à Calc d'ajuster l'impression à la largeur d'une page.",
+    exemple: { page: "ajuster" },
+    defi: defiFormat_("Ajuste l'impression pour que le tableau tienne sur la largeur d'une page.", [["Élève", "Math", "Français", "Néerlandais", "Sciences", "Histoire", "Géographie", "Informatique", "Moyenne"], ["Camille", 14, 12, 15, 13, 16, 11, 18, 14.1]], "A1:I2", { page: { ajusterLargeur: true } }) },
+  { id: "calc-ods", app: "calc", serie: "calc-page", rarete: "legendaire", nom: "Le format .ods, 2005", icone: "📂",
+    theorie: "OpenDocument (.ods pour un classeur) est un format ouvert, standardisé en 2005 : n'importe quel logiciel peut le lire, sans dépendre d'une marque.",
+    defi: defiAnnees_("En B3, calcule depuis combien d'années le format OpenDocument est un standard.", "Standard OpenDocument", 2005, "Cette année", 2026, "Années") },
+
+  // ---------------------------------------------------------------- Texte et mise en forme conditionnelle
+  { id: "calc-concat", app: "calc", serie: "calc-texte", rarete: "commune", nom: "Concaténer avec &", icone: "🔗",
+    theorie: "Le & colle des textes : =A2&\" \"&B2 donne « Camille Dupont ». N'oublie pas l'espace entre guillemets.",
+    exemple: { grille: [["Camille", "Dupont", ""]], cellule: "C1", formule: "=A1&\" \"&B1" },
+    defi: defiFormule_("En C2, affiche le prénom et le nom séparés par un espace.", [["Prénom", "Nom", "Nom complet"], ["Léa", "Martin", ""]], "C2", "=A2&\" \"&B2") },
+  { id: "calc-espace", app: "calc", serie: "calc-texte", rarete: "peu-commune", nom: "Texte fixe entre guillemets", icone: "✂️",
+    theorie: "Tout ce qui est entre guillemets s'affiche tel quel : espaces, parenthèses, tirets. =B2&\" (\"&A2&\")\" donne « Arlon (6700) ».",
+    exemple: { grille: [[6700, "Arlon", ""]], cellule: "C1", formule: "=B1&\" (\"&A1&\")\"" },
+    defi: defiFormule_("En C2, affiche la ville suivie du code postal entre parenthèses, par exemple « Arlon (6700) ».", [["Code postal", "Ville", "Adresse"], [6600, "Bastogne", ""]], "C2", "=B2&\" (\"&A2&\")\"") },
+  { id: "calc-texte-nombre", app: "calc", serie: "calc-texte", rarete: "rare", nom: "Un nombre dans une phrase", icone: "🧾",
+    theorie: "On peut coller un nombre ou un résultat à un texte : =\"Total : \"&B4. Le nombre suit automatiquement les changements.",
+    exemple: { grille: [["Total", 85], [""]], cellule: "A2", formule: "=\"Total : \"&B1" },
+    defi: defiFormule_("En A4, écris la phrase « Inscrits : » suivie du nombre en B3.", [["Classe A", 21], ["Classe B", 19], ["Total", 40], [""]], "A4", "=\"Inscrits : \"&B3") },
+  { id: "calc-mfc", app: "calc", serie: "calc-texte", rarete: "commune", nom: "Mise en forme conditionnelle", icone: "🚦",
+    theorie: "Format › Conditionnelle : la cellule change de couleur toute seule selon sa valeur. Si la valeur change, la couleur suit.",
+    exemple: { grille: [[12], [7], [15]], plage: "A1:A3", effet: "mfc" },
+    defi: defiFormat_("Sur B2:B5, mets en évidence (couleur au choix) les valeurs supérieures à 10.", [["Élève", "Note"], ["Camille", 12], ["Léa", 8], ["Noah", 15], ["Lucas", 10]], "B2:B5", { mfc: { condition: { type: "nombre", op: "superieur", valeurs: [10] }, couleur: "any" } }) },
+  { id: "calc-mfc-seuil", app: "calc", serie: "calc-texte", rarete: "peu-commune", nom: "MFC : sous un seuil", icone: "🔻",
+    theorie: "Pour repérer ce qui ne va pas, colore en rouge ce qui est inférieur au seuil : stock trop bas, note en échec.",
+    exemple: { grille: [[42], [3], [18]], plage: "A1:A3", effet: "mfc" },
+    defi: defiFormat_("Sur B2:B5, colore en rouge les stocks inférieurs à 10.", [["Article", "Stock"], ["Clés USB", 42], ["Souris", 6], ["Claviers", 12], ["Câbles", 3]], "B2:B5", { mfc: { condition: { type: "nombre", op: "inferieur", valeurs: [10] }, couleur: "rouge" } }) },
+  { id: "calc-mfc-entre", app: "calc", serie: "calc-texte", rarete: "epique", nom: "MFC : entre deux valeurs", icone: "🎚️",
+    theorie: "La condition « comprise entre » colore les valeurs d'un intervalle, bornes comprises : par exemple les notes de 10 à 13.",
+    exemple: { grille: [[9], [11], [16]], plage: "A1:A3", effet: "mfc" },
+    defi: defiFormat_("Sur B2:B6, mets en évidence (couleur au choix) les notes comprises entre 10 et 13.", [["Élève", "Note"], ["Camille", 12], ["Léa", 8], ["Noah", 15], ["Lucas", 10], ["Emma", 13]], "B2:B6", { mfc: { condition: { type: "nombre", op: "entre", valeurs: [10, 13] }, couleur: "any" } }) },
+  { id: "calc-million", app: "calc", serie: "calc-texte", rarete: "legendaire", nom: "1 048 576 lignes", icone: "🗻",
+    theorie: "Depuis 2007, une feuille Excel compte 1 048 576 lignes et 16 384 colonnes. LibreOffice Calc offre aujourd'hui la même taille.",
+    defi: defiFormule_("En B3, calcule le nombre de cellules d'une feuille (lignes × colonnes).", [["Lignes", 1048576], ["Colonnes", 16384], ["Cellules", ""]], "B3", "=B1*B2") },
+];
+
+
 // ===== Code.gs =====
 /**
  * Code.gs — Serveur de la plateforme (Google Apps Script, déployé en « Application Web »).
@@ -1492,6 +2475,8 @@ var SOMMATIFS = {
  *   - Code.gs       : ce fichier (routage, élèves, enregistrement, configuration)
  *   - Exercices.gs  : corrigés du formatif et énoncés + corrigés du sommatif (JAMAIS publiés sur GitHub Pages)
  *   - Engine.gs     : copie EXACTE de js/engine/calc-engine.js (moteur de formules partagé)
+ *   - Entrainements.gs : copie automatique des entraînements publics (recorrigés ici pour les boosters)
+ *   - Cartes.gs     : catalogue des cartes à collectionner ; Boosters.gs : gains, tirage, album
  *
  * Contrat d'échange : voir docs/contrat-api.md
  * Structure du classeur : voir docs/schema-sheet.md
@@ -1510,6 +2495,8 @@ var ONGLETS = {
   BROUILLONS: "Brouillons",
   PERIODES: "Périodes",
   BULLETIN: "Bulletin",
+  BOOSTERS: "Boosters",
+  CARTES: "Cartes",
 };
 
 var ENTETES = {};
@@ -1521,6 +2508,8 @@ ENTETES[ONGLETS.JOURNAL] = ["Horodatage", "Action", "Code", "Message"];
 ENTETES[ONGLETS.PROGRESSION] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Activité", "Type", "État", "Score", "Max", "Id envoi"];
 ENTETES[ONGLETS.BROUILLONS] = ["Code", "Épreuve", "Réponses (JSON)", "Mise en forme (JSON)", "Mis à jour"];
 ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
+ENTETES[ONGLETS.BOOSTERS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Id booster", "Source", "Type", "Contenu (JSON)", "État", "Délivré le", "Ouvert le", "Id envoi"];
+ENTETES[ONGLETS.CARTES] = ["Horodatage", "Code", "Carte", "Événement", "Éclats dépensés", "Id envoi"];
 
 // Colonnes (index à partir de 0) relues par le code : ne pas déplacer les colonnes existantes, seulement en ajouter à droite.
 var COL = { FORMATIF_ID: 12, SOMMATIF_ID: 16, PROGRESSION_ID: 10 };
@@ -1537,6 +2526,11 @@ var CONFIG_DEFAUT = [
   ["PublierResultats", "NON", "OUI = les élèves peuvent consulter leur note et le corrigé du sommatif"],
   ["PenaliteIndice", "0.5", "Points retirés quand un élève débloque un indice au formatif"],
   ["EssaisMaxFormatif", "5", "Nombre d'essais permis par formatif (0 = illimité). Le panneau enseignant peut en accorder d'autres à un élève"],
+  ["BoostersActifs", "OUI", "OUI = les entraînements et formatifs réussis rapportent des boosters de cartes à collectionner"],
+  ["BoostersParJour", "4", "Nombre maximum de boosters gagnés par élève et par jour (le surplus arrive les jours suivants)"],
+  ["TauxShiny", "0.025", "Chance qu'une carte tirée soit shiny (0.025 = 1 sur 40)"],
+  ["PitieBoosters", "8", "Après ce nombre de boosters sans carte épique ou mieux, le suivant en contient une"],
+  ["EclatsParCarte", "10", "Éclats (gagnés avec les doubles) nécessaires pour choisir une carte manquante"],
 ];
 
 // Connexions : au-delà de ECHECS_MAX codes faux depuis un même poste, ce poste attend BLOCAGE_MIN minutes.
@@ -1599,6 +2593,15 @@ var ACTIONS = {
   "admin.recommencer": actionAdminRecommencer,
   "admin.suivi": actionAdminSuivi,
   "admin.test.nettoyer": actionAdminTestNettoyer,
+  // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
+  "entrainement.valider": function (r) { return actionEntrainementValider(r); },
+  "boosters.etat": function (r) { return actionBoostersEtat(r); },
+  "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
+  "carte.defi": function (r) { return actionCarteDefi(r); },
+  "carte.echanger": function (r) { return actionCarteEchanger(r); },
+  "admin.boosters": function (r) { return actionAdminBoosters(r); },
+  "admin.boosters.offrir": function (r) { return actionAdminBoostersOffrir(r); },
+  "admin.boosters.activer": function (r) { return actionAdminBoostersActiver(r); },
 };
 
 // ============================================================================
@@ -1836,6 +2839,8 @@ function actionProgressionEnregistrer(req) {
     throw new ErreurUtilisateur("Progression invalide.");
   }
   if (u.role !== "eleve") return { ok: true, enregistre: false };
+  // Seul entrainement.valider (recorrection serveur) peut marquer un entraînement réussi.
+  if (type === "entrainement" && etat === "reussi") etat = "commence";
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecVerrou(function () {
     if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
@@ -1895,6 +2900,8 @@ function actionFormatifSoumettre(req) {
     }
     var rep = reponseFormatif(correction, score, valide, essai, valide ? penalite : 0);
     rep.essaisMax = essaisMax;
+    // Cartes à collectionner : booster à la première validation (premium si parfait au premier essai, sans indice)
+    rep.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
     return rep;
   });
 }
@@ -2361,7 +3368,7 @@ function actionAdminTestNettoyer(req) {
   lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
   var props = PropertiesService.getScriptProperties();
   avecVerrou(function () {
-    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1]].forEach(function (x) {
+    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1]].forEach(function (x) {
       var data = lignes(x[0]), sh = onglet(x[0]);
       for (var i = data.length - 1; i >= 0; i--) if (codes[normaliserCode(data[i][x[1]])]) { sh.deleteRow(i + 2); n++; }
       oublier(x[0]);
@@ -2394,7 +3401,7 @@ function purgerAnneeScolaire() {
 
 function purgerDonnees() {
   avecVerrou(function () {
-    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.JOURNAL].forEach(function (nom) {
+    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(function (nom) {
       var sh = classeur().getSheetByName(nom);
       if (!sh) return;
       var n = sh.getLastRow();
@@ -2633,7 +3640,7 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.JOURNAL].forEach(onglet);
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].forEach(onglet);
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {
@@ -2662,4 +3669,439 @@ function creerSynthese() {
   sh.getRange("K2").setFormula(
     "=IFERROR(QUERY(Sommatif!B:J,\"select B, C, D, E, F, G, H, I, J where B is not null\",1),\"Pas encore de copies\")"
   );
+}
+
+
+// ===== Boosters.gs =====
+/**
+ * Boosters.gs — Cartes à collectionner : gains, tirage, ouverture, défis, échanges (voir Cartes.gs).
+ *
+ * Règles (toutes décidées ici, jamais dans le navigateur) :
+ *   - un booster par exercice non sommatif, à la première réussite confirmée par le serveur
+ *     (entraînement recorrigé ici avec ENTRAINEMENTS, formatif corrigé ici avec FORMATIFS) ;
+ *   - le contenu est tiré au moment du gain et écrit dans l'onglet Boosters : recharger la page ne change rien ;
+ *   - au-delà de BoostersParJour, les boosters gagnés attendent en réserve et arrivent les jours suivants ;
+ *   - shiny : défi de la carte réussi, exercice parfait du premier coup, ou chance (TauxShiny) ;
+ *   - pitié : après PitieBoosters boosters sans carte épique ou mieux, le suivant en contient une ;
+ *   - doubles → éclats ; EclatsParCarte éclats = une carte manquante au choix (hors légendaire) ;
+ *   - série complète → booster « Récompense » avec sa légendaire shiny ;
+ *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose.
+ *
+ * Onglets : Boosters (un booster par ligne) et Cartes (événements : shiny gagnée au défi, échange d'éclats).
+ */
+
+var RARETES = ["commune", "peu-commune", "rare", "epique", "legendaire"];
+var TAILLE_BOOSTER = 5;
+var TYPES_BOOSTER = {
+  entrainement: { nom: "Booster", rarePlus: 1, bonus: 0 },
+  parfait: { nom: "Booster parfait", rarePlus: 1, bonus: 0, shinyGaranti: true },
+  formatif: { nom: "Booster formatif", rarePlus: 1, bonus: 1 },
+  premium: { nom: "Booster premium", rarePlus: 2, bonus: 1, shinyGaranti: true },
+  serie: { nom: "Booster de série (3 jours)", rarePlus: 1, bonus: 0 },
+  cadeau: { nom: "Cadeau du professeur", rarePlus: 1, bonus: 0 },
+  recompense: { nom: "Récompense de série", rarePlus: 0, bonus: 0 },
+};
+var COL_BOOSTERS = { CODE: 1, ID: 5, SOURCE: 6, TYPE: 7, CONTENU: 8, ETAT: 9, DELIVRE: 10, OUVERT: 11, ID_ENVOI: 12 };
+
+function carteParId(id) {
+  if (!carteParId.index) { carteParId.index = {}; CARTES.forEach(function (c) { carteParId.index[c.id] = c; }); }
+  return carteParId.index[id] || null;
+}
+
+function cfgBoosters(cfg) {
+  cfg = cfg || lireConfig();
+  var nb = function (v, d) { var x = Number(String(v === undefined || v === "" ? d : v).replace(",", ".")); return isNaN(x) ? d : x; };
+  return {
+    actif: String(cfg.BoostersActifs === undefined ? "OUI" : cfg.BoostersActifs).toUpperCase() !== "NON",
+    parJour: Math.max(1, Math.round(nb(cfg.BoostersParJour, 4))),
+    tauxShiny: Math.max(0, Math.min(1, nb(cfg.TauxShiny, 0.025))),
+    pitie: Math.max(2, Math.round(nb(cfg.PitieBoosters, 8))),
+    eclatsParCarte: Math.max(1, Math.round(nb(cfg.EclatsParCarte, 10))),
+  };
+}
+
+function jourDe(d) { d = d instanceof Date ? d : new Date(d); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function jourDecale(n) { var d = new Date(); d.setDate(d.getDate() - n); return jourDe(d); }
+function hasard(n) { return Math.floor(Math.random() * n); }
+function contenuDe(l) { try { return JSON.parse(String(l[COL_BOOSTERS.CONTENU] || "[]")); } catch (e) { return []; } }
+function boostersDe(code) { return lignes(ONGLETS.BOOSTERS).filter(function (l) { return normaliserCode(l[COL_BOOSTERS.CODE]) === code; }); }
+
+// Modules où l'élève a déjà une activité (leçon vue, entraînement, formatif) : leurs séries de cartes sont ouvertes.
+function modulesOuverts(code) {
+  var m = {};
+  MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
+  var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
+  lignes(ONGLETS.PROGRESSION).forEach(function (l) { if (normaliserCode(l[1]) === code) noter(l[5]); });
+  lignes(ONGLETS.FORMATIF).forEach(function (l) { if (normaliserCode(l[1]) === code) noter(l[5]); });
+  return m;
+}
+function seriesOuvertes(code) { var m = modulesOuverts(code); return SERIES_CARTES.filter(function (s) { return m[s.module]; }); }
+
+/** Collection d'un élève : { cartes: { id: { n, shiny, le } }, eclats, depenses } (boosters ouverts + événements). */
+function collectionDe(code) {
+  var cartes = {};
+  var ajouter = function (id, shiny, le) {
+    if (!carteParId(id)) return;
+    var c = cartes[id] || (cartes[id] = { n: 0, shiny: false, le: le });
+    c.n++; if (shiny) c.shiny = true;
+  };
+  boostersDe(code).forEach(function (l) {
+    if (String(l[COL_BOOSTERS.ETAT]) !== "OUVERT") return;
+    contenuDe(l).forEach(function (c) { ajouter(c.id, c.shiny, l[COL_BOOSTERS.OUVERT]); });
+  });
+  var depenses = 0;
+  lignes(ONGLETS.CARTES).forEach(function (l) {
+    if (normaliserCode(l[1]) !== code) return;
+    var id = String(l[2]), ev = String(l[3]);
+    if (ev === "ECHANGE") { ajouter(id, false, l[0]); depenses += Number(l[4]) || 0; }
+    if (ev === "SHINY" && cartes[id]) cartes[id].shiny = true;
+  });
+  var doubles = 0;
+  Object.keys(cartes).forEach(function (id) { doubles += Math.max(0, cartes[id].n - 1); });
+  return { cartes: cartes, eclats: Math.max(0, doubles - depenses) };
+}
+
+// ---------------------------------------------------------------------------- Tirage
+function tirerRarete(poids) {
+  var total = 0, k;
+  for (k in poids) total += poids[k];
+  var x = Math.random() * total;
+  for (k in poids) { x -= poids[k]; if (x < 0) return k; }
+  return "commune";
+}
+
+function piocher(pool, rarete, deja) {
+  var i = RARETES.indexOf(rarete);
+  // Rareté vide dans les séries ouvertes : on descend d'un cran (puis on remonte si besoin).
+  var ordre = [];
+  for (var a = i; a >= 0; a--) ordre.push(RARETES[a]);
+  for (var b = i + 1; b < RARETES.length; b++) ordre.push(RARETES[b]);
+  for (var o = 0; o < ordre.length; o++) {
+    var choix = pool.filter(function (c) { return c.rarete === ordre[o] && !deja[c.id]; });
+    if (choix.length) return choix[hasard(choix.length)];
+  }
+  var reste = pool.filter(function (c) { return !deja[c.id]; });
+  return reste.length ? reste[hasard(reste.length)] : pool[hasard(pool.length)];
+}
+
+/** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier). */
+function tirerBooster(code, type, cb) {
+  var def = TYPES_BOOSTER[type] || TYPES_BOOSTER.entrainement;
+  var ouvertes = seriesOuvertes(code);
+  var idsOuverts = {}; ouvertes.forEach(function (s) { idsOuverts[s.id] = true; });
+  var pool = CARTES.filter(function (c) { return idsOuverts[c.serie]; });
+  // Pitié : boosters consécutifs (les plus récents) sans carte épique ou mieux
+  var sansEpique = 0, lignesB = boostersDe(code);
+  for (var i = lignesB.length - 1; i >= 0; i--) {
+    var haut = contenuDe(lignesB[i]).some(function (c) { var x = carteParId(c.id); return x && RARETES.indexOf(x.rarete) >= 3; });
+    if (haut) break;
+    sansEpique++;
+  }
+  var pitie = sansEpique >= cb.pitie - 1;
+  var n = TAILLE_BOOSTER + (def.bonus || 0);
+  var deja = {}, tirage = [];
+  for (var s = 0; s < n; s++) {
+    var rarete;
+    var rarePlus = s >= n - def.rarePlus;
+    if (s === n - 1 && pitie) rarete = Math.random() < 0.125 ? "legendaire" : "epique";
+    else if (rarePlus) rarete = tirerRarete({ rare: 11, epique: 3.5, legendaire: 0.5 });
+    else if (s < 3) rarete = tirerRarete({ commune: 70, "peu-commune": 30 });
+    else rarete = tirerRarete({ commune: 60, "peu-commune": 25, rare: 11, epique: 3.5, legendaire: 0.5 });
+    var carte = piocher(pool, rarete, deja);
+    deja[carte.id] = true;
+    tirage.push({ id: carte.id, shiny: Math.random() < cb.tauxShiny });
+  }
+  // Aperçu : une fois sur cinq, la première carte vient de la prochaine série encore fermée (elle dévoile la suite).
+  var fermees = SERIES_CARTES.filter(function (x) { return !idsOuverts[x.id]; });
+  if (fermees.length && Math.random() < 0.2) {
+    var suivante = fermees[0];
+    var communes = CARTES.filter(function (c) { return c.serie === suivante.id && c.rarete === "commune" && !deja[c.id]; });
+    if (communes.length) tirage[0] = { id: communes[hasard(communes.length)].id, shiny: false, apercu: true };
+  }
+  if (def.shinyGaranti && !tirage.some(function (c) { return c.shiny; })) tirage[hasard(tirage.length)].shiny = true;
+  tirage.sort(function (a, b) { return RARETES.indexOf(carteParId(a.id).rarete) - RARETES.indexOf(carteParId(b.id).rarete); });
+  return tirage;
+}
+
+// ---------------------------------------------------------------------------- Gains (appelés sous verrou)
+function livresAujourdhui(code) {
+  var j = jourDe(new Date());
+  return boostersDe(code).filter(function (l) {
+    var t = String(l[COL_BOOSTERS.TYPE]);
+    return t !== "cadeau" && t !== "recompense" && l[COL_BOOSTERS.DELIVRE] && jourDe(l[COL_BOOSTERS.DELIVRE]) === j;
+  }).length;
+}
+
+/**
+ * Donne un booster à l'élève pour « source » (identifiant d'exercice, « cadeau:… », « serie:… »).
+ * Une même source ne rapporte qu'une fois. Renvoie { id, type, nom, etat } ou null.
+ */
+function gagnerBooster(u, source, type, horsPlafond) {
+  if (!u || u.role !== "eleve") return null;
+  var cfg = lireConfig(), cb = cfgBoosters(cfg);
+  if (!cb.actif) return null;
+  if (boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.SOURCE]) === source; })) return null;
+  var contenu;
+  if (type === "recompense") {
+    var serie = SERIES_CARTES.filter(function (x) { return "serie:" + x.id === source; })[0];
+    if (!serie) return null;
+    contenu = [{ id: serie.legendaire, shiny: true }];
+  } else contenu = tirerBooster(u.code, type, cb);
+  var enReserve = !horsPlafond && livresAujourdhui(u.code) >= cb.parJour;
+  var id = "B" + Date.now().toString(36).toUpperCase() + hasard(1296).toString(36).toUpperCase();
+  var maintenant = new Date();
+  ajouterLigne(ONGLETS.BOOSTERS, [maintenant, formaterCode(u.code), u.nom, u.prenom, u.classe, id, source, type, JSON.stringify(contenu),
+    enReserve ? "RESERVE" : "FERME", enReserve ? "" : maintenant, "", ""]);
+  return { id: id, type: type, nom: TYPES_BOOSTER[type].nom, etat: enReserve ? "RESERVE" : "FERME" };
+}
+
+// Série de 3 jours d'activité d'affilée (hier, avant-hier et aujourd'hui) : un booster bonus, au plus une fois par semaine.
+function bonusSerie(u) {
+  var jours = {};
+  var noter = function (d) { if (d) jours[jourDe(d)] = true; };
+  lignes(ONGLETS.PROGRESSION).forEach(function (l) { if (normaliserCode(l[1]) === u.code) noter(l[0]); });
+  lignes(ONGLETS.FORMATIF).forEach(function (l) { if (normaliserCode(l[1]) === u.code) noter(l[0]); });
+  if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
+  var semaine = Date.now() - 7 * 864e5;
+  var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && new Date(l[0]).getTime() > semaine; });
+  return recent ? null : gagnerBooster(u, "bonus3j:" + jourDecale(0), "serie");
+}
+
+/** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
+function gainsReussite(u, exId, type) {
+  var gains = [];
+  var g = gagnerBooster(u, exId, type);
+  if (g) gains.push(g);
+  var b = g ? bonusSerie(u) : null;
+  if (b) gains.push(b);
+  return gains;
+}
+
+// Réserve : les boosters en attente arrivent dès qu'il reste de la place dans le plafond du jour.
+function libererReserve(u, cb) {
+  var place = cb.parJour - livresAujourdhui(u.code);
+  if (place <= 0) return;
+  var data = lignes(ONGLETS.BOOSTERS), sh = null;
+  for (var i = 0; i < data.length && place > 0; i++) {
+    if (normaliserCode(data[i][COL_BOOSTERS.CODE]) !== u.code || String(data[i][COL_BOOSTERS.ETAT]) !== "RESERVE") continue;
+    sh = sh || onglet(ONGLETS.BOOSTERS);
+    sh.getRange(i + 2, COL_BOOSTERS.ETAT + 1, 1, 2).setValues([["FERME", new Date()]]);
+    place--;
+  }
+  if (sh) oublier(ONGLETS.BOOSTERS);
+}
+
+function seriesCompletes(u) {
+  var col = collectionDe(u.code).cartes, gains = [];
+  SERIES_CARTES.forEach(function (s) {
+    var cartes = CARTES.filter(function (c) { return c.serie === s.id && c.rarete !== "legendaire"; });
+    if (cartes.length && cartes.every(function (c) { return col[c.id]; })) {
+      var g = gagnerBooster(u, "serie:" + s.id, "recompense", true);
+      if (g) gains.push(g);
+    }
+  });
+  return gains;
+}
+
+// ---------------------------------------------------------------------------- Ce qui part vers le navigateur
+function carteResume(c) { return { id: c.id, app: c.app, serie: c.serie, rarete: c.rarete, nom: c.nom, icone: c.icone }; }
+function carteComplete(c) {
+  var r = carteResume(c);
+  r.theorie = c.theorie;
+  if (c.exemple) r.exemple = c.exemple;
+  if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
+    taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
+  return r;
+}
+
+function pauseSommatif(u) {
+  var cfg = lireConfig();
+  return u.role === "eleve" && sommatifEstOuvert(cfg) && !copieRendue(u.code, String(cfg.SommatifActif));
+}
+
+function etatAlbum(u) {
+  var cb = cfgBoosters();
+  var prof = u.role !== "eleve";
+  var col = prof ? { cartes: {}, eclats: 0 } : collectionDe(u.code);
+  var ouvertes = {};
+  (prof ? SERIES_CARTES : seriesOuvertes(u.code)).forEach(function (s) { ouvertes[s.id] = true; });
+  var fermes = [], reserve = 0;
+  if (!prof) boostersDe(u.code).forEach(function (l) {
+    var e = String(l[COL_BOOSTERS.ETAT]);
+    if (e === "FERME") { var t = String(l[COL_BOOSTERS.TYPE]); fermes.push({ id: String(l[COL_BOOSTERS.ID]), type: t, nom: (TYPES_BOOSTER[t] || TYPES_BOOSTER.entrainement).nom, source: String(l[COL_BOOSTERS.SOURCE]) }); }
+    if (e === "RESERVE") reserve++;
+  });
+  return {
+    ok: true,
+    actif: cb.actif,
+    apercuProf: prof,
+    pause: pauseSommatif(u),
+    boosters: fermes,
+    reserve: reserve,
+    parJour: cb.parJour,
+    eclats: col.eclats,
+    eclatsParCarte: cb.eclatsParCarte,
+    collection: col.cartes,
+    series: SERIES_CARTES.map(function (s) { return { id: s.id, app: s.app, module: s.module, nom: s.nom, icone: s.icone, legendaire: s.legendaire, ouverte: !!ouvertes[s.id] }; }),
+    // Toutes les cartes en silhouette (nom, rareté) ; le verso seulement pour les cartes possédées.
+    cartes: CARTES.map(function (c) { return prof || col.cartes[c.id] ? carteComplete(c) : carteResume(c); }),
+  };
+}
+
+function exigerAlbum(req) {
+  var u = exigerEleve(req);
+  if (pauseSommatif(u)) throw new ErreurUtilisateur("Les boosters sont en pause pendant l'évaluation sommative. Ils reviennent dès que tu as rendu ta copie.");
+  return u;
+}
+
+// ---------------------------------------------------------------------------- Actions
+function actionBoostersEtat(req) {
+  var u = exigerEleve(req);
+  if (u.role === "eleve" && !pauseSommatif(u)) avecVerrou(function () { libererReserve(u, cfgBoosters()); });
+  return etatAlbum(u);
+}
+
+function actionBoostersOuvrir(req) {
+  var u = exigerAlbum(req);
+  var id = String(req.idBooster || "");
+  return avecVerrou(function () {
+    var data = lignes(ONGLETS.BOOSTERS), ligne = -1;
+    for (var i = 0; i < data.length; i++) if (normaliserCode(data[i][COL_BOOSTERS.CODE]) === u.code && String(data[i][COL_BOOSTERS.ID]) === id) { ligne = i; break; }
+    if (ligne < 0) throw new ErreurUtilisateur("Booster introuvable.");
+    var l = data[ligne], etat = String(l[COL_BOOSTERS.ETAT]);
+    if (etat === "RESERVE") throw new ErreurUtilisateur("Ce booster arrivera demain (limite de boosters par jour atteinte).");
+    var avant = collectionDe(u.code).cartes;
+    var contenu = contenuDe(l);
+    var gains = [];
+    if (etat === "FERME") {
+      onglet(ONGLETS.BOOSTERS).getRange(ligne + 2, COL_BOOSTERS.ETAT + 1).setValue("OUVERT");
+      onglet(ONGLETS.BOOSTERS).getRange(ligne + 2, COL_BOOSTERS.OUVERT + 1).setValue(new Date());
+      oublier(ONGLETS.BOOSTERS);
+      gains = seriesCompletes(u);
+    }
+    var vus = {};
+    var cartes = contenu.map(function (c) {
+      var r = carteComplete(carteParId(c.id));
+      r.shiny = !!c.shiny; r.apercu = !!c.apercu;
+      r.nouvelle = etat === "FERME" && !avant[c.id] && !vus[c.id];
+      r.shinyNouvelle = etat === "FERME" && !!c.shiny && !(avant[c.id] && avant[c.id].shiny);
+      vus[c.id] = true;
+      return r;
+    });
+    var e = etatAlbum(u);
+    e.ouvert = { id: id, type: String(l[COL_BOOSTERS.TYPE]), nom: (TYPES_BOOSTER[String(l[COL_BOOSTERS.TYPE])] || TYPES_BOOSTER.entrainement).nom, cartes: cartes };
+    e.gains = gains;
+    return e;
+  });
+}
+
+function actionCarteDefi(req) {
+  var u = exigerAlbum(req);
+  var c = carteParId(String(req.carteId || ""));
+  if (!c || !c.defi) throw new ErreurUtilisateur("Carte inconnue.");
+  var col = u.role === "eleve" ? collectionDe(u.code).cartes : null;
+  if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
+  var reponses = nettoyerReponses(req.reponses, c.defi.taches);
+  var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
+  var correction = CalcEngine.gradeAll(c.defi.taches, reponses, grille, { variants: 3, seed: graine(c.id), format: nettoyerMiseEnForme(req.miseEnForme) });
+  var reussi = correction.total === correction.max;
+  var shiny = false;
+  if (reussi && col) {
+    shiny = avecVerrou(function () {
+      var actuel = collectionDe(u.code).cartes[c.id];
+      if (actuel && actuel.shiny) return false;
+      ajouterLigne(ONGLETS.CARTES, [new Date(), formaterCode(u.code), c.id, "SHINY", "", idEnvoiPropre(req.idEnvoi)]);
+      return true;
+    });
+  }
+  var rep = reponseFormatif(correction, correction.total, reussi, 1, 0);
+  rep.shiny = shiny;
+  rep.album = u.role === "eleve" ? etatAlbum(u) : null;
+  return rep;
+}
+
+function actionCarteEchanger(req) {
+  var u = exigerAlbum(req);
+  if (u.role !== "eleve") throw new ErreurUtilisateur("Réservé aux élèves.");
+  var c = carteParId(String(req.carteId || ""));
+  if (!c) throw new ErreurUtilisateur("Carte inconnue.");
+  if (c.rarete === "legendaire") throw new ErreurUtilisateur("Une carte légendaire ne s'échange pas : complète sa série pour la gagner.");
+  return avecVerrou(function () {
+    var cb = cfgBoosters();
+    var col = collectionDe(u.code);
+    if (col.cartes[c.id]) throw new ErreurUtilisateur("Tu as déjà cette carte.");
+    if (!seriesOuvertes(u.code).some(function (s) { return s.id === c.serie; })) throw new ErreurUtilisateur("Cette série n'est pas encore ouverte : commence d'abord son module.");
+    if (col.eclats < cb.eclatsParCarte) throw new ErreurUtilisateur("Il te faut " + cb.eclatsParCarte + " éclats (tu en as " + col.eclats + ").");
+    ajouterLigne(ONGLETS.CARTES, [new Date(), formaterCode(u.code), c.id, "ECHANGE", cb.eclatsParCarte, ""]);
+    var e = etatAlbum(u);
+    e.gains = seriesCompletes(u);
+    if (e.gains.length) e = Object.assign(etatAlbum(u), { gains: e.gains });
+    return e;
+  });
+}
+
+// Recorrection d'un entraînement : seul le serveur décide qu'il est réussi (et donc qu'il rapporte un booster).
+function actionEntrainementValider(req) {
+  var u = exigerEleve(req);
+  var ex = ENTRAINEMENTS[String(req.exId || "")];
+  if (!ex) throw new ErreurUtilisateur("Entraînement inconnu.");
+  var reponses = nettoyerReponses(req.reponses, ex.taches);
+  var grille = CalcEngine.gridFromRows(ex.grille, ex.origine || "A1");
+  var correction = CalcEngine.gradeAll(ex.taches, reponses, grille, { variants: 3, format: nettoyerMiseEnForme(req.miseEnForme) });
+  var reussi = correction.total === correction.max;
+  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [] };
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
+  return avecVerrou(function () {
+    var gains = [];
+    if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
+      var avant = progressionActivites(u.code)[req.exId];
+      var dejaReussi = avant && avant.etat === "reussi";
+      ajouterLigne(ONGLETS.PROGRESSION, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, "entrainement",
+        reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
+      // Parfait = réussi sans aucun essai raté enregistré avant
+      if (reussi && !dejaReussi) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
+    }
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains };
+  });
+}
+
+// Panneau enseignant : albums de la classe et cadeau
+function actionAdminBoosters(req) {
+  exigerProf(req);
+  var cb = cfgBoosters();
+  var total = CARTES.length;
+  var eleves = lignes(ONGLETS.ELEVES).filter(function (l) { return String(l[4]).toUpperCase() !== "NON"; }).map(function (l) {
+    var code = normaliserCode(l[0]);
+    var col = collectionDe(code);
+    var ids = Object.keys(col.cartes);
+    var b = boostersDe(code);
+    return { nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]), cartes: ids.length, total: total,
+      shiny: ids.filter(function (id) { return col.cartes[id].shiny; }).length,
+      fermes: b.filter(function (x) { return String(x[COL_BOOSTERS.ETAT]) !== "OUVERT"; }).length, gagnes: b.length };
+  });
+  return { ok: true, actif: cb.actif, parJour: cb.parJour, eleves: eleves };
+}
+
+function actionAdminBoostersOffrir(req) {
+  exigerProf(req);
+  var classe = String(req.classe || "");
+  var id = "cadeau:" + Date.now().toString(36);
+  var n = avecVerrou(function () {
+    var c = 0;
+    lignes(ONGLETS.ELEVES).forEach(function (l) {
+      if (String(l[4]).toUpperCase() === "NON" || (classe && String(l[3]) !== classe)) return;
+      if (gagnerBooster({ role: "eleve", code: normaliserCode(l[0]), nom: String(l[1]), prenom: String(l[2]), classe: String(l[3]) }, id, "cadeau", true)) c++;
+    });
+    return c;
+  });
+  var r = actionAdminBoosters(req);
+  r.offerts = n;
+  return r;
+}
+
+function actionAdminBoostersActiver(req) {
+  exigerProf(req);
+  avecVerrou(function () { ecrireConfig("BoostersActifs", req.actif ? "OUI" : "NON"); });
+  oublierPartage(ONGLETS.CONFIG);
+  return actionAdminBoosters(req);
 }

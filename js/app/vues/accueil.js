@@ -2,9 +2,26 @@
 import { el } from "../outils.js";
 import { session } from "../session.js";
 import { progression } from "../progression.js";
+import { album } from "../boosters.js";
 
 const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
 const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
+
+let desabonnerAlbum = null;
+function raccourciAlbum(u) {
+  if (desabonnerAlbum) desabonnerAlbum();
+  const texte = el("span", {}, u.role === "prof" ? "Toutes les cartes à collectionner" : "Tes cartes à collectionner");
+  const lien = el("a", { className: "carte raccourci raccourci-album", href: "#/album", id: "raccourciAlbum" }, el("strong", {}, "🎴 Mon album"), texte);
+  const maj = (e) => {
+    if (!e || u.role !== "eleve") return;
+    lien.hidden = !e.actif && !Object.keys(e.collection).length;
+    const n = album.nbFermes();
+    texte.textContent = n ? `${n} booster(s) à ouvrir !` : `${Object.keys(e.collection).length} / ${e.cartes.length} cartes`;
+    lien.classList.toggle("a-ouvrir", n > 0);
+  };
+  desabonnerAlbum = album.abonner(maj);
+  return lien;
+}
 
 export async function vueAccueil(ctx) {
   const u = session.get();
@@ -15,6 +32,7 @@ export async function vueAccueil(ctx) {
   noeud.append(el("div", { className: "raccourcis" },
     el("a", { className: "carte raccourci", href: "#/sommatif", id: "lienSommatif" }, el("strong", {}, "🎯 Évaluation sommative"), el("span", {}, "Accessible quand ton professeur l'ouvre")),
     el("a", { className: "carte raccourci", href: "#/resultats", id: "lienResultats" }, el("strong", {}, "📊 Mes résultats"), el("span", {}, "Formatif et sommatif publiés")),
+    raccourciAlbum(u),
     u.role === "prof" ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
   ));
   cat.modules.forEach((m) => {

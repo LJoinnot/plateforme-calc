@@ -1,0 +1,98 @@
+// vues/album.js — Album de cartes : boosters à ouvrir, séries (silhouettes pour les cartes manquantes), éclats.
+import { el, notifier, confirmer } from "../outils.js";
+import { session } from "../session.js";
+import { album, RARETES } from "../boosters.js";
+import { recto, silhouette, ouvrirFiche } from "../carte-ui.js";
+import { ouvrirBooster } from "../ouverture-booster.js";
+
+const APPS = { calc: "Tableur", word: "Traitement de texte", commun: "Commun" };
+
+export async function vueAlbum(ctx) {
+  const u = session.get();
+  const noeud = el("div", { className: "album", id: "vueAlbum" });
+  let etat = await album.charger();
+
+  function lancerDefi(c) { ctx.naviguer("#/defi/" + c.id); }
+
+  function ouvrirPremier() {
+    const b = etat.boosters[0];
+    if (!b) return;
+    ouvrirBooster(b, { surFin: (e) => { etat = e || etat; dessiner(); }, surSuivant: () => ouvrirPremier() });
+  }
+
+  async function echanger(c) {
+    if (!(await confirmer("Échanger des éclats ?", `Dépenser ${etat.eclatsParCarte} éclats pour obtenir « ${c.nom} » ?`, "Échanger"))) return;
+    try {
+      etat = await album.echanger(c.id);
+      notifier(`« ${c.nom} » ajoutée à ton album ✔`, "succes");
+      dessiner();
+    } catch (e) { notifier(e.message, "erreur"); }
+  }
+
+  function dessiner() {
+    noeud.innerHTML = "";
+    noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Parcours"));
+    noeud.append(el("h1", {}, etat.apercuProf ? "Album (aperçu enseignant : toutes les cartes)" : "🎴 Mon album"));
+    if (!etat.actif) noeud.append(el("p", { className: "carte message-info" }, "Les boosters sont désactivés par ton professeur pour le moment. Ton album reste visible."));
+    if (etat.pause) { noeud.append(el("p", { className: "carte message-info", id: "albumPause" }, "Les boosters sont en pause pendant l'évaluation sommative. Ils reviennent dès que tu as rendu ta copie.")); return; }
+
+    const total = etat.cartes.length;
+    const possedees = Object.keys(etat.collection).length;
+    const shiny = Object.values(etat.collection).filter((x) => x.shiny).length;
+    if (!etat.apercuProf) {
+      noeud.append(el("section", { className: "carte album-resume", id: "albumResume" },
+        el("div", { className: "album-compteurs" },
+          el("div", {}, el("strong", { id: "albumCompteur" }, `${possedees} / ${total}`), el("span", {}, "cartes")),
+          el("div", {}, el("strong", {}, String(shiny)), el("span", {}, "shiny")),
+          el("div", {}, el("strong", { id: "albumEclats" }, String(etat.eclats)), el("span", {}, `éclats (${etat.eclatsParCarte} = 1 carte au choix)`))),
+        etat.boosters.length
+          ? el("div", { className: "album-boosters" },
+            el("div", { className: "pile-boosters", "aria-hidden": "true" }, ...etat.boosters.slice(0, 4).map((b, i) => el("span", { className: `mini-paquet paquet-${b.type}`, style: `--i:${i}` }, "🎴"))),
+            el("button", { className: "bouton principal gros", type: "button", id: "boutonOuvrirBooster", onclick: ouvrirPremier }, `Ouvrir un booster (${etat.boosters.length})`))
+          : el("p", { className: "message-info" }, "Aucun booster à ouvrir. Réussis un entraînement ou un formatif pour en gagner un !"),
+        etat.reserve ? el("p", { className: "petit" }, `${etat.reserve} booster(s) en réserve : ils arriveront les prochains jours (maximum ${etat.parJour} par jour).`) : null));
+    }
+
+    // Une section par logiciel, puis une par série
+    const apps = [...new Set(etat.series.map((s) => s.app))];
+    apps.forEach((app) => {
+      if (apps.length > 1) noeud.append(el("h2", { className: "album-app" }, APPS[app] || app));
+      etat.series.filter((s) => s.app === app).forEach((s) => {
+        const cartes = etat.cartes.filter((c) => c.serie === s.id);
+        const nb = cartes.filter((c) => etat.collection[c.id]).length;
+        const grille = el("div", { className: "album-grille" });
+        cartes.forEach((c) => {
+          const p = etat.collection[c.id];
+          if (p || etat.apercuProf) {
+            const carte = recto(c, { shiny: p && p.shiny, n: p && p.n });
+            const bouton = el("button", { className: "album-case", type: "button", "aria-label": c.nom + (p && p.shiny ? " (shiny)" : ""), onclick: () => ouvrirFiche(c, { etat, possession: p, surDefi: etat.apercuProf ? lancerDefi : lancerDefi }) }, carte);
+            grille.append(bouton);
+          } else {
+            const peutEchanger = s.ouverte && c.rarete !== "legendaire" && etat.eclats >= etat.eclatsParCarte && !etat.apercuProf;
+            grille.append(el("div", { className: "album-case vide" }, silhouette(c),
+              peutEchanger ? el("button", { className: "bouton petit secondaire", type: "button", onclick: () => echanger(c) }, `Échanger (${etat.eclatsParCarte} éclats)`) : null));
+          }
+        });
+        noeud.append(el("section", { className: "carte album-serie" + (s.ouverte ? "" : " fermee"), dataset: { serie: s.id } },
+          el("div", { className: "album-serie-entete" },
+            el("h2", {}, s.icone + " " + s.nom),
+            el("span", { className: "album-serie-compte" }, etat.apercuProf ? `${cartes.length} cartes` : `${nb} / ${cartes.length}`)),
+          s.ouverte ? null : el("p", { className: "petit" }, "Série pas encore ouverte : commence le module correspondant pour la débloquer. Tu peux déjà en trouver une en aperçu dans un booster."),
+          el("p", { className: "petit" }, `Complète la série pour gagner sa carte légendaire shiny.`),
+          grille));
+      });
+    });
+    noeud.append(el("section", { className: "carte petit album-regles" },
+      el("h2", {}, "Comment ça marche ?"),
+      el("ul", {},
+        el("li", {}, "Chaque entraînement ou formatif réussi pour la première fois rapporte un booster (vérifié par le classeur)."),
+        el("li", {}, "Réussi du premier coup : une carte shiny garantie. Formatif parfait au premier essai, sans indice : booster premium."),
+        el("li", {}, "Clique sur une carte pour lire sa théorie, voir l'exemple animé et relever son défi : réussi, la carte devient shiny ✨."),
+        el("li", {}, "Les doubles donnent des éclats : échange-les contre une carte manquante d'une série ouverte."),
+        el("li", {}, "Les cartes ne changent jamais tes points : elles servent à réviser et à collectionner."),
+        el("li", {}, `Raretés : ${Object.values(RARETES).map((r) => r.nom).join(", ")}.`))));
+  }
+
+  dessiner();
+  return { noeud };
+}

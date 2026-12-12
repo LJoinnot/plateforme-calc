@@ -72,3 +72,5 @@ node tests/server.test.js     # serveur Apps Script simulé
 node tools/dev-server.js      # site + serveur simulé : http://localhost:8080/?api=/api
 ```
 Après toute modification de `js/engine/calc-engine.js` : `node tools/sync-engine.js` puis recopier `Engine.gs` dans Apps Script.
+
+Après toute modification d'un entraînement (`content/calc/*-e*.json`) ou des cartes (`apps-script/Cartes.gs`) : `node tools/sync-engine.js` (régénère `Entrainements.gs` et `Plateforme-tout-en-un.gs`) puis recoller le fichier tout-en-un dans Apps Script. Une installation existante se met à jour en recollant ce fichier puis en relançant `initialiserClasseur` : les onglets `Boosters` et `Cartes` et les réglages des boosters sont ajoutés sans toucher aux données.

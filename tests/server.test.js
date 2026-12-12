@@ -87,9 +87,13 @@ t("progression dans le classeur", () => {
   const e2 = imp.messages[1].code;
   const r = gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-l1", type: "lecon", etat: "vue", idEnvoi: "p1" });
   gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-l1", type: "lecon", etat: "vue", idEnvoi: "p1" });
+  // Un entraînement ne peut plus se déclarer « réussi » lui-même : seul entrainement.valider (recorrection) le peut
   gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-e1", type: "entrainement", etat: "reussi", score: 2, max: 2, idEnvoi: "p2" });
   assert.strictEqual(r.activites["calc-01-l1"].etat, "vue");
   assert.strictEqual(gas.rows("Progression").length, 2);
+  assert.strictEqual(gas.post({ action: "connexion", code: e2 }).activites["calc-01-e1"].etat, "commence");
+  const v = gas.post({ action: "entrainement.valider", code: e2, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "p3" });
+  assert.strictEqual(v.reussi, true);
   const c = gas.post({ action: "connexion", code: e2 });
   assert.strictEqual(c.activites["calc-01-e1"].etat, "reussi");
   assert.strictEqual(gas.post({ action: "progression.enregistrer", code: e2, exId: "x", type: "pirate", etat: "vue" }).ok, false);

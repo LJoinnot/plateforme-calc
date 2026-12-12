@@ -40,6 +40,16 @@ Pour annuler une copie (élève autorisé à recommencer) : supprimer sa ligne.
 
 Ne compte pas dans les notes : sert au suivi (qui a vu quoi) et à afficher le parcours de l'élève sur n'importe quel PC.
 
+## `Boosters` (cartes à collectionner : un booster par ligne)
+`Horodatage` | `Code` | `Nom` | `Prénom` | `Classe` | `Id booster` | `Source` (exercice réussi, `cadeau:…`, `serie:<série>`, `bonus3j:<jour>`) | `Type` (`entrainement`, `parfait`, `formatif`, `premium`, `serie`, `cadeau`, `recompense`) | `Contenu (JSON)` (cartes tirées au moment du gain : `[{"id":"calc-somme","shiny":false}]`) | `État` (`RESERVE`, `FERME`, `OUVERT`) | `Délivré le` | `Ouvert le` | `Id envoi`
+
+Le contenu est tiré par le script au moment du gain : l'élève ne peut pas le changer en rechargeant la page. `RESERVE` = gagné au-delà de la limite du jour (`BoostersParJour`), il passe en `FERME` les jours suivants. Aucun effet sur les notes.
+
+## `Cartes` (événements de la collection)
+`Horodatage` | `Code` | `Carte` | `Événement` (`SHINY` = défi de la carte réussi, `ECHANGE` = carte obtenue avec des éclats) | `Éclats dépensés` | `Id envoi`
+
+La collection d'un élève = cartes des boosters ouverts + échanges ; les doubles donnent des éclats. Catalogue des cartes : `apps-script/Cartes.gs`.
+
 ## `Brouillons` (copie de sommatif en cours, une ligne par élève et par épreuve)
 `Code` | `Épreuve` | `Réponses (JSON)` | `Mise en forme (JSON)` | `Mis à jour`
 

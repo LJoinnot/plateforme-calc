@@ -1,0 +1,79 @@
+// boosters.js — Cartes à collectionner : état de l'album (toujours celui renvoyé par le Google Sheet) et annonces de gains.
+// Le navigateur ne tire rien et ne décide rien : il affiche ce que le serveur a enregistré.
+import { appeler } from "./api.js";
+import { session } from "./session.js";
+import { el, notifier } from "./outils.js";
+
+let etat = null;
+const abonnes = new Set();
+
+function prevenir() { abonnes.forEach((fn) => { try { fn(etat); } catch (e) { /* ignore */ } }); }
+
+export const RARETES = {
+  commune: { nom: "Commune", etoiles: 1 },
+  "peu-commune": { nom: "Peu commune", etoiles: 2 },
+  rare: { nom: "Rare", etoiles: 3 },
+  epique: { nom: "Épique", etoiles: 4 },
+  legendaire: { nom: "Légendaire", etoiles: 5 },
+};
+
+export const album = {
+  etat() { return etat; },
+  abonner(fn) { abonnes.add(fn); if (etat) fn(etat); return () => abonnes.delete(fn); },
+  mettreAJour(e) { if (e && e.cartes) { etat = e; prevenir(); } return etat; },
+  oublier() { etat = null; prevenir(); },
+  async charger() {
+    const u = session.get();
+    if (!u) return null;
+    return this.mettreAJour(await appeler("boosters.etat", { code: u.code }));
+  },
+  async ouvrir(idBooster) {
+    const r = await appeler("boosters.ouvrir", { code: session.get().code, idBooster });
+    this.mettreAJour(r);
+    return r;
+  },
+  async echanger(carteId) {
+    const r = await appeler("carte.echanger", { code: session.get().code, carteId });
+    this.mettreAJour(r);
+    if (r.gains && r.gains.length) annoncerGains(r.gains);
+    return r;
+  },
+  nbFermes() { return etat && etat.actif && !etat.pause ? etat.boosters.length : 0; },
+  carte(id) { return etat && etat.cartes.find((c) => c.id === id); },
+};
+
+/** Affiche les boosters gagnés (réponse du serveur à un entraînement, un formatif, un échange…). */
+export function annoncerGains(gains) {
+  if (!gains || !gains.length) return;
+  gains.forEach((g) => {
+    const texte = g.etat === "RESERVE"
+      ? `🎁 ${g.nom} gagné ! Tu as atteint la limite du jour : il t'attend demain dans ton album.`
+      : `🎁 ${g.nom} gagné ! Ouvre-le dans ton album.`;
+    notifier(texte, "succes");
+  });
+  album.charger().catch(() => {});
+}
+
+// Gains arrivés plus tard (envoi resté en attente puis confirmé par le classeur)
+window.addEventListener("envoi-confirme", (e) => {
+  const rep = e.detail && e.detail.reponse;
+  const u = session.get();
+  if (!u || !e.detail.item || e.detail.item.donnees.code !== u.code) return;
+  if (rep && rep.gains) annoncerGains(rep.gains);
+});
+
+/** Lien de l'en-tête « Album » avec le nombre de boosters à ouvrir. */
+export function lienAlbum() {
+  const badge = el("span", { className: "badge-boosters", id: "badgeBoosters", hidden: true });
+  const lien = el("a", { className: "lien-album", href: "#/album", id: "lienAlbum", title: "Mon album de cartes" }, "🎴 Album ", badge);
+  const maj = () => {
+    const n = album.nbFermes();
+    badge.hidden = !n;
+    badge.textContent = String(n);
+    lien.title = n ? `${n} booster(s) à ouvrir` : "Mon album de cartes";
+    lien.hidden = !!(etat && (!etat.actif || etat.pause));
+  };
+  const desabonner = album.abonner(maj);
+  maj();
+  return { noeud: lien, desabonner };
+}

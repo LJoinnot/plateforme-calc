@@ -5,6 +5,7 @@ import { appeler } from "../api.js";
 import { fileEnvoi } from "../file-envoi.js";
 import { progression } from "../progression.js";
 import { Tableur } from "../tableur.js";
+import { annoncerGains } from "../boosters.js";
 
 const E = window.CalcEngine;
 
@@ -89,6 +90,7 @@ export async function vueExercice(id, ctx) {
 
   function afficherFormatif(r) {
     afficherResultats(r.resultats, { score: r.score, max: r.max });
+    annoncerGains(r.gains);
     if (r.penalite) retour.append(el("p", { className: "petit" }, `Pénalité d'indice : −${nombre(r.penalite)} pt.`));
     if (r.valide) {
       boutonVerifier.disabled = true;
@@ -117,13 +119,22 @@ export async function vueExercice(id, ctx) {
       });
       afficherResultats(resultats);
       const reussi = res.total === res.max;
-      const envoi = progression.marquer(id, "entrainement", reussi ? "reussi" : "commence", res.total, res.max);
-      if (reussi) {
-        const r = await envoi.catch(() => null);
-        if (r && r.statut === "attente") {
-          notifier("Entraînement réussi ! Enregistrement en attente : il partira dès que la connexion revient.", "info");
-          r.confirmation.then(() => notifier("Entraînement réussi enregistré ✔", "succes")).catch(() => {});
-        } else notifier("Entraînement réussi et enregistré ✔", "succes");
+      // Le classeur recorrige lui-même l'entraînement : c'est lui qui le déclare réussi et qui donne le booster.
+      // On envoie la réussite, et le premier essai raté (il montre que l'exercice n'a pas été réussi du premier coup).
+      const actuel = progression.lire(id);
+      if (u.role !== "eleve" || actuel.etat === "reussi" || (!reussi && actuel.etat)) return;
+      const r = await fileEnvoi.envoyer("entrainement.valider", { exId: id, reponses, miseEnForme }, { libelle: "progression:" + id }).catch((e) => { notifier(e.message, "erreur"); return null; });
+      if (!r) return;
+      const traiter = (rep) => {
+        progression.mettreAJour(rep.activites);
+        if (!reussi) return;
+        if (rep.reussi) { notifier("Entraînement réussi et enregistré ✔", "succes"); annoncerGains(rep.gains); }
+        else notifier("Le classeur n'a pas validé toutes tes réponses : vérifie-les encore.", "erreur");
+      };
+      if (r.statut === "enregistre") traiter(r.reponse);
+      else {
+        if (reussi) notifier("Entraînement réussi ! Enregistrement en attente : il partira dès que la connexion revient.", "info");
+        r.confirmation.then(traiter).catch(() => {});
       }
       return;
     }
@@ -134,7 +145,7 @@ export async function vueExercice(id, ctx) {
       afficherAttente();
       boutonVerifier.textContent = "En attente d'enregistrement…";
       r.confirmation.then((rep) => {
-        if (!tableur || tableur.detruit) { notifier(`Formatif « ${ex.titre} » enregistré : ${nombre(rep.score)} / ${rep.max}.`, "succes"); return; }
+        if (!tableur || tableur.detruit) { notifier(`Formatif « ${ex.titre} » enregistré : ${nombre(rep.score)} / ${rep.max}.`, "succes"); annoncerGains(rep.gains); return; }
         boutonVerifier.disabled = false; boutonVerifier.textContent = "Vérifier et enregistrer";
         afficherFormatif(rep);
       }).catch((e) => { notifier(e.message, "erreur"); boutonVerifier.disabled = false; boutonVerifier.textContent = "Vérifier et enregistrer"; });
