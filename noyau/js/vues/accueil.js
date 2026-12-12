@@ -1,5 +1,5 @@
 // vues/accueil.js — Parcours : modules, étapes et état d'avancement
-import { el } from "../outils.js";
+import { el, chargerJson } from "../outils.js";
 import { session } from "../session.js";
 import { progression } from "../progression.js";
 import { album } from "../boosters.js";
@@ -62,5 +62,13 @@ export async function vueAccueil(ctx) {
     });
     noeud.append(el("section", { className: "carte module" }, el("h2", {}, m.titre), el("p", {}, m.description), liste));
   });
+  // Modules annoncés (registre modules/modules.json) : affichés pour donner envie, pas encore cliquables
+  const registre = await chargerJson("modules/modules.json").catch(() => null);
+  const bientot = registre ? registre.modules.filter((m) => m.etat === "bientot") : [];
+  if (bientot.length) {
+    noeud.append(el("section", { className: "carte modules-bientot", id: "modulesBientot" },
+      el("h2", {}, "Bientôt sur la plateforme"),
+      el("ul", { className: "liste-bientot" }, ...bientot.map((m) => el("li", {}, el("span", { "aria-hidden": "true" }, m.icone), el("span", {}, m.titre))))));
+  }
   return { noeud };
 }

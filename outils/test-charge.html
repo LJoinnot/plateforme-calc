@@ -31,7 +31,7 @@
 </div>
 <pre id="journal" aria-live="polite"></pre>
 <script type="module">
-import { API_URL, API_CONFIGUREE } from "../js/app/config.js";
+import { API_URL, API_CONFIGUREE } from "../noyau/js/config.js";
 const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");

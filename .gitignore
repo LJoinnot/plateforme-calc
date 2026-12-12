@@ -1,4 +1,4 @@
 node_modules/
 tools/.codes-dev.json
-apps-script/Exercices.gs
+apps-script/tableur/Exercices.gs
 tests/navigateur/captures-*
