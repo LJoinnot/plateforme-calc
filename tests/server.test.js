@@ -44,14 +44,14 @@ t("énoncé sans corrigé", () => {
 t("sauvegarde de la copie en cours et reprise", () => {
   assert.strictEqual(gas.post({ action: "sommatif.sauver", code: eleve, exId: "S1", reponses: { D2: "=B2*C2" }, miseEnForme: { cellules: { A1: { g: 1 } } } }).enregistre, true);
   assert.strictEqual(gas.post({ action: "sommatif.sauver", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3" } }).enregistre, true);
-  assert.strictEqual(gas.rows("Brouillons").length, 1);
+  assert.strictEqual(gas.rows("Tableur - Brouillons").length, 1);
   const b = gas.post({ action: "sommatif.ouvrir", code: eleve }).brouillon;
   assert.strictEqual(b.reponses.D3, "=B3*C3");
 });
 t("rendre : aucun score renvoyé", () => {
   const r = gas.post({ action: "sommatif.rendre", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=500;D6*0,1;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" }, journal: { sortiesOnglet: 2, collages: 0 } });
   assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).sort(), ["enregistre", "message", "ok"]);
-  const row = gas.rows("Sommatif")[0];
+  const row = gas.rows("Tableur - Sommatif")[0];
   assert.strictEqual(row[6], 12); assert.strictEqual(row[7], 15); assert.strictEqual(row[13], 2);
 });
 t("double rendu refusé", () => assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: eleve }).ok, false));
@@ -77,10 +77,10 @@ t("énoncés formatifs identiques", () => {
 });
 t("Engine.gs à jour", () => assert.ok(fs.readFileSync(path.join(__dirname, "..", "apps-script", "Engine.gs"), "utf8").includes(fs.readFileSync(path.join(__dirname, "..", "js", "engine", "calc-engine.js"), "utf8"))));
 t("formatif : un renvoi du même envoi n'est enregistré qu'une fois", () => {
-  const avant = gas.rows("Formatif").length;
+  const avant = gas.rows("Tableur - Formatif").length;
   const req = { action: "formatif.soumettre", code: imp.messages[1].code, exId: "calc-01-f2", reponses: { D2: "=SI(B2<C2;\"Commander\";\"OK\")" }, idEnvoi: "abc-123" };
   const r1 = gas.post(req), r2 = gas.post(req);
-  assert.strictEqual(gas.rows("Formatif").length, avant + 1);
+  assert.strictEqual(gas.rows("Tableur - Formatif").length, avant + 1);
   assert.strictEqual(r1.essai, 1); assert.strictEqual(r2.essai, 1); assert.strictEqual(r2.enregistre, true);
 });
 t("progression dans le classeur", () => {
@@ -90,7 +90,7 @@ t("progression dans le classeur", () => {
   // Un entraînement ne peut plus se déclarer « réussi » lui-même : seul entrainement.valider (recorrection) le peut
   gas.post({ action: "progression.enregistrer", code: e2, exId: "calc-01-e1", type: "entrainement", etat: "reussi", score: 2, max: 2, idEnvoi: "p2" });
   assert.strictEqual(r.activites["calc-01-l1"].etat, "vue");
-  assert.strictEqual(gas.rows("Progression").length, 2);
+  assert.strictEqual(gas.rows("Tableur - Progression").length, 2);
   assert.strictEqual(gas.post({ action: "connexion", code: e2 }).activites["calc-01-e1"].etat, "commence");
   const v = gas.post({ action: "entrainement.valider", code: e2, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "p3" });
   assert.strictEqual(v.reussi, true);
@@ -181,7 +181,7 @@ t("plafond d'essais au formatif", () => {
 });
 // ---- Heure limite, envoi automatique, ramassage, hors délai
 const S1ref = Object.fromEntries(gas.context.SOMMATIFS.S1.taches.map(x => [x.cell, x.ref]));
-const derniereCopie = (code) => gas.rows("Sommatif").filter(l => l[1] === code).pop();
+const derniereCopie = (code) => gas.rows("Tableur - Sommatif").filter(l => l[1] === code).pop();
 const finDans = (min) => gas.run("ecrireConfig", "FinSommatif", new Date(Date.now() + min * 60e3));
 t("version A/B et heure limite transmises à l'élève", () => {
   const o = gas.post({ action: "sommatif.ouvrir", code: lea });
@@ -278,7 +278,7 @@ t("nettoyage TEST-CHARGE", () => {
 t("purge annuelle des données personnelles", () => {
   gas.run("purgerDonnees");
   assert.strictEqual(gas.rows("Élèves").length, 0);
-  assert.strictEqual(gas.rows("Sommatif").length, 0);
+  assert.strictEqual(gas.rows("Tableur - Sommatif").length, 0);
   assert.ok(!Object.keys(gas.props).some(k => /^(debut_|bonus_)/.test(k)));
   assert.strictEqual(gas.post({ action: "connexion", code: eleve }).ok, false);
   assert.ok(gas.rows("Configuration").length > 3, "la configuration reste");

@@ -14,19 +14,21 @@
 
 var VERSION_API = "1.0";
 
+// Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
+// et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
 var ONGLETS = {
   CONFIG: "Configuration",
   ELEVES: "Élèves",
-  FORMATIF: "Formatif",
-  SOMMATIF: "Sommatif",
-  SYNTHESE: "Synthèse",
+  FORMATIF: "Tableur - Formatif",
+  SOMMATIF: "Tableur - Sommatif",
+  SYNTHESE: "Tableur - Synthèse",
   JOURNAL: "Journal",
-  PROGRESSION: "Progression",
-  BROUILLONS: "Brouillons",
+  PROGRESSION: "Tableur - Progression",
+  BROUILLONS: "Tableur - Brouillons",
   PERIODES: "Périodes",
-  BULLETIN: "Bulletin",
-  BOOSTERS: "Boosters",
-  CARTES: "Cartes",
+  BULLETIN: "Tableur - Bulletin",
+  BOOSTERS: "Cartes - Boosters",
+  CARTES: "Cartes - Événements",
 };
 
 var ENTETES = {};
@@ -1193,10 +1195,10 @@ function creerSynthese() {
   sh.clear();
   sh.getRange("A1").setValue("Synthèse formatif (meilleur score par élève et par exercice)").setFontWeight("bold");
   sh.getRange("A2").setFormula(
-    "=IFERROR(QUERY(Formatif!B:L,\"select B, C, D, E, F, max(H), max(I), max(G) where B is not null group by B, C, D, E, F label max(H) 'Score', max(I) 'Max', max(G) 'Essais'\",1),\"Pas encore de données\")"
+    "=IFERROR(QUERY('Tableur - Formatif'!B:L,\"select B, C, D, E, F, max(H), max(I), max(G) where B is not null group by B, C, D, E, F label max(H) 'Score', max(I) 'Max', max(G) 'Essais'\",1),\"Pas encore de données\")"
   );
   sh.getRange("K1").setValue("Synthèse sommatif").setFontWeight("bold");
   sh.getRange("K2").setFormula(
-    "=IFERROR(QUERY(Sommatif!B:J,\"select B, C, D, E, F, G, H, I, J where B is not null\",1),\"Pas encore de copies\")"
+    "=IFERROR(QUERY('Tableur - Sommatif'!B:J,\"select B, C, D, E, F, G, H, I, J where B is not null\",1),\"Pas encore de copies\")"
   );
 }

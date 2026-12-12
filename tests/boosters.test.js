@@ -53,7 +53,7 @@ t("exemples : les formules s'évaluent sans erreur (sauf #NOM? voulu)", () => {
 t("entraînement faux : pas de booster", () => {
   const r = gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e1", reponses: { B6: "5700" }, idEnvoi: "e1" });
   assert.strictEqual(r.reussi, false); assert.strictEqual(r.gains.length, 0);
-  assert.strictEqual(gas.rows("Boosters").length, 0);
+  assert.strictEqual(gas.rows("Cartes - Boosters").length, 0);
 });
 t("entraînement juste après un essai raté : booster normal", () => {
   const r = gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "e2" });
@@ -64,18 +64,18 @@ t("même envoi rejoué / entraînement refait : rien de plus", () => {
   gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "e2" });
   const r = gas.post({ action: "entrainement.valider", code: cam, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "e3" });
   assert.strictEqual(r.gains.length, 0);
-  assert.strictEqual(gas.rows("Boosters").length, 1);
+  assert.strictEqual(gas.rows("Cartes - Boosters").length, 1);
 });
 t("réussi du premier coup : booster parfait avec une shiny", () => {
   const r = gas.post({ action: "entrainement.valider", code: lea, exId: "calc-01-e1", reponses: { B6: "=SOMME(B2:B5)" }, idEnvoi: "l1" });
   assert.strictEqual(r.gains[0].type, "parfait");
-  const contenu = JSON.parse(gas.rows("Boosters").find((l) => l[1] === lea)[8]);
+  const contenu = JSON.parse(gas.rows("Cartes - Boosters").find((l) => l[1] === lea)[8]);
   assert.strictEqual(contenu.length, 5);
   assert.ok(contenu.some((c) => c.shiny));
 });
 t("le navigateur ne peut pas forger « réussi »", () => {
   gas.post({ action: "progression.enregistrer", code: noah, exId: "calc-01-e2", type: "entrainement", etat: "reussi", score: 9, max: 9, idEnvoi: "n1" });
-  assert.strictEqual(gas.rows("Boosters").filter((l) => l[1] === noah).length, 0);
+  assert.strictEqual(gas.rows("Cartes - Boosters").filter((l) => l[1] === noah).length, 0);
 });
 
 // ---- Album et ouverture
@@ -131,7 +131,7 @@ t("défi d'une carte non possédée refusé", () => {
 t("formatif validé au premier essai : booster premium (6 cartes)", () => {
   const r = gas.post({ action: "formatif.soumettre", code: noah, exId: "calc-01-f1", reponses: { B7: "=SOMME(B2:B6)", B8: "=MOYENNE(B2:B6)", B9: "=MAX(B2:B6)", B10: "=B7/E1" } });
   assert.strictEqual(r.valide, true); assert.strictEqual(r.gains[0].type, "premium");
-  const contenu = JSON.parse(gas.rows("Boosters").find((l) => l[1] === noah)[8]);
+  const contenu = JSON.parse(gas.rows("Cartes - Boosters").find((l) => l[1] === noah)[8]);
   assert.strictEqual(contenu.length, 6);
   const rares = contenu.filter((c) => C.RARETES.indexOf(C.carteParId(c.id).rarete) >= 2);
   assert.ok(rares.length >= 2, JSON.stringify(contenu));
@@ -154,7 +154,7 @@ t("au-delà du plafond, les boosters attendent en réserve", () => {
 t("pitié : après 7 boosters sans épique, le 8e en contient une", () => {
   const u = { role: "eleve", code: "PITIE001", nom: "P", prenom: "P", classe: "X" };
   const cb = C.cfgBoosters();
-  for (let i = 0; i < 7; i++) C.ajouterLigne("Boosters", [new Date(), "PITI-E001", "P", "P", "X", "BX" + i, "src" + i, "entrainement", JSON.stringify([{ id: "calc-somme" }]), "OUVERT", new Date(), new Date(), ""]);
+  for (let i = 0; i < 7; i++) C.ajouterLigne(C.ONGLETS.BOOSTERS, [new Date(), "PITI-E001", "P", "P", "X", "BX" + i, "src" + i, "entrainement", JSON.stringify([{ id: "calc-somme" }]), "OUVERT", new Date(), new Date(), ""]);
   for (let essai = 0; essai < 20; essai++) {
     const tirage = C.tirerBooster(u.code, "entrainement", cb);
     assert.ok(tirage.some((c) => C.RARETES.indexOf(C.carteParId(c.id).rarete) >= 3), JSON.stringify(tirage));
@@ -169,7 +169,7 @@ t("éclats : échange refusé sans assez d'éclats, accepté sinon ; série comp
   assert.strictEqual(gas.post({ action: "carte.echanger", code: cam, carteId: manquante.id }).ok, false);
   // Donne à Camille toutes les cartes de la série sauf une, avec 12 doubles (= 12 éclats)
   const contenu = serie.slice(0, -1).map((c) => ({ id: c.id })).concat(Array.from({ length: 12 }, () => ({ id: "calc-somme" })));
-  C.ajouterLigne("Boosters", [new Date(), cam, "Dupont", "Camille", "3TID", "BTEST", "test-eclats", "cadeau", JSON.stringify(contenu), "OUVERT", new Date(), new Date(), ""]);
+  C.ajouterLigne(C.ONGLETS.BOOSTERS, [new Date(), cam, "Dupont", "Camille", "3TID", "BTEST", "test-eclats", "cadeau", JSON.stringify(contenu), "OUVERT", new Date(), new Date(), ""]);
   const avant = gas.post({ action: "boosters.etat", code: cam });
   assert.ok(avant.eclats >= 10);
   assert.strictEqual(gas.post({ action: "carte.echanger", code: cam, carteId: "calc-visicalc" }).ok, false, "légendaire non échangeable");
