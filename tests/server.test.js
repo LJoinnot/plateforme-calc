@@ -64,7 +64,7 @@ t("sauvegarde de la copie en cours et reprise", () => {
 });
 t("rendre : aucun score renvoyé", () => {
   const r = gas.post({ action: "sommatif.rendre", code: eleve, exId: "S1", reponses: { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=500;D6*0,1;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" }, journal: { sortiesOnglet: 2, collages: 0 } });
-  assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).sort(), ["enregistre", "message", "ok"]);
+  assert.strictEqual(r.ok, true); assert.deepStrictEqual(Object.keys(r).filter(k => k !== "version").sort(), ["enregistre", "message", "ok"]);
   const row = gas.rows("Tableur - Sommatif")[0];
   assert.strictEqual(row[6], 12); assert.strictEqual(row[7], 15); assert.strictEqual(row[13], 2);
 });

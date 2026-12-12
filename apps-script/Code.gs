@@ -12,7 +12,8 @@
  * Structure du classeur : voir docs/schema-sheet.md
  */
 
-var VERSION_API = "1.0";
+// Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
+var VERSION_API = "2026-12-12.2";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -101,6 +102,7 @@ function doPost(e) {
 }
 
 function repondre(objet) {
+  if (objet && typeof objet === "object" && !objet.version) objet.version = VERSION_API;
   return ContentService.createTextOutput(JSON.stringify(objet)).setMimeType(ContentService.MimeType.JSON);
 }
 

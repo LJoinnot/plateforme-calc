@@ -36,6 +36,7 @@ const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
 const poste = "test-charge-" + Date.now().toString(36);
+const VERSION_ATTENDUE = "2026-12-12.2";
 async function appeler(action, donnees, essais = 5) {
   let derniere;
   const t0 = performance.now();
@@ -63,6 +64,11 @@ $("lancer").addEventListener("click", async () => {
     log(`Test de charge : ${N} copies simultanées…`);
     const etat = (await appeler("admin.etat", { code: PROF })).json;
     if (!etat.ok) throw new Error("Code professeur refusé : " + etat.erreur);
+    if ((etat.version || "") < VERSION_ATTENDUE) {
+      log(`⚠ Le script déployé est une ancienne version (${etat.version || "sans numéro"}), il faut la version ${VERSION_ATTENDUE} ou plus récente. Recolle Plateforme-tout-en-un.gs puis Déployer › Gérer les déploiements › crayon › Version : « Nouvelle version » › Déployer.`, "ko");
+      return;
+    }
+    log(`Script déployé : version ${etat.version} ✔`);
     ancien = etat.config;
     const liste = Array.from({ length: N }, (_, i) => `Charge;Élève ${String(i + 1).padStart(2, "0")};TEST-CHARGE`).join("\n");
     const imp = (await appeler("admin.eleves.importer", { code: PROF, liste, classe: "TEST-CHARGE" })).json;
