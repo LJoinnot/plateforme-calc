@@ -1,8 +1,8 @@
 // sw.js — Cache hors ligne de la plateforme.
-// - Tableur (vendor/) : servi depuis le cache, mis à jour en arrière-plan (téléchargé une seule fois, ≈ 3 Mo).
+// - Tableur (vendor/) : servi depuis le cache, mis à jour en arrière-plan (téléchargé une seule fois, ≈ 1,7 Mo compressé).
 // - Fichiers du site : réseau d'abord (toujours la dernière version), cache si la connexion tombe.
 // - Les échanges avec Google (script.google.com) ne passent jamais par ce cache.
-const CACHE = "plateforme-calc-v2";
+const CACHE = "plateforme-calc-v3"; // à changer à chaque reconstruction de vendor/univer (sinon l'ancien tableur reste servi depuis le cache)
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["vendor/univer/univer.js", "vendor/univer/univer.css"]).catch(() => {}))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("plateforme-calc-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

@@ -160,7 +160,7 @@ window.addEventListener("hashchange", route);
 window.addEventListener("unhandledrejection", (e) => { if (e.reason instanceof ErreurApi) notifier(e.reason.message, "erreur"); });
 route();
 
-// Cache hors ligne : le tableur (≈ 3 Mo) n'est téléchargé qu'une fois, puis servi depuis l'ordinateur.
+// Cache hors ligne : le tableur (≈ 1,7 Mo compressé) n'est téléchargé qu'une fois, puis servi depuis l'ordinateur.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }

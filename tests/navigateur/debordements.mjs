@@ -24,6 +24,23 @@ const verif = () => {
   });
   return [...new Set(out)];
 };
+// Fenêtres d'Univer (suggestions de fonctions, bulle d'aide, bulle d'erreur) : texte dans la carte et carte dans l'écran.
+const verifUniver = () => {
+  const out = [];
+  document.querySelectorAll('[class*="univer-shadow"]').forEach((c) => {
+    const st = getComputedStyle(c); if (st.display === 'none' || st.visibility === 'hidden') return;
+    const rc = c.getBoundingClientRect(); if (!rc.width || !c.textContent.trim()) return;
+    if (rc.right > innerWidth + 1 || rc.left < -1) out.push(`fenêtre Univer hors de l'écran : « ${c.textContent.trim().slice(0, 40)} »`);
+    c.querySelectorAll('*').forEach((k) => {
+      if (k.children.length || !k.textContent.trim()) return;
+      const r = k.getBoundingClientRect(); if (!r.width || r.height === 0) return;
+      let p = k.parentElement, clip = false; while (p && p !== c) { if (getComputedStyle(p).overflow !== 'visible' && (p.clientHeight === 0 || p.scrollHeight > p.clientHeight + 1 ? getComputedStyle(p).overflowY !== 'visible' : false)) { clip = true; break; } p = p.parentElement; }
+      if (clip) return;
+      if (r.right > rc.right + 1.5 || r.left < rc.left - 1.5 || r.bottom > rc.bottom + 1.5) out.push(`fenêtre Univer > « ${k.textContent.trim().slice(0, 40)} » (${Math.round(Math.max(r.right - rc.right, r.bottom - rc.bottom))} px)`);
+    });
+  });
+  return [...new Set(out)];
+};
 const rapport = {};
 for (const largeur of [1366, 1024, 800, 390]) {
   const p = await b.newPage(); await p.setViewport({ width: largeur, height: 860 });
@@ -37,6 +54,18 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.evaluate(() => window.__tableurCourant.selectionner('C9')); await p.$eval('#ligneSaisie', x => { x.value = ''; x.focus(); }); await p.type('#ligneSaisie', '=NB'); await wait(200); await noter('suggestions');
   await p.keyboard.press('Enter'); await p.type('#ligneSaisie', 'C2:C7;'); await wait(200); await noter('infobulle');
   await p.keyboard.press('Escape');
+  { // Saisie dans la cellule : suggestions d'Univer, bulle d'aide (ouverte), bulle d'erreur
+    const noterU = async (etat) => { if (process.env.DEBUG) console.log(largeur, etat, await p.evaluate(() => [...document.querySelectorAll('[class*="univer-shadow"]')].filter((c) => c.getBoundingClientRect().width && c.textContent.trim()).map((c) => c.textContent.trim().slice(0, 30)))); const r = await p.evaluate(verifUniver); if (r.length) rapport[`${largeur}px ${etat}`] = r.slice(0, 6); };
+    const z = await (await p.$('#zoneTableur')).boundingBox();
+    await p.mouse.click(z.x + Math.min(420, z.width - 40), z.y + 230); await wait(150);
+    await p.keyboard.type('=SO'); await wait(400); await noterU('suggestions Univer');
+    await p.keyboard.type('MME.SI.ENS('); await wait(400);
+    await p.evaluate(() => { const d = [...document.querySelectorAll('div')].find((x) => x.style.transform && x.style.transform.includes('rotateZ(90deg)')); d && d.click(); }); await wait(300); await noterU("bulle d'aide Univer");
+    await p.keyboard.press('Escape'); await wait(150); await p.keyboard.press('Escape'); await wait(150);
+    for (const [c, f] of [['E12', '=XYZ(1)'], ['E13', '=1/0'], ['E14', '=RACINE(-1)']]) { await p.evaluate((c, f) => { window.__tableurCourant.ecrire(c, f); window.__tableurCourant.selectionner(c); }, c, f); await wait(400); await noterU("bulle d'erreur " + f); }
+    await p.evaluate(() => ['E12', 'E13', 'E14'].forEach((c) => window.__tableurCourant.ecrire(c, ''))); await wait(100);
+    if (!z) rapport[`${largeur}px tableur`] = ['zone du tableur introuvable'];
+  }
   for (let i = 1; i <= 11; i++) { await p.evaluate((i) => document.querySelector(`#barreMenus button:nth-child(${i})`).click(), i); await wait(100); await noter('menu ' + i); }
   await p.evaluate(() => document.body.click());
   for (const id of ['outilBordures', 'outilFond', 'outilCouleurTexte']) { await p.click('#' + id); await wait(150); await noter('flottant ' + id); await p.mouse.click(5, 5); await wait(100); }
