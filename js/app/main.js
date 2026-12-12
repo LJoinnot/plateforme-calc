@@ -122,9 +122,11 @@ setInterval(() => {
 // Toutes les minutes (et au retour sur l'onglet) : la session est-elle encore valable ? Si quelqu'un s'est connecté
 // avec ce code ailleurs, la déconnexion se voit tout de suite (événement « session-perdue »), même sans rien toucher.
 // Pendant une épreuve, les sauvegardes toutes les 30 s font déjà ce travail.
+// La vérification se fait aussi quand l'onglet est caché : un navigateur est souvent considéré comme caché
+// dès qu'une autre fenêtre le recouvre (PC de classe, deux navigateurs côte à côte…).
 function verifierSession() {
   const u = session.get();
-  if (!u || garde.epreuve || document.hidden) return;
+  if (!u || garde.epreuve) return;
   appeler("session", {}, { essais: 1 }).catch(() => {});
 }
 setInterval(verifierSession, 60000);
