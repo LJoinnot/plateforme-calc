@@ -94,7 +94,9 @@ function doPost(e) {
     return repondre(gestionnaire(requete));
   } catch (err) {
     journaliser(requete && requete.action, requete && requete.code, String(err && err.stack || err));
-    return repondre({ ok: false, erreur: err && err.messageUtilisateur ? err.messageUtilisateur : "Erreur du serveur, réessaie dans quelques secondes." });
+    if (err && err.messageUtilisateur) return repondre({ ok: false, erreur: err.messageUtilisateur });
+    // Erreur imprévue (classeur occupé, quota…) : le navigateur garde l'envoi et réessaie.
+    return repondre({ ok: false, temporaire: true, erreur: "Le classeur est très sollicité, nouvel essai automatique dans quelques secondes." });
   }
 }
 
@@ -198,10 +200,10 @@ function ligneEnvoi(nom, col, idEnvoi) {
 
 function idEnvoiPropre(v) { return String(v || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64); }
 
-function avecVerrou(fn) {
+function avecVerrou(fn, sansRelire) {
   var verrou = LockService.getScriptLock();
-  verrou.waitLock(25000);
-  oublier();
+  verrou.waitLock(28000);
+  if (!sansRelire) oublier();
   try { return fn(); } finally { verrou.releaseLock(); }
 }
 
@@ -563,16 +565,20 @@ function actionSommatifSauver(req) {
   if (limite && new Date() > limite) return { ok: true, enregistre: false, delaiDepasse: true };
   var reponses = JSON.stringify(nettoyerReponses(req.reponses, s.taches));
   var mef = JSON.stringify(nettoyerMiseEnForme(req.miseEnForme));
-  return avecVerrou(function () {
-    var sh = onglet(ONGLETS.BROUILLONS);
+  // Ligne déjà créée : chaque élève n'écrit que sur sa ligne, sans verrou (les lignes de cet onglet ne sont jamais
+  // supprimées pendant une épreuve). Le verrou ne sert qu'à créer la ligne la première fois.
+  var sh = onglet(ONGLETS.BROUILLONS);
+  var trouver = function () {
     var data = lignes(ONGLETS.BROUILLONS);
-    for (var i = 0; i < data.length; i++) {
-      if (normaliserCode(data[i][0]) === u.code && String(data[i][1]) === exId) {
-        sh.getRange(i + 2, 3, 1, 3).setValues([[reponses, mef, new Date()]]);
-        return { ok: true, enregistre: true };
-      }
-    }
-    ajouterLigne(ONGLETS.BROUILLONS, [formaterCode(u.code), exId, reponses, mef, new Date()]);
+    for (var i = 0; i < data.length; i++) if (normaliserCode(data[i][0]) === u.code && String(data[i][1]) === exId) return i + 2;
+    return 0;
+  };
+  var ligne = trouver();
+  if (ligne) { sh.getRange(ligne, 3, 1, 3).setValues([[reponses, mef, new Date()]]); return { ok: true, enregistre: true }; }
+  return avecVerrou(function () {
+    var l = trouver();
+    if (l) sh.getRange(l, 3, 1, 3).setValues([[reponses, mef, new Date()]]);
+    else ajouterLigne(ONGLETS.BROUILLONS, [formaterCode(u.code), exId, reponses, mef, new Date()]);
     return { ok: true, enregistre: true };
   });
 }
@@ -618,8 +624,23 @@ function actionSommatifRendre(req) {
   var journal = req.journal || {};
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   var limite = finSommatif(cfg);
-  return avecVerrou(function () {
-    if (copieRendue(u.code, exId)) return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
+  var recu = { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
+  // Toute la classe peut rendre à la même seconde : le verrou ne sert qu'à réserver la copie (une propriété, quelques ms) ;
+  // la correction et l'écriture dans le classeur se font en parallèle, hors verrou.
+  var cleRendu = "rendu_" + exId + "_" + u.code;
+  var etatRendu = props.getProperty(cleRendu);
+  if (etatRendu === "fait") return recu;
+  if (!etatRendu && copieRendue(u.code, exId)) { props.setProperty(cleRendu, "fait"); return recu; }
+  var reserve = avecVerrou(function () {
+    var v = props.getProperty(cleRendu);
+    if (v === "fait") return "fait";
+    if (v && Date.now() - Number(String(v).split(":")[1] || 0) < 90000) return "encours";
+    props.setProperty(cleRendu, "encours:" + Date.now());
+    return "ok";
+  }, true);
+  if (reserve === "fait") return recu;
+  if (reserve === "encours") { var e = new Error("copie en cours d'enregistrement"); throw e; } // erreur temporaire : le navigateur réessaie
+  try {
     var maintenant = new Date();
     // La copie part à l'heure limite ; une tolérance couvre le réseau. Au-delà, elle est gardée mais signalée au professeur.
     var remise = req.auto ? "Automatique (heure limite)" : "Élève";
@@ -630,9 +651,13 @@ function actionSommatifRendre(req) {
       else fin = limite;
     }
     ajouterLigne(ONGLETS.SOMMATIF, ligneCopie(u, exId, correction, new Date(debutIso), fin, journal, idEnvoi, remise, version));
-    // Aucun score n'est renvoyé à l'élève.
-    return { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
-  });
+  } catch (err) {
+    props.deleteProperty(cleRendu); // rien n'est écrit : le prochain essai pourra écrire la copie
+    throw err;
+  }
+  props.setProperty(cleRendu, "fait");
+  // Aucun score n'est renvoyé à l'élève.
+  return recu;
 }
 
 // Après l'heure limite (+ tolérance) : les élèves qui ont commencé sans que leur copie arrive (PC éteint, page fermée…)
@@ -650,7 +675,7 @@ function ramasserCopies(exId) {
   avecVerrou(function () {
     lignes(ONGLETS.BROUILLONS).forEach(function (b) {
       var code = normaliserCode(b[0]);
-      if (String(b[1]) !== exId || !eleves[code] || copieRendue(code, exId)) return;
+      if (String(b[1]) !== exId || !eleves[code] || props.getProperty("rendu_" + exId + "_" + code) || copieRendue(code, exId)) return;
       var debutIso = props.getProperty("debut_" + exId + "_" + code);
       if (!debutIso) return;
       var reponses = {}, mef = {};
@@ -659,6 +684,7 @@ function ramasserCopies(exId) {
       var correction = corrigerCopie(s, exId, reponses, mef, version);
       var sauveLe = b[4] ? new Date(b[4]) : limite;
       ajouterLigne(ONGLETS.SOMMATIF, ligneCopie(eleves[code], exId, correction, new Date(debutIso), sauveLe < limite ? sauveLe : limite, {}, "ramassage-" + code, "Ramassée (dernière sauvegarde)", version));
+      props.setProperty("rendu_" + exId + "_" + code, "fait");
       n++;
     });
   });
@@ -824,11 +850,14 @@ function actionAdminRecommencer(req) {
       var colCode = nom === ONGLETS.SOMMATIF ? 1 : 0, colEx = nom === ONGLETS.SOMMATIF ? 5 : 1;
       var data = lignes(nom), sh = onglet(nom);
       for (var i = data.length - 1; i >= 0; i--) {
-        if (normaliserCode(data[i][colCode]) === code && String(data[i][colEx]) === exId) { sh.deleteRow(i + 2); if (nom === ONGLETS.SOMMATIF) retirees++; }
+        if (normaliserCode(data[i][colCode]) !== code || String(data[i][colEx]) !== exId) continue;
+        // Brouillons : la ligne est vidée, pas supprimée (les autres élèves y écrivent par numéro de ligne)
+        if (nom === ONGLETS.SOMMATIF) { sh.deleteRow(i + 2); retirees++; } else sh.getRange(i + 2, 3, 1, 3).setValues([["", "", ""]]);
       }
       oublier(nom);
     });
     props.deleteProperty("debut_" + exId + "_" + code);
+    props.deleteProperty("rendu_" + exId + "_" + code);
   });
   journaliser("admin.recommencer", code, exId + " : " + retirees + " copie(s) retirée(s)");
   return { ok: true, message: retirees ? "Copie retirée : l'élève peut repasser l'épreuve." : "L'élève peut recommencer l'épreuve." };
@@ -908,7 +937,7 @@ function actionAdminTestNettoyer(req) {
       oublier(x[0]);
     });
     var toutes = props.getProperties();
-    Object.keys(toutes).forEach(function (k) { var m = /^(debut|bonus)_.+_([A-Z0-9]+)$/.exec(k); if (m && codes[m[2]]) props.deleteProperty(k); });
+    Object.keys(toutes).forEach(function (k) { var m = /^(debut|bonus|rendu)_.+_([A-Z0-9]+)$/.exec(k); if (m && codes[m[2]]) props.deleteProperty(k); });
   });
   oublierPartage(ONGLETS.ELEVES);
   return { ok: true, lignes: n };
@@ -946,7 +975,7 @@ function purgerDonnees() {
     });
     var props = PropertiesService.getScriptProperties();
     var toutes = props.getProperties();
-    Object.keys(toutes).forEach(function (k) { if (/^(debut_|bonus_)/.test(k)) props.deleteProperty(k); });
+    Object.keys(toutes).forEach(function (k) { if (/^(debut_|bonus_|rendu_)/.test(k)) props.deleteProperty(k); });
   });
   oublierPartage(ONGLETS.ELEVES);
 }

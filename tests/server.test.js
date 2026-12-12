@@ -269,6 +269,28 @@ t("fermeture à la main : l'heure limite devient maintenant", () => {
   const a = gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
   assert.ok(Math.abs(new Date(a.config.FinSommatif) - Date.now()) < 5000);
 });
+// ---- Charge : réservation de la copie, erreurs temporaires, brouillons jamais supprimés
+t("copie en cours d'écriture : erreur temporaire, puis une seule copie", () => {
+  gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
+  finDans(60);
+  gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "OUVERT" } });
+  gas.post({ action: "sommatif.ouvrir", code: lea });
+  gas.post({ action: "sommatif.sauver", code: lea, exId: "S1", reponses: S1ref });
+  const nbBrouillons = gas.rows("Tableur - Brouillons").length;
+  const cle = "rendu_S1_" + lea.replace("-", "");
+  gas.props[cle] = "encours:" + Date.now();
+  const r = gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref });
+  assert.strictEqual(r.ok, false); assert.strictEqual(r.temporaire, true);
+  delete gas.props[cle];
+  assert.strictEqual(gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref }).enregistre, true);
+  assert.strictEqual(gas.post({ action: "sommatif.rendre", code: lea, exId: "S1", reponses: S1ref }).enregistre, true);
+  assert.strictEqual(gas.rows("Tableur - Sommatif").filter(l => l[1] === lea && l[5] === "S1").length, 1);
+  assert.strictEqual(gas.props[cle], "fait");
+  gas.post({ action: "admin.recommencer", code: prof, cible: lea, exId: "S1" });
+  assert.strictEqual(gas.rows("Tableur - Brouillons").length, nbBrouillons, "ligne de brouillon vidée, pas supprimée");
+  assert.ok(!(cle in gas.props));
+  gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
+});
 // ---- Compétences
 t("suivi par compétence et retour aux élèves", () => {
   const s = gas.post({ action: "admin.suivi", code: prof });

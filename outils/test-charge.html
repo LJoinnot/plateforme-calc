@@ -38,15 +38,18 @@ if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dan
 const poste = "test-charge-" + Date.now().toString(36);
 async function appeler(action, donnees, essais = 5) {
   let derniere;
+  const t0 = performance.now();
   for (let i = 0; i < essais; i++) {
-    const t0 = performance.now();
     try {
       const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, poste, ...donnees }), redirect: "follow" });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return { json: await r.json(), ms: Math.round(performance.now() - t0), essais: i + 1 };
+      const json = await r.json();
+      // Même comportement que le site : une erreur temporaire du classeur est réessayée.
+      if (!json.ok && json.temporaire) throw new Error(json.erreur);
+      return { json, ms: Math.round(performance.now() - t0), essais: i + 1 };
     } catch (e) {
       derniere = e;
-      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+      await new Promise((ok) => setTimeout(ok, 1000 * Math.pow(2, i) + Math.random() * 2000));
     }
   }
   return { json: { ok: false, erreur: "réseau : " + (derniere && derniere.message) }, ms: 0, essais };
@@ -79,7 +82,7 @@ $("lancer").addEventListener("click", async () => {
     const ms = okRes.map((r) => r.ms).sort((a, b) => a - b);
     const q = (p) => ms.length ? ms[Math.min(ms.length - 1, Math.floor(p * ms.length))] : 0;
     log(`Copies enregistrées : ${okRes.length} sur ${N} en ${(total / 1000).toFixed(1)} s`);
-    log(`Temps de réponse : médiane ${(q(0.5) / 1000).toFixed(1)} s · 90 % ${(q(0.9) / 1000).toFixed(1)} s · maximum ${((ms[ms.length - 1] || 0) / 1000).toFixed(1)} s`);
+    log(`Temps de réponse (essais compris) : médiane ${(q(0.5) / 1000).toFixed(1)} s · 90 % ${(q(0.9) / 1000).toFixed(1)} s · maximum ${((ms[ms.length - 1] || 0) / 1000).toFixed(1)} s`);
     log(`Copies qui ont dû être renvoyées : ${res.filter((r) => r.essais > 1).length}`);
     res.filter((r) => !r.json.ok).forEach((r) => log("  ✘ " + r.json.erreur, "ko"));
     const fin = (await appeler("admin.etat", { code: PROF })).json;

@@ -17,16 +17,17 @@ const poste = "test-charge-" + Date.now().toString(36);
 
 async function appeler(action, donnees, essais = 5) {
   let derniere;
+  const t0 = Date.now();
   for (let i = 0; i < essais; i++) {
-    const t0 = Date.now();
     try {
       const r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, poste, ...donnees }), redirect: "follow" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const json = await r.json();
+      if (!json.ok && json.temporaire) throw new Error(json.erreur);
       return { json, ms: Date.now() - t0, essais: i + 1 };
     } catch (e) {
       derniere = e;
-      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+      await new Promise((ok) => setTimeout(ok, 1000 * Math.pow(2, i) + Math.random() * 2000));
     }
   }
   return { json: { ok: false, erreur: "réseau : " + (derniere && derniere.message) }, ms: 0, essais };

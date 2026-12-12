@@ -42,12 +42,15 @@ export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
       });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const json = await r.json();
+      // Classeur momentanément saturé (toute la classe envoie en même temps) : on réessaie comme pour une coupure réseau.
+      if (!json.ok && json.temporaire) throw new Error(json.erreur || "serveur occupé");
       if (!json.ok) throw new ErreurApi(json.erreur || "Erreur inconnue");
       return json;
     } catch (e) {
       if (e instanceof ErreurApi) throw e;
       derniere = e;
-      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+      // Attente croissante et tirée au hasard, pour que les réessais de toute la classe ne repartent pas ensemble.
+      await new Promise((ok) => setTimeout(ok, 1000 * Math.pow(2, i) + Math.random() * 2000));
     }
   }
   throw new ErreurApi("Connexion au serveur impossible. Vérifie ta connexion Internet puis réessaie. (" + (derniere && derniere.message) + ")", { reseau: true });
