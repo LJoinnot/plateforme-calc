@@ -2,7 +2,7 @@
 // heure limite + envoi automatique, suivi prof, grille protégée, clic droit, annulation, styles, mise en page, aperçu, essais.
 // Usage : node tools/dev-server.js (redémarré) puis CHROME=/opt/pw-browsers/chromium node audit-correctifs.mjs
 import puppeteer from 'puppeteer-core';
-const B = process.env.BASE || 'http://localhost:8080/';
+const B = process.env.BASE || 'http://localhost:8080/?demo';
 const SORTIE = process.env.SORTIE || '.';
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 240000 });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));

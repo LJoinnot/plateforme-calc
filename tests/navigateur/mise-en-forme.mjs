@@ -2,7 +2,7 @@
 // Prérequis : node tools/dev-server.js 8080 (le mode démo et ?api=/api sont testés).
 import puppeteer from "puppeteer-core";
 import fs from "fs";
-const B = process.env.BASE || "http://localhost:8080/";
+const B = process.env.BASE || "http://localhost:8080/?demo";
 const codes = JSON.parse(fs.readFileSync(new URL("../../tools/.codes-dev.json", import.meta.url)));
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 120000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

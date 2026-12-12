@@ -3,7 +3,7 @@
 // Vérifie aussi qu'aucun texte ne déborde (album, ouverture, fiches) à plusieurs largeurs d'écran.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/boosters.mjs
 import puppeteer from "puppeteer-core";
-const B = process.env.BASE || "http://localhost:8080/";
+const B = process.env.BASE || "http://localhost:8080/?demo";
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 90000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let echecs = 0;

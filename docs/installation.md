@@ -49,7 +49,7 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 ## 5. Avant le premier vrai sommatif : test de charge (≈ 2 minutes, hors des heures de cours)
 
-`node tools/test-charge.js --url "<URL /exec>" --prof "<code enseignant>" --eleves 30` simule 30 élèves qui rendent leur copie au même moment, affiche les temps de réponse, puis efface tout ce qu'il a créé (classe `TEST-CHARGE`).
+Le plus simple : ouvrir https://ljoinnot.github.io/plateforme-calc/outils/test-charge.html, taper le code professeur et cliquer sur « Lancer le test ». Même test en ligne de commande : `node tools/test-charge.js --url "<URL /exec>" --prof "<code enseignant>" --eleves 30` simule 30 élèves qui rendent leur copie au même moment, affiche les temps de réponse, puis efface tout ce qu'il a créé (classe `TEST-CHARGE`).
 
 ## 6. Fin d'année : données personnelles
 

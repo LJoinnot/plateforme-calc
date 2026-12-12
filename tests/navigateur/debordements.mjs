@@ -1,7 +1,7 @@
 // Vérifie qu'aucun texte ne déborde de son cadre, dans toutes les vues et fenêtres, à plusieurs largeurs d'écran.
 import puppeteer from "puppeteer-core";
 const codes = { prof: 'DEMO-PROF-2026', eleves: ['DEMO-ELV1', 'DEMO-ELV2'] };
-const B = process.env.BASE || 'http://localhost:8080/';
+const B = process.env.BASE || 'http://localhost:8080/?demo';
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 90000 });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const verif = () => {

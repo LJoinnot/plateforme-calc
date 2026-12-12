@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test de charge du classeur</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1d2b22; line-height: 1.45; }
+  h1 { font-size: 1.5rem; color: #1F6F43; }
+  .carte { border: 1px solid #cfd8d2; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; overflow-wrap: anywhere; }
+  label { display: block; font-weight: 600; margin: .6rem 0 .2rem; }
+  input { font: inherit; padding: .45rem .6rem; border: 1px solid #9fb0a5; border-radius: 6px; width: 100%; max-width: 320px; box-sizing: border-box; }
+  button { font: inherit; font-weight: 600; margin-top: 1rem; padding: .55rem 1.2rem; border: 0; border-radius: 6px; background: #1F6F43; color: #fff; cursor: pointer; }
+  button:disabled { background: #9fb0a5; cursor: wait; }
+  pre { background: #f4f7f5; border-radius: 8px; padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4rem; font-size: .9rem; }
+  .ok { color: #1F6F43; font-weight: 700; } .ko { color: #b42318; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Test de charge du classeur</h1>
+<div class="carte">
+  <p>Ce test vérifie que ton classeur tient quand toute une classe rend sa copie à la même seconde. Il dure environ 2 minutes.</p>
+  <p>Il crée des élèves fictifs (classe TEST-CHARGE), ouvre l'épreuve S1 pour 15 minutes, envoie toutes les copies en même temps, puis remet la configuration comme avant et efface tout ce qui concerne TEST-CHARGE.</p>
+  <p><strong>À lancer en dehors des heures de cours</strong> : pendant le test, l'épreuve S1 est ouverte.</p>
+  <label for="code">Code professeur</label>
+  <input id="code" type="password" autocomplete="off" placeholder="XXXX-XXXX-XXXX">
+  <label for="nombre">Nombre de copies simultanées</label>
+  <input id="nombre" type="number" min="5" max="60" value="30">
+  <button id="lancer" type="button">Lancer le test</button>
+</div>
+<pre id="journal" aria-live="polite"></pre>
+<script type="module">
+import { API_URL, API_CONFIGUREE } from "../js/app/config.js";
+const $ = (id) => document.getElementById(id);
+const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
+if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
+const poste = "test-charge-" + Date.now().toString(36);
+async function appeler(action, donnees, essais = 5) {
+  let derniere;
+  for (let i = 0; i < essais; i++) {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, poste, ...donnees }), redirect: "follow" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return { json: await r.json(), ms: Math.round(performance.now() - t0), essais: i + 1 };
+    } catch (e) {
+      derniere = e;
+      await new Promise((ok) => setTimeout(ok, 800 * Math.pow(2, i) + Math.random() * 400));
+    }
+  }
+  return { json: { ok: false, erreur: "réseau : " + (derniere && derniere.message) }, ms: 0, essais };
+}
+$("lancer").addEventListener("click", async () => {
+  const PROF = $("code").value.trim(), N = Math.max(5, Math.min(60, Number($("nombre").value) || 30));
+  if (!PROF) { log("Indique ton code professeur.", "ko"); return; }
+  $("lancer").disabled = true; $("journal").textContent = "";
+  let ancien = null, ouvert = false;
+  try {
+    log(`Test de charge : ${N} copies simultanées…`);
+    const etat = (await appeler("admin.etat", { code: PROF })).json;
+    if (!etat.ok) throw new Error("Code professeur refusé : " + etat.erreur);
+    ancien = etat.config;
+    const liste = Array.from({ length: N }, (_, i) => `Charge;Élève ${String(i + 1).padStart(2, "0")};TEST-CHARGE`).join("\n");
+    const imp = (await appeler("admin.eleves.importer", { code: PROF, liste, classe: "TEST-CHARGE" })).json;
+    if (!imp.ok) throw new Error("Import impossible : " + imp.erreur);
+    const codes = imp.messages.map((m) => m.code);
+    log(`${codes.length} élèves fictifs créés.`);
+    const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), MotDePasseSommatif: "", EtatSommatif: "OUVERT" } })).json;
+    if (!ouv.ok) throw new Error("Ouverture impossible : " + ouv.erreur);
+    ouvert = true;
+    await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code })));
+    log("Tous les élèves fictifs ont ouvert l'épreuve. Envoi simultané des copies…");
+    const reponses = { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=G2;D6*G3;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" };
+    const t0 = performance.now();
+    const res = await Promise.all(codes.map((code, i) => appeler("sommatif.rendre", { code, exId: "S1", reponses, journal: {}, idEnvoi: "charge-" + i + "-" + Date.now() })));
+    const total = performance.now() - t0;
+    const okRes = res.filter((r) => r.json.ok && r.json.enregistre);
+    const ms = okRes.map((r) => r.ms).sort((a, b) => a - b);
+    const q = (p) => ms.length ? ms[Math.min(ms.length - 1, Math.floor(p * ms.length))] : 0;
+    log(`Copies enregistrées : ${okRes.length} sur ${N} en ${(total / 1000).toFixed(1)} s`);
+    log(`Temps de réponse : médiane ${(q(0.5) / 1000).toFixed(1)} s · 90 % ${(q(0.9) / 1000).toFixed(1)} s · maximum ${((ms[ms.length - 1] || 0) / 1000).toFixed(1)} s`);
+    log(`Copies qui ont dû être renvoyées : ${res.filter((r) => r.essais > 1).length}`);
+    res.filter((r) => !r.json.ok).forEach((r) => log("  ✘ " + r.json.erreur, "ko"));
+    const fin = (await appeler("admin.etat", { code: PROF })).json;
+    log(`Copies visibles dans le classeur : ${fin.suivi ? fin.suivi.copies.filter((c) => c.classe === "TEST-CHARGE").length : "?"}`);
+    log(okRes.length === N ? "✔ Le classeur tient la charge." : "⚠ Des copies ont échoué : la file d'attente des élèves les aurait renvoyées, mais regarde les erreurs ci-dessus.", okRes.length === N ? "ok" : "ko");
+  } catch (e) {
+    log(e.message, "ko");
+  } finally {
+    if (ancien) {
+      log("Remise en état…");
+      if (ouvert) await appeler("admin.config", { code: PROF, changements: { EtatSommatif: "FERME" } });
+      await appeler("admin.config", { code: PROF, changements: { SommatifActif: ancien.SommatifActif, MotDePasseSommatif: ancien.MotDePasseSommatif } });
+      const net = (await appeler("admin.test.nettoyer", { code: PROF, classe: "TEST-CHARGE" })).json;
+      log(net.ok ? `Nettoyage : ${net.lignes} ligne(s) TEST-CHARGE effacée(s). Configuration remise comme avant.` : "Nettoyage impossible : " + net.erreur, net.ok ? "" : "ko");
+    }
+    $("lancer").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

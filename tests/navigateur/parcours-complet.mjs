@@ -1,7 +1,7 @@
 import puppeteer from 'puppeteer-core';
 
 const codes = { prof: 'DEMO-PROF-2026', eleves: ['DEMO-ELV1', 'DEMO-ELV2'] };
-const B = process.env.BASE || 'http://localhost:8080/';
+const B = process.env.BASE || 'http://localhost:8080/?demo';
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 120000 });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 async function page() { const p = await b.newPage(); await p.setViewport({ width: 1366, height: 820 }); p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); }); return p; }
