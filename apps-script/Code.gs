@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-12.3";
+var VERSION_API = "2026-12-12.4";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Word - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -105,7 +105,7 @@ function doPost(e) {
     return repondre(gestionnaire(requete));
   } catch (err) {
     journaliser(requete && requete.action, requete && requete.code, String(err && err.stack || err));
-    if (err && err.messageUtilisateur) return repondre({ ok: false, erreur: err.messageUtilisateur });
+    if (err && err.messageUtilisateur) return repondre(err.session ? { ok: false, erreur: err.messageUtilisateur, session: err.session } : { ok: false, erreur: err.messageUtilisateur });
     // Erreur imprévue (classeur occupé, quota…) : le navigateur garde l'envoi et réessaie.
     return repondre({ ok: false, temporaire: true, erreur: "Le classeur est très sollicité, nouvel essai automatique dans quelques secondes." });
   }
@@ -123,6 +123,7 @@ function ErreurUtilisateur(message) {
 
 var ACTIONS = {
   "connexion": actionConnexion,
+  "deconnexion": actionDeconnexion,
   "formatif.soumettre": actionFormatifSoumettre,
   "formatif.indice": actionFormatifIndice,
   "progression.enregistrer": actionProgressionEnregistrer,
@@ -140,6 +141,7 @@ var ACTIONS = {
   "admin.suivi": actionAdminSuivi,
   "admin.test.nettoyer": actionAdminTestNettoyer,
   "admin.code.epreuve": actionAdminCodeEpreuve,
+  "admin.sommatif.changerpc": actionAdminChangerPC,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
   "entrainement.valider": function (r) { return actionEntrainementValider(r); },
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
@@ -360,9 +362,16 @@ function trouverUtilisateur(code) {
   return null;
 }
 
-function identifier(req) {
+// Connexion : seul moment où le code personnel circule. Le serveur rend un jeton de session aléatoire ;
+// le navigateur ne garde que ce jeton (jamais le code). Le jeton est lié au PC (poste), vaut SESSION_S secondes
+// après la dernière activité et un élève n'a qu'une session à la fois (une nouvelle connexion coupe l'ancienne).
+var SESSION_S = 7200;
+
+function posteDe(req) { return String(req.poste || "inconnu").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40); }
+
+function identifierParCode(req) {
   var c = cacheScript();
-  var poste = "p_" + String(req.poste || "inconnu").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40);
+  var poste = "p_" + posteDe(req);
   if (c && Number(c.get(poste) || 0) >= ECHECS_MAX) {
     throw new ErreurUtilisateur("Trop de codes erronés depuis cet ordinateur. Attends " + BLOCAGE_MIN + " minutes ou demande ton code à ton professeur.");
   }
@@ -376,6 +385,64 @@ function identifier(req) {
       if (global > 100 && typeof Utilities !== "undefined") Utilities.sleep(2000);
     } catch (e) { /* ignore */ }
   }
+  return u;
+}
+
+function ErreurSession(type) {
+  this.session = type;
+  this.messageUtilisateur = type === "remplacee"
+    ? "Quelqu'un s'est connecté avec ton code sur un autre ordinateur. Reconnecte-toi ; si ce n'était pas toi, préviens ton professeur."
+    : "Ta session a expiré. Reconnecte-toi avec ton code.";
+  this.stack = this.messageUtilisateur;
+}
+
+function jetonPropre(v) { return String(v || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 80); }
+
+function nouveauJeton() {
+  if (typeof Utilities !== "undefined" && Utilities.getUuid) return (Utilities.getUuid() + Utilities.getUuid()).replace(/[^A-Za-z0-9]/g, "");
+  return genererCode(40, {});
+}
+
+function secretSession() {
+  var props = PropertiesService.getScriptProperties();
+  var s = props.getProperty("secret_session");
+  if (!s) { s = genererCode(24, {}); props.setProperty("secret_session", s); }
+  return s;
+}
+
+// Identifiant local (clés de stockage du navigateur) : dérivé du code avec un secret du serveur, impossible à remonter.
+function idLocalPour(code) {
+  var s = secretSession();
+  return "s-" + graine(s + "|" + code).toString(36) + graine(code + "|" + s).toString(36);
+}
+
+function ouvrirSession(u, req) {
+  var c = cacheScript();
+  if (!c) throw new Error("CacheService indisponible");
+  var jeton = nouveauJeton();
+  c.put("jt_" + jeton, JSON.stringify({ c: u.code, p: posteDe(req), r: u.role }), SESSION_S);
+  if (u.role === "eleve") c.put("js_" + u.code, jeton, SESSION_S); // l'ancienne session de cet élève n'est plus valable
+  return jeton;
+}
+
+function identifier(req) {
+  if (String(req.action || "") === "connexion") return identifierParCode(req);
+  var j = jetonPropre(req.jeton), c = cacheScript();
+  if (!j || !c) throw new ErreurSession("expiree");
+  var brut = c.get("jt_" + j);
+  if (!brut) throw new ErreurSession("expiree");
+  var s;
+  try { s = JSON.parse(brut); } catch (e) { throw new ErreurSession("expiree"); }
+  if (s.p !== posteDe(req)) throw new ErreurSession("expiree"); // jeton recopié sur un autre PC
+  if (s.r === "eleve") {
+    var actuel = c.get("js_" + s.c);
+    if (actuel && actuel !== j) throw new ErreurSession("remplacee");
+  }
+  var u = trouverUtilisateur(s.c);
+  if (!u || u.role !== s.r) throw new ErreurSession("expiree"); // élève désactivé, code enseignant changé…
+  // Session glissante : chaque action la prolonge.
+  try { c.put("jt_" + j, brut, SESSION_S); if (s.r === "eleve") c.put("js_" + s.c, j, SESSION_S); } catch (e) { /* ignore */ }
+  u.jeton = j;
   return u;
 }
 
@@ -405,10 +472,24 @@ function formaterCode(c) { return c.length === 8 ? c.slice(0, 4) + "-" + c.slice
 // Actions élève
 // ============================================================================
 function actionConnexion(req) {
-  var u = exigerEleve(req);
+  var u = req.jeton && !req.code ? exigerEleve({ jeton: req.jeton, poste: req.poste, action: "rafraichir" }) : exigerEleve(req);
   var reponse = { ok: true, role: u.role, prenom: u.prenom, nom: u.nom, classe: u.classe };
+  // Nouvelle connexion avec le code : nouveau jeton. Rafraîchissement avec le jeton : on garde le même.
+  if (!u.jeton) { reponse.jeton = ouvrirSession(u, req); reponse.idLocal = idLocalPour(u.code); }
   if (u.role === "eleve") { reponse.progression = progressionFormatif(u.code); reponse.activites = progressionActivites(u.code); reponse.essaisMax = parseInt(lireConfig().EssaisMaxFormatif, 10) || 0; reponse.remediation = remediationEleve(u.code); }
   return reponse;
+}
+
+function actionDeconnexion(req) {
+  var j = jetonPropre(req.jeton), c = cacheScript();
+  if (j && c) {
+    var brut = c.get("jt_" + j);
+    if (brut) {
+      try { var s = JSON.parse(brut); if (c.get("js_" + s.c) === j) c.remove("js_" + s.c); } catch (e) { /* ignore */ }
+      c.remove("jt_" + j);
+    }
+  }
+  return { ok: true };
 }
 
 function essaisPermis(cfg, code, exId, props) {
@@ -582,6 +663,7 @@ function actionSommatifEtat(req) {
     fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
     maintenant: new Date().toISOString(),
     codeEpreuveRequis: codeEpreuveExige(cfg) && !(u.role === "eleve" && aCommence(u.code, exId)),
+    commence: u.role === "eleve" && aCommence(u.code, exId),
     dejaRendu: u.role === "eleve" ? copieRendue(u.code, exId) : false,
     resultatsPublies: String(cfg.PublierResultats).toUpperCase() === "OUI",
     preparation: (function () {
@@ -659,10 +741,13 @@ function connexionsSommatif(exId, eleves) {
   lignes(ONGLETS.CONNEXIONS).forEach(function (l) {
     if (String(l[5]) !== exId) return;
     var code = normaliserCode(l[1]), poste = String(l[7] || "inconnu"), quand = l[0] instanceof Date ? l[0] : new Date(l[0]);
-    var e = parCode[code] || (parCode[code] = { code: formaterCode(code), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), premiere: quand, derniere: quand, connexions: 0, codesFaux: 0, postes: {} });
+    var e = parCode[code] || (parCode[code] = { code: formaterCode(code), nom: String(l[2]), prenom: String(l[3]), classe: String(l[4]), premiere: quand, derniere: quand, connexions: 0, codesFaux: 0, refus: 0, postes: {} });
     if (quand < e.premiere) e.premiere = quand;
     if (quand > e.derniere) e.derniere = quand;
-    if (String(l[6]) === "Code d'épreuve faux") e.codesFaux++;
+    var ev = String(l[6]);
+    if (ev === "Code d'épreuve faux") e.codesFaux++;
+    else if (ev === "Refusé : autre PC") e.refus++;
+    else if (ev === "Changement de PC autorisé" || ev === "Nouveau PC enregistré") return;
     else { e.connexions++; e.postes[poste] = true; (elevesParPoste[poste] = elevesParPoste[poste] || {})[code] = true; }
   });
   var rendus = {};
@@ -674,7 +759,7 @@ function connexionsSommatif(exId, eleves) {
     var postes = Object.keys(e.postes);
     var partage = postes.some(function (p) { return p !== "inconnu" && Object.keys(elevesParPoste[p] || {}).length > 1; });
     return { code: e.code, nom: e.nom, prenom: e.prenom, classe: e.classe, premiere: e.premiere.toISOString(), derniere: e.derniere.toISOString(),
-      connexions: e.connexions, codesFaux: e.codesFaux, nbPostes: postes.length, pc: !postes.length ? "—" : partage ? "PC partagé" : "PC utilisé par lui seul",
+      connexions: e.connexions, codesFaux: e.codesFaux, refusAutrePC: e.refus, liePC: !!cleStockee(exId, code), nbPostes: postes.length, pc: !postes.length ? "—" : partage ? "PC partagé" : "PC utilisé par lui seul",
       copie: rendus[code] || "" };
   }).sort(function (a, b) { return a.premiere < b.premiere ? -1 : 1; });
   var jamais = eleves.filter(function (l) { return classes[String(l[3])] && String(l[4]).toUpperCase() !== "NON" && !(parCode[normaliserCode(l[0])] && parCode[normaliserCode(l[0])].connexions); })
@@ -684,6 +769,99 @@ function connexionsSommatif(exId, eleves) {
 
 function copieRendue(code, exId) {
   return lignes(ONGLETS.SOMMATIF).some(function (l) { return normaliserCode(l[1]) === code && String(l[5]) === exId; });
+}
+
+// ---------------------------------------------------------------------------
+// Sommatif lié au PC de départ
+// cle_<ex>_<code> = {kid, x, y} : partie publique de la clé créée par le navigateur au début de l'épreuve.
+// kid_<kid> = "<code>|<ex>" : retrouve l'élève par sa clé, même si son jeton a expiré (la copie part toujours).
+// ---------------------------------------------------------------------------
+var MESSAGE_AUTRE_PC = "Ton épreuve a commencé sur un autre ordinateur : retourne sur celui-là, ou demande à ton professeur d'autoriser le changement de PC.";
+
+function kidPropre(v) { return String(v || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40); }
+
+function cleStockee(exId, code) {
+  var v = PropertiesService.getScriptProperties().getProperty("cle_" + exId + "_" + code);
+  if (!v) return null;
+  try { return JSON.parse(v); } catch (e) { return null; }
+}
+
+function signatureValide(cle, message, sig) {
+  if (!cle || !sig) return false;
+  // Moteur sans BigInt (ne devrait pas arriver) : le kid, secret gardé sur le PC, sert de preuve.
+  if (!CryptoEpreuve.disponible) return true;
+  try { return CryptoEpreuve.verifier(cle.x, cle.y, message, String(sig)); } catch (e) { return false; }
+}
+
+function oublierCle(exId, code) {
+  var props = PropertiesService.getScriptProperties();
+  var cle = cleStockee(exId, code);
+  if (cle && cle.kid) props.deleteProperty("kid_" + cle.kid);
+  props.deleteProperty("cle_" + exId + "_" + code);
+  return !!cle;
+}
+
+// Renvoie true si l'épreuve est liée à une clé (cas normal), false si le navigateur n'en a pas (très vieux navigateur).
+function lierPC(u, exId, req, reprise) {
+  var kid = kidPropre(req.kid), cle = cleStockee(exId, u.code);
+  var preuve = "ouvrir|" + exId + "|" + kid + "|" + u.jeton;
+  if (cle) {
+    if (kid === cle.kid && signatureValide(cle, preuve, req.sig)) return true;
+    noterConnexion(u, exId, "Refusé : autre PC", req.poste);
+    throw new ErreurUtilisateur(MESSAGE_AUTRE_PC);
+  }
+  // Pas encore de clé (début, ou changement de PC autorisé par le professeur) : celle de ce PC est enregistrée.
+  if (!kid || !req.cle || !CryptoEpreuve.clePublique(req.cle.x, req.cle.y)) return false;
+  var nouvelle = { kid: kid, x: String(req.cle.x), y: String(req.cle.y) };
+  if (!signatureValide(nouvelle, preuve, req.sig)) throw new ErreurUtilisateur("La clé de cet ordinateur n'a pas pu être vérifiée. Recharge la page puis réessaie.");
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty("cle_" + exId + "_" + u.code, JSON.stringify(nouvelle));
+  props.setProperty("kid_" + kid, u.code + "|" + exId);
+  if (reprise) noterConnexion(u, exId, "Nouveau PC enregistré", req.poste);
+  return true;
+}
+
+// Sauvegarde et copie : l'élève est reconnu par la signature de son PC (même jeton expiré ou coupé par une
+// connexion ailleurs), sinon par son jeton ; une épreuve liée à un PC refuse tout envoi non signé par ce PC.
+function eleveEpreuve(req, action) {
+  var exId = String(req.exId || ""), kid = kidPropre(req.kid);
+  var props = PropertiesService.getScriptProperties();
+  if (kid) {
+    var lien = String(props.getProperty("kid_" + kid) || "").split("|");
+    if (lien.length === 2 && lien[1] === exId) {
+      var parCle = trouverUtilisateur(lien[0]);
+      if (parCle && parCle.role === "eleve") {
+        if (req.ping || props.getProperty("rendu_" + exId + "_" + parCle.code) === "fait") return parCle;
+        var cle = cleStockee(exId, parCle.code);
+        if (cle && cle.kid === kid && signatureValide(cle, action + "|" + exId + "|" + kid + "|" + String(req.contenu || ""), req.sig)) return parCle;
+      }
+    }
+  }
+  var u = exigerEleve(req);
+  if (u.role === "eleve" && !req.ping && cleStockee(exId, u.code) && props.getProperty("rendu_" + exId + "_" + u.code) !== "fait") {
+    noterConnexion(u, exId, "Refusé : autre PC", req.poste);
+    throw new ErreurUtilisateur(MESSAGE_AUTRE_PC);
+  }
+  return u;
+}
+
+// Contenu signé : le navigateur envoie le texte JSON exact qu'il a signé.
+function contenuEpreuve(req) {
+  if (req.contenu === undefined) return req;
+  var t = String(req.contenu);
+  if (t.length > 300000) throw new ErreurUtilisateur("Copie trop volumineuse.");
+  try { return JSON.parse(t) || {}; } catch (e) { throw new ErreurUtilisateur("Copie illisible."); }
+}
+
+function actionAdminChangerPC(req) {
+  exigerProf(req);
+  var code = normaliserCode(req.cible);
+  var exId = String(req.exId || lireConfig().SommatifActif || "");
+  var u = trouverUtilisateur(code);
+  if (!u || u.role !== "eleve") throw new ErreurUtilisateur("Élève inconnu.");
+  if (!oublierCle(exId, code)) return { ok: true, message: u.prenom + " n'est lié à aucun PC pour cette épreuve." };
+  noterConnexion(u, exId, "Changement de PC autorisé", "prof");
+  return { ok: true, message: u.prenom + " " + u.nom + " peut reprendre l'épreuve sur un autre ordinateur (son travail sauvegardé le suit)." };
 }
 
 function actionSommatifOuvrir(req) {
@@ -698,10 +876,12 @@ function actionSommatifOuvrir(req) {
     var props = PropertiesService.getScriptProperties();
     var cle = "debut_" + exId + "_" + u.code;
     var reprise = !!props.getProperty(cle);
-    // Le code d'épreuve n'est demandé que pour commencer : une reprise (coupure, autre PC) n'en a pas besoin.
+    // Le code d'épreuve n'est demandé que pour commencer : une reprise (coupure, page rechargée) n'en a pas besoin.
     if (!reprise && codeEpreuveExige(cfg)) verifierCodeEpreuveEleve(u, exId, req);
+    // L'épreuve est liée au PC où elle a commencé : seule sa clé (non extractable) peut la reprendre.
+    var lie = lierPC(u, exId, req, reprise);
     if (!reprise) props.setProperty(cle, new Date().toISOString());
-    noterConnexion(u, exId, reprise ? "Reprise" : "Début de l'épreuve", req.poste);
+    noterConnexion(u, exId, (reprise ? "Reprise" : "Début de l'épreuve") + (lie ? "" : " (PC sans clé)"), req.poste);
   }
   // L'énoncé est envoyé SANS les formules de référence.
   return {
@@ -733,7 +913,7 @@ function lireBrouillon(code, exId) {
 
 // Sauvegarde régulière de la copie en cours dans le classeur (reprise après une coupure ou sur un autre PC).
 function actionSommatifSauver(req) {
-  var u = exigerEleve(req);
+  var u = eleveEpreuve(req, "sauver");
   var exId = String(req.exId || "");
   var s = SOMMATIFS[exId];
   if (!s) throw new ErreurUtilisateur("Épreuve inconnue.");
@@ -747,8 +927,9 @@ function actionSommatifSauver(req) {
   // Signe de vie : aucune lecture ni écriture d'onglet (toute la classe en envoie un toutes les 30 s).
   if (req.ping) return avec({ enregistre: false, ping: true });
   if (copieRendue(u.code, exId)) return avec({ enregistre: false, dejaRendu: true });
-  var reponses = JSON.stringify(nettoyerReponses(req.reponses, s.taches));
-  var mef = JSON.stringify(nettoyerMiseEnForme(req.miseEnForme));
+  var d = contenuEpreuve(req);
+  var reponses = JSON.stringify(nettoyerReponses(d.reponses, s.taches));
+  var mef = JSON.stringify(nettoyerMiseEnForme(d.miseEnForme));
   // Ligne déjà créée : chaque élève n'écrit que sur sa ligne, sans verrou (les lignes de cet onglet ne sont jamais
   // supprimées pendant une épreuve). Le verrou ne sert qu'à créer la ligne la première fois.
   var sh = onglet(ONGLETS.BROUILLONS);
@@ -794,7 +975,7 @@ function ligneCopie(u, exId, correction, debut, fin, journal, idEnvoi, remise, v
 }
 
 function actionSommatifRendre(req) {
-  var u = exigerEleve(req);
+  var u = eleveEpreuve(req, "rendre");
   var cfg = lireConfig();
   var exId = String(req.exId || "");
   var s = SOMMATIFS[exId];
@@ -804,8 +985,9 @@ function actionSommatifRendre(req) {
   var debutIso = props.getProperty("debut_" + exId + "_" + u.code);
   if (!debutIso) throw new ErreurUtilisateur("Épreuve non commencée.");
   var version = versionPour(u.code, exId, s);
-  var correction = corrigerCopie(s, exId, req.reponses, req.miseEnForme, version);
-  var journal = req.journal || {};
+  var d = contenuEpreuve(req);
+  var correction = corrigerCopie(s, exId, d.reponses, d.miseEnForme, version);
+  var journal = d.journal || {};
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   var limite = finSommatif(cfg);
   var recu = { ok: true, enregistre: true, message: "Ta copie a bien été reçue par ton professeur." };
@@ -827,7 +1009,7 @@ function actionSommatifRendre(req) {
   try {
     var maintenant = new Date();
     // La copie part à l'heure limite ; une tolérance couvre le réseau. Au-delà, elle est gardée mais signalée au professeur.
-    var remise = req.auto ? "Automatique (heure limite)" : "Élève";
+    var remise = d.auto ? "Automatique (heure limite)" : "Élève";
     var fin = maintenant;
     if (limite && maintenant > limite) {
       var retard = Math.round((maintenant - limite) / 60000);
@@ -840,6 +1022,8 @@ function actionSommatifRendre(req) {
     throw err;
   }
   props.setProperty(cleRendu, "fait");
+  // La clé publique ne sert plus (kid_ est gardé : un renvoi de la même copie est reconnu et ignoré).
+  props.deleteProperty("cle_" + exId + "_" + u.code);
   // Aucun score n'est renvoyé à l'élève.
   return recu;
 }
@@ -1047,6 +1231,8 @@ function actionAdminRecommencer(req) {
     });
     props.deleteProperty("debut_" + exId + "_" + code);
     props.deleteProperty("rendu_" + exId + "_" + code);
+    oublierCle(exId, code);
+    Object.keys(props.getProperties()).forEach(function (k) { if (k.indexOf("kid_") === 0 && props.getProperty(k) === code + "|" + exId) props.deleteProperty(k); });
   });
   journaliser("admin.recommencer", code, exId + " : " + retirees + " copie(s) retirée(s)");
   return { ok: true, message: retirees ? "Copie retirée : l'élève peut repasser l'épreuve." : "L'élève peut recommencer l'épreuve." };
@@ -1131,7 +1317,10 @@ function actionAdminTestNettoyer(req) {
       oublier(x[0]);
     });
     var toutes = props.getProperties();
-    Object.keys(toutes).forEach(function (k) { var m = /^(debut|bonus|rendu)_.+_([A-Z0-9]+)$/.exec(k); if (m && codes[m[2]]) props.deleteProperty(k); });
+    Object.keys(toutes).forEach(function (k) {
+      var m = /^(debut|bonus|rendu|cle)_.+_([A-Z0-9]+)$/.exec(k);
+      if ((m && codes[m[2]]) || (k.indexOf("kid_") === 0 && codes[String(toutes[k]).split("|")[0]])) props.deleteProperty(k);
+    });
   });
   oublierPartage(ONGLETS.ELEVES);
   return { ok: true, lignes: n };
@@ -1169,7 +1358,7 @@ function purgerDonnees() {
     });
     var props = PropertiesService.getScriptProperties();
     var toutes = props.getProperties();
-    Object.keys(toutes).forEach(function (k) { if (/^(debut_|bonus_|rendu_)/.test(k)) props.deleteProperty(k); });
+    Object.keys(toutes).forEach(function (k) { if (/^(debut_|bonus_|rendu_|cle_|kid_)/.test(k)) props.deleteProperty(k); });
   });
   oublierPartage(ONGLETS.ELEVES);
 }

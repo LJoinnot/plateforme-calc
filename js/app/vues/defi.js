@@ -40,7 +40,7 @@ export async function vueDefi(id, ctx) {
   async function corriger() {
     verifier.disabled = true; verifier.textContent = "Correction…";
     try {
-      const r = await appeler("carte.defi", { code: u.code, carteId: c.id, reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
+      const r = await appeler("carte.defi", { carteId: c.id, reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
       if (r.album) album.mettreAJour(r.album);
       retour.innerHTML = "";
       r.resultats.forEach((x) => { if (x.type !== "format") tableur.marquer(x.cell, x.ok ? "ok" : "faux"); });

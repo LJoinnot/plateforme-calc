@@ -25,15 +25,15 @@ export const album = {
   async charger() {
     const u = session.get();
     if (!u) return null;
-    return this.mettreAJour(await appeler("boosters.etat", { code: u.code }));
+    return this.mettreAJour(await appeler("boosters.etat", {}));
   },
   async ouvrir(idBooster) {
-    const r = await appeler("boosters.ouvrir", { code: session.get().code, idBooster });
+    const r = await appeler("boosters.ouvrir", { idBooster });
     this.mettreAJour(r);
     return r;
   },
   async echanger(carteId) {
-    const r = await appeler("carte.echanger", { code: session.get().code, carteId });
+    const r = await appeler("carte.echanger", { carteId });
     this.mettreAJour(r);
     if (r.gains && r.gains.length) annoncerGains(r.gains);
     return r;
@@ -59,7 +59,7 @@ export function annoncerGains(gains) {
 window.addEventListener("envoi-confirme", (e) => {
   const rep = e.detail && e.detail.reponse;
   const u = session.get();
-  if (!u || !e.detail.item || e.detail.item.donnees.code !== u.code) return;
+  if (!u || !e.detail.item || e.detail.item.idLocal !== u.idLocal) return;
   if (rep && rep.gains) annoncerGains(rep.gains);
 });
 

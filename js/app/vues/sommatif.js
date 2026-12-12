@@ -1,6 +1,7 @@
 // vues/sommatif.js — Épreuve : ouverte par l'enseignant, aucune note ni correction affichée à l'élève
 import { el, confirmer, notifier } from "../outils.js";
-import { session, brouillons } from "../session.js";
+import { session, brouillons, garde } from "../session.js";
+import { cleEpreuve, signer, envoiSigne } from "../cle-epreuve.js";
 import { appeler } from "../api.js";
 import { fileEnvoi } from "../file-envoi.js";
 import { Tableur } from "../tableur.js";
@@ -10,7 +11,7 @@ const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digi
 export async function vueSommatif(ctx) {
   const u = session.get();
   const noeud = el("div", { className: "sommatif", id: "vueSommatif" });
-  let tableur = null, minuterie = null, epreuve = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false, sauverSiCache = null;
+  let tableur = null, minuterie = null, epreuve = null, cle = null, rendu = false, minuterieServeur = null, modifie = false, chrono = null, envoiEnCours = false, sauverSiCache = null;
   const journal = { sortiesOnglet: 0, collages: 0 };
   const surVisibilite = () => { if (document.hidden && epreuve && !rendu) journal.sortiesOnglet++; };
 
@@ -22,7 +23,7 @@ export async function vueSommatif(ctx) {
         el("button", { className: "bouton secondaire", type: "button", onclick: () => fileEnvoi.relancer().then(() => attente()) }, "Réessayer maintenant")));
       return;
     }
-    const etat = await appeler("sommatif.etat", { code: u.code });
+    const etat = await appeler("sommatif.etat", {});
     if (etat.dejaRendu) {
       noeud.append(el("div", { className: "carte centre", id: "sommatifDejaRendu" }, el("h1", {}, "Copie reçue ✔"),
         el("p", {}, "Tu as déjà rendu cette épreuve. Les résultats seront visibles dans « Mes résultats » quand ton professeur les publiera."),
@@ -51,12 +52,16 @@ export async function vueSommatif(ctx) {
       etat.codeEpreuveRequis ? el("label", { className: "etiquette-code-epreuve", htmlFor: "sommatifCodeEpreuve" }, "Code d'épreuve affiché au tableau (il change toutes les 3 minutes)") : null,
       etat.codeEpreuveRequis ? codeEpreuve : null, go,
       u.role === "prof" ? el("p", { className: "message-info" }, "Mode test enseignant : l'épreuve s'ouvre même fermée et la copie n'est pas enregistrée.") : null));
-    go.addEventListener("click", () => commencer(codeEpreuve.value).catch((e) => notifier(e.message, "erreur")));
+    go.addEventListener("click", () => commencer(codeEpreuve.value, etat.exId).catch((e) => notifier(e.message, "erreur")));
     codeEpreuve.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go.click(); });
   }
 
-  async function commencer(codeEpreuve) {
-    epreuve = await appeler("sommatif.ouvrir", { code: u.code, codeEpreuve: String(codeEpreuve || "").trim() });
+  async function commencer(codeEpreuve, exId) {
+    // Clé de ce PC (créée au début de l'épreuve) : prouve au serveur que la reprise et la copie viennent d'ici.
+    cle = u.role === "eleve" ? await cleEpreuve(u.idLocal, exId) : null;
+    const preuve = cle ? { kid: cle.kid, cle: { x: cle.x, y: cle.y }, sig: await signer(cle, "ouvrir|" + exId + "|" + cle.kid + "|" + u.jeton) } : {};
+    epreuve = await appeler("sommatif.ouvrir", { codeEpreuve: String(codeEpreuve || "").trim(), ...preuve });
+    garde.epreuve = u.role === "eleve";
     const cellules = epreuve.taches.filter((t) => t.type !== "format").map((t) => t.cell);
     const aMiseEnForme = epreuve.taches.some((t) => t.type === "format");
     const cleBrouillon = "sommatif-" + epreuve.exId;
@@ -93,7 +98,8 @@ export async function vueSommatif(ctx) {
       const complet = modifie || Date.now() - dernierEnvoi >= 115000;
       if (complet) { modifie = false; dernierEnvoi = Date.now(); }
       try {
-        const r = await appeler("sommatif.sauver", complet ? { code: u.code, exId: epreuve.exId, ...instantane() } : { code: u.code, exId: epreuve.exId, ping: true }, { essais: 1 });
+        const corps = complet ? await envoiSigne(cle, "sauver", epreuve.exId, instantane()) : { ping: true, kid: cle ? cle.kid : undefined };
+        const r = await appeler("sommatif.sauver", { exId: epreuve.exId, ...corps }, { essais: 1 });
         if (r.enregistre) etatSauvegarde.textContent = "Sauvegardé dans le classeur à " + new Date().toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
         else if (r.delaiDepasse) { modifie = true; etatSauvegarde.textContent = "Heure limite atteinte : ta copie part maintenant."; }
         recalerHeure(r);
@@ -110,6 +116,7 @@ export async function vueSommatif(ctx) {
 
     const afficherRecu = (message, auto) => {
       rendu = true;
+      garde.epreuve = false;
       clearInterval(minuterieServeur);
       clearInterval(chrono);
       brouillons.effacer(cleBrouillon);
@@ -127,7 +134,8 @@ export async function vueSommatif(ctx) {
       tableur.verrouiller(true);
       try {
         journal.collages = tableur.journal.collages;
-        const r = await fileEnvoi.envoyer("sommatif.rendre", { exId: epreuve.exId, ...i, journal, auto: !!auto }, { libelle: `Copie « ${epreuve.titre} »` });
+        const signe = await envoiSigne(cle, "rendre", epreuve.exId, { ...i, journal, auto: !!auto });
+        const r = await fileEnvoi.envoyer("sommatif.rendre", { exId: epreuve.exId, ...signe }, { libelle: `Copie « ${epreuve.titre} »` });
         if (r.statut === "enregistre") { afficherRecu(r.reponse.message, auto); return; }
         // Pas de confirmation du classeur : la copie attend sur ce PC et part dès que possible.
         rendre.textContent = "Copie en attente d'envoi…";
@@ -218,6 +226,7 @@ export async function vueSommatif(ctx) {
         const ok = await confirmer("Quitter l'épreuve ?", "Ta copie n'est pas encore rendue. Ton travail reste sauvegardé sur cet ordinateur.", "Quitter");
         if (!ok) { history.replaceState(null, "", "#/sommatif"); return false; }
       }
+      garde.epreuve = false;
       clearTimeout(minuterie);
       clearInterval(minuterieServeur);
       clearInterval(chrono);

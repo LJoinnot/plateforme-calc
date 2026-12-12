@@ -36,8 +36,41 @@ const $ = (id) => document.getElementById(id);
 const log = (t, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t + "\n"; $("journal").append(s); };
 if (!API_CONFIGUREE) log("L'adresse du classeur n'est pas encore configurée dans le site.", "ko");
 const poste = "test-charge-" + Date.now().toString(36);
-const VERSION_ATTENDUE = "2026-12-12.3";
+const VERSION_ATTENDUE = "2026-12-12.4";
+// Depuis la version 2026-12-12.4 : le code ne sert qu'à se connecter (jeton de session ensuite) et chaque élève
+// fictif signe sa copie avec une clé ECDSA, comme le navigateur : la vérification des signatures est donc mesurée aussi.
+const sessionsTest = {}, clesTest = {};
+const b64uTest = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function cleTest(code) {
+  if (!clesTest[code]) {
+    const p = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+    const j = await crypto.subtle.exportKey("jwk", p.publicKey);
+    clesTest[code] = { kid: "t" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36), privee: p.privateKey, x: j.x, y: j.y };
+  }
+  return clesTest[code];
+}
+const signerTest = async (cle, t) => b64uTest(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, cle.privee, new TextEncoder().encode(t)));
 async function appeler(action, donnees, essais = 5) {
+  if (action === "connexion" || !donnees.code) return appelerBrut(action, donnees, essais);
+  const { code, exIdTest, ...d } = donnees;
+  if (!sessionsTest[code]) {
+    const c = await appelerBrut("connexion", { code }, essais);
+    if (!c.json.ok) return c;
+    sessionsTest[code] = c.json.jeton;
+  }
+  d.jeton = sessionsTest[code];
+  if (action === "sommatif.ouvrir") {
+    const c = await cleTest(code);
+    Object.assign(d, { kid: c.kid, cle: { x: c.x, y: c.y }, sig: await signerTest(c, "ouvrir|" + exIdTest + "|" + c.kid + "|" + d.jeton) });
+  } else if (action === "sommatif.rendre") {
+    const c = await cleTest(code);
+    const contenu = JSON.stringify({ reponses: d.reponses, journal: d.journal });
+    delete d.reponses; delete d.journal;
+    Object.assign(d, { kid: c.kid, contenu, sig: await signerTest(c, "rendre|" + d.exId + "|" + c.kid + "|" + contenu) });
+  }
+  return appelerBrut(action, d, essais);
+}
+async function appelerBrut(action, donnees, essais = 5) {
   let derniere;
   const t0 = performance.now();
   for (let i = 0; i < essais; i++) {
@@ -79,7 +112,7 @@ $("lancer").addEventListener("click", async () => {
     const ouv = (await appeler("admin.config", { code: PROF, changements: { SommatifActif: "S1", FinSommatif: new Date(Date.now() + 15 * 60000).toISOString(), CodeEpreuve: "NON", EtatSommatif: "OUVERT" } })).json;
     if (!ouv.ok) throw new Error("Ouverture impossible : " + ouv.erreur);
     ouvert = true;
-    await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code })));
+    await Promise.all(codes.map((code) => appeler("sommatif.ouvrir", { code, exIdTest: "S1" })));
     log("Tous les élèves fictifs ont ouvert l'épreuve. Envoi simultané des copies…");
     const reponses = { D2: "=B2*C2", D3: "=B3*C3", D4: "=B4*C4", D5: "=B5*C5", D6: "=SOMME(D2:D5)", D7: "=SI(D6>=G2;D6*G3;0)", D8: "=(D6-D7)*G4", D9: "=D6-D7+D8", D10: "=NB.SI(C2:C5;\">=5\")" };
     const t0 = performance.now();

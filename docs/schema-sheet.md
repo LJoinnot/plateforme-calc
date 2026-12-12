@@ -84,5 +84,5 @@ Vraies épreuves et corrigés, jamais publiés : `Id` · `Type` (formatif ou som
 Rempli par `importerCorriges` (fichier privé `Import-corriges.gs`). Onglet vide = exemples publics du dépôt (avertissement dans le panneau).
 
 ## Tableur - Connexions sommatif
-Une ligne par tentative : `Horodatage` · `Code` · `Nom` · `Prénom` · `Classe` · `Épreuve` · `Événement` (Début de l'épreuve, Reprise, Code d'épreuve faux) · `Poste` (identifiant aléatoire du navigateur, sans donnée personnelle).
+Une ligne par tentative : `Horodatage` · `Code` · `Nom` · `Prénom` · `Classe` · `Épreuve` · `Événement` (Début de l'épreuve, Reprise, Code d'épreuve faux, Refusé : autre PC, Changement de PC autorisé, Nouveau PC enregistré ; « (PC sans clé) » si le navigateur ne sait pas créer de clé) · `Poste` (identifiant aléatoire du navigateur, sans donnée personnelle).
 Le panneau enseignant en tire : première et dernière connexion, nombre de PC, « PC partagé » (le même navigateur a servi à plusieurs élèves) ou « PC utilisé par lui seul », et les élèves des classes concernées jamais connectés.

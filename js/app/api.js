@@ -1,9 +1,28 @@
 // api.js — Échanges avec Google Apps Script (contrat : docs/contrat-api.md)
 import { API_URL, API_CONFIGUREE } from "./config.js";
 import { appelerDemo } from "./serveur-demo.js";
+import { session } from "./session.js";
 
 export class ErreurApi extends Error {
-  constructor(message, { reseau = false } = {}) { super(message); this.reseau = reseau; }
+  // session : "expiree" ou "remplacee" quand le jeton de session ne vaut plus rien (il faut se reconnecter)
+  constructor(message, { reseau = false, session = null } = {}) { super(message); this.reseau = reseau; this.session = session; }
+}
+
+// Le code personnel ne part qu'à la connexion ; ensuite, chaque requête porte le jeton de session.
+function preparer(action, donnees) {
+  const d = { ...donnees, poste: poste() };
+  if (action !== "connexion" || !d.code) {
+    delete d.code;
+    if (!d.jeton) { const u = session.get(); if (u && u.jeton) d.jeton = u.jeton; }
+  }
+  return d;
+}
+
+function erreurServeur(json, jeton) {
+  const e = new ErreurApi(json.erreur || "Erreur inconnue", { session: json.session || null });
+  // Session de l'élève connecté perdue (expirée, ou quelqu'un s'est connecté avec son code ailleurs)
+  if (e.session) { const u = session.get(); if (u && u.jeton === jeton) window.dispatchEvent(new CustomEvent("session-perdue", { detail: { type: e.session, message: e.message } })); }
+  return e;
 }
 
 /**
@@ -21,11 +40,11 @@ function poste() {
 }
 
 export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
-  donnees = { ...donnees, poste: poste() };
+  donnees = preparer(action, donnees);
   if (!API_CONFIGUREE) {
     // Mode démonstration : le vrai code du serveur tourne dans ce navigateur (voir serveur-demo.js)
     const json = await appelerDemo({ action, ...donnees });
-    if (!json.ok) throw new ErreurApi(json.erreur || "Erreur inconnue");
+    if (!json.ok) throw erreurServeur(json, donnees.jeton);
     return json;
   }
   let derniere;
@@ -44,7 +63,7 @@ export async function appeler(action, donnees = {}, { essais = 3 } = {}) {
       const json = await r.json();
       // Classeur momentanément saturé (toute la classe envoie en même temps) : on réessaie comme pour une coupure réseau.
       if (!json.ok && json.temporaire) throw new Error(json.erreur || "serveur occupé");
-      if (!json.ok) throw new ErreurApi(json.erreur || "Erreur inconnue");
+      if (!json.ok) throw erreurServeur(json, donnees.jeton);
       return json;
     } catch (e) {
       if (e instanceof ErreurApi) throw e;

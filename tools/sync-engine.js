@@ -28,7 +28,7 @@ fs.writeFileSync(path.join(dir, "Entrainements.gs"),
 console.log("Entrainements.gs mis à jour (" + Object.keys(entrainements).length + " entraînements).");
 
 // Fichier unique à coller dans Apps Script (installation simplifiée) : moteur + exercices d'exemple + serveur
-const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Code.gs", "Boosters.gs", "Remediation.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, f), "utf8"));
+const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, f), "utf8"));
 fs.writeFileSync(path.join(dir, "Plateforme-tout-en-un.gs"),
   "// Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.\n" +
   "// Les vraies épreuves et leurs corrigés vivent dans l'onglet caché « Tableur - Corrigés » du classeur (jamais ici) :\n" +

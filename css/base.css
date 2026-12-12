@@ -30,6 +30,11 @@ main#app { max-width: 1500px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
 .bouton:disabled { opacity: .55; cursor: not-allowed; }
 .champ, .champ-code { font: inherit; padding: .5rem .7rem; border: 1px solid var(--bordure); border-radius: 6px; background: #fff; width: 100%; }
 .champ-code { font-family: var(--police-code); font-size: 1.4rem; text-align: center; letter-spacing: .15em; text-transform: uppercase; margin: .4rem 0 .8rem; }
+/* Code personnel masqué + bouton « Afficher » sur la même ligne (le bouton passe dessous si la place manque) */
+.champ-code-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: .4rem 0 .8rem; }
+.champ-code-ligne .champ-code { flex: 1 1 12rem; min-width: 0; margin: 0; }
+.champ-code-ligne .voir-code { flex: 0 0 auto; white-space: nowrap; }
+.bouton-changer-pc { white-space: normal; text-align: left; }
 .message-erreur { color: var(--erreur); font-weight: 600; }
 .message-info { color: var(--texte-doux); font-size: .9rem; }
 
