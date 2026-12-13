@@ -1,5 +1,5 @@
-// Modules « Le matériel » et « Logiciels et systèmes » dans le vrai site (mode démonstration) : MASQUÉS aux élèves,
-// aperçu complet pour le professeur (parcours, leçons animées, entraînements, formatifs corrigés par le serveur,
+// Modules « Le matériel » et « Logiciels et systèmes » dans le vrai site (mode démonstration) : ouverts aux élèves (13/12),
+// parcours complet du professeur (parcours, leçons animées, entraînements, formatifs corrigés par le serveur,
 // albums, sommatif), débordements à 1366 et 390 px. Corrigés privés : node tools/corriges-theorie.js <source privée>.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/theorie-parcours.mjs
 import puppeteer from "puppeteer-core";
@@ -39,13 +39,15 @@ async function login(p, code) { await p.goto(B); await p.waitForSelector("#champ
 const capture = async (p, nom) => { if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${nom}.png` }); };
 const MODULES = [["materiel", "mat", "Le matériel"], ["logiciels", "log", "Logiciels"]];
 
-// Élève : modules masqués
+// Élève : modules ouverts (13/12)
 const el = await page();
 await login(el, "DEMO-ELV1");
 for (const [route, , titre] of MODULES) {
-  ok(!(await el.$(`a[href="#/${route}"]`)), `élève : aucun lien vers #/${route}`);
-  await el.goto(B + "#/" + route); await wait(1200);
-  ok(!(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre)), `élève : ${titre} inaccessible par l'adresse`);
+  await el.goto(B + "#/accueil"); await wait(1200);
+  ok(!!(await el.$(`a[href="#/${route}"]`)), `élève : la planète mène à #/${route}`);
+  await el.goto(B + "#/" + route); await wait(1500);
+  ok(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre), `élève : parcours ${titre}`);
+  ok(!!(await el.$(`#raccourciAlbum[href="#/${route}/album"]`)) || await el.evaluate(() => document.body.innerText.includes("Album")), `élève : album ${titre} proposé`);
 }
 
 // Professeur : aperçu

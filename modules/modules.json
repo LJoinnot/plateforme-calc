@@ -37,10 +37,9 @@
       "icone": "🖥️",
       "dossier": "materiel",
       "onglets": "Matériel",
-      "etat": "masque",
+      "etat": "actif",
       "catalogue": "modules/materiel/contenu/catalogue.json",
       "entree": "#/materiel",
-      "apercu": "#/materiel",
       "description": "Ce qu'il y a dans l'ordinateur et autour."
     },
     {
@@ -49,10 +48,9 @@
       "icone": "💿",
       "dossier": "logiciels",
       "onglets": "Logiciels",
-      "etat": "masque",
+      "etat": "actif",
       "catalogue": "modules/logiciels/contenu/catalogue.json",
       "entree": "#/logiciels",
-      "apercu": "#/logiciels",
       "description": "Le système, les fichiers et les logiciels."
     },
     {
