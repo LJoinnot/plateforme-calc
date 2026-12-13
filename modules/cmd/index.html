@@ -154,6 +154,36 @@
     padding: 6px 10px; border-radius: 5px; font-family: inherit; font-size: 0.78rem; cursor: pointer;
   }
   .btn-sec:hover { border-color: var(--accent); color: var(--accent); }
+  /* --- ÉCRAN DE LANCEMENT (remplace l'ancienne connexion) --- */
+  .launch-stars {
+    position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 12%, #bae6fd 50%, transparent 51%),
+      radial-gradient(2px 2px at 34% 76%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 64%, #fde68a 50%, transparent 51%),
+      radial-gradient(1px 1px at 52% 42%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 8% 88%, #c4b5fd 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 92%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 30%, #fff 50%, transparent 51%);
+    background-size: 340px 340px; animation: launch-drift 18s linear infinite; opacity: 0.8;
+  }
+  @keyframes launch-drift { from { background-position: 0 0; } to { background-position: 0 340px; } }
+  .launch-card { position: relative; }
+  .launch-sprite { animation: launch-float 2.4s ease-in-out infinite; }
+  @keyframes launch-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .launch-log {
+    background: var(--term-bg); border: 1px solid var(--panel-border); border-radius: 6px;
+    padding: 10px 12px; min-height: 9.5em; font-size: 0.82rem; line-height: 1.5; color: var(--green);
+    overflow-wrap: anywhere; overflow: hidden;
+  }
+  .launch-log div { animation: launch-line 0.25s ease-out; }
+  .launch-log .ok { color: var(--accent); }
+  @keyframes launch-line { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  .launch-bar { height: 10px; border: 1px solid var(--panel-border); border-radius: 5px; margin: 12px 0 8px; overflow: hidden; background: #050a14; }
+  .launch-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.3s ease-out; }
+  .launch-pilot { text-align: center; color: var(--text); font-size: 0.9rem; min-height: 1.4em; overflow-wrap: anywhere; }
+  .launch-actions { text-align: center; margin-top: 12px; }
+  .launch-card a.btn-primary { display: block; text-align: center; text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .launch-stars, .launch-sprite, .launch-log div { animation: none; }
+  }
   .auth-error { color: var(--red); font-size: 0.85rem; margin-top: 10px; text-align: center; min-height: 20px; }
 
   /* --- MAIN GAME LAYOUT (100% FIGÉ DANS LA FENÊTRE) --- */
@@ -430,45 +460,25 @@
 </head>
 <body>
 
-<!-- ==================== AUTH SCREEN ==================== -->
+<!-- ==================== ÉCRAN DE LANCEMENT ====================
+     Plus de connexion propre au CMD : l'élève est déjà connecté sur la plateforme avec son code personnel.
+     La partie est rangée sur ce PC sous l'identifiant local de la plateforme (jamais le code). -->
 <div id="auth-screen">
-  <div class="auth-card">
+  <div class="launch-stars" aria-hidden="true"></div>
+  <div class="auth-card launch-card">
     <div class="auth-header">
-      <div class="auth-sprite" id="auth-hero-svg"></div>
+      <div class="auth-sprite launch-sprite" id="auth-hero-svg"></div>
       <h1>ASTRO CMD</h1>
       <p>Odyssée Galactique — Terminal AuralisOS</p>
     </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-new" onclick="switchAuthTab('new')">Nouvelle Partie</button>
-      <button class="tab-btn" id="tab-login" onclick="switchAuthTab('login')">Continuer / Connexion</button>
-    </div>
-
-    <div class="form-group">
-      <label>Prénom</label>
-      <input type="text" id="inp-fname" placeholder="Ex: Lucas" autocomplete="off">
-    </div>
-    <div class="form-group">
-      <label>Nom</label>
-      <input type="text" id="inp-lname" placeholder="Ex: Martin" autocomplete="off">
-    </div>
-    <div class="form-group">
-      <label>Mot de passe personnel</label>
-      <input type="password" id="inp-pass" placeholder="Choisis un mot de passe..." autocomplete="off">
-    </div>
-
-    <div class="pw-warning" id="pw-warning">
-      <strong>IMPORTANT :</strong> Note bien ton <b>Prénom, Nom et Mot de passe</b> dans ton cahier !
-      Tu devras saisir exactement les mêmes identifiants pour reprendre ta partie au prochain cours.
-    </div>
-
-    <button class="btn-primary" id="auth-submit" onclick="handleAuth()">DÉCOLLER (NOUVELLE PARTIE)</button>
-
-    <div style="text-align:center; margin-top:12px;">
-      <button class="btn-sec" onclick="document.getElementById('import-file-auth').click()">Importer une sauvegarde (.json)</button>
+    <div class="launch-log" id="launch-log" aria-live="polite"></div>
+    <div class="launch-bar" aria-hidden="true"><div class="launch-bar-fill" id="launch-bar-fill"></div></div>
+    <p class="launch-pilot" id="launch-pilot"></p>
+    <button class="btn-primary hidden" id="auth-submit" onclick="decoller()">🚀 DÉCOLLER</button>
+    <div class="launch-actions">
+      <button class="btn-sec hidden" id="btn-import-auth" onclick="document.getElementById('import-file-auth').click()">Importer une ancienne sauvegarde (.json)</button>
       <input type="file" id="import-file-auth" accept=".json" class="hidden" onchange="importSaveFile(event, true)">
     </div>
-
     <div class="auth-error" id="auth-error"></div>
   </div>
 </div>
@@ -491,7 +501,7 @@
       <button class="btn-sec" onclick="exportSaveFile()">Sauvegarder (.json)</button>
       <button class="btn-sec" onclick="document.getElementById('import-file-game').click()">Importer</button>
       <input type="file" id="import-file-game" accept=".json" class="hidden" onchange="importSaveFile(event, false)">
-      <button class="btn-sec" onclick="logout()">Quitter</button>
+      <button class="btn-sec" onclick="logout()">⬅ Retour à la plateforme</button>
     </div>
   </div>
 
@@ -794,6 +804,7 @@ const SPRITES = {
 };
 
 document.getElementById('auth-hero-svg').innerHTML = makeSVG(SPRITES.cosmo, 72);
+window.addEventListener('DOMContentLoaded', demarrerLancement);
 
 // ============================================================================
 // 1B. 16-BIT PIXEL ART SCENE ENGINE (240x100, DITHERING, SHADING & DEPTH)
@@ -3239,82 +3250,129 @@ function validateImportedSave(data) {
   return true;
 }
 
-function switchAuthTab(mode) {
-  authMode = mode;
-  document.getElementById('tab-new').classList.toggle('active', mode === 'new');
-  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-  document.getElementById('pw-warning').style.display = mode === 'new' ? 'block' : 'none';
-  document.getElementById('auth-submit').textContent = mode === 'new'
-    ? 'DÉCOLLER (NOUVELLE PARTIE)'
-    : 'REPRENDRE MA MISSION';
-  document.getElementById('auth-error').textContent = '';
+// ============================================================================
+// CONNEXION PAR LA PLATEFORME (plus d'identifiants propres au CMD)
+// ============================================================================
+// La plateforme range l'élève connecté dans sessionStorage (même adresse, même onglet) : prénom, nom, classe et un
+// identifiant local dérivé du code (le code lui-même n'est jamais gardé dans le navigateur).
+const CLE_SESSION_PLATEFORME = 'plateforme-calc-session';
+const CLE_ACTIVITE_PLATEFORME = 'plateforme-calc-activite';
+const ADRESSE_PLATEFORME = '../../index.html#/accueil';
+
+function lireSessionPlateforme() {
+  try {
+    const u = JSON.parse(sessionStorage.getItem(CLE_SESSION_PLATEFORME));
+    if (!u || !u.jeton || !u.idLocal) return null;
+    return u;
+  } catch (e) { return null; }
+}
+function joueurPlateforme(u) {
+  const prof = u.role === 'prof';
+  return {
+    fname: String(u.prenom || (prof ? 'Professeur' : 'Cadet')).trim() || 'Cadet',
+    lname: String(u.nom || (prof ? 'Enseignant' : 'Auralis')).trim() || 'Auralis',
+  };
+}
+function cleSauvegardePlateforme(idLocal) { return 'astro_cmd_plateforme_' + idLocal; }
+function memeNom(a, b) {
+  const n = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return n(a) === n(b);
 }
 
-function handleAuth() {
-  const fname = document.getElementById('inp-fname').value.trim();
-  const lname = document.getElementById('inp-lname').value.trim();
-  const pass = document.getElementById('inp-pass').value;
-  const errEl = document.getElementById('auth-error');
+// Le CMD compte comme une activité sur la plateforme : sans ça, le retour au menu après 20 minutes de jeu
+// déconnecterait l'élève pour « inactivité ».
+let derniereActivitePlateforme = 0;
+function noterActivitePlateforme() {
+  const t = Date.now();
+  if (t - derniereActivitePlateforme < 5000) return;
+  derniereActivitePlateforme = t;
+  try { sessionStorage.setItem(CLE_ACTIVITE_PLATEFORME, String(t)); } catch (e) { /* ignore */ }
+}
+['pointerdown', 'keydown', 'mousemove', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, noterActivitePlateforme, { passive: true, capture: true }));
 
-  if (!fname || !lname || pass.length < 3) {
-    errEl.textContent = "Remplis Prénom, Nom et un mot de passe (3 caractères min.).";
+// Cherche la partie de l'élève sur ce PC : d'abord celle de la plateforme, sinon une ancienne partie AstroCMD
+// au même prénom + nom (même adresse ljoinnot.github.io), reprise une fois puis rangée sous l'identifiant local.
+function chargerPartiePlateforme(u) {
+  const joueur = joueurPlateforme(u);
+  const cle = cleSauvegardePlateforme(u.idLocal);
+  const lire = (k) => {
+    const brut = k && safeGetStorage(k);
+    if (!brut) return null;
+    try { const d = JSON.parse(brut); return validateImportedSave(d) ? d : null; } catch (e) { return null; }
+  };
+  let partie = lire(cle);
+  let reprise = false;
+  if (!partie && u.role !== 'prof') {
+    partie = lire(getStorageKey(joueur.fname, joueur.lname)) || lire(getLegacyStorageKey(joueur.fname, joueur.lname));
+    reprise = !!partie;
+  }
+  if (!partie) partie = makeNewState(joueur.fname, joueur.lname, 'plateforme');
+  partie.idLocal = u.idLocal;
+  return { partie, reprise, nouvelle: !lire(cle) && !reprise };
+}
+
+let lancementPret = null;
+function ecrireLigneLancement(texte, cls) {
+  const log = document.getElementById('launch-log');
+  const ligne = document.createElement('div');
+  if (cls) ligne.className = cls;
+  ligne.textContent = texte;
+  log.appendChild(ligne);
+  while (log.children.length > 6) log.removeChild(log.firstChild);
+}
+function demarrerLancement() {
+  const u = lireSessionPlateforme();
+  const err = document.getElementById('auth-error');
+  const bouton = document.getElementById('auth-submit');
+  if (!u) {
+    ecrireLigneLancement('> Recherche du badge de cadet...');
+    ecrireLigneLancement('> Aucun cadet connecté sur ce poste.', 'ok');
+    document.getElementById('launch-pilot').textContent = "Connecte-toi d'abord sur la plateforme avec ton code personnel.";
+    const lien = document.createElement('a');
+    lien.className = 'btn-primary';
+    lien.href = ADRESSE_PLATEFORME;
+    lien.textContent = 'Aller à la page de connexion';
+    bouton.replaceWith(lien);
     return;
   }
-  const key = getStorageKey(fname, lname);
-  const legacyKey = getLegacyStorageKey(fname, lname);
-  const pHash = simpleHash(pass);
-
-  if (pendingImportData) {
-    if (pendingImportData.fname.toLowerCase() !== fname.toLowerCase() ||
-        pendingImportData.lname.toLowerCase() !== lname.toLowerCase() ||
-        pendingImportData.passHash !== pHash) {
-      errEl.textContent = "ACCÈS REFUSÉ : Prénom, Nom ou Mot de passe ne correspond pas au fichier importé !";
-      return;
+  const { partie, reprise, nouvelle } = chargerPartiePlateforme(u);
+  lancementPret = partie;
+  const etapes = [
+    '> Démarrage du noyau AuralisOS...',
+    '> Badge de cadet reconnu : ' + partie.fname + ' ' + partie.lname,
+    reprise ? '> Ancienne mission retrouvée sur ce PC : récupération...' : (nouvelle ? '> Nouvelle mission : préparation du vaisseau...' : '> Chargement de ta mission en cours...'),
+    '> Calibrage des propulseurs............ OK',
+    '> Synchronisation avec Bot-7........... OK',
+    '> Prêt au décollage.',
+  ];
+  const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pas = reduit ? 60 : 420;
+  const barre = document.getElementById('launch-bar-fill');
+  etapes.forEach((t, i) => setTimeout(() => {
+    ecrireLigneLancement(t, i === etapes.length - 1 ? 'ok' : '');
+    barre.style.width = Math.round(((i + 1) / etapes.length) * 100) + '%';
+    if (i === etapes.length - 1) {
+      document.getElementById('launch-pilot').textContent = 'Cadet ' + partie.fname + ', ton vaisseau est prêt.';
+      bouton.classList.remove('hidden');
+      document.getElementById('btn-import-auth').classList.remove('hidden');
+      bouton.focus();
     }
-    if (safeGetStorage(key) && !confirm("Une sauvegarde locale existe déjà pour cet élève. L'écraser avec le fichier importé ?")) {
-      return;
-    }
-    state = pendingImportData;
-    pendingImportData = null;
-    safeSetStorage(key, JSON.stringify(state));
-    launchGame();
-    return;
-  }
-
-  const existing = safeGetStorage(key) || safeGetStorage(legacyKey);
-  if (authMode === 'new') {
-    if (existing) {
-      errEl.textContent = "Un compte existe déjà pour cet élève ! Passe sur l'onglet 'Continuer / Connexion'.";
-      return;
-    }
-    state = makeNewState(fname, lname, pHash);
-    saveState();
-    launchGame();
-  } else {
-    if (!existing) {
-      errEl.textContent = "Aucune sauvegarde trouvée sur ce PC pour cet élève. Utilise 'Nouvelle Partie' ou 'Importer'.";
-      return;
-    }
-    let loaded;
-    try { loaded = JSON.parse(existing); }
-    catch (e) { errEl.textContent = "Sauvegarde locale corrompue. Utilise 'Importer' (.json)."; return; }
-    if (!validateImportedSave(loaded)) {
-      errEl.textContent = "Sauvegarde locale invalide. Utilise 'Importer' (.json).";
-      return;
-    }
-    if (loaded.passHash !== pHash) {
-      errEl.textContent = "MOT DE PASSE INCORRECT ! Accès refusé.";
-      return;
-    }
-    state = loaded;
-    safeSetStorage(key, JSON.stringify(state));
-    launchGame();
-  }
+  }, (i + 1) * pas));
+  err.textContent = '';
+}
+// Le clic sur DÉCOLLER sert aussi d'autorisation au navigateur pour lancer la musique.
+function decoller() {
+  if (!lancementPret) return;
+  state = lancementPret;
+  lancementPret = null;
+  saveState();
+  sfx('coin');
+  launchGame();
 }
 
 function saveState() {
   if (!state) return;
-  const key = getStorageKey(state.fname, state.lname);
+  const key = state.idLocal ? cleSauvegardePlateforme(state.idLocal) : getStorageKey(state.fname, state.lname);
   safeSetStorage(key, JSON.stringify(state));
 }
 
@@ -3335,40 +3393,45 @@ function importSaveFile(ev, fromAuth) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
+    let data;
     try {
-      const data = JSON.parse(reader.result);
+      data = JSON.parse(reader.result);
       if (!validateImportedSave(data)) throw new Error("Invalide");
-      pendingImportData = data;
-      if (!fromAuth) logout();
-      switchAuthTab('login');
-      document.getElementById('inp-fname').value = data.fname;
-      document.getElementById('inp-lname').value = data.lname;
-      document.getElementById('inp-pass').value = '';
-      document.getElementById('auth-error').innerHTML =
-        "<span style='color:#4ade80'>Fichier chargé ! Entre ton mot de passe puis clique sur REPRENDRE MA MISSION.</span>";
     } catch (e) {
-      alert("Fichier de sauvegarde invalide ou corrompu.");
+      toast("Fichier de sauvegarde invalide ou abîmé.");
+      return;
     }
+    const u = lireSessionPlateforme();
+    if (!u) { toast("Connecte-toi d'abord sur la plateforme."); return; }
+    const joueur = joueurPlateforme(u);
+    if (!memeNom(data.fname, joueur.fname) || !memeNom(data.lname, joueur.lname)) {
+      toast("Cette sauvegarde n'est pas à ton nom : impossible de l'importer.");
+      return;
+    }
+    if (!confirm("Remplacer ta mission actuelle sur ce PC par celle du fichier ?")) return;
+    data.idLocal = u.idLocal;
+    if (state) { stopperPartie(); }
+    state = data;
+    saveState();
+    lancementPret = null;
+    launchGame();
+    toast("Sauvegarde importée !");
   };
   reader.readAsText(file);
   ev.target.value = '';
 }
 
-function logout() {
+function stopperPartie() {
   saveState();
-  state = null;
   cmdHistory = [];
   histIdx = -1;
   jukeboxForced = null;
   if (musicTimer) clearInterval(musicTimer);
   if (sceneAnimTimer) clearInterval(sceneAnimTimer);
-  document.getElementById('diploma-modal').style.display = 'none';
-  document.getElementById('quiz-modal').style.display = 'none';
-  document.getElementById('card-modal').style.display = 'none';
-  document.getElementById('game-screen').style.display = 'none';
-  document.getElementById('auth-screen').style.display = 'flex';
-  document.getElementById('inp-pass').value = '';
-  document.getElementById('auth-error').textContent = '';
+}
+function logout() {
+  stopperPartie();
+  window.location.href = ADRESSE_PLATEFORME;
 }
 
 function launchGame() {
