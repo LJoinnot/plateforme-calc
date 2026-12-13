@@ -1,0 +1,40 @@
+/* parchemin.css — Parchemin final (récompense « tout shiny »). Polices libres (OFL) dans vendor/polices. */
+@font-face { font-family: "Pinyon Script"; src: url("../../vendor/polices/pinyon-script-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Uncial Antiqua"; src: url("../../vendor/polices/uncial-antiqua-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Mrs Saint Delafield"; src: url("../../vendor/polices/mrs-saint-delafield-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+.parchemin { --encre: #2c1809; margin: 1.5rem auto; max-width: 46rem; position: relative; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
+.parchemin-feuille { position: relative; padding: 3.2rem 3.6rem 2.4rem; margin: 0 .9rem; overflow: hidden; }
+.parchemin-papier { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.parchemin-feuille > :not(.parchemin-papier) { position: relative; z-index: 1; }
+
+/* Rouleaux en haut et en bas : cylindres ombrés */
+.parchemin-rouleau { height: 2.3rem; border-radius: 1.2rem; position: relative; z-index: 2;
+  background: linear-gradient(180deg, #7a5428 0%, #c9a066 18%, #f0dcae 42%, #d8b77c 62%, #9c7038 85%, #5e3c17 100%); }
+.parchemin-rouleau::before, .parchemin-rouleau::after { content: ""; position: absolute; top: .35rem; width: 1.3rem; height: 1.6rem; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #b98a4b, #6a4519 70%, #3d260c); }
+.parchemin-rouleau::before { left: -.3rem; }
+.parchemin-rouleau::after { right: -.3rem; }
+.parchemin-rouleau.haut { margin-bottom: -.9rem; }
+.parchemin-rouleau.bas { margin-top: -.9rem; }
+
+.parchemin-texte { font-family: "Pinyon Script", "Apple Chancery", cursive; color: var(--encre); font-size: clamp(1.05rem, 2.6vw, 1.55rem); line-height: 1.38;
+  text-shadow: 0 0 .6px rgba(44, 24, 9, .6); }
+.parchemin-vers { margin: 0; overflow-wrap: anywhere; }
+.parchemin-vers:nth-child(odd) { opacity: .94; }
+.parchemin-vers.premier { margin-bottom: .2rem; }
+.parchemin-ornement { margin: .5rem 0 .4rem; text-align: center; font-family: serif; font-size: 1.6em; color: #8b1a12; opacity: .85; }
+.lettrine { float: left; font-family: "Uncial Antiqua", serif; font-size: 3.6em; line-height: .82; margin: .06em .12em 0 0; color: #8b1a12;
+  text-shadow: 1px 1px 0 #c8a24a, 2px 2px 3px rgba(60, 20, 5, .35); }
+
+.parchemin-pied { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1.6rem; flex-wrap: wrap; }
+.parchemin-signature { display: grid; justify-items: start; min-width: 0; }
+.parchemin-nom { font-family: "Mrs Saint Delafield", cursive; font-size: clamp(2.2rem, 6vw, 3.4rem); color: #1f1006; line-height: 1; transform: rotate(-4deg); margin-left: .5rem; }
+.parchemin-paraphe { width: 15rem; max-width: 100%; height: auto; margin-top: -.6rem; }
+.parchemin-titre { font-family: "Uncial Antiqua", serif; font-size: .78rem; color: #4a2c12; letter-spacing: .04em; margin-top: .1rem; }
+.parchemin-sceau { width: 9.5rem; height: auto; margin: -1rem -.6rem -1.4rem 0; transform: rotate(8deg); flex: none; }
+
+@media (max-width: 560px) {
+  .parchemin-feuille { padding: 2.4rem 1.6rem 1.8rem; margin: 0 .5rem; }
+  .parchemin-sceau { width: 7rem; }
+}
