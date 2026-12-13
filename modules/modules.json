@@ -69,9 +69,9 @@
       "icone": "🌐",
       "dossier": "html-css",
       "onglets": "Web",
-      "etat": "masque",
+      "etat": "actif",
+      "catalogue": "modules/html-css/contenu/catalogue.json",
       "entree": "#/web",
-      "apercu": "#/web",
       "description": "Créer ses premières pages web."
     },
     {
