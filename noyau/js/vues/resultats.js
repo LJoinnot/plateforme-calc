@@ -6,7 +6,7 @@ import { remediation, panneauRemediation } from "../remediation.js";
 
 export async function vueResultats(ctx) {
   const u = session.get();
-  const noeud = el("div", { className: "resultats", id: "vueResultats" }, el("a", { className: "retour", href: "#/accueil" }, "← Accueil"), el("h1", {}, "Mes résultats"));
+  const noeud = el("div", { className: "resultats", id: "vueResultats" }, el("a", { className: "retour", href: "#/tableur" }, "← Tableur"), el("h1", {}, "Mes résultats · Tableur"));
   const r = await appeler("resultats", {});
   const cat = await ctx.catalogue();
   const table = el("table", { className: "tableau" }, el("thead", {}, el("tr", {}, el("th", {}, "Exercice formatif"), el("th", {}, "Score"), el("th", {}, "Essais"), el("th", {}, "Indice"))));

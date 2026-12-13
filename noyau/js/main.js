@@ -205,6 +205,8 @@ async function route() {
   racine.innerHTML = "";
   racine.className = "";
   const [, chemin = "", param] = (location.hash || "").split("/");
+  // L'album (lien de l'en-tête) appartient au module Tableur : pas sur le menu de départ.
+  document.body.dataset.vue = chemin || "accueil";
   try {
     if (chemin === "donnees") vueCourante = vueDonnees();
     else if (!u) vueCourante = vueConnexion();

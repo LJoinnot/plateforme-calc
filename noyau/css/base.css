@@ -412,3 +412,4 @@ a.tuile-module:hover, a.tuile-module:focus-visible { border-color: var(--accent)
 .tuile-texte { color: var(--texte-doux); font-size: .9rem; }
 .tuile-prepa { border-style: dashed; opacity: .85; }
 .modules-prepa h2 { margin-bottom: .2rem; }
+body[data-vue="accueil"] .lien-album { display: none; }
