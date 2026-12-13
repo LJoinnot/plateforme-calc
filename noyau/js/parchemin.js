@@ -56,9 +56,26 @@ const svg = (html, attrs) => { const s = document.createElementNS(SVG, "svg"); O
 function papier(id) {
   return svg(`
     <defs>
+      <!-- Trame tissée : fils horizontaux (trame) et verticaux (chaîne) en relief, éclairés de biais -->
+      <filter id="${id}-tissu" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.95" numOctaves="2" seed="3" result="trame"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.95 0.012" numOctaves="2" seed="9" result="chaine"/>
+        <feComposite in="trame" in2="chaine" operator="arithmetic" k1="0" k2=".55" k3=".45" k4="0" result="fils"/>
+        <feColorMatrix in="fils" type="luminanceToAlpha" result="hauteur"/>
+        <feDiffuseLighting in="hauteur" surfaceScale="1.6" diffuseConstant="1.1" lighting-color="#fff6e0" result="relief">
+          <feDistantLight azimuth="235" elevation="38"/>
+        </feDiffuseLighting>
+        <feColorMatrix in="relief" type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.19  0 0 0 0 0.07  -0.5 0 0 0 0.46"/>
+      </filter>
+      <!-- Fibres courtes et irrégulières, comme dans un vélin -->
       <filter id="${id}-fibres" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06 0.5" numOctaves="3" seed="21" result="b"/>
+        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.27  0 0 0 0 0.1  0 0 0 1.3 -0.8"/>
+      </filter>
+      <!-- Grain fin -->
+      <filter id="${id}-grain" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="4" result="b"/>
-        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.08  0 0 0 0.55 -0.12"/>
+        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.08  0 0 0 0.45 -0.12"/>
       </filter>
       <filter id="${id}-taches" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="11" result="b"/>
@@ -82,7 +99,11 @@ function papier(id) {
     <g mask="url(#${id}-masque)">
       <rect width="600" height="800" fill="url(#${id}-fond)"/>
       <rect width="600" height="800" filter="url(#${id}-taches)"/>
+      <rect width="600" height="800" filter="url(#${id}-tissu)"/>
       <rect width="600" height="800" filter="url(#${id}-fibres)"/>
+      <rect width="600" height="800" filter="url(#${id}-grain)"/>
+      <!-- lignes de chaînette (vergeures) espacées, très légères -->
+      <g stroke="#7a5426" stroke-opacity=".07" stroke-width="1.4">${Array.from({ length: 13 }, (_, i) => `<line x1="${24 + i * 46}" y1="0" x2="${24 + i * 46 + (i % 2 ? 1.5 : -1.5)}" y2="800"/>`).join("")}</g>
       <rect width="600" height="800" fill="url(#${id}-brule)"/>
     </g>`, { viewBox: "0 0 600 800", preserveAspectRatio: "none", class: "parchemin-papier", "aria-hidden": "true" });
 }
