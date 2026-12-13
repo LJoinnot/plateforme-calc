@@ -33,7 +33,7 @@ async function login(p, code) { await p.goto(B); await p.waitForSelector("#champ
 // Élève : module masqué
 const el = await page();
 await login(el, "DEMO-ELV1");
-ok(!(await el.$('[data-module="html-css"]')), "élève : pas de tuile HTML et CSS sur l'accueil");
+ok(!(await el.$('a[data-module="html-css"]')), "élève : la planète HTML et CSS n'est pas cliquable");
 await el.goto(B + "#/web"); await wait(800);
 ok(!!(await el.$("#vuePortail")), "élève : #/web renvoie au menu de départ (module masqué)");
 
@@ -41,8 +41,8 @@ ok(!!(await el.$("#vuePortail")), "élève : #/web renvoie au menu de départ (m
 const pr = await page();
 await login(pr, "DEMO-PROF-2026");
 await pr.goto(B + "#/accueil"); await wait(800);
-ok(!!(await pr.$('#modulesPrepa [data-module="html-css"][href="#/web"]')), "prof : tuile « En préparation » vers #/web");
-await pr.click('#modulesPrepa [data-module="html-css"]'); await wait(900);
+ok(!!(await pr.$('a[data-module="html-css"][href="#/web"]')), "prof : planète « En préparation » vers #/web");
+await pr.goto(B + "#/web"); await wait(1200);
 const n = await pr.$$eval(".etape", (x) => x.length);
 ok(n >= 25, `prof : parcours HTML et CSS (${n} étapes)`);
 ok(await pr.$eval("#vueAccueil h1", (x) => x.textContent.includes("HTML et CSS")), "titre du parcours");
@@ -54,7 +54,7 @@ await pr.click("#boutonVerifier"); await wait(600);
 ok(await pr.$eval("#retourCorrection", (x) => /consigne\(s\) réussie/.test(x.innerText)), "entraînement : correction locale affichée");
 
 const source = JSON.parse(fs.readFileSync(SOURCE, "utf8"));
-for (const id of Object.keys(source)) {
+for (const id of Object.keys(source).filter((k) => source[k].type !== "sommatif")) {
   await pr.goto(B + "#/web/exercice/" + id); await pr.waitForFunction(() => window.__editeurWeb && document.querySelector("#boutonVerifier"), { timeout: 20000 }); await wait(400);
   ok(await pr.$eval(".pastille", (x) => x.textContent.includes("Formatif")), id + " : affiché comme formatif");
   await pr.click("#boutonVerifier");
@@ -65,6 +65,32 @@ for (const id of Object.keys(source)) {
   await pr.waitForFunction(() => document.querySelector("#retourCorrection").innerText.includes("Tout est juste"), { timeout: 15000 }).catch(() => {});
   ok(await pr.$eval("#retourCorrection", (x) => x.innerText.includes("Tout est juste")), id + " : solution validée par le serveur");
   const d = await pr.evaluate(verif); ok(d.length === 0, id + " : aucun débordement " + d.slice(0, 3).join(" | "));
+}
+// Sommatif HTML/CSS : le professeur l'ouvre, l'élève compose dans l'éditeur et rend sa copie
+const idS = Object.keys(source).find((k) => source[k].type === "sommatif");
+if (idS) {
+  await pr.goto(B + "#/prof"); await pr.waitForSelector("#boutonOuvrir");
+  await pr.select("#profChoixEpreuve", idS);
+  await pr.evaluate(() => { const c = document.querySelector("#profCodeEpreuve"); if (c.checked) c.click(); const d = new Date(Date.now() + 30 * 60000); const p = (n) => String(n).padStart(2, "0"); document.querySelector("#profFin").value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
+  await pr.click("#boutonOuvrir"); await pr.waitForSelector("#modaleOk"); await pr.click("#modaleOk"); await wait(1200);
+  // Même navigateur que le professeur : le classeur de démonstration vit dans son stockage local
+  const el = await pr.browserContext().newPage(); await el.setViewport({ width: 1366, height: 860 });
+  await el.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); el.on("pageerror", (e) => erreurs.push(e.message));
+  await login(el, "DEMO-ELV2");
+  await el.goto(B + "#/sommatif"); await el.waitForSelector("#boutonCommencer", { timeout: 20000 });
+  ok(await el.$eval("#sommatifOuvert h1", (x) => x.textContent.includes("HTML")), "élève : épreuve HTML/CSS annoncée");
+  await el.click("#boutonCommencer");
+  await el.waitForFunction(() => window.__editeurWeb && document.querySelector("#sommatifTableur .cm-editor"), { timeout: 20000 }).catch(() => {});
+  ok(!!(await el.$("#sommatifTableur .cm-editor")), "élève : éditeur de code dans l'épreuve");
+  ok(await el.$$eval("#vueSommatif .liste-taches li", (x) => x.length) === 17, "élève : 17 consignes affichées");
+  ok(!(await el.content()).includes("selecteur"), "élève : aucun critère de correction dans la page");
+  const d = await el.evaluate(verif); ok(d.length === 0, "épreuve : aucun débordement " + d.slice(0, 3).join(" | "));
+  await el.evaluate((p) => window.__editeurWeb.remplacerTout(p), source[idS].solution); await wait(400);
+  await el.click("#boutonRendre"); await el.waitForSelector("#modaleOk"); await el.click("#modaleOk");
+  await el.waitForSelector("#sommatifConfirmation", { timeout: 20000 }).catch(() => {});
+  ok(!!(await el.$("#sommatifConfirmation")), "élève : copie envoyée");
+  const copie = await el.evaluate(() => { const e = JSON.parse(localStorage.getItem("plateforme-calc:demo:classeur") || "{}"); return JSON.stringify((e.feuilles || {})["Web - Sommatif"] || []); });
+  ok(/web-eval-s1",20,20/.test(copie), "copie notée 20/20 dans « Web - Sommatif » " + copie.slice(0, 300));
 }
 // Téléphone
 const tel = await page(390);

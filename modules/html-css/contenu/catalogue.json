@@ -47,5 +47,10 @@
         {"id": "web-07-e2", "type": "entrainement", "titre": "Des cartes bien espacées"},
         {"id": "web-07-f1", "type": "formatif", "titre": "Formatif : habiller la page des chats"}
       ] }
+,
+    { "id": "web-eval", "titre": "Évaluation sommative", "description": "L'évaluation reprend tout le parcours : arborescence et chemins, structure d'une page, listes, liens, images, tableaux, zones et div, CSS de base. Ton professeur l'ouvre quand toute la classe est prête.",
+      "etapes": [
+        {"id": "web-eval-s1", "type": "sommatif", "titre": "Évaluation sommative HTML et CSS"}
+      ] }
   ]
 }

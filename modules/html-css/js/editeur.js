@@ -400,5 +400,7 @@ export class EditeurWeb {
     this.analyser(); this.rafraichirApercu(true);
   }
 
+  // Épreuve terminée ou envoi en cours : plus aucune saisie possible (l'aperçu reste visible).
+  verrouiller(oui) { this.racine.inert = !!oui; this.racine.classList.toggle("editeur-verrouille", !!oui); }
   detruire() { clearTimeout(this.minuteur); window.removeEventListener("message", this.surMessage); this.vue.destroy(); this.racine.remove(); }
 }
