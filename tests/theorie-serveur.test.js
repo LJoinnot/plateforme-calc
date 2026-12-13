@@ -99,9 +99,9 @@ t("défi de carte : énoncé sans solution, raté puis réussi = shiny", () => {
   const ok = gas.post({ action: "carte.defi", code: eleve, carteId: id, reponses: reponsesParfaites(c.defi.taches, E) });
   assert.strictEqual(ok.valide, true, JSON.stringify(ok)); assert.strictEqual(ok.shiny, true);
 });
-t("parchemin : les albums masqués ne comptent pas encore", () => {
-  const ids = C.albumsParchemin(eleve).map((a) => a.id);
-  assert.ok(!ids.includes("mat") && !ids.includes("log"), ids.join());
+t("parchemin : les albums Matériel et Logiciels comptent (modules ouverts le 13/12)", () => {
+  const albums = C.albumsParchemin(eleve);
+  for (const app of ["mat", "log"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
 
 // ---------------------------------------------------------------------------- Sommatifs
