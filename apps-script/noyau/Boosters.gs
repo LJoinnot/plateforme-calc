@@ -51,15 +51,15 @@ function jourDe(d) { d = d instanceof Date ? d : new Date(d); return d.getFullYe
 function jourDecale(n) { var d = new Date(); d.setDate(d.getDate() - n); return jourDe(d); }
 function hasard(n) { return Math.floor(Math.random() * n); }
 function contenuDe(l) { try { return JSON.parse(String(l[COL_BOOSTERS.CONTENU] || "[]")); } catch (e) { return []; } }
-function boostersDe(code) { return lignes(ONGLETS.BOOSTERS).filter(function (l) { return normaliserCode(l[COL_BOOSTERS.CODE]) === code; }); }
+function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL_BOOSTERS.CODE = 1 (index par élève, Code.gs)
 
 // Modules où l'élève a déjà une activité (leçon vue, entraînement, formatif) : leurs séries de cartes sont ouvertes.
 function modulesOuverts(code) {
   var m = {};
   MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
   var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
-  lignes(ONGLETS.PROGRESSION).forEach(function (l) { if (normaliserCode(l[1]) === code) noter(l[5]); });
-  lignes(ONGLETS.FORMATIF).forEach(function (l) { if (normaliserCode(l[1]) === code) noter(l[5]); });
+  lignesEleve(ONGLETS.PROGRESSION, code).forEach(function (l) { noter(l[5]); });
+  lignesEleve(ONGLETS.FORMATIF, code).forEach(function (l) { noter(l[5]); });
   return m;
 }
 function seriesOuvertes(code) { var m = modulesOuverts(code); return SERIES_CARTES.filter(function (s) { return m[s.module]; }); }
@@ -77,8 +77,7 @@ function collectionDe(code) {
     contenuDe(l).forEach(function (c) { ajouter(c.id, c.shiny, l[COL_BOOSTERS.OUVERT]); });
   });
   var depenses = 0;
-  lignes(ONGLETS.CARTES).forEach(function (l) {
-    if (normaliserCode(l[1]) !== code) return;
+  lignesEleve(ONGLETS.CARTES, code).forEach(function (l) {
     var id = String(l[2]), ev = String(l[3]);
     if (ev === "ECHANGE") { ajouter(id, false, l[0]); depenses += Number(l[4]) || 0; }
     if (ev === "SHINY" && cartes[id]) cartes[id].shiny = true;
@@ -200,8 +199,8 @@ function gagnerBooster(u, source, type, horsPlafond, cibles) {
 function bonusSerie(u) {
   var jours = {};
   var noter = function (d) { if (d) jours[jourDe(d)] = true; };
-  lignes(ONGLETS.PROGRESSION).forEach(function (l) { if (normaliserCode(l[1]) === u.code) noter(l[0]); });
-  lignes(ONGLETS.FORMATIF).forEach(function (l) { if (normaliserCode(l[1]) === u.code) noter(l[0]); });
+  lignesEleve(ONGLETS.PROGRESSION, u.code).forEach(function (l) { noter(l[0]); });
+  lignesEleve(ONGLETS.FORMATIF, u.code).forEach(function (l) { noter(l[0]); });
   if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
   var semaine = Date.now() - 7 * 864e5;
   var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && new Date(l[0]).getTime() > semaine; });
@@ -229,7 +228,7 @@ function libererReserve(u, cb) {
     sh.getRange(i + 2, COL_BOOSTERS.ETAT + 1, 1, 2).setValues([["FERME", new Date()]]);
     place--;
   }
-  if (sh) oublier(ONGLETS.BOOSTERS);
+  if (sh) { oublier(ONGLETS.BOOSTERS); oublierIndexEleve(ONGLETS.BOOSTERS, u.code); }
 }
 
 function seriesCompletes(u) {
@@ -298,14 +297,14 @@ function exigerAlbum(req) {
 // ---------------------------------------------------------------------------- Actions
 function actionBoostersEtat(req) {
   var u = exigerEleve(req);
-  if (u.role === "eleve" && !pauseSommatif(u)) avecVerrou(function () { libererReserve(u, cfgBoosters()); });
+  if (u.role === "eleve" && !pauseSommatif(u)) avecEleve(u, function () { libererReserve(u, cfgBoosters()); });
   return etatAlbum(u);
 }
 
 function actionBoostersOuvrir(req) {
   var u = exigerAlbum(req);
   var id = String(req.idBooster || "");
-  return avecVerrou(function () {
+  return avecEleve(u, function () {
     var data = lignes(ONGLETS.BOOSTERS), ligne = -1;
     for (var i = 0; i < data.length; i++) if (normaliserCode(data[i][COL_BOOSTERS.CODE]) === u.code && String(data[i][COL_BOOSTERS.ID]) === id) { ligne = i; break; }
     if (ligne < 0) throw new ErreurUtilisateur("Booster introuvable.");
@@ -317,7 +316,7 @@ function actionBoostersOuvrir(req) {
     if (etat === "FERME") {
       onglet(ONGLETS.BOOSTERS).getRange(ligne + 2, COL_BOOSTERS.ETAT + 1).setValue("OUVERT");
       onglet(ONGLETS.BOOSTERS).getRange(ligne + 2, COL_BOOSTERS.OUVERT + 1).setValue(new Date());
-      oublier(ONGLETS.BOOSTERS);
+      oublier(ONGLETS.BOOSTERS); oublierIndexEleve(ONGLETS.BOOSTERS, u.code);
       gains = seriesCompletes(u);
     }
     var vus = {};
@@ -348,7 +347,7 @@ function actionCarteDefi(req) {
   var reussi = correction.total === correction.max;
   var shiny = false;
   if (reussi && col) {
-    shiny = avecVerrou(function () {
+    shiny = avecEleve(u, function () {
       var actuel = collectionDe(u.code).cartes[c.id];
       if (actuel && actuel.shiny) return false;
       ajouterLigne(ONGLETS.CARTES, [new Date(), formaterCode(u.code), c.id, "SHINY", "", idEnvoiPropre(req.idEnvoi)]);
@@ -367,7 +366,7 @@ function actionCarteEchanger(req) {
   var c = carteParId(String(req.carteId || ""));
   if (!c) throw new ErreurUtilisateur("Carte inconnue.");
   if (c.rarete === "legendaire") throw new ErreurUtilisateur("Une carte légendaire ne s'échange pas : complète sa série pour la gagner.");
-  return avecVerrou(function () {
+  return avecEleve(u, function () {
     var cb = cfgBoosters();
     var col = collectionDe(u.code);
     if (col.cartes[c.id]) throw new ErreurUtilisateur("Tu as déjà cette carte.");
@@ -398,7 +397,7 @@ function actionEntrainementValider(req) {
   var reussi = correction.total === correction.max;
   if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
-  return avecVerrou(function () {
+  return avecEleve(u, function () { // réserve l'élève seulement (voir Code.gs) : la classe n'attend pas
     var gains = [];
     if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
       var avant = progressionActivites(u.code)[req.exId];

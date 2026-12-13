@@ -1,0 +1,151 @@
+{
+  "titre": "Bordures et contour",
+  "consigne": "<p>Encadre l'horaire de la semaine comme dans Calc (bouton <strong>Bordures</strong> de la barre d'outils) :</p><ul><li>un <strong>quadrillage complet</strong> sur <strong>A2:D6</strong> (toutes les bordures) ;</li><li>puis un <strong>contour épais</strong> autour de <strong>A2:D6</strong> ;</li><li>la légende <strong>F2:G3</strong> : un simple <strong>contour</strong> (Bordure extérieure) ;</li><li>le titre fusionné et centré sur <strong>A1:D1</strong>.</li></ul>",
+  "grille": [
+    [
+      "Horaire de la semaine",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Heure",
+      "Lundi",
+      "Mardi",
+      "Mercredi",
+      "",
+      "Légende",
+      ""
+    ],
+    [
+      "8 h 20",
+      "Français",
+      "Math",
+      "Bureautique",
+      "",
+      "B",
+      "Bureautique"
+    ],
+    [
+      "9 h 10",
+      "Math",
+      "Bureautique",
+      "Sciences",
+      "",
+      "S",
+      "Sciences"
+    ],
+    [
+      "10 h 15",
+      "Sciences",
+      "Français",
+      "Math",
+      "",
+      "",
+      ""
+    ],
+    [
+      "11 h 05",
+      "Bureautique",
+      "Sciences",
+      "Français",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "variables": [
+    {
+      "plage": "B3:D6",
+      "liste": [
+        "Français",
+        "Math",
+        "Sciences",
+        "Bureautique",
+        "Histoire",
+        "Anglais",
+        "Géographie",
+        "Éducation physique"
+      ]
+    },
+    {
+      "plage": "A3:A6",
+      "liste": [
+        "8 h 20",
+        "9 h 10",
+        "10 h 15",
+        "11 h 05",
+        "13 h 10",
+        "14 h 00",
+        "14 h 50"
+      ],
+      "unique": true
+    }
+  ],
+  "largeurs": {
+    "A": 80,
+    "B": 100,
+    "C": 100,
+    "D": 110,
+    "F": 70,
+    "G": 110
+  },
+  "mise_en_forme": {
+    "gras": [
+      "A1",
+      "A2:D2",
+      "F2"
+    ]
+  },
+  "outils_mise_en_forme": true,
+  "taches": [
+    {
+      "id": "quadrillage",
+      "type": "format",
+      "plage": "A2:D6",
+      "attendu": {
+        "bordures": "toutes"
+      },
+      "consigne": "Toutes les bordures sur A2:D6.",
+      "points": 1,
+      "astuce": "Sélectionne A2:D6, puis Bordures › Toutes les bordures."
+    },
+    {
+      "id": "contour",
+      "type": "format",
+      "plage": "A2:D6",
+      "attendu": {
+        "bordures": "exterieur",
+        "exterieurEpais": true
+      },
+      "consigne": "Contour épais autour de A2:D6.",
+      "points": 1,
+      "astuce": "Garde A2:D6 sélectionné, puis Bordures › Bordure extérieure épaisse (après le quadrillage, sinon il l'efface)."
+    },
+    {
+      "id": "legende",
+      "type": "format",
+      "plage": "F2:G3",
+      "attendu": {
+        "bordures": "exterieur"
+      },
+      "consigne": "Légende F2:G3 encadrée par un simple contour.",
+      "points": 1,
+      "astuce": "Sélectionne F2:G3, puis Bordures › Bordure extérieure."
+    },
+    {
+      "id": "titre",
+      "type": "format",
+      "plage": "A1:D1",
+      "attendu": {
+        "fusion": true
+      },
+      "consigne": "Titre fusionné et centré sur A1:D1.",
+      "points": 1,
+      "astuce": "Sélectionne A1:D1, puis « Fusionner et centrer »."
+    }
+  ]
+}

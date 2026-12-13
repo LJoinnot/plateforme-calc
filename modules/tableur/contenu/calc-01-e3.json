@@ -11,6 +11,7 @@
     {"id": "c5", "cell": "C5", "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas."},
     {"id": "c6", "cell": "C6", "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "{{A6}} a exactement 10 : utilise >= et pas >."},
     {"id": "c7", "cell": "C7", "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")", "mustUse": ["SI"], "points": 1, "astuce": "Recopie la formule de C2 vers le bas."},
-    {"id": "b9", "cell": "B9", "consigne": "Moyenne de la classe.", "ref": "=MOYENNE(B2:B7)", "mustUse": ["MOYENNE"], "points": 2, "astuce": "=MOYENNE(B2:B7) : toutes les notes, de B2 à B7."}
+    {"id": "b9", "cell": "B9", "consigne": "Moyenne de la classe.", "ref": "=MOYENNE(B2:B7)", "mustUse": ["MOYENNE"], "points": 2, "astuce": "=MOYENNE(B2:B7) : toutes les notes, de B2 à B7."},
+    {"id": "recopie", "type": "recopie", "plage": "C2:C7", "consigne": "La formule de C2 recopiée jusqu'en C7 avec la poignée de recopie (pas retapée).", "points": 1, "astuce": "Sélectionne C2, puis tire le petit carré en bas à droite de la cellule jusqu'en C7."}
   ]
 }

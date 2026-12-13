@@ -94,7 +94,11 @@ function remediationDe(d) {
 
 /** Ce que voit l'élève : remédiations avec ses cartes (possédées ou à gagner) et l'état de la récompense. */
 function remediationEleve(code) {
-  var liste = remediationDe(donneesRemediation()[code]);
+  // Seulement les lignes de cet élève (index par élève, Code.gs) : pas de relecture des onglets entiers.
+  var liste = remediationDe({
+    formatif: lignesEleve(ONGLETS.FORMATIF, code).filter(function (l) { return String(l[11]).charAt(0) === "["; }),
+    reussites: lignesEleve(ONGLETS.PROGRESSION, code).filter(function (l) { return String(l[6]) === "entrainement" && String(l[7]) === "reussi"; }),
+  });
   if (!liste.length) return [];
   var col = collectionDe(code).cartes;
   var sources = {};

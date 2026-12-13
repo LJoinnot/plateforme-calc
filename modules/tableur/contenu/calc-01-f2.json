@@ -1,6 +1,6 @@
 {
   "titre": "Gestion du stock",
-  "consigne": "<p>Le magasin de l'école doit savoir quels articles commander.</p><ul><li>En <strong>D2</strong>, affiche « Commander » si le stock est <strong>inférieur</strong> au seuil, sinon « OK ». Recopie jusqu'en <strong>D6</strong>.</li><li>En <strong>B8</strong>, calcule le stock total avec <code>SOMME</code>.</li></ul>",
+  "consigne": "<p>Le magasin de l'école doit savoir quels articles commander.</p><ul><li>En <strong>D2</strong>, affiche « Commander » si le stock est <strong>inférieur</strong> au seuil, sinon « OK ». Recopie-la jusqu'en <strong>D6</strong> avec la poignée de recopie (la recopie elle-même est notée).</li><li>En <strong>B8</strong>, calcule le stock total avec <code>SOMME</code>.</li></ul>",
   "grille": [
     [
       "Article",
@@ -80,6 +80,13 @@
       "id": "d6",
       "cell": "D6",
       "consigne": "Commander ou OK",
+      "points": 1
+    },
+    {
+      "id": "recopie",
+      "type": "recopie",
+      "plage": "D2:D6",
+      "consigne": "La formule de D2 recopiée jusqu'en D6 (poignée de recopie)",
       "points": 1
     },
     {

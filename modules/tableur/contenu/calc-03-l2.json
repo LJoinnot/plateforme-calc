@@ -1,0 +1,61 @@
+{
+  "titre": "La mise en forme conditionnelle",
+  "sections": [
+    {
+      "titre": "La mise en forme conditionnelle",
+      "html": "<p>Elle change l'apparence d'une cellule <strong>selon sa valeur</strong>, et se met à jour toute seule quand la valeur change.</p><ol><li>Sélectionne la plage (par exemple C2:C10) ;</li><li><strong>Format › Conditionnel › Condition…</strong> (ou le bouton de la barre d'outils) ;</li><li>choisis la condition : « La valeur de la cellule est <em>inférieure à</em> 10 » ;</li><li>choisis le style : <strong>Bon</strong> (vert), <strong>Mauvais</strong> (rouge), <strong>Neutre</strong> (jaune)…</li></ol><p>Pour un texte : « contient » <code>Échec</code>. Pour supprimer ou vérifier une règle : <strong>Format › Conditionnel › Gérer…</strong></p><p class=\"piege\">« Supérieure à 10 » exclut 10. Pour « au moins 10 », choisis « supérieure ou égale à ».</p>"
+    },
+    {
+      "titre": "Plusieurs règles sur la même plage",
+      "html": "<p>Une plage peut avoir <strong>plusieurs règles</strong> : par exemple « inférieure à 10 » en rouge et « supérieure ou égale à 10 » en vert. Chaque cellule prend le style de la règle qui la concerne.</p><p>Les règles se vérifient, se modifient ou se suppriment dans <strong>Format › Conditionnel › Gérer…</strong>.</p><p class=\"piege\">La règle porte sur la valeur <strong>affichée</strong> par la cellule : elle marche aussi sur une cellule qui contient une formule (une moyenne, un SI…).</p>"
+    }
+  ],
+  "demo": {
+    "titre": "Démonstration : notes en couleur",
+    "grille": [
+      [
+        "Prénom",
+        "Note"
+      ],
+      [
+        "Alex",
+        14
+      ],
+      [
+        "Bilal",
+        8
+      ],
+      [
+        "Chloé",
+        11
+      ],
+      [
+        "Dylan",
+        9.5
+      ]
+    ],
+    "largeurs": {},
+    "etapes": [
+      {
+        "action": "mfc",
+        "plage": "B2:B5",
+        "condition": "inferieur",
+        "valeurs": [
+          10
+        ],
+        "style": "Mauvais",
+        "texte": "Sur B2:B5 : Format › Conditionnel › Condition…, valeur inférieure à 10, style « Mauvais »."
+      },
+      {
+        "action": "mfc",
+        "plage": "B2:B5",
+        "condition": "superieurEgal",
+        "valeurs": [
+          10
+        ],
+        "style": "Bon",
+        "texte": "Deuxième règle : supérieure ou égale à 10, style « Bon »."
+      }
+    ]
+  }
+}

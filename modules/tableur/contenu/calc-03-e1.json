@@ -132,6 +132,14 @@
       "astuce": "Recopie la formule de D2 vers le bas."
     },
     {
+      "id": "recopie",
+      "type": "recopie",
+      "plage": "D2:D5",
+      "consigne": "La formule de D2 recopiée jusqu'en D5 avec la poignée de recopie.",
+      "points": 1,
+      "astuce": "Sélectionne D2, puis tire le petit carré en bas à droite jusqu'en D5."
+    },
+    {
       "id": "lourds",
       "type": "format",
       "plage": "E2:E5",

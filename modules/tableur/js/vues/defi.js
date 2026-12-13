@@ -13,7 +13,7 @@ export async function vueDefi(id, ctx) {
   if (!c || !c.defi) throw new Error("Cette carte n'est pas encore dans ton album.");
   const u = session.get();
   const possession = etat.collection[c.id];
-  const cellules = c.defi.taches.filter((t) => t.type !== "format").map((t) => t.cell);
+  const cellules = c.defi.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
   const aMiseEnForme = c.defi.taches.some((t) => t.type === "format");
 
   const noeud = el("div", { className: "exercice mode-entrainement defi", id: "vueDefi" });
@@ -43,14 +43,14 @@ export async function vueDefi(id, ctx) {
       const r = await appeler("carte.defi", { carteId: c.id, reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
       if (r.album) album.mettreAJour(r.album);
       retour.innerHTML = "";
-      r.resultats.forEach((x) => { if (x.type !== "format") tableur.marquer(x.cell, x.ok ? "ok" : "faux"); });
+      r.resultats.forEach((x) => { if (x.type !== "format" && x.type !== "recopie") tableur.marquer(x.cell, x.ok ? "ok" : "faux"); });
       if (r.valide) {
         retour.append(el("p", { className: "bilan bilan-ok", id: "defiReussi" }, r.shiny ? "✨ Défi réussi : ta carte est maintenant SHINY !" : "✔ Défi réussi !"));
         if (r.shiny) { noeud.querySelector(".defi-carte").replaceChildren(recto(c, { shiny: true, taille: "petite" })); noeud.querySelector(".defi-carte").classList.add("eclat-shiny"); notifier(`✨ ${c.nom} est shiny !`, "succes"); }
       } else {
         retour.append(el("p", { className: "bilan bilan-ko" }, "Pas encore : regarde les conseils et réessaie."));
         r.resultats.filter((x) => !x.ok).forEach((x) => {
-          const bloc = el("div", { className: "conseil" }, el("strong", {}, x.cell + " "), x.type === "format" ? "mise en forme à revoir" : `affiche « ${x.valeur ?? ""} »`);
+          const bloc = el("div", { className: "conseil" }, el("strong", {}, x.cell + " "), x.type === "format" ? "mise en forme à revoir" : x.type === "recopie" ? "recopie à revoir" : `affiche « ${x.valeur ?? ""} »`);
           (x.conseils || []).forEach((t) => bloc.append(el("p", {}, t)));
           retour.append(bloc);
         });

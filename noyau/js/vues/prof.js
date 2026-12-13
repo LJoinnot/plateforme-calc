@@ -77,12 +77,37 @@ export async function vueProf() {
             if (await confirmer("Ouvrir l'épreuve ?", `Tous les élèves connectés pourront commencer immédiatement. Fin à ${heure(iso)} : à cette heure, les copies partiront automatiquement.` + (prep.formatifs.length ? ` ${prep.elevesPrets} élève(s) sur ${e.nbEleves} ont réussi tous les formatifs de préparation.` : ""), "Ouvrir maintenant"))
               changer({ SommatifActif: choix.value, CodeEpreuve: codeEpreuveOui.checked ? "OUI" : "NON", FinSommatif: iso, EtatSommatif: "OUVERT" }, "Épreuve ouverte.").catch((x) => notifier(x.message, "erreur"));
           } }, "Ouvrir l'épreuve maintenant")),
-      el("h3", {}, "Publication des résultats"),
-      el("p", {}, c.PublierResultats === "OUI" ? "Les élèves voient leur note et le corrigé dans « Mes résultats »." : "Les élèves ne voient pas encore leurs résultats."),
-      el("button", { className: "bouton " + (c.PublierResultats === "OUI" ? "secondaire" : "principal"), type: "button", id: "boutonPublier",
-        onclick: () => changer({ PublierResultats: c.PublierResultats === "OUI" ? "NON" : "OUI" }, "Publication mise à jour.").catch((x) => notifier(x.message, "erreur")) },
-        c.PublierResultats === "OUI" ? "Masquer les résultats" : "Publier les résultats"),
+      blocPublication(e),
     );
+  }
+
+  // Publication des résultats, épreuve par épreuve et classe par classe : un élève ne voit sa note et le corrigé
+  // que pour une épreuve publiée pour sa classe.
+  function blocPublication(e) {
+    const pubs = e.config.ResultatsPublies || [];
+    const parEpreuve = e.copiesParEpreuve || {};
+    const epreuves = e.sommatifs.filter((s) => parEpreuve[s.id]);
+    const publier = async (exId, classe, oui) => {
+      try { notifier((await appeler("admin.publication", { exId, classe, publier: oui })).message, "succes"); await recharger(); } catch (x) { notifier(x.message, "erreur"); }
+    };
+    const bloc = el("div", { className: "publication", id: "profPublication" },
+      el("h3", {}, "Publication des résultats"),
+      el("p", { className: "petit" }, "Les élèves voient leur note et le corrigé dans « Mes résultats » seulement pour une épreuve publiée pour leur classe. Publie une classe quand toutes ses copies sont rendues (une autre classe peut encore passer la même épreuve)."));
+    if (!epreuves.length) { bloc.append(el("p", {}, "Aucune copie reçue pour l'instant.")); return bloc; }
+    bloc.append(el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profTablePublication" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Épreuve"), el("th", {}, "Classe"), el("th", {}, "Copies"), el("th", {}, "Résultats"), el("th", {}, ""))),
+      el("tbody", {}, ...epreuves.flatMap((s) => {
+        const tout = pubs.includes(s.id + ":*");
+        return Object.keys(parEpreuve[s.id]).sort().map((k, i) => {
+          const oui = tout || pubs.includes(s.id + ":" + k);
+          return el("tr", { className: oui ? "ligne-ok" : "" },
+            el("td", {}, i === 0 ? `${s.id} — ${s.titre}` : ""), el("td", {}, k || "(sans classe)"), el("td", {}, String(parEpreuve[s.id][k])),
+            el("td", {}, oui ? "publiés" : "masqués"),
+            el("td", {}, tout ? el("button", { className: "bouton petit secondaire", type: "button", onclick: () => publier(s.id, "*", false) }, "Masquer pour toutes")
+              : el("button", { className: "bouton petit " + (oui ? "secondaire" : "principal") + " bouton-publier", type: "button", "data-epreuve": s.id, "data-classe": k, onclick: () => publier(s.id, k, !oui) }, oui ? "Masquer" : "Publier")));
+        });
+      })))));
+    return bloc;
   }
 
   // Origine des corrigés : onglet « Tableur - Corrigés » du classeur, ou exemples publics du dépôt (à éviter en vrai).
@@ -147,20 +172,32 @@ export async function vueProf() {
       if (!(await confirmer("Autoriser à changer de PC ?", `${x.prenom} ${x.nom} pourra reprendre l'épreuve sur un autre ordinateur, avec son travail sauvegardé. L'ancien PC n'y aura plus accès. À faire seulement si son PC est en panne et que tu le vois changer de place.`, "Autoriser"))) return;
       try { notifier((await appeler("admin.sommatif.changerpc", { cible: x.code })).message, "succes"); await recharger(); } catch (err) { notifier(err.message, "erreur"); }
     };
+    const sansCle = async (x) => {
+      if (!(await confirmer("Autoriser sans clé ?", `Le navigateur de ${x.prenom} ${x.nom} ne sait pas lier l'épreuve à son PC (navigateur trop ancien ou navigation privée). Essaie d'abord un autre navigateur. Si tu autorises, son épreuve ne sera liée à aucun PC : garde un œil sur lui.`, "Autoriser"))) return;
+      try { notifier((await appeler("admin.sommatif.sanscle", { cible: x.code })).message, "succes"); await recharger(); } catch (err) { notifier(err.message, "erreur"); }
+    };
+    const action = (x) => {
+      if (x.refusSansCle && !x.sansCleAutorise && !x.copie) return el("button", { className: "bouton lien bouton-sans-cle", type: "button", onclick: () => sansCle(x) }, "Autoriser sans clé");
+      if (x.liePC && !x.copie) return el("button", { className: "bouton lien bouton-changer-pc", type: "button", onclick: () => changerPC(x) }, "Autoriser à changer de PC");
+      return "—";
+    };
+    const nbSansCle = cx.eleves.filter((x) => x.sansCle || x.refusSansCle).length;
     return el("div", { className: "connexions-epreuve", id: "profConnexions" },
       el("h3", {}, "Connexions à l'épreuve"),
       el("p", { className: "petit" }, "« PC partagé » : le même ordinateur a servi à plusieurs élèves pendant l'épreuve (PC de classe, en général). « PC utilisé par lui seul » : ordinateur personnel ou PC sur lequel personne d'autre ne s'est connecté. À comparer avec tes présences."),
       el("p", { className: "petit" }, "Chaque épreuve est liée au PC où elle a commencé. « Autre PC refusé » : quelqu'un a essayé de la reprendre ailleurs avec le code de cet élève. Si un PC tombe en panne, « Autoriser à changer de PC » permet de continuer sur un autre."),
+      nbSansCle ? el("p", { className: "alerte", id: "profAlerteSansCle" }, `⚠ ${nbSansCle} élève(s) sans clé : leur navigateur n'a pas pu lier l'épreuve au PC (ligne en rouge). Fais-les changer de navigateur, ou autorise-les sans clé en les surveillant.`) : null,
       cx.jamaisConnectes.length ? el("div", { className: "alerte", id: "profJamaisConnectes" }, el("strong", {}, "Jamais connectés : "),
         ...Object.keys(parClasse).map((k) => el("span", { className: "jamais-classe" }, `${k} : ${parClasse[k].join(", ")}. `))) : null,
       cx.eleves.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profTableConnexions" },
-        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), el("th", {}, "Classe"), el("th", {}, "Première connexion"), el("th", {}, "Dernière"), el("th", {}, "Connexions"), el("th", {}, "PC"), el("th", {}, "Codes faux"), el("th", {}, "Autre PC refusé"), el("th", {}, "Copie"), el("th", {}, "Action"))),
-        el("tbody", {}, ...cx.eleves.map((x) => el("tr", { className: x.codesFaux >= 3 || x.refusAutrePC || (!x.connexions && x.codesFaux) ? "ligne-alerte" : "" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Élève"), el("th", {}, "Classe"), el("th", {}, "Première connexion"), el("th", {}, "Dernière"), el("th", {}, "Connexions"), el("th", {}, "PC"), el("th", {}, "Codes faux"), el("th", {}, "Autre PC refusé"), el("th", {}, "Clé du PC"), el("th", {}, "Copie"), el("th", {}, "Action"))),
+        el("tbody", {}, ...cx.eleves.map((x) => el("tr", { className: x.codesFaux >= 3 || x.refusAutrePC || x.sansCle || x.refusSansCle || (!x.connexions && x.codesFaux) ? "ligne-alerte" : "" },
           el("td", {}, `${x.prenom} ${x.nom}`), el("td", {}, x.classe), el("td", {}, heureJour(x.premiere)), el("td", {}, heureJour(x.derniere)),
           el("td", {}, String(x.connexions)), el("td", {}, x.nbPostes > 1 ? `${x.pc} (${x.nbPostes} PC)` : x.pc), el("td", {}, String(x.codesFaux)),
           el("td", {}, x.refusAutrePC ? `⚠ ${x.refusAutrePC}` : "0"),
+          el("td", { className: "cle-pc" }, x.sansCle ? "⚠ sans clé (autorisé)" : x.refusSansCle ? (x.sansCleAutorise ? "⚠ autorisé sans clé" : "⚠ refusée : pas de clé") : x.liePC ? "liée" : x.copie ? "—" : "pas encore"),
           el("td", {}, x.copie || (x.connexions ? "pas encore" : "—")),
-          el("td", {}, x.liePC && !x.copie ? el("button", { className: "bouton lien bouton-changer-pc", type: "button", onclick: () => changerPC(x) }, "Autoriser à changer de PC") : "—")))))) : null);
+          el("td", {}, action(x))))))) : null);
   }
 
   // Suivi en direct : élèves en cours (alerte s'ils ne sauvegardent plus) et copies reçues (avec « Autoriser à recommencer »).
@@ -182,15 +219,17 @@ export async function vueProf() {
     return el("div", { className: "suivi-direct", id: "profSuivi" },
       el("h3", {}, "Suivi de l'épreuve"),
       silencieux.length ? el("p", { className: "alerte", id: "profAlerte" }, `⚠ ${silencieux.length} élève(s) sans sauvegarde depuis plus de 5 minutes : vérifie leur PC ou leur connexion.`) : null,
+      el("p", { className: "petit" }, "Les sorties d'onglet (autre onglet, autre fenêtre, PC mis en veille) arrivent avec chaque sauvegarde, au plus tard 30 secondes après le retour de l'élève sur l'épreuve. Ligne en rouge à partir de 3."),
       sv.enCours.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profEnCours" },
-        el("thead", {}, el("tr", {}, el("th", {}, "En cours"), el("th", {}, "Classe"), el("th", {}, "Commencé à"), el("th", {}, "Dernière sauvegarde"))),
-        el("tbody", {}, ...sv.enCours.map((x) => el("tr", { className: x.silenceMin >= 5 ? "ligne-alerte" : "" },
+        el("thead", {}, el("tr", {}, el("th", {}, "En cours"), el("th", {}, "Classe"), el("th", {}, "Commencé à"), el("th", {}, "Dernière sauvegarde"), el("th", {}, "Sorties d'onglet"), el("th", {}, "Collages"))),
+        el("tbody", {}, ...sv.enCours.map((x) => el("tr", { className: x.silenceMin >= 5 || x.sortiesOnglet >= 3 ? "ligne-alerte" : "" },
           el("td", {}, `${x.prenom} ${x.nom}`), el("td", {}, x.classe), el("td", {}, heure(x.debut)),
-          el("td", {}, x.sauvegarde ? `${heure(x.sauvegarde)} (il y a ${x.silenceMin} min)` : `aucune (${x.silenceMin} min)`)))))) : null,
+          el("td", {}, x.sauvegarde ? `${heure(x.sauvegarde)} (il y a ${x.silenceMin} min)` : `aucune (${x.silenceMin} min)`),
+          el("td", { className: "sorties-onglet" }, x.sortiesOnglet ? `⚠ ${x.sortiesOnglet}` : "0"), el("td", {}, String(x.collages || 0))))))) : null,
       sv.copies.length ? el("div", { className: "defilement-horizontal" }, el("table", { className: "tableau", id: "profCopies" },
-        el("thead", {}, el("tr", {}, el("th", {}, "Copie reçue"), el("th", {}, "Classe"), el("th", {}, "Note /20"), el("th", {}, "Remise"), el("th", {}, "Version"), el("th", {}, ""))),
+        el("thead", {}, el("tr", {}, el("th", {}, "Copie reçue"), el("th", {}, "Classe"), el("th", {}, "Note /20"), el("th", {}, "Sorties d'onglet"), el("th", {}, "Remise"), el("th", {}, "Version"), el("th", {}, ""))),
         el("tbody", {}, ...sv.copies.map((cp) => el("tr", { className: /Hors délai/.test(cp.remise) ? "ligne-alerte" : "" },
-          el("td", {}, `${cp.prenom} ${cp.nom}`), el("td", {}, cp.classe), el("td", {}, String(cp.note20).replace(".", ",")), el("td", {}, cp.remise), el("td", {}, cp.version),
+          el("td", {}, `${cp.prenom} ${cp.nom}`), el("td", {}, cp.classe), el("td", {}, String(cp.note20).replace(".", ",")), el("td", {}, cp.sortiesOnglet ? `⚠ ${cp.sortiesOnglet}` : "0"), el("td", {}, cp.remise), el("td", {}, cp.version),
           el("td", {}, /Hors délai/.test(cp.remise) ? el("button", { className: "bouton petit secondaire bouton-accepter", type: "button", onclick: () => accepter(cp) }, cp.acceptee ? "Ne plus compter" : "Accepter la copie") : null,
             el("button", { className: "bouton petit", type: "button", onclick: () => recommencer(cp) }, "Autoriser à recommencer"))))))) : null);
   }
