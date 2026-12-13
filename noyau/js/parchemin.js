@@ -47,7 +47,7 @@ export const ADIEU = [
 ];
 
 // Signature inventée
-export const MAGICIEN = { nom: "Shadowheart", titre: "Archimage du Code, gardien de l'Académie Auralis" };
+export const MAGICIEN = { nom: "Shadowheart", titre: "Archmage of Code, Keeper of the Auralis Academy" };
 
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (html, attrs) => { const s = document.createElementNS(SVG, "svg"); Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); s.innerHTML = html; return s; };
@@ -164,7 +164,7 @@ export function parchemin() {
         el("div", { className: "parchemin-signature" },
           el("span", { className: "parchemin-nom" }, MAGICIEN.nom),
           paraphe(),
-          el("span", { className: "parchemin-titre", lang: "fr" }, MAGICIEN.titre)),
+          el("span", { className: "parchemin-titre", lang: "en" }, MAGICIEN.titre)),
         sceau(id))),
     el("div", { className: "parchemin-rouleau bas", "aria-hidden": "true" }));
 }
