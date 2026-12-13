@@ -1,5 +1,5 @@
 // Modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte) dans le vrai site (mode démonstration) :
-// les modules « masque » sont invisibles aux élèves ; aperçu complet pour le professeur (parcours, leçons animées, entraînements, formatifs corrigés par le serveur,
+// modules « actif » ouverts aux élèves, modules « masque » invisibles ; parcours complet du professeur (leçons animées, entraînements, formatifs corrigés par le serveur,
 // albums, sommatif), débordements à 1366 et 390 px. Corrigés privés : node tools/corriges-theorie.js <source privée>.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/theorie-parcours.mjs
 import puppeteer from "puppeteer-core";
@@ -42,13 +42,21 @@ const FILTRE = (process.env.THEORIE_MODULES || "").split(",").filter(Boolean);
 const MODULES = TOUS.filter(([r, pre]) => !FILTRE.length || FILTRE.includes(r) || FILTRE.includes(pre));
 const ETATS = Object.fromEntries(JSON.parse(fs.readFileSync("modules/modules.json", "utf8")).modules.map((m) => [m.id, m.etat]));
 
-// Élève : modules masqués invisibles, modules actifs accessibles
+// Élève : modules actifs ouverts, modules masqués invisibles
 const el = await page();
 await login(el, "DEMO-ELV1");
-for (const [route, , titre] of MODULES.filter(([r]) => ETATS[r] === "masque")) {
-  ok(!(await el.$(`a[href="#/${route}"]`)), `élève : aucun lien vers #/${route}`);
-  await el.goto(B + "#/" + route); await wait(1200);
-  ok(!(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre)), `élève : ${titre} inaccessible par l'adresse`);
+for (const [route, , titre] of MODULES) {
+  if (ETATS[route] === "masque") {
+    ok(!(await el.$(`a[href="#/${route}"]`)), `élève : aucun lien vers #/${route} (masqué)`);
+    await el.goto(B + "#/" + route); await wait(1200);
+    ok(!(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre)), `élève : ${titre} inaccessible par l'adresse`);
+    continue;
+  }
+  await el.goto(B + "#/accueil"); await wait(1200);
+  ok(!!(await el.$(`a[href="#/${route}"]`)), `élève : la planète mène à #/${route}`);
+  await el.goto(B + "#/" + route); await wait(1500);
+  ok(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre), `élève : parcours ${titre}`);
+  ok(!!(await el.$(`#raccourciAlbum[href="#/${route}/album"]`)) || await el.evaluate(() => document.body.innerText.includes("Album")), `élève : album ${titre} proposé`);
 }
 
 // Professeur : aperçu
