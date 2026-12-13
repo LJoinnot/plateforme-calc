@@ -48,20 +48,19 @@
 
 /* ---- Parchemin roulé et scellé, puis déroulement ---- */
 .parchemin-deroule { overflow: hidden; transition: height 3s cubic-bezier(.35, .6, .25, 1); }
-.parchemin.ferme { max-width: 34rem; padding-top: 1rem; }
-.parchemin.ferme .parchemin-rouleau.haut { height: 6.5rem; border-radius: 3.2rem; margin-bottom: 0;
-  background: linear-gradient(180deg, #6e4a20 0%, #b68b52 10%, #e9d3a3 30%, #f3e3bf 45%, #dcc08c 62%, #a87a3f 82%, #5a3a15 100%); }
-.parchemin.ferme .parchemin-rouleau.haut::before, .parchemin.ferme .parchemin-rouleau.haut::after { top: 1.2rem; width: 2.6rem; height: 4.1rem;
-  background: radial-gradient(circle at 50% 50%, #3d260c 0 22%, #7a5428 24% 40%, #c9a066 42% 55%, #8a6230 58% 70%, #4b2f10 100%); }
-.parchemin.ferme .parchemin-rouleau.haut::before { left: -1rem; }
-.parchemin.ferme .parchemin-rouleau.haut::after { right: -1rem; }
-.parchemin.ferme .parchemin-rouleau.bas { display: none; }
+.parchemin.ferme { max-width: 40rem; }
+.parchemin.ferme .parchemin-rouleau { display: none; }
+.parchemin.ferme { filter: none; }
+.parchemin-roule { position: relative; transition: opacity .5s ease, transform .5s ease; }
+.parchemin-roule-svg { width: 100%; height: auto; display: block; }
+.parchemin-roule.part { opacity: 0; transform: translateY(-.6rem) scale(1.03); }
+.parchemin.ouverture .parchemin-roule { position: absolute; inset: 0 0 auto 0; pointer-events: none; }
 .parchemin.ouverture .parchemin-rouleau.haut, .parchemin.ouverture .parchemin-rouleau.bas { animation: rouleau-tourne .35s linear 8; }
 .parchemin-rouleau.haut { transition: height .6s ease, border-radius .6s ease; }
 @keyframes rouleau-tourne { 50% { filter: brightness(1.12); } }
 .parchemin.ferme, .parchemin.ouverture { transition: max-width .6s ease; }
 
-.parchemin-cachet { position: absolute; z-index: 5; left: 50%; top: -.4rem; transform: translateX(-50%); width: 9rem; height: 9.5rem;
+.parchemin-cachet { position: absolute; z-index: 5; left: 57.3%; top: 48%; transform: translate(-50%, -50%) rotate(-4deg); width: 26%; aspect-ratio: 200 / 250;
   background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
 .parchemin-cachet:focus-visible { outline: 3px solid #fde68a; outline-offset: 4px; }
 .parchemin-cachet:not(.brise):hover .cachet-moitie { transform: scale(1.05); }
