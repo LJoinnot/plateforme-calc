@@ -7,6 +7,7 @@
 // Aucune musique pendant les formatifs et les sommatifs (main.js choisit l'ambiance de chaque page).
 import { el } from "./outils.js";
 import { session } from "./session.js";
+import { academie } from "./academie.js";
 
 const VOLUMES = { douce: 0.07, normale: 0.16, coupee: 0 };
 const SUIVANT = { douce: "normale", normale: "coupee", coupee: "douce" };
@@ -26,7 +27,25 @@ const AMBIANCES = {
     accords: [[0, 2, 4, 6], [3, 5, 7, 8], [1, 3, 5, 7], [4, 6, 8, 9]],
     dureeAccord: 6, notesParAccord: 5, filtre: 1300,
   },
+  // Ambiances de la boutique de Bot-7
+  "lofi-lunaire": {
+    gamme: [110.0, 130.81, 146.83, 164.81, 196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0],
+    accords: [[0, 2, 4, 6], [3, 5, 6, 8], [1, 3, 5, 7], [2, 4, 6, 9]],
+    dureeAccord: 5, notesParAccord: 4, filtre: 700, forme: "triangle",
+  },
+  "nebuleuse": {
+    gamme: [98.0, 116.54, 130.81, 146.83, 174.61, 196.0, 233.08, 261.63, 293.66, 349.23, 392.0],
+    accords: [[0, 3, 5, 8], [2, 4, 7, 9], [1, 3, 6, 8], [0, 4, 5, 10]],
+    dureeAccord: 10, notesParAccord: 2, filtre: 650,
+  },
+  "retro-8bits": {
+    gamme: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99],
+    accords: [[0, 2, 4], [3, 5, 7], [1, 4, 6], [2, 4, 8]],
+    dureeAccord: 4, notesParAccord: 8, filtre: 1600, forme: "square", arpege: true,
+  },
 };
+// Ambiance par défaut de chaque contexte (si l'élève n'a pas choisi la sienne dans la boutique)
+const PAR_DEFAUT = { tableur: "station-calme", web: "atelier-orbital", boutique: "station-calme" };
 
 let ctx = null, sortie = null, filtre = null, echo = null;
 let ambianceVoulue = null, ambianceJouee = null, minuteur = null, pas = 0;
@@ -79,11 +98,16 @@ function jouerMesure() {
   pas++;
   // Nappe : chaque note de l'accord, très lente, une octave plus bas pour la première
   accord.forEach((i, k) => note(a.gamme[i] / (k === 0 ? 2 : 1), t, a.dureeAccord + 1.5, k === 0 ? 0.22 : 0.12, k % 2 ? "triangle" : "sine"));
+  if (a.arpege) {
+    // Petite mélodie de console : arpège de l'accord, très doux
+    for (let n = 0; n < a.notesParAccord; n++) note(a.gamme[accord[n % accord.length]] * 2, t + n * (a.dureeAccord / a.notesParAccord), 0.35, 0.025, "square");
+    return;
+  }
   // Cloches : quelques notes aiguës au hasard, avec écho
   for (let n = 0; n < a.notesParAccord; n++) {
     if (Math.random() < 0.35) continue;
     const i = a.gamme.length - 1 - Math.floor(Math.random() * 6);
-    note(a.gamme[i] * 2, t + (n + Math.random() * 0.5) * (a.dureeAccord / a.notesParAccord), 2.2, 0.05, "sine", true);
+    note(a.gamme[i] * 2, t + (n + Math.random() * 0.5) * (a.dureeAccord / a.notesParAccord), 2.2, 0.05, a.forme || "sine", true);
   }
 }
 
@@ -112,20 +136,33 @@ function appliquer() {
 function premierGeste() { if (ambianceVoulue) appliquer(); }
 ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, premierGeste, { capture: true, passive: true }));
 
+// Ambiance choisie par l'élève dans la boutique (enregistrée dans le classeur), sinon celle du contexte.
+function choisie(contexte) {
+  const e = academie.etat();
+  const choix = e && e.reglages && e.reglages.musique;
+  return AMBIANCES[choix] ? choix : PAR_DEFAUT[contexte] || contexte;
+}
+let contexteActuel = null;
+academie.abonner(() => { if (contexteActuel) musique.ambiance(contexteActuel); });
+
 export const musique = {
-  // nom d'ambiance (voir AMBIANCES) ou null pour le silence (formatif, sommatif, menu…)
-  ambiance(nom) {
+  // contexte (« tableur », « web », « boutique ») ou nom d'ambiance ; null pour le silence (formatif, sommatif, menu…)
+  ambiance(contexte) {
+    contexteActuel = contexte || null;
+    const nom = contexte ? choisie(contexte) : null;
     ambianceVoulue = AMBIANCES[nom] ? nom : null;
     if (ctx || !ambianceVoulue) appliquer();
     abonnes.forEach((f) => f());
   },
   reglage,
   changer() {
-    try { localStorage.setItem(cle(), SUIVANT[reglage()]); } catch (e) { /* ignore */ }
+    const suivant = SUIVANT[reglage()];
+    try { localStorage.setItem(cle(), suivant); } catch (e) { /* ignore */ }
+    academie.regler({ volume: suivant }).catch(() => {}); // retenu dans le classeur (autre PC)
     appliquer();
     abonnes.forEach((f) => f());
   },
-  arreter() { ambianceVoulue = null; appliquer(); abonnes.forEach((f) => f()); },
+  arreter() { contexteActuel = null; ambianceVoulue = null; appliquer(); abonnes.forEach((f) => f()); },
 };
 
 // Bouton de l'en-tête : visible seulement là où une ambiance joue.

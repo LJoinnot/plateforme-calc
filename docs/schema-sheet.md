@@ -90,3 +90,7 @@ Rempli par `importerCorriges` (fichier privé `Import-corriges.gs`). Onglet vide
 ## Tableur - Connexions sommatif
 Une ligne par tentative : `Horodatage` · `Code` · `Nom` · `Prénom` · `Classe` · `Épreuve` · `Événement` (Début de l'épreuve, Reprise, Code d'épreuve faux, Refusé : autre PC, Changement de PC autorisé, Nouveau PC enregistré ; « (PC sans clé) » si le navigateur ne sait pas créer de clé) · `Poste` (identifiant aléatoire du navigateur, sans donnée personnelle).
 Le panneau enseignant en tire : première et dernière connexion, nombre de PC, « PC partagé » (le même navigateur a servi à plusieurs élèves) ou « PC utilisé par lui seul », et les élèves des classes concernées jamais connectés.
+
+## `CMD - Sauvegardes` (module CMD, Cmd.gs : une ligne par élève)
+
+Créé à la première sauvegarde. Colonnes : `Code`, `Nom`, `Prénom`, `Classe`, `Mis à jour`, `Horodatage de la partie` (ms, sert à garder la plus récente), `Taille (caractères)`, puis `Partie 1` à `Partie 8` : la partie AstroCMD en JSON, découpée en morceaux de 45 000 caractères, chacun précédé de `§` (pour que le classeur ne le prenne pas pour une formule). Ne pas modifier à la main : une partie abîmée est ignorée et l'élève repart de celle de son PC.

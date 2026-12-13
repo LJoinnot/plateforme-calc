@@ -51,6 +51,8 @@ Toutes les requêtes portent aussi `poste` (identifiant aléatoire du navigateur
 | `admin.boosters` | `jeton` | `actif`, `parJour`, `eleves[]` {nom, prenom, classe, cartes, total, shiny, gagnes, fermes} | prof |
 | `admin.boosters.offrir` | `jeton`, `classe?` | comme `admin.boosters` + `offerts` | prof |
 | `admin.boosters.activer` | `jeton`, `actif` | comme `admin.boosters` | prof |
+| `cmd.sauver` | `jeton`, `partie` (JSON complet de la partie AstroCMD, 360 000 caractères max), `le` (horodatage de la partie, ms) | `enregistre`, `le` ; `plusRecente: true` si le classeur a déjà une partie plus récente (rien n'est écrasé) | élève, prof |
+| `cmd.charger` | `jeton` | `partie` (texte JSON ou `null`), `le` | élève, prof |
 | `admin.eleves.importer` | `jeton`, `liste` (texte : une ligne `Nom;Prénom;Classe`), `classe?` | `ajoutes`, `messages[]` `{code, nom, prenom, classe, texte}` | prof |
 | `admin.eleves.messages` | `jeton`, `classe?` | `messages[]` | prof |
 | `admin.bulletin` | `jeton`, `classe?` | `entetes[]`, `lignes[][]`, `periodes[]`, `comptes` ({ période: { classe: { ids, source: "choix"|"auto" } } }), `formatifs[]` (voir `schema-sheet.md`, onglet Bulletin) | prof |

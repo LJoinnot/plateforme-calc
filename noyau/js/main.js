@@ -21,6 +21,8 @@ import { vueLecon as vueLeconWeb } from "../../modules/html-css/js/vues/lecon.js
 import { vueExercice as vueExerciceWeb } from "../../modules/html-css/js/vues/exercice.js";
 import { afficherLancement } from "./lancement.js";
 import { musique, boutonMusique } from "./musique.js";
+import { academie, lienAcademie } from "./academie.js";
+import { vueBoutique } from "./vues/boutique.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -72,7 +74,7 @@ async function vueWeb(param, id) {
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
 const indicateur = el("button", { className: "etat-enregistrement", type: "button", id: "etatEnregistrement", title: "État de l'enregistrement dans le classeur" });
 indicateur.addEventListener("click", () => fileEnvoi.relancer());
-let desabonner = null, desabonnerAlbum = null, desabonnerMusique = null;
+let desabonner = null, desabonnerAlbum = null, desabonnerMusique = null, desabonnerAcademie = null;
 function majIndicateur(etat) {
   indicateur.classList.toggle("en-attente", etat.attente > 0);
   if (!etat.attente) { indicateur.textContent = "✔ Tout est enregistré"; return; }
@@ -94,6 +96,7 @@ async function deconnecter({ message = "", auto = false } = {}) {
   // (ils partent avec ce jeton dès que le réseau revient ; il expire seul 2 h après la dernière activité).
   if (u && u.jeton && fileEnvoi.vide()) appeler("deconnexion", { jeton: u.jeton }, { essais: 1 }).catch(() => {});
   musique.arreter();
+  academie.oublier();
   session.clear();
   if (message) sessionStorage.setItem(CLE_MESSAGE, message);
   album.oublier();
@@ -107,7 +110,12 @@ function afficherEntete(u) {
   if (desabonner) { desabonner(); desabonner = null; }
   if (desabonnerAlbum) { desabonnerAlbum(); desabonnerAlbum = null; }
   if (desabonnerMusique) { desabonnerMusique(); desabonnerMusique = null; }
+  if (desabonnerAcademie) { desabonnerAcademie(); desabonnerAcademie = null; }
   if (!u) return;
+  const la = lienAcademie();
+  desabonnerAcademie = la.desabonner;
+  zone.append(la.noeud);
+  academie.charger();
   const bm = boutonMusique();
   desabonnerMusique = bm.desabonner;
   zone.append(bm.noeud);
@@ -235,7 +243,7 @@ async function choisirAmbiance(u, chemin, param) {
     const [, cheminActuel, paramActuel] = (location.hash || "").split("/");
     if (cheminActuel !== chemin || paramActuel !== param) return;
   }
-  musique.ambiance("station-calme");
+  musique.ambiance("tableur");
 }
 
 const ROUTES_TABLEUR = new Set(["tableur", "lecon", "exercice", "sommatif", "resultats", "album", "defi"]);
@@ -269,6 +277,7 @@ async function route() {
     else if (chemin === "album") vueCourante = await vueAlbum(contexte);
     else if (chemin === "defi") vueCourante = await vueDefi(param, contexte);
     else if (chemin === "prof" && u.role === "prof") vueCourante = await vueProf(contexte);
+    else if (chemin === "boutique") vueCourante = await vueBoutique(contexte);
     else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
     else if (chemin === "web" && await moduleOuvert("html-css", u)) vueCourante = await vueWeb(param, param2);
     else vueCourante = await vuePortail(contexte);
