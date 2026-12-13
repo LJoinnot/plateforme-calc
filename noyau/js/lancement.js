@@ -1,0 +1,86 @@
+// lancement.js — Écran de lancement d'un module (« mission spatiale ») : ciel étoilé, planète du module,
+// petite scène propre au module, messages de chargement et barre de progression.
+// Il se pose PAR-DESSUS la page pendant qu'elle se charge, dure ~1,8 s et se passe d'un clic ou d'une touche.
+// Mouvement réduit (réglage du système) : version courte, sans animation.
+//
+// Ajouter un module : une entrée dans SCENES (scene = "grille", "code" ou "orbite" par défaut).
+import { el } from "./outils.js";
+
+const SCENES = {
+  tableur: {
+    titre: "Tableur",
+    icone: "▦",
+    scene: "grille",
+    messages: ["Allumage des cellules…", "Chargement des formules…", "Calibrage des colonnes…", "Feuille de calcul prête !"],
+  },
+  "html-css": {
+    titre: "HTML et CSS",
+    icone: "🌐",
+    scene: "code",
+    messages: ["Ouverture de l'éditeur…", "Connexion au serveur de la station…", "Chargement des balises…", "Atelier web prêt !"],
+  },
+};
+
+const DUREE_MS = 1800;
+const DUREE_REDUITE_MS = 500;
+
+function sceneGrille() {
+  // 4 lignes × 5 colonnes : les cellules s'allument une à une, la dernière reçoit le total
+  const cases = [];
+  for (let i = 0; i < 20; i++) {
+    const derniere = i === 19;
+    cases.push(el("span", { className: "lancement-case" + (derniere ? " lancement-total" : ""), style: `--i:${i}` }, derniere ? "Σ" : ""));
+  }
+  return el("div", { className: "lancement-grille", "aria-hidden": "true" }, ...cases);
+}
+
+function sceneCode() {
+  const lignes = ["<html>", "  <body>", "    <h1>Bonjour</h1>", "  </body>", "</html>"];
+  return el("div", { className: "lancement-code", "aria-hidden": "true" },
+    ...lignes.map((l, i) => el("span", { style: `--i:${i}` }, l)));
+}
+
+function sceneOrbite() {
+  return el("div", { className: "lancement-orbite", "aria-hidden": "true" }, el("span", { className: "lancement-satellite" }));
+}
+
+// Renvoie une promesse résolue quand l'écran a disparu.
+export function afficherLancement(idModule) {
+  const conf = SCENES[idModule];
+  if (!conf) return Promise.resolve();
+  const reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duree = reduit ? DUREE_REDUITE_MS : DUREE_MS;
+  const message = el("p", { className: "lancement-message", role: "status" }, conf.messages[0]);
+  const remplissage = el("span", { className: "lancement-barre-remplie", style: `animation-duration:${duree}ms` });
+  const scene = conf.scene === "grille" ? sceneGrille() : conf.scene === "code" ? sceneCode() : sceneOrbite();
+  const fond = el("div", { className: "lancement-fond" + (reduit ? " lancement-reduit" : ""), id: "ecranLancement", title: "Clique pour passer" },
+    el("div", { className: "lancement-etoiles", "aria-hidden": "true" }),
+    el("div", { className: "lancement-etoiles lancement-etoiles-proches", "aria-hidden": "true" }),
+    el("div", { className: "lancement-contenu" },
+      el("div", { className: "lancement-planete", "aria-hidden": "true" }, el("span", {}, conf.icone)),
+      el("p", { className: "lancement-surtitre" }, "Lancement du module"),
+      el("h2", { className: "lancement-titre" }, conf.titre),
+      scene,
+      el("div", { className: "lancement-barre", "aria-hidden": "true" }, remplissage),
+      message,
+      el("p", { className: "lancement-passer" }, "Clique ou appuie sur une touche pour passer")));
+  document.body.append(fond);
+
+  return new Promise((resolve) => {
+    let fini = false;
+    const minuteurs = conf.messages.slice(1).map((m, i) =>
+      setTimeout(() => { message.textContent = m; }, ((i + 1) * duree) / conf.messages.length));
+    const finir = () => {
+      if (fini) return;
+      fini = true;
+      minuteurs.forEach(clearTimeout);
+      clearTimeout(fin);
+      window.removeEventListener("keydown", finir, true);
+      fond.classList.add("lancement-sortie");
+      setTimeout(() => { fond.remove(); resolve(); }, reduit ? 0 : 300);
+    };
+    const fin = setTimeout(finir, duree + 150);
+    fond.addEventListener("click", finir);
+    window.addEventListener("keydown", finir, true);
+  });
+}

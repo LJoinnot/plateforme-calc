@@ -19,6 +19,7 @@ import { vueDefi } from "../../modules/tableur/js/vues/defi.js";
 import { album, lienAlbum } from "./boosters.js";
 import { vueLecon as vueLeconWeb } from "../../modules/html-css/js/vues/lecon.js";
 import { vueExercice as vueExerciceWeb } from "../../modules/html-css/js/vues/exercice.js";
+import { afficherLancement } from "./lancement.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -218,6 +219,8 @@ function vueConnexion() {
   return { noeud: form };
 }
 
+const ROUTES_TABLEUR = new Set(["tableur", "lecon", "exercice", "sommatif", "resultats", "album", "defi"]);
+let cheminPrecedent = null;
 let jeton = 0;
 async function route() {
   const monJeton = ++jeton;
@@ -232,6 +235,10 @@ async function route() {
   const [, chemin = "", param, param2] = (location.hash || "").split("/");
   // L'album (lien de l'en-tête) appartient au module Tableur : pas sur le menu de départ.
   document.body.dataset.vue = chemin || "accueil";
+  // Écran de lancement quand on ENTRE dans le parcours tableur (depuis le menu ou au chargement), pas en y naviguant.
+  if (u && chemin === "tableur" && !ROUTES_TABLEUR.has(cheminPrecedent)) afficherLancement("tableur");
+  if (u && chemin === "web" && !param && cheminPrecedent !== "web" && await moduleOuvert("html-css", u)) afficherLancement("html-css");
+  cheminPrecedent = chemin;
   try {
     if (chemin === "donnees") vueCourante = vueDonnees();
     else if (!u) vueCourante = vueConnexion();

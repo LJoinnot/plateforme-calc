@@ -10,7 +10,7 @@
       "onglets": "CMD",
       "etat": "actif",
       "entree": "modules/cmd/index.html",
-      "description": "L'invite de commande en mission spatiale (connexion avec ton code CMD)."
+      "description": "L'invite de commande en mission spatiale."
     },
     {
       "id": "tableur",

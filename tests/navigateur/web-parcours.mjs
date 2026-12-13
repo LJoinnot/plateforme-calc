@@ -24,6 +24,7 @@ const erreurs = [];
 async function page(w = 1366) {
   const ctx = await b.createBrowserContext(); const p = await ctx.newPage();
   await p.setViewport({ width: w, height: 860 });
+  await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); // écran de lancement court (0,5 s)
   p.on("pageerror", (e) => erreurs.push(e.message));
   return p;
 }
