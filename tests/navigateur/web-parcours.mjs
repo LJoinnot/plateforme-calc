@@ -1,4 +1,4 @@
-// Module HTML et CSS dans le vrai site (mode démonstration) : masqué pour l'élève, ouvert au professeur,
+// Module HTML et CSS dans le vrai site (mode démonstration) : ouvert aux élèves (actif depuis le 13/12) et au professeur,
 // parcours #/web, leçon, entraînement, formatif corrigé par le serveur (corrigés privés locaux), débordements.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/web-parcours.mjs
 import puppeteer from "puppeteer-core";
@@ -30,18 +30,19 @@ async function page(w = 1366) {
 }
 async function login(p, code) { await p.goto(B); await p.waitForSelector("#champCode"); await p.type("#champCode", code); await p.click("#boutonConnexion"); await p.waitForFunction(() => !document.querySelector("#champCode"), { timeout: 10000 }); await wait(500); }
 
-// Élève : module masqué
+// Élève : module ouvert
 const el = await page();
 await login(el, "DEMO-ELV1");
-ok(!(await el.$('a[data-module="html-css"]')), "élève : la planète HTML et CSS n'est pas cliquable");
-await el.goto(B + "#/web"); await wait(800);
-ok(!!(await el.$("#vuePortail")), "élève : #/web renvoie au menu de départ (module masqué)");
+ok(!!(await el.$('a[data-module="html-css"][href="#/web"]')), "élève : la planète HTML et CSS mène au parcours");
+await el.goto(B + "#/web"); await wait(1200);
+ok(!!(await el.$("#vueAccueil")) && await el.$eval("#vueAccueil h1", (x) => x.textContent.includes("HTML et CSS")), "élève : parcours HTML et CSS");
+ok(!!(await el.$("#raccourciAlbum[href='#/web/album']")), "élève : album HTML et CSS proposé");
 
 // Professeur : aperçu complet
 const pr = await page();
 await login(pr, "DEMO-PROF-2026");
 await pr.goto(B + "#/accueil"); await wait(800);
-ok(!!(await pr.$('a[data-module="html-css"][href="#/web"]')), "prof : planète « En préparation » vers #/web");
+ok(!!(await pr.$('a[data-module="html-css"][href="#/web"]')), "prof : planète HTML et CSS vers #/web");
 await pr.goto(B + "#/web"); await wait(1200);
 const n = await pr.$$eval(".etape", (x) => x.length);
 ok(n >= 25, `prof : parcours HTML et CSS (${n} étapes)`);
@@ -70,6 +71,10 @@ for (const id of Object.keys(source).filter((k) => source[k].type !== "sommatif"
 const idS = Object.keys(source).find((k) => source[k].type === "sommatif");
 if (idS) {
   await pr.goto(B + "#/prof"); await pr.waitForSelector("#boutonOuvrir");
+  const epreuves = await pr.$$eval("#profChoixEpreuve option", (o) => o.map((x) => x.value));
+  // Les épreuves viennent des corrigés privés : si elle manque, régénérer apps-script/html-css/WebExercices.gs
+  // avec node tools/corriges-web.js /mnt/project-files/corriges/web-formatifs.json
+  ok(epreuves.includes(idS), `prof : l'épreuve ${idS} est proposée (sinon : node tools/corriges-web.js <source privée>)`);
   await pr.select("#profChoixEpreuve", idS);
   await pr.evaluate(() => { const c = document.querySelector("#profCodeEpreuve"); if (c.checked) c.click(); const d = new Date(Date.now() + 30 * 60000); const p = (n) => String(n).padStart(2, "0"); document.querySelector("#profFin").value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; });
   await pr.click("#boutonOuvrir"); await pr.waitForSelector("#modaleOk"); await pr.click("#modaleOk"); await wait(1200);
