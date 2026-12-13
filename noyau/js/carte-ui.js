@@ -1,9 +1,10 @@
 // carte-ui.js — Affichage d'une carte (recto, silhouette), fiche détaillée et exemple animé.
 import { el } from "./outils.js";
+import { facteurDemo } from "./vitesse-demo.js";
 import { RARETES } from "./boosters.js";
 
 const E = window.CalcEngine;
-const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms * facteurDemo())); // suit le réglage de vitesse des démonstrations
 const reduit = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function nomSerie(etat, id) {

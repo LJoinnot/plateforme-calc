@@ -4,6 +4,7 @@ import { el, chargerJson, chargerCss } from "../../../../noyau/js/outils.js";
 import { progression } from "../../../../noyau/js/progression.js";
 import { EditeurWeb, attendre } from "../editeur.js";
 import { AnimationReseau } from "../reseau.js";
+import { reglageVitesse } from "../../../../noyau/js/vitesse-demo.js";
 
 export async function vueLecon(id, ctx) {
   const info = ctx && ctx.etape ? await ctx.etape(id) : null;
@@ -75,7 +76,7 @@ export async function vueLecon(id, ctx) {
     enCours = false;
   }
   bouton.addEventListener("click", jouer);
-  const demo = el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + d.titre), el("div", { className: "actions" }, bouton), legende, hote);
+  const demo = el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + d.titre), el("div", { className: "actions" }, bouton, reglageVitesse()), legende, hote);
   noeud.append(demo);
   noeud.append(el("div", { className: "actions fin-lecon" }, el("a", { className: "bouton secondaire", href: "#/web" }, "Retour au parcours")));
   if (info) progression.marquer(id, "lecon", "vue").catch(() => {});

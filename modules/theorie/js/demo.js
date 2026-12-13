@@ -4,12 +4,13 @@
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué.
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
 import { el } from "../../../noyau/js/outils.js";
+import { facteurDemo } from "../../../noyau/js/vitesse-demo.js";
 import { insererSchema } from "./activites.js";
 import { Explorateur } from "./explorateur.js";
 import { Gestionnaire } from "./processus.js";
 
 const reduit = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const attendre = (ms) => new Promise((ok) => setTimeout(ok, reduit() ? Math.min(ms, 400) : ms));
+export const attendre = (ms) => new Promise((ok) => setTimeout(ok, reduit() ? Math.min(ms, 400) : ms * facteurDemo()));
 
 export class Demo {
   constructor(hote, demo, { base = "" } = {}) {

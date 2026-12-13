@@ -223,6 +223,16 @@ body { overflow-wrap: break-word; }
 .attente-envoi p { margin: .3rem 0 0; }
 .etat-sauvegarde { color: var(--texte-doux); }
 .demo-clic { outline: 2px solid var(--accent); background: #cdd8e4 !important; }
+/* Vitesse des démonstrations (noyau/js/vitesse-demo.js) */
+.reglage-vitesse { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: .2rem .35rem; border: 1px solid var(--bordure); border-radius: 999px; max-width: 100%; }
+.reglage-vitesse-titre { font-size: .85rem; color: var(--texte-doux); padding: 0 .3rem; }
+.reglage-vitesse-choix { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid transparent; background: transparent; color: inherit; border-radius: 999px; padding: .25rem .6rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.reglage-vitesse-choix:hover { border-color: var(--bordure); }
+.reglage-vitesse-choix.actif { background: var(--accent); color: #0b1324; font-weight: 700; }
+@media (max-width: 520px) { .reglage-vitesse-nom { display: none; } .reglage-vitesse-choix { padding: .3rem .55rem; font-size: 1rem; } }
+/* Démonstration de la mise en forme conditionnelle : l'élément « cliqué » est entouré */
+.demo-pointe { outline: 3px solid #facc15 !important; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(250, 204, 21, .35) !important; transition: outline-color .2s; }
+.demo-bulle { background: #facc15; color: #111827; padding: .45rem .7rem; border-radius: 8px; font-weight: 700; margin: .3rem 0 .7rem; overflow-wrap: anywhere; }
 .tableur-demo .tableur-univer, .tableur-demo .tableur-outils, .tableur-demo .tableur-menus, .tableur-demo .tableur-barre { pointer-events: none; }
 /* En-tête : l'indicateur d'enregistrement passe à la ligne sur petit écran */
 .barre-haut { flex-wrap: wrap; row-gap: .3rem; }

@@ -2,6 +2,7 @@
 import { el, chargerJson } from "../../../../noyau/js/outils.js";
 import { progression } from "../../../../noyau/js/progression.js";
 import { Tableur, attendre } from "../tableur.js";
+import { reglageVitesse } from "../../../../noyau/js/vitesse-demo.js";
 
 const E = window.CalcEngine;
 
@@ -77,14 +78,14 @@ export async function vueLecon(id, ctx) {
         case "recopier": await tableur.recopier(pas.depuis, pas.jusqua); await attendre(2600); break;
         case "outil": await tableur.demoOutil(pas.plage, pas.outil, pas.choix); await attendre(2400); break;
         case "largeur": tableur.feuille.setColumnWidth(E.parseRef(pas.colonne + "1").col, pas.px); await attendre(2000); break;
-        case "mfc": await tableur.demoMfc(pas.plage, pas.condition, pas.valeurs || [], pas.style); await attendre(2600); break;
+        case "mfc": await tableur.demoMfc(pas.plage, pas.condition, pas.valeurs || [], pas.style, (t) => { if (!arret) legende.textContent = (pas.texte ? pas.texte + " — " : "") + t; }); if (!arret) legende.textContent = pas.texte || ""; await attendre(2600); break;
       }
     }
     bouton.disabled = false; bouton.textContent = "↻ Rejouer la démonstration";
     enCours = false;
   }
   bouton.addEventListener("click", jouer);
-  noeud.append(el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + lecon.demo.titre), el("div", { className: "actions" }, bouton), legende, hote));
+  noeud.append(el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + lecon.demo.titre), el("div", { className: "actions" }, bouton, reglageVitesse()), legende, hote));
   noeud.append(el("div", { className: "actions fin-lecon" }, suite));
   progression.marquer(id, "lecon", "vue").catch(() => {});
   return { noeud, quitter() { arret = true; if (tableur) tableur.detruire(); } };

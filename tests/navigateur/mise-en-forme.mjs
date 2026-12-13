@@ -115,10 +115,13 @@ p = await page(B, "DEMO-ELV2");
 for (const id of ["calc-02-l1", "calc-03-l1", "calc-03-l2"]) {
   await p.goto(B + "#/lecon/" + id); await wait(1500);
   await p.evaluate(() => document.querySelector("#demo button").click());
-  await wait(id === "calc-02-l1" ? 21000 : 17000);
+  // Fin de la démonstration : le bouton redevient cliquable (la démo MFC passe par les menus, elle dure plus longtemps)
+  await p.waitForFunction(() => !document.querySelector("#boutonDemo").disabled, { timeout: 90000 }).catch(() => {});
+  await wait(800);
   const m = await p.evaluate(() => window.__tableurCourant && window.__tableurCourant.lireMiseEnForme());
   if (id === "calc-02-l1") verifier(m && m.fusions.includes("A1:C1") && m.cellules.B3 && /€/.test(m.cellules.B3.fmt || ""), "démo mise en page : titre fusionné, format monétaire");
   else if (id === "calc-03-l2") verifier(m && m.mfc.length === 2, "démo MFC : 2 règles créées");
+  if (id === "calc-03-l2") verifier(!(await p.$(".modale-fond")), "démo MFC : boîte de dialogue refermée après OK");
   await p.screenshot({ path: `captures-demo-${id}.png` });
 }
 await p.close();

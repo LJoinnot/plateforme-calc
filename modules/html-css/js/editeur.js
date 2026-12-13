@@ -17,13 +17,14 @@
  *   await ed.taper("index.html", texte, { apres: "<body>" })   (démonstrations animées)
  */
 import { el, chargerScript, chargerCss } from "../../../noyau/js/outils.js";
+import { attendreDemo } from "../../../noyau/js/vitesse-demo.js";
 
 let chargement = null;
 function chargerCodeMirror() {
   if (!chargement) chargement = Promise.all([chargerScript("vendor/codemirror/codemirror.js"), chargerScript("modules/html-css/js/moteur/web-engine.js"), chargerCss("modules/html-css/css/editeur.css")]).then(() => window.CodeMirrorBundle);
   return chargement;
 }
-export const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+export const attendre = (ms) => attendreDemo(ms); // démonstrations : suit le réglage de vitesse
 
 // Textes de l'éditeur en français (recherche, autocomplétion, erreurs)
 const PHRASES = {
