@@ -1,0 +1,83 @@
+{
+ "titre": "Fichiers, dossiers et explorateur",
+ "sections": [
+  {
+   "titre": "Fichiers et dossiers",
+   "html": "<p>Tout ce que tu enregistres (texte, photo, musique, programme) est un <strong>fichier</strong>. Un fichier a un <strong>nom</strong>, un <strong>type</strong> et une <strong>taille</strong>.</p><p>Pour s'y retrouver, on range les fichiers dans des <strong>dossiers</strong> (on dit aussi répertoires), comme des classeurs dans une armoire. Un dossier peut contenir d'autres dossiers : on appelle ça des <strong>sous-dossiers</strong>.</p>"
+  },
+  {
+   "titre": "L'explorateur de fichiers",
+   "html": "<p>L'<strong>explorateur de fichiers</strong> est le programme du système qui montre les dossiers et les fichiers. On y trouve :</p><ul><li>la <strong>barre d'adresse</strong> : où tu te trouves ;</li><li>le <strong>volet de gauche</strong> : les grands dossiers (Bureau, Documents, Images…) ;</li><li>la <strong>liste</strong> des éléments, avec leur type et leur taille ;</li><li>les boutons : nouveau dossier, renommer, couper, copier, coller, supprimer.</li></ul>"
+  },
+  {
+   "titre": "Les actions de base",
+   "html": "<table><tr><th>Action</th><th>Comment</th><th>Raccourci</th></tr><tr><td>Créer un dossier</td><td>bouton « Nouveau dossier » ou clic droit</td><td></td></tr><tr><td>Renommer</td><td>sélectionner puis « Renommer »</td><td>F2</td></tr><tr><td>Copier / couper</td><td>la copie garde l'original, couper le déplace</td><td>Ctrl+C / Ctrl+X</td></tr><tr><td>Coller</td><td>dans le dossier de destination</td><td>Ctrl+V</td></tr><tr><td>Supprimer</td><td>envoie à la corbeille</td><td>Suppr</td></tr><tr><td>Déplacer</td><td>glisser-déposer sur un dossier</td><td></td></tr></table><p class=\"encadre\">La <strong>corbeille</strong> garde les éléments supprimés : on peut les <strong>restaurer</strong> tant qu'on ne l'a pas vidée.</p>"
+  },
+  {
+   "titre": "Bien nommer ses fichiers",
+   "html": "<ul><li>Un nom clair : <code>exposé-volcans.odt</code> plutôt que <code>doc1.odt</code>.</li><li>Certains caractères sont interdits : <code>\\ / : * ? \" &lt; &gt; |</code></li><li>Deux fichiers ne peuvent pas avoir le même nom dans le même dossier.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "explorateur",
+  "titre": "Ranger le dossier Documents",
+  "depart": {
+   "Bureau/": "",
+   "Documents/": "",
+   "Documents/histoire.odt": "Les châteaux forts",
+   "Documents/IMG_0457.jpg": "@2,4 Mo",
+   "Documents/chanson.mp3": "@4,1 Mo",
+   "Images/": "",
+   "Musique/": "",
+   "Téléchargements/": "",
+   "Téléchargements/installer-jeu.exe": "@85 Mo"
+  },
+  "extensions": true,
+  "etapes": [
+   {
+    "texte": "Voici l'explorateur de fichiers. Ouvrons le dossier Documents.",
+    "action": "ouvrir",
+    "chemin": "Documents/"
+   },
+   {
+    "texte": "Une photo au nom incompréhensible : renommons-la (F2).",
+    "action": "renommer",
+    "chemin": "Documents/IMG_0457.jpg",
+    "nom": "château-de-Bouillon.jpg"
+   },
+   {
+    "texte": "Créons un dossier « Histoire » pour ranger le travail.",
+    "action": "nouveauDossier",
+    "nom": "Histoire"
+   },
+   {
+    "texte": "Glissons le texte dans le nouveau dossier.",
+    "action": "deplacer",
+    "chemin": "Documents/histoire.odt",
+    "vers": "Documents/Histoire/"
+   },
+   {
+    "texte": "La photo aussi va dans Histoire.",
+    "action": "deplacer",
+    "chemin": "Documents/château-de-Bouillon.jpg",
+    "vers": "Documents/Histoire/"
+   },
+   {
+    "texte": "Allons dans Téléchargements : le programme d'installation ne sert plus.",
+    "action": "ouvrir",
+    "chemin": "Téléchargements/"
+   },
+   {
+    "texte": "On le supprime : il part dans la corbeille, d'où on pourrait encore le restaurer.",
+    "action": "supprimer",
+    "chemin": "Téléchargements/installer-jeu.exe"
+   },
+   {
+    "texte": "Vérifions le résultat dans Documents/Histoire.",
+    "action": "ouvrir",
+    "chemin": "Documents/Histoire/",
+    "pause": 3200
+   }
+  ]
+ }
+}

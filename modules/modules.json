@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ».",
+  "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ». Le matériel et Logiciels et systèmes partagent le noyau modules/theorie/ (serveur : apps-script/theorie/).",
   "modules": [
     {
       "id": "cmd",
@@ -36,24 +36,24 @@
       "titre": "Le matériel (hardware)",
       "icone": "🖥️",
       "dossier": "materiel",
-      "onglets": "Materiel",
-      "etat": "masque"
+      "onglets": "Matériel",
+      "etat": "masque",
+      "catalogue": "modules/materiel/contenu/catalogue.json",
+      "entree": "#/materiel",
+      "apercu": "#/materiel",
+      "description": "Ce qu'il y a dans l'ordinateur et autour."
     },
     {
       "id": "logiciels",
-      "titre": "Les logiciels (software)",
+      "titre": "Logiciels et systèmes (software)",
       "icone": "💿",
       "dossier": "logiciels",
       "onglets": "Logiciels",
-      "etat": "masque"
-    },
-    {
-      "id": "systemes",
-      "titre": "Les systèmes d'exploitation",
-      "icone": "🪟",
-      "dossier": "systemes",
-      "onglets": "Systemes",
-      "etat": "masque"
+      "etat": "masque",
+      "catalogue": "modules/logiciels/contenu/catalogue.json",
+      "entree": "#/logiciels",
+      "apercu": "#/logiciels",
+      "description": "Le système, les fichiers et les logiciels."
     },
     {
       "id": "clavier",

@@ -57,7 +57,8 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  if (/^(web-|bonus3j:web:|cadeau:web:)/.test(source)) return "web";
+  var a = /^(web|mat|log)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log):/.exec(source);
+  if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
   return "calc";
@@ -68,7 +69,7 @@ function modulesOuverts(code) {
   var m = {};
   MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
   var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
-  [ONGLETS.PROGRESSION, ONGLETS.FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF].forEach(function (o) {
+  ongletsTous("progression").concat(ongletsTous("formatif")).forEach(function (o) {
     lignesEleve(o, code).forEach(function (l) { noter(l[5]); });
   });
   return m;
@@ -212,13 +213,14 @@ function bonusSerie(u, app) {
   app = app || "calc";
   var jours = {};
   var noter = function (d) { if (d) jours[jourDe(d)] = true; };
-  (app === "web" ? [ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF] : [ONGLETS.PROGRESSION, ONGLETS.FORMATIF]).forEach(function (o) {
+  var mo = ONGLETS_MODULES[app] || ONGLETS_MODULES.calc; // Code.gs
+  [mo.progression, mo.formatif].forEach(function (o) {
     lignesEleve(o, u.code).forEach(function (l) { noter(l[0]); });
   });
   if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
   var semaine = Date.now() - 7 * 864e5;
   var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && appDuBooster(l[COL_BOOSTERS.SOURCE]) === app && new Date(l[0]).getTime() > semaine; });
-  return recent ? null : gagnerBooster(u, "bonus3j:" + (app === "web" ? "web:" : "") + jourDecale(0), "serie");
+  return recent ? null : gagnerBooster(u, "bonus3j:" + (app !== "calc" ? app + ":" : "") + jourDecale(0), "serie");
 }
 
 /** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
@@ -269,6 +271,7 @@ function carteComplete(c) {
   if (c.exemple) r.exemple = c.exemple;
   if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
+  else if (c.defi && (c.app === "mat" || c.app === "log")) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
   else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
@@ -365,6 +368,7 @@ function actionCarteDefi(req) {
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
   var correction;
   if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
+  else if (c.app === "mat" || c.app === "log") correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
   else {
     var reponses = nettoyerReponses(req.reponses, c.defi.taches);
     var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
@@ -381,7 +385,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = c.app === "web" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" || c.app === "mat" || c.app === "log" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;

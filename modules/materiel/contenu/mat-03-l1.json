@@ -1,0 +1,86 @@
+{
+ "titre": "Ouvrons la tour",
+ "sections": [
+  {
+   "titre": "La carte mère",
+   "html": "<p>La <strong>carte mère</strong> est la grande carte électronique fixée au fond du boîtier. Elle <strong>relie tous les composants</strong> entre eux : sur elle, on branche le processeur, la mémoire vive, la carte graphique, le stockage et les prises de l'arrière.</p><p>Les fines lignes dessinées dessus sont des pistes de cuivre : les « routes » par lesquelles circulent les informations.</p>"
+  },
+  {
+   "titre": "Le processeur",
+   "html": "<p>Le <strong>processeur</strong> (en anglais <em>CPU</em>) est le « cerveau » : il <strong>exécute les instructions</strong> des programmes et fait les calculs.</p><ul><li>Sa <strong>fréquence</strong> se mesure en <strong>GHz</strong> : 3 GHz = 3 milliards de cycles par seconde.</li><li>Il a plusieurs <strong>cœurs</strong> : chaque cœur peut travailler sur une tâche en même temps que les autres.</li><li>Il <strong>chauffe</strong> beaucoup : il est toujours coiffé d'un radiateur et d'un ventilateur (le <em>ventirad</em>).</li></ul>"
+  },
+  {
+   "titre": "La mémoire vive",
+   "html": "<p>La <strong>mémoire vive</strong> (<em>RAM</em>) est la <strong>table de travail</strong> de l'ordinateur : elle contient les programmes ouverts et les documents en cours.</p><ul><li>Elle est <strong>très rapide</strong>.</li><li>Elle est <strong>temporaire</strong> : tout s'efface quand on éteint (on dit qu'elle est <em>volatile</em>).</li><li>Sa capacité se compte en Go : 8 Go, 16 Go… Plus il y en a, plus on peut ouvrir de programmes en même temps sans ralentir.</li></ul><p class=\"encadre\">Image à retenir : la mémoire vive, c'est ton <strong>bureau</strong> ; le stockage, c'est ton <strong>armoire</strong>. On travaille sur le bureau, on range dans l'armoire.</p>"
+  },
+  {
+   "titre": "Le stockage : disque dur ou SSD",
+   "html": "<p>Le stockage <strong>garde les fichiers et le système</strong>, même ordinateur éteint.</p><table><tr><th></th><th>Disque dur (HDD)</th><th>SSD</th></tr><tr><td>Fonctionnement</td><td>des plateaux qui tournent et une tête de lecture</td><td>des puces électroniques, <strong>sans pièce mobile</strong></td></tr><tr><td>Vitesse</td><td>plus lent</td><td>beaucoup plus rapide (l'ordinateur démarre en quelques secondes)</td></tr><tr><td>Chocs et bruit</td><td>fragile, un peu bruyant</td><td>résistant, silencieux</td></tr><tr><td>Prix</td><td>moins cher pour beaucoup de place (1 à 4 To)</td><td>plus cher par Go (256 Go à 2 To)</td></tr></table>"
+  },
+  {
+   "titre": "Carte graphique, alimentation et refroidissement",
+   "html": "<ul><li>La <strong>carte graphique</strong> calcule les images envoyées à l'écran. Elle est soit <em>intégrée</em> au processeur (suffisant pour les cours et les vidéos), soit <em>dédiée</em> : une carte à part, puissante, pour les jeux et la 3D.</li><li>L'<strong>alimentation</strong> transforme le courant de la prise murale (230 volts) en petites tensions adaptées aux composants. Sa puissance se mesure en <strong>watts</strong>.</li><li>Les <strong>ventilateurs</strong> chassent l'air chaud. La poussière les bouche : l'ordinateur chauffe, devient bruyant et ralentit.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Visite guidée de la tour",
+  "fichier": "medias/boitier.svg",
+  "etapes": [
+   {
+    "texte": "On a retiré le panneau de côté de la tour. Faisons le tour des composants.",
+    "pause": 2200
+   },
+   {
+    "texte": "La carte mère, la grande carte verte : elle relie tout.",
+    "allumer": [
+     "#b-cartemere"
+    ]
+   },
+   {
+    "texte": "Le processeur, caché sous son radiateur et son ventilateur : il exécute les programmes.",
+    "allumer": [
+     "#b-processeur"
+    ]
+   },
+   {
+    "texte": "Les barrettes de mémoire vive : la table de travail, rapide mais temporaire.",
+    "allumer": [
+     "#b-ram"
+    ]
+   },
+   {
+    "texte": "La carte graphique : elle calcule les images envoyées à l'écran.",
+    "allumer": [
+     "#b-gpu"
+    ]
+   },
+   {
+    "texte": "Le stockage : un disque dur (plateaux qui tournent) et un SSD (puces, sans pièce mobile).",
+    "allumer": [
+     "#b-hdd",
+     "#b-ssd"
+    ]
+   },
+   {
+    "texte": "L'alimentation transforme le courant de la prise et le distribue par des câbles.",
+    "allumer": [
+     "#b-alim"
+    ]
+   },
+   {
+    "texte": "Le ventilateur du boîtier fait circuler l'air : sans lui, tout chaufferait.",
+    "allumer": [
+     "#b-ventilateur"
+    ]
+   },
+   {
+    "texte": "À l'arrière, les ports : on y branche les périphériques (prochain chapitre).",
+    "allumer": [
+     "#b-ports"
+    ],
+    "pause": 3200
+   }
+  ]
+ }
+}

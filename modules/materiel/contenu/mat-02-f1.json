@@ -1,0 +1,61 @@
+{
+ "titre": "Formatif : la clé USB de la classe",
+ "enonce": "<p>La classe partage une clé USB pour ses projets. Fais les calculs (écris seulement le nombre, avec une virgule pour les décimales).</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "1,5 Go, combien de Mo ?",
+   "points": 1,
+   "unite": "Mo"
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "250 Mo, combien de Go ?",
+   "points": 1,
+   "unite": "Go"
+  },
+  {
+   "id": "n3",
+   "type": "nombre",
+   "consigne": "La clé fait 64 Go et contient déjà 46 Go. Combien de Go reste-t-il ?",
+   "points": 1,
+   "unite": "Go"
+  },
+  {
+   "id": "n4",
+   "type": "nombre",
+   "consigne": "Combien de chansons de 4 Mo peut-on mettre dans 2 Go ?",
+   "points": 2,
+   "unite": "chansons"
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Range ces tailles de la plus petite à la plus grande.",
+   "elements": [
+    "2 Go",
+    "3 000 octets",
+    "1 To",
+    "900 Mo",
+    "1 500 Ko"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "La connexion de l'école est annoncée à « 80 Mb/s ». Que veut dire le petit « b » ?",
+   "choix": [
+    "bit",
+    "byte (octet)",
+    "bande",
+    "boîtier"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

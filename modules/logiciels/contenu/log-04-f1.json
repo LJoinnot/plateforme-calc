@@ -1,0 +1,69 @@
+{
+ "titre": "Formatif : équiper l'ordinateur du club",
+ "enonce": "<p>Le club journal reçoit un ordinateur vide. Il faut l'équiper… sans se faire piéger.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Le club veut : écrire des articles, retoucher les photos, se protéger des virus, discuter avec l'école partenaire. Range ces logiciels (noms inventés).",
+   "categories": [
+    "Bureautique",
+    "Multimédia",
+    "Sécurité",
+    "Communication"
+   ],
+   "elements": [
+    "Mise en page « Gazette »",
+    "Traitement de texte « Plume »",
+    "Retouche photo « Pixelia »",
+    "Montage vidéo « Clap »",
+    "Antivirus « Bouclier »",
+    "Messagerie « Hibou »"
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Quelle licence pour chaque situation ?",
+   "gauche": [
+    "Le club peut l'utiliser et même améliorer son code",
+    "Gratuit 30 jours, puis il faudra payer",
+    "L'école paie un abonnement chaque année",
+    "Gratuit, mais personne ne peut voir son code"
+   ],
+   "droite": [
+    "Libre",
+    "Essai",
+    "Payant",
+    "Gratuit (gratuiciel)"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pendant l'installation, une case cochée propose « Installer aussi Barre de recherche Turbo ». Que fais-tu ?",
+   "choix": [
+    "Je laisse coché",
+    "Je décoche : je n'ai pas demandé ce programme",
+    "J'annule tout"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Un élève propose une version « crackée » d'un logiciel payant. Pourquoi refuser ? (plusieurs réponses)",
+   "choix": [
+    "C'est illégal",
+    "Elle cache souvent un virus",
+    "Elle est plus lente à télécharger"
+   ],
+   "points": 2,
+   "multiple": true
+  }
+ ]
+}

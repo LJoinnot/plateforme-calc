@@ -1,0 +1,65 @@
+{
+ "titre": "Mémoire vive ou stockage ?",
+ "enonce": "<p>On confond souvent la mémoire vive et le stockage. Fais le tri !</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Chaque phrase parle-t-elle de la mémoire vive ou du stockage ?",
+   "categories": [
+    "Mémoire vive (RAM)",
+    "Stockage (disque dur, SSD)"
+   ],
+   "elements": [
+    "S'efface quand on éteint",
+    "Garde les fichiers pendant des années",
+    "Plus elle est grande, plus on peut ouvrir de programmes en même temps",
+    "C'est là qu'est installé le système d'exploitation",
+    "Contient les programmes en cours d'utilisation",
+    "Capacité courante : de 512 Go à 2 To",
+    "Très rapide mais temporaire",
+    "On y enregistre ses photos"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 2,
+   "astuce": "Pense au bureau (on y travaille, on le vide le soir) et à l'armoire (on y range pour longtemps)."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Lequel de ces deux stockages n'a aucune pièce qui bouge ?",
+   "choix": [
+    "Le disque dur (HDD)",
+    "Le SSD"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Pourquoi un ordinateur avec un SSD démarre-t-il plus vite qu'avec un disque dur ?",
+   "choix": [
+    "Parce que le SSD lit les données beaucoup plus vite",
+    "Parce que le SSD a plus de mémoire vive",
+    "Parce que le SSD a un meilleur processeur",
+    "Parce que le SSD consomme plus"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

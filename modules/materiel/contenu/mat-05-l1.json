@@ -1,0 +1,77 @@
+{
+ "titre": "Choisir un ordinateur adapté",
+ "sections": [
+  {
+   "titre": "Lire une fiche technique",
+   "html": "<p>Chaque ordinateur en vente est décrit par une <strong>fiche technique</strong>. Voici comment la lire :</p><table><tr><th>Ligne</th><th>Ce qu'elle veut dire</th></tr><tr><td>Processeur : 8 cœurs, 4,2 GHz</td><td>sa puissance de calcul : plus de cœurs et plus de GHz, c'est plus rapide</td></tr><tr><td>Mémoire vive : 16 Go</td><td>combien de programmes peuvent tourner ensemble sans ralentir</td></tr><tr><td>Stockage : SSD 512 Go</td><td>le type (SSD rapide ou disque dur) et la place pour les fichiers</td></tr><tr><td>Écran : 15,6 pouces, 1920 × 1080</td><td>la diagonale et le nombre de pixels (la finesse de l'image)</td></tr><tr><td>Carte graphique : intégrée</td><td>suffisante pour les cours et les vidéos ; une carte <em>dédiée</em> pour les jeux et la 3D</td></tr><tr><td>Connectique, autonomie, poids</td><td>les prises disponibles, la durée de la batterie, le confort pour le transporter</td></tr></table>"
+  },
+  {
+   "titre": "Partir du besoin",
+   "html": "<table><tr><th>Usage</th><th>Ce qui compte</th></tr><tr><td>Cours, Internet, bureautique</td><td>processeur moyen, 8 Go de mémoire vive, SSD de 256 à 512 Go</td></tr><tr><td>Jeux vidéo récents</td><td>carte graphique <strong>dédiée</strong>, 16 Go de mémoire vive, grand SSD</td></tr><tr><td>Montage vidéo</td><td>processeur puissant, 32 Go de mémoire vive, beaucoup de stockage</td></tr><tr><td>Souvent en déplacement</td><td>portable léger, bonne autonomie</td></tr></table><p class=\"encadre\">Le meilleur ordinateur n'est pas le plus cher : c'est celui qui correspond au <strong>besoin</strong> et au <strong>budget</strong>.</p>"
+  },
+  {
+   "titre": "Les pièges à éviter",
+   "html": "<ul><li>Confondre <strong>mémoire vive</strong> et <strong>stockage</strong> : « 1 To de mémoire » dans une publicité parle souvent du stockage.</li><li>Oublier le <strong>type</strong> de stockage : 1 To de disque dur est bien plus lent que 512 Go de SSD.</li><li>Payer une carte graphique de jeu pour faire seulement ses devoirs.</li><li>Ne pas vérifier les <strong>prises</strong> : en faut-il une HDMI pour le vidéoprojecteur ? Une prise réseau ?</li></ul>"
+  },
+  {
+   "titre": "Penser durable",
+   "html": "<ul><li>Un ordinateur <strong>reconditionné</strong> (d'occasion, vérifié et garanti) coûte moins cher et pollue moins.</li><li>Ajouter de la mémoire vive ou remplacer un disque dur par un SSD peut redonner des années de vie à un vieil ordinateur.</li><li>Un ordinateur en fin de vie ne va pas à la poubelle : il se dépose dans un point de collecte pour être recyclé.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Lire la fiche d'un ordinateur portable",
+  "fichier": "medias/fiche-technique.html",
+  "etapes": [
+   {
+    "texte": "Voici la fiche d'un ordinateur portable (marque inventée). Lisons-la ligne par ligne.",
+    "pause": 2200
+   },
+   {
+    "texte": "Le processeur : 8 cœurs, jusqu'à 4,2 GHz. Assez puissant pour presque tout.",
+    "allumer": [
+     "#f-cpu"
+    ]
+   },
+   {
+    "texte": "16 Go de mémoire vive : on peut ouvrir beaucoup de programmes en même temps.",
+    "allumer": [
+     "#f-ram"
+    ]
+   },
+   {
+    "texte": "Un SSD de 512 Go : rapide, et de la place pour des milliers de photos.",
+    "allumer": [
+     "#f-stockage"
+    ]
+   },
+   {
+    "texte": "Écran de 15,6 pouces (≈ 40 cm de diagonale), 1920 × 1080 pixels.",
+    "allumer": [
+     "#f-ecran"
+    ]
+   },
+   {
+    "texte": "Carte graphique intégrée : parfait pour les cours et les vidéos, pas pour les gros jeux.",
+    "allumer": [
+     "#f-gpu"
+    ]
+   },
+   {
+    "texte": "Les prises : USB, USB-C et HDMI pour le vidéoprojecteur. Pas de prise réseau : il faudra le Wi-Fi.",
+    "allumer": [
+     "#f-ports",
+     "#f-reseau"
+    ]
+   },
+   {
+    "texte": "10 heures d'autonomie et 1,7 kg : pratique à emporter à l'école.",
+    "allumer": [
+     "#f-batterie",
+     "#f-poids"
+    ],
+    "pause": 3200
+   }
+  ]
+ }
+}

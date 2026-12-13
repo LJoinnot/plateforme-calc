@@ -17,7 +17,10 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes" };
+// Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
+// À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
+var ALBUMS_HORS_PARCHEMIN = ["mat", "log"];
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -36,6 +39,7 @@ function cartesCmd(code, partie) {
 function albumsParchemin(code, partieCmd) {
   var col = collectionDe(code).cartes, parApp = {};
   CARTES.forEach(function (c) {
+    if (ALBUMS_HORS_PARCHEMIN.indexOf(c.app) >= 0) return;
     var a = parApp[c.app] || (parApp[c.app] = { id: c.app, nom: NOMS_ALBUMS[c.app] || c.app, shiny: 0, total: 0 });
     a.total++;
     if (col[c.id] && col[c.id].shiny) a.shiny++;

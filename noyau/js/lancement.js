@@ -19,6 +19,18 @@ const SCENES = {
     scene: "code",
     messages: ["Ouverture de l'éditeur…", "Connexion au serveur de la station…", "Chargement des balises…", "Atelier web prêt !"],
   },
+  materiel: {
+    titre: "Forge Matérielle",
+    icone: "🖥️",
+    scene: "puce",
+    messages: ["Mise sous tension…", "Test de la mémoire vive…", "Détection des périphériques…", "Forge prête !"],
+  },
+  logiciels: {
+    titre: "Nébuleuse Logicielle",
+    icone: "💿",
+    scene: "demarrage",
+    messages: ["Chargement du système…", "Démarrage des services…", "Ouverture de la session…", "Bureau prêt !"],
+  },
 };
 
 const DUREE_MS = 1800;
@@ -40,6 +52,18 @@ function sceneCode() {
     ...lignes.map((l, i) => el("span", { style: `--i:${i}` }, l)));
 }
 
+function scenePuce() {
+  // Un processeur : ses broches s'allument une à une autour de la puce
+  const broches = Array.from({ length: 16 }, (_, i) => el("span", { className: "lancement-broche", style: `--i:${i}` }));
+  return el("div", { className: "lancement-puce", "aria-hidden": "true" }, ...broches, el("span", { className: "lancement-coeur" }, "CPU"));
+}
+
+function sceneDemarrage() {
+  // Démarrage du système : les étapes défilent comme sur un écran de démarrage
+  const lignes = ["Micrologiciel… OK", "Chargeur de démarrage… OK", "Noyau du système… OK", "Pilotes… OK", "Session ouverte"];
+  return el("div", { className: "lancement-code lancement-demarrage", "aria-hidden": "true" }, ...lignes.map((l, i) => el("span", { style: `--i:${i}` }, l)));
+}
+
 function sceneOrbite() {
   return el("div", { className: "lancement-orbite", "aria-hidden": "true" }, el("span", { className: "lancement-satellite" }));
 }
@@ -54,7 +78,7 @@ export function afficherLancement(idModule) {
   const duree = reduit ? DUREE_REDUITE_MS : DUREE_MS;
   const message = el("p", { className: "lancement-message", role: "status" }, conf.messages[0]);
   const remplissage = el("span", { className: "lancement-barre-remplie", style: `animation-duration:${duree}ms` });
-  const scene = conf.scene === "grille" ? sceneGrille() : conf.scene === "code" ? sceneCode() : sceneOrbite();
+  const scene = conf.scene === "grille" ? sceneGrille() : conf.scene === "code" ? sceneCode() : conf.scene === "puce" ? scenePuce() : conf.scene === "demarrage" ? sceneDemarrage() : sceneOrbite();
   const fond = el("div", { className: "lancement-fond" + (reduit ? " lancement-reduit" : ""), id: "ecranLancement", title: "Clique pour passer" },
     el("div", { className: "lancement-etoiles", "aria-hidden": "true" }),
     el("div", { className: "lancement-etoiles lancement-etoiles-proches", "aria-hidden": "true" }),

@@ -1,0 +1,65 @@
+{
+ "titre": "Installer et gérer ses logiciels",
+ "sections": [
+  {
+   "titre": "Les catégories de logiciels",
+   "html": "<table><tr><th>Catégorie</th><th>Sert à</th></tr><tr><td>Bureautique</td><td>écrire (traitement de texte), calculer (tableur), présenter (présentation)</td></tr><tr><td>Navigateur web</td><td>visiter des sites Internet</td></tr><tr><td>Communication</td><td>messagerie, appels vidéo</td></tr><tr><td>Multimédia</td><td>écouter de la musique, regarder des vidéos, retoucher des photos, monter des films</td></tr><tr><td>Sécurité</td><td>antivirus, pare-feu, gestionnaire de mots de passe</td></tr><tr><td>Jeux et éducation</td><td>se divertir, apprendre</td></tr><tr><td>Utilitaires</td><td>compresser des fichiers, nettoyer, sauvegarder</td></tr></table>"
+  },
+  {
+   "titre": "Installer un logiciel",
+   "html": "<ol><li>Le télécharger depuis une <strong>source sûre</strong> : le site officiel de l'éditeur ou le <strong>magasin d'applications</strong> du système.</li><li>Lancer le programme d'installation et <strong>lire la licence</strong>.</li><li><strong>Vérifier les options</strong> : décocher les programmes « en plus » qu'on n'a pas demandés.</li><li>Attendre la fin : les fichiers sont copiés et le logiciel est enregistré dans le système.</li></ol><p class=\"encadre attention\">Une version « crackée » (piratée) est illégale et cache souvent un virus. Il faut parfois être <strong>administrateur</strong> pour installer : à l'école, c'est le service informatique.</p>"
+  },
+  {
+   "titre": "Mettre à jour et désinstaller",
+   "html": "<ul><li>Les <strong>mises à jour</strong> corrigent des erreurs, bouchent des <strong>failles de sécurité</strong> et ajoutent parfois des nouveautés. On les accepte !</li><li>Pour <strong>désinstaller</strong>, on passe par les <strong>paramètres du système</strong> (Applications) : supprimer seulement le raccourci du bureau ne retire pas le logiciel.</li></ul>"
+  },
+  {
+   "titre": "Les licences",
+   "html": "<table><tr><th>Licence</th><th>Ce qu'elle permet</th></tr><tr><td><strong>Libre</strong></td><td>utiliser, étudier, modifier et partager ; le code est public ; souvent gratuit</td></tr><tr><td><strong>Gratuit</strong> (gratuiciel)</td><td>utiliser sans payer, mais le code reste secret et on ne peut pas le modifier</td></tr><tr><td><strong>Payant</strong> (propriétaire)</td><td>acheter une licence ou payer un abonnement pour l'utiliser</td></tr><tr><td><strong>Essai</strong></td><td>tester gratuitement pendant un temps limité (par exemple 30 jours), puis payer</td></tr></table><p>Libre ne veut pas dire « sans règles » : la licence libre demande souvent de partager à son tour les modifications.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Installer un logiciel sans se faire piéger",
+  "fichier": "medias/installation.svg",
+  "etapes": [
+   {
+    "texte": "Tu veux installer un logiciel de dessin. Suivons les étapes, sans tomber dans les pièges.",
+    "pause": 2200
+   },
+   {
+    "texte": "1. On télécharge sur le site officiel ou dans le magasin d'applications du système.",
+    "allumer": [
+     "#n-source"
+    ]
+   },
+   {
+    "texte": "Jamais une version « crackée » trouvée n'importe où : c'est illégal et souvent infecté.",
+    "allumer": [
+     "#n-piege"
+    ]
+   },
+   {
+    "texte": "2. On lit la licence : elle dit ce qu'on a le droit de faire avec le logiciel.",
+    "allumer": [
+     "#n-licence"
+    ]
+   },
+   {
+    "texte": "3. On vérifie les options : ce programme « en plus » n'a rien à faire là, on le laisse décoché.",
+    "allumer": [
+     "#n-options",
+     "#n-decocher"
+    ]
+   },
+   {
+    "texte": "4. L'installation copie les fichiers. Ensuite, on accepte les mises à jour, et on désinstalle par les paramètres du système.",
+    "allumer": [
+     "#n-fin",
+     "#n-barre"
+    ],
+    "pause": 3600
+   }
+  ]
+ }
+}

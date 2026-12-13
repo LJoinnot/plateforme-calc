@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "log-01",
+   "titre": "Logiciels 1 — Matériel, logiciel et système",
+   "description": "Ce qu'est un logiciel, le rôle du système d'exploitation et ce qui se passe au démarrage.",
+   "etapes": [
+    {
+     "id": "log-01-l1",
+     "type": "lecon",
+     "titre": "Le système d'exploitation, chef d'orchestre"
+    },
+    {
+     "id": "log-01-l2",
+     "type": "lecon",
+     "titre": "Du bouton au bureau : le démarrage"
+    },
+    {
+     "id": "log-01-e1",
+     "type": "entrainement",
+     "titre": "Matériel ou logiciel ?"
+    },
+    {
+     "id": "log-01-e2",
+     "type": "entrainement",
+     "titre": "Le rôle du système et le démarrage"
+    },
+    {
+     "id": "log-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le nouvel ordinateur de Sam"
+    }
+   ]
+  },
+  {
+   "id": "log-02",
+   "titre": "Logiciels 2 — Les familles de systèmes",
+   "description": "Systèmes des ordinateurs, des téléphones et des serveurs ; interface graphique et ligne de commande.",
+   "etapes": [
+    {
+     "id": "log-02-l1",
+     "type": "lecon",
+     "titre": "Un système pour chaque appareil"
+    },
+    {
+     "id": "log-02-e1",
+     "type": "entrainement",
+     "titre": "Reconnaître les systèmes"
+    },
+    {
+     "id": "log-02-e2",
+     "type": "entrainement",
+     "titre": "Graphique ou ligne de commande ?"
+    },
+    {
+     "id": "log-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : les appareils de la famille"
+    }
+   ]
+  },
+  {
+   "id": "log-03",
+   "titre": "Logiciels 3 — Fichiers et dossiers",
+   "description": "Ranger ses fichiers avec l'explorateur, comprendre les extensions et lire un chemin.",
+   "etapes": [
+    {
+     "id": "log-03-l1",
+     "type": "lecon",
+     "titre": "Fichiers, dossiers et explorateur"
+    },
+    {
+     "id": "log-03-l2",
+     "type": "lecon",
+     "titre": "Extensions et chemins"
+    },
+    {
+     "id": "log-03-e1",
+     "type": "entrainement",
+     "titre": "Ranger le dossier Documents"
+    },
+    {
+     "id": "log-03-e2",
+     "type": "entrainement",
+     "titre": "Extensions et chemins"
+    },
+    {
+     "id": "log-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : la clé USB en désordre"
+    }
+   ]
+  },
+  {
+   "id": "log-04",
+   "titre": "Logiciels 4 — Les logiciels",
+   "description": "Les catégories de logiciels, installer, mettre à jour, désinstaller et comprendre les licences.",
+   "etapes": [
+    {
+     "id": "log-04-l1",
+     "type": "lecon",
+     "titre": "Installer et gérer ses logiciels"
+    },
+    {
+     "id": "log-04-e1",
+     "type": "entrainement",
+     "titre": "Les catégories de logiciels"
+    },
+    {
+     "id": "log-04-e2",
+     "type": "entrainement",
+     "titre": "Licences et installation"
+    },
+    {
+     "id": "log-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : équiper l'ordinateur du club"
+    }
+   ]
+  },
+  {
+   "id": "log-05",
+   "titre": "Logiciels 5 — Sécurité et entretien",
+   "description": "Mises à jour, mots de passe, sauvegardes, protection contre les virus et programme bloqué.",
+   "etapes": [
+    {
+     "id": "log-05-l1",
+     "type": "lecon",
+     "titre": "Protéger et entretenir son ordinateur"
+    },
+    {
+     "id": "log-05-e1",
+     "type": "entrainement",
+     "titre": "Le jeu bloqué"
+    },
+    {
+     "id": "log-05-e2",
+     "type": "entrainement",
+     "titre": "Les bons réflexes"
+    },
+    {
+     "id": "log-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'ordinateur qui rame"
+    }
+   ]
+  },
+  {
+   "id": "log-eval",
+   "titre": "Évaluation sommative",
+   "description": "L'évaluation reprend tout le parcours : rôle du système, démarrage, familles de systèmes, fichiers, logiciels et sécurité. Ton professeur l'ouvre quand toute la classe est prête.",
+   "etapes": [
+    {
+     "id": "log-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : logiciels et systèmes"
+    }
+   ]
+  }
+ ]
+}

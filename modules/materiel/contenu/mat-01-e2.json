@@ -1,0 +1,53 @@
+{
+ "titre": "Les familles d'appareils",
+ "enonce": "<p>Chaque famille d'ordinateurs a ses particularités.</p>",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque appareil à sa description.",
+   "gauche": [
+    "Serveur",
+    "Ordinateur portable",
+    "Smartphone",
+    "Ordinateur embarqué",
+    "Ordinateur fixe"
+   ],
+   "droite": [
+    "allumé jour et nuit, il fournit des pages web ou des fichiers à d'autres ordinateurs",
+    "écran, clavier et batterie dans un seul boîtier qui se replie",
+    "tient dans la poche, écran tactile, se connecte au réseau mobile",
+    "caché dans un objet : voiture, lave-linge, montre",
+    "une tour et un écran séparés, posés sur un bureau"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 2,
+   "astuce": "Commence par ceux dont tu es sûr : il en reste moins pour les autres."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Qu'ont en commun TOUS ces appareils ? (plusieurs réponses)",
+   "choix": [
+    "Un processeur",
+    "De la mémoire vive",
+    "Un clavier physique",
+    "Un stockage",
+    "Une imprimante"
+   ],
+   "bonnes": [
+    0,
+    1,
+    3
+   ],
+   "points": 1,
+   "astuce": "Un smartphone n'a pas de clavier physique et aucun n'a d'imprimante intégrée."
+  }
+ ]
+}

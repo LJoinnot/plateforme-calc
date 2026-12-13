@@ -1,0 +1,164 @@
+{
+ "titre": "Formatif : le PC du club vidéo",
+ "enonce": "<p>Le club vidéo de l'école achète un ordinateur fixe pour faire du <strong>montage vidéo</strong>. Budget : <strong>1 200 €</strong>.</p><p>Ses exigences : un processeur d'<strong>au moins 8 cœurs</strong>, <strong>32 Go</strong> de mémoire vive, au moins <strong>1 To</strong> de stockage (des vidéos, c'est lourd !), et une carte graphique <strong>dédiée</strong> pour accélérer les effets.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "k1",
+   "type": "configurateur",
+   "consigne": "Compose l'ordinateur du club vidéo.",
+   "categories": [
+    {
+     "id": "cpu",
+     "nom": "Processeur",
+     "options": [
+      {
+       "id": "cpu4",
+       "nom": "4 cœurs, 3,0 GHz",
+       "prix": 120,
+       "coeurs": 4
+      },
+      {
+       "id": "cpu8",
+       "nom": "8 cœurs, 4,2 GHz",
+       "prix": 260,
+       "coeurs": 8
+      },
+      {
+       "id": "cpu16",
+       "nom": "16 cœurs, 5,0 GHz",
+       "prix": 520,
+       "coeurs": 16
+      }
+     ]
+    },
+    {
+     "id": "ram",
+     "nom": "Mémoire vive",
+     "options": [
+      {
+       "id": "ram8",
+       "nom": "8 Go",
+       "prix": 40,
+       "go": 8
+      },
+      {
+       "id": "ram16",
+       "nom": "16 Go",
+       "prix": 70,
+       "go": 16
+      },
+      {
+       "id": "ram32",
+       "nom": "32 Go",
+       "prix": 130,
+       "go": 32
+      }
+     ]
+    },
+    {
+     "id": "stockage",
+     "nom": "Stockage",
+     "options": [
+      {
+       "id": "hdd2",
+       "nom": "Disque dur 2 To",
+       "prix": 60,
+       "type": "HDD",
+       "go": 2000
+      },
+      {
+       "id": "ssd512",
+       "nom": "SSD 512 Go",
+       "prix": 55,
+       "type": "SSD",
+       "go": 512
+      },
+      {
+       "id": "ssd1",
+       "nom": "SSD 1 To",
+       "prix": 90,
+       "type": "SSD",
+       "go": 1000
+      }
+     ]
+    },
+    {
+     "id": "gpu",
+     "nom": "Carte graphique",
+     "options": [
+      {
+       "id": "gpu0",
+       "nom": "Intégrée au processeur",
+       "prix": 0,
+       "dediee": "non"
+      },
+      {
+       "id": "gpu1",
+       "nom": "Dédiée, milieu de gamme",
+       "prix": 320,
+       "dediee": "oui"
+      },
+      {
+       "id": "gpu2",
+       "nom": "Dédiée, haut de gamme",
+       "prix": 750,
+       "dediee": "oui"
+      }
+     ]
+    },
+    {
+     "id": "boitier",
+     "nom": "Boîtier et alimentation",
+     "options": [
+      {
+       "id": "boit1",
+       "nom": "Boîtier simple + alimentation 450 W",
+       "prix": 90
+      },
+      {
+       "id": "boit2",
+       "nom": "Boîtier ventilé + alimentation 650 W",
+       "prix": 140
+      }
+     ]
+    }
+   ],
+   "points": 4,
+   "budget": 1200
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Une publicité annonce « 1 To de mémoire ». De quoi parle-t-elle très probablement ?",
+   "choix": [
+    "De la mémoire vive",
+    "Du stockage",
+    "Du processeur",
+    "De l'écran"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quel conseil est le plus responsable pour un ordinateur de 5 ans un peu lent ?",
+   "choix": [
+    "Le jeter et en racheter un neuf",
+    "Remplacer son disque dur par un SSD et ajouter de la mémoire vive",
+    "Acheter un écran plus grand",
+    "Le laisser allumé jour et nuit"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Un écran fait 27 pouces de diagonale. Combien de centimètres environ ? (1 pouce = 2,54 cm, arrondis à l'unité)",
+   "points": 1,
+   "unite": "cm"
+  }
+ ]
+}

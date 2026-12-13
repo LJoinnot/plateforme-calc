@@ -1,0 +1,72 @@
+{
+ "titre": "Formatif : l'ordinateur du secrétariat",
+ "enonce": "<p>La secrétaire de l'école installe un nouveau poste de travail. Aide-la à s'y retrouver.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces éléments du secrétariat dans la bonne fonction.",
+   "categories": [
+    "Entrée",
+    "Traitement",
+    "Sortie",
+    "Stockage"
+   ],
+   "elements": [
+    "Scanner",
+    "Lecteur d'empreinte digitale",
+    "Manette de jeu",
+    "Vidéoprojecteur",
+    "Écouteurs",
+    "Processeur",
+    "Carte mémoire SD",
+    "Disque dur externe"
+   ],
+   "points": 4
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "La secrétaire tape une lettre ; une coupure de courant éteint le PC avant qu'elle ait enregistré. Pourquoi la lettre est-elle perdue ?",
+   "choix": [
+    "Le processeur l'a effacée",
+    "Elle était seulement dans la mémoire vive, qui s'efface sans courant",
+    "L'écran ne l'a pas sauvegardée",
+    "Le clavier n'était pas branché"
+   ],
+   "points": 2,
+   "multiple": false
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque appareil de l'école à sa famille.",
+   "gauche": [
+    "La machine qui héberge le site web de l'école, dans un centre de données",
+    "Le tableau de commande de la chaudière de l'école",
+    "La tour et l'écran posés sur le bureau du secrétariat",
+    "L'appareil que le directeur glisse dans sa poche"
+   ],
+   "droite": [
+    "Serveur",
+    "Ordinateur embarqué",
+    "Ordinateur fixe",
+    "Smartphone"
+   ],
+   "points": 3
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets dans l'ordre ce qui se passe quand la secrétaire tape la lettre A.",
+   "elements": [
+    "Le processeur exécute le programme de traitement de texte",
+    "Elle appuie sur la touche A",
+    "La lettre A s'affiche à l'écran",
+    "Le signal entre dans l'ordinateur par le câble ou sans fil"
+   ],
+   "points": 2
+  }
+ ]
+}

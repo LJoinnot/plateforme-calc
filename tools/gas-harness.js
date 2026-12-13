@@ -98,12 +98,14 @@ module.exports = function createHarness() {
   vm.createContext(context);
   const dir = path.join(__dirname, "..", "apps-script");
   // Sous-dossier de chaque fichier serveur : noyau/ (commun à tous les modules) ou tableur/ (module Tableur)
-  const SOUS_DOSSIER = { "WebEngine.gs": "html-css", "WebEntrainements.gs": "html-css", "WebExercices.gs": "html-css", "Web.gs": "html-css", "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau", "Cmd.gs": "cmd", "Academie.gs": "noyau", "Equipage.gs": "noyau", "Parchemin.gs": "noyau" };
+  const SOUS_DOSSIER = { "TheorieEngine.gs": "theorie", "TheorieEntrainements.gs": "theorie", "CartesTheorie.gs": "theorie", "TheorieExercices.gs": "theorie", "Theorie.gs": "theorie", "WebEngine.gs": "html-css", "WebEntrainements.gs": "html-css", "WebExercices.gs": "html-css", "Web.gs": "html-css", "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau", "Cmd.gs": "cmd", "Academie.gs": "noyau", "Equipage.gs": "noyau", "Parchemin.gs": "noyau" };
   // Exercices.gs (vrais corrigés, jamais versionné) s'il existe, sinon l'exemple du dépôt
   const exercices = fs.existsSync(path.join(dir, "tableur", "Exercices.gs")) ? "Exercices.gs" : "Exercices.exemple.gs";
   // WebExercices.gs : corrigés privés du HTML/CSS (tools/corriges-web.js), jamais versionné
   const web = ["WebEngine.gs", "WebEntrainements.gs"].concat(fs.existsSync(path.join(dir, "html-css", "WebExercices.gs")) ? ["WebExercices.gs"] : [], ["Web.gs"]);
-  for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs", "Cmd.gs", "Academie.gs", "Equipage.gs", "Parchemin.gs"].concat(web)) {
+  // Le matériel / Logiciels et systèmes : TheorieExercices.gs = corrigés privés (tools/corriges-theorie.js), jamais versionné
+  const theorie = ["TheorieEngine.gs", "TheorieEntrainements.gs", "CartesTheorie.gs"].concat(fs.existsSync(path.join(dir, "theorie", "TheorieExercices.gs")) ? ["TheorieExercices.gs"] : [], ["Theorie.gs"]);
+  for (const f of ["Engine.gs", exercices, "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs", "Cmd.gs", "Academie.gs", "Equipage.gs", "Parchemin.gs"].concat(web, theorie)) {
     vm.runInContext(fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"), context, { filename: f });
   }
   const brut = (obj) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());

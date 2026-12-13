@@ -1,0 +1,51 @@
+{
+ "titre": "Convertir les unités",
+ "enonce": "<p>Écris seulement le nombre (avec une virgule pour les décimales), sans l'unité.</p>",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "2 Go, combien de Mo ?",
+   "attendu": 2000,
+   "points": 1,
+   "unite": "Mo",
+   "astuce": "Go → Mo : on descend d'une marche, donc on multiplie par 1 000."
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "3 500 Ko, combien de Mo ?",
+   "attendu": 3.5,
+   "points": 1,
+   "unite": "Mo",
+   "astuce": "Ko → Mo : on monte d'une marche, donc on divise par 1 000."
+  },
+  {
+   "id": "n3",
+   "type": "nombre",
+   "consigne": "0,5 To, combien de Go ?",
+   "attendu": 500,
+   "points": 1,
+   "unite": "Go",
+   "astuce": "To → Go : on multiplie par 1 000."
+  },
+  {
+   "id": "n4",
+   "type": "nombre",
+   "consigne": "Une clé USB de 32 Go. Combien de films de 4 Go peut-elle contenir ?",
+   "attendu": 8,
+   "points": 1,
+   "unite": "films",
+   "astuce": "Les deux tailles sont déjà en Go : il suffit de diviser."
+  },
+  {
+   "id": "n5",
+   "type": "nombre",
+   "consigne": "Combien de photos de 5 Mo tiennent dans 1 Go ?",
+   "attendu": 200,
+   "points": 1,
+   "unite": "photos",
+   "astuce": "Mets tout en Mo : 1 Go = 1 000 Mo, puis divise par 5."
+  }
+ ]
+}

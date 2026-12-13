@@ -1,0 +1,94 @@
+{
+ "titre": "Formatif : brancher la salle de classe",
+ "enonce": "<p>La salle de classe vient d'être rénovée : il faut tout rebrancher. À toi de jouer !</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces appareils de la classe.",
+   "categories": [
+    "Entrée",
+    "Sortie",
+    "Entrée-sortie"
+   ],
+   "elements": [
+    "Micro",
+    "Lecteur de code-barres",
+    "Souris",
+    "Casque audio sans micro",
+    "Imprimante",
+    "Tableau interactif tactile",
+    "Carte mémoire SD",
+    "Imprimante multifonction"
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Quel branchement pour chaque besoin ?",
+   "gauche": [
+    "Relier le PC du professeur au vidéoprojecteur (image et son)",
+    "Brancher Internet par câble pour une connexion stable",
+    "Brancher un casque filaire",
+    "Relier des écouteurs sans fil à une tablette",
+    "Brancher une clé USB récente, qui se branche dans les deux sens"
+   ],
+   "droite": [
+    "HDMI",
+    "Réseau (RJ45)",
+    "Jack audio",
+    "Bluetooth",
+    "USB-C"
+   ],
+   "points": 3
+  },
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Retrouve ces trois prises à l'arrière de l'unité centrale.",
+   "schema": "medias/connecteurs.svg",
+   "zones": [
+    {
+     "id": "hdmi",
+     "x": 46,
+     "y": 24
+    },
+    {
+     "id": "rj45",
+     "x": 64.8,
+     "y": 24
+    },
+    {
+     "id": "usba",
+     "x": 11,
+     "y": 24
+    }
+   ],
+   "etiquettes": [
+    "USB (type A)",
+    "USB-C",
+    "HDMI",
+    "Réseau (RJ45)",
+    "Jack audio",
+    "Alimentation",
+    "Bluetooth"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu retires ta clé USB sans l'éjecter pendant que l'ordinateur y copie un fichier. Que risques-tu ?",
+   "choix": [
+    "Rien du tout",
+    "Que le fichier copié soit abîmé ou incomplet",
+    "Que l'écran s'éteigne",
+    "Que le Wi-Fi se coupe"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

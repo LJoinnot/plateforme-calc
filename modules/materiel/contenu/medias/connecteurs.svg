@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui, sans-serif">
+  <title>L'arrière d'un ordinateur : les prises</title>
+  <rect width="800" height="450" rx="14" fill="#0b1324"/>
+  <rect x="40" y="30" width="720" height="390" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+  <text x="400" y="60" text-anchor="middle" fill="#cbd5e1" font-size="16" font-weight="700">Arrière de l'unité centrale</text>
+  <!-- USB-A -->
+  <g id="c-usba"><rect class="s-contour" x="80" y="100" width="130" height="110" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <g><rect x="100" y="120" width="40" height="18" rx="2" fill="#0b1324" stroke="#e2e8f0"/><rect x="106" y="124" width="28" height="6" fill="#2563eb"/>
+       <rect x="150" y="120" width="40" height="18" rx="2" fill="#0b1324" stroke="#e2e8f0"/><rect x="156" y="124" width="28" height="6" fill="#2563eb"/>
+       <rect x="100" y="160" width="40" height="18" rx="2" fill="#0b1324" stroke="#e2e8f0"/><rect x="106" y="164" width="28" height="6" fill="#e2e8f0"/>
+       <rect x="150" y="160" width="40" height="18" rx="2" fill="#0b1324" stroke="#e2e8f0"/><rect x="156" y="164" width="28" height="6" fill="#e2e8f0"/></g></g>
+  <!-- USB-C -->
+  <g id="c-usbc"><rect class="s-contour" x="240" y="100" width="90" height="110" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <rect x="262" y="127" width="46" height="14" rx="7" fill="#0b1324" stroke="#e2e8f0"/><rect x="272" y="132" width="26" height="4" rx="2" fill="#94a3b8"/>
+    <rect x="262" y="163" width="46" height="14" rx="7" fill="#0b1324" stroke="#e2e8f0"/><rect x="272" y="168" width="26" height="4" rx="2" fill="#94a3b8"/></g>
+  <!-- HDMI -->
+  <g id="c-hdmi"><rect class="s-contour" x="360" y="100" width="120" height="110" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <path d="M385 140 H455 V152 L447 162 H393 L385 152 Z" fill="#0b1324" stroke="#e2e8f0" stroke-width="2"/><rect x="395" y="147" width="50" height="5" fill="#facc15"/></g>
+  <!-- Réseau RJ45 -->
+  <g id="c-rj45"><rect class="s-contour" x="510" y="100" width="100" height="110" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <path d="M535 128 H585 V170 H570 V178 H550 V170 H535 Z" fill="#0b1324" stroke="#e2e8f0" stroke-width="2"/>
+    <g fill="#facc15"><rect x="541" y="132" width="3" height="9"/><rect x="546" y="132" width="3" height="9"/><rect x="551" y="132" width="3" height="9"/><rect x="556" y="132" width="3" height="9"/><rect x="561" y="132" width="3" height="9"/><rect x="566" y="132" width="3" height="9"/><rect x="571" y="132" width="3" height="9"/><rect x="576" y="132" width="3" height="9"/></g>
+    <circle cx="540" cy="124" r="3" fill="#4ade80"/><circle cx="580" cy="124" r="3" fill="#facc15"/></g>
+  <!-- Audio jack -->
+  <g id="c-jack"><rect class="s-contour" x="640" y="100" width="90" height="150" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <circle cx="685" cy="130" r="13" fill="#84cc16"/><circle cx="685" cy="130" r="5" fill="#0b1324"/>
+    <circle cx="685" cy="172" r="13" fill="#ec4899"/><circle cx="685" cy="172" r="5" fill="#0b1324"/>
+    <circle cx="685" cy="214" r="13" fill="#38bdf8"/><circle cx="685" cy="214" r="5" fill="#0b1324"/></g>
+  <!-- Alimentation (bloc d'alimentation) -->
+  <g id="c-alim"><rect class="s-contour" x="80" y="270" width="250" height="125" rx="6" fill="#27272a" stroke="#a1a1aa" stroke-width="2"/>
+    <circle cx="150" cy="332" r="40" fill="#18181b" stroke="#71717a"/><g stroke="#71717a"><line x1="114" y1="332" x2="186" y2="332"/><line x1="150" y1="296" x2="150" y2="368"/></g>
+    <path d="M230 305 H290 V345 L280 360 H240 L230 345 Z" fill="#0b1324" stroke="#e2e8f0" stroke-width="2"/>
+    <g fill="#cbd5e1"><rect x="244" y="322" width="6" height="14"/><rect x="257" y="322" width="6" height="14"/><rect x="270" y="322" width="6" height="14"/></g></g>
+  <!-- Vidéo de la carte graphique -->
+  <g id="c-dp" transform="translate(0 24)"><rect class="s-contour" x="380" y="270" width="350" height="70" rx="6" fill="#3f3f46" stroke="#a1a1aa" stroke-width="2"/>
+    <path d="M410 293 H460 V313 L452 321 H410 Z" fill="#0b1324" stroke="#e2e8f0"/><path d="M490 293 H550 V305 L544 313 H496 L490 305 Z" fill="#0b1324" stroke="#e2e8f0"/><path d="M580 293 H630 V313 L622 321 H580 Z" fill="#0b1324" stroke="#e2e8f0"/>
+    <text x="680" y="312" text-anchor="middle" fill="#e4e4e7" font-size="12">vidéo</text></g>
+  <g class="s-etiquettes" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#334155" stroke-width="4">
+    <text x="145" y="232">USB (type A)</text><text x="285" y="232">USB-C</text><text x="420" y="232">HDMI</text><text x="560" y="232">réseau (RJ45)</text><text x="685" y="270">audio (jack)</text><text x="205" y="412">alimentation</text>
+  </g>
+</svg>

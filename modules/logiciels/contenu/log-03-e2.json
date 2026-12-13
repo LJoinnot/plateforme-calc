@@ -1,0 +1,101 @@
+{
+ "titre": "Extensions et chemins",
+ "enonce": "<p>Reconnais les types de fichiers et lis les chemins.</p>",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque extension à son type de fichier.",
+   "gauche": [
+    ".jpg",
+    ".mp3",
+    ".mp4",
+    ".odt",
+    ".exe",
+    ".pdf"
+   ],
+   "droite": [
+    "image",
+    "musique, son",
+    "vidéo",
+    "document de traitement de texte",
+    "programme",
+    "document à lire ou imprimer tel quel"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "points": 2,
+   "astuce": "Le 3 de mp3 et le 4 de mp4 n'aident pas : pense « mp3 = musique »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un fichier s'appelle « jeu-gratuit.jpg.exe ». Qu'est-ce que c'est vraiment ?",
+   "choix": [
+    "Une image",
+    "Un programme, peut-être dangereux",
+    "Un dossier"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Seule la DERNIÈRE extension compte."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Chemin : C:\\Utilisateurs\\Noah\\Documents\\Sciences\\volcan.jpg. Dans quel dossier se trouve volcan.jpg ?",
+   "choix": [
+    "Utilisateurs",
+    "Noah",
+    "Documents",
+    "Sciences"
+   ],
+   "bonnes": [
+    3
+   ],
+   "points": 1
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les morceaux du chemin dans l'ordre, du plus grand au plus petit.",
+   "elements": [
+    "Documents",
+    "Utilisateurs",
+    "exposé.odt",
+    "C:",
+    "Noah"
+   ],
+   "ordre": [
+    3,
+    1,
+    4,
+    0,
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Que se passe-t-il si tu renommes chanson.mp3 en chanson.mp4 ?",
+   "choix": [
+    "Elle devient une vidéo",
+    "Le fichier ne change pas, mais il risque de ne plus s'ouvrir correctement",
+    "Elle est supprimée"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

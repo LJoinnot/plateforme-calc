@@ -1,7 +1,7 @@
 // vues/album.js — Album de cartes : boosters à ouvrir, séries (silhouettes pour les cartes manquantes), éclats.
-import { el, notifier, confirmer } from "../outils.js";
+import { el, notifier, confirmer, chargerCss } from "../outils.js";
 import { session } from "../session.js";
-import { album, RARETES } from "../boosters.js";
+import { album, RARETES, ALBUMS } from "../boosters.js";
 import { recto, silhouette, ouvrirFiche } from "../carte-ui.js";
 import { ouvrirBooster } from "../ouverture-booster.js";
 
@@ -10,10 +10,13 @@ const MODULES_ALBUM = {
   calc: { titre: "du tableur", retour: "#/tableur", libelleRetour: "← Parcours du tableur", defi: (id) => "#/defi/" + id },
   web: { titre: "HTML et CSS", retour: "#/web", libelleRetour: "← Parcours HTML et CSS", defi: (id) => "#/web/defi/" + id },
 };
+// Le matériel, Logiciels et systèmes : même album, défis dans le module (#/materiel/defi/<id>…)
+["mat", "log"].forEach((app) => { const a = ALBUMS[app]; MODULES_ALBUM[app] = { titre: a.titre, retour: a.parcours, libelleRetour: "← Parcours " + a.nom, defi: (id) => a.parcours + "/defi/" + id }; });
 
 export async function vueAlbum(ctx, { app = "calc" } = {}) {
   const u = session.get();
   const mod = MODULES_ALBUM[app] || MODULES_ALBUM.calc;
+  if (app === "mat" || app === "log") await chargerCss("modules/theorie/css/theorie.css"); // schémas des exemples de cartes
   const noeud = el("div", { className: "album", id: "vueAlbum", dataset: { app } });
   // L'état du serveur contient tous les albums : on ne garde que celui du module.
   const filtrer = (e) => e && Object.assign({}, e, {

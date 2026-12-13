@@ -45,8 +45,31 @@ function afficherValeur(v) {
 }
 
 /** Exemple animé : mini-grille où la formule se tape puis le résultat s'affiche, ou une mise en forme s'applique. */
+/** Exemple d'une carte du matériel ou des logiciels : un schéma du dépôt dont une partie s'allume, puis des étapes qui apparaissent une à une. */
+function exempleTheorie(ex) {
+  const zone = el("div", { className: "exemple-anime exemple-theorie" });
+  const schema = ex.schema ? el("div", { className: "exemple-schema", "aria-hidden": "true" }) : null;
+  const liste = ex.etapes ? el("ol", { className: "exemple-etapes" }, ...ex.etapes.map((t) => el("li", {}, t))) : null;
+  const rejouer = el("button", { className: "bouton petit secondaire", type: "button" }, "↻ Rejouer");
+  let jeton = 0;
+  const jouer = async () => {
+    const j = ++jeton;
+    if (schema) schema.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
+    if (liste) [...liste.children].forEach((li) => li.classList.remove("visible"));
+    for (const li of liste ? [...liste.children] : []) { await attendre(reduit() ? 50 : 700); if (j !== jeton) return; li.classList.add("visible"); }
+    await attendre(reduit() ? 50 : 500); if (j !== jeton || !schema) return;
+    try { schema.querySelectorAll(ex.allumer || "#rien").forEach((n) => n.classList.add("demo-allume")); } catch (e) { /* sélecteur invalide */ }
+  };
+  if (schema) fetch(ex.schema, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((t) => { schema.innerHTML = t; schema.querySelectorAll("script").forEach((x) => x.remove()); jouer(); }).catch(() => {});
+  else setTimeout(jouer, 300);
+  rejouer.addEventListener("click", jouer);
+  zone.append(...[schema, liste, ex.legende ? el("div", { className: "exemple-legende" }, ex.legende) : null, rejouer].filter(Boolean));
+  return zone;
+}
+
 export function exempleAnime(ex) {
   if (ex && ex.html !== undefined) return exempleWeb(ex);
+  if (ex && (ex.schema || ex.etapes)) return exempleTheorie(ex);
   const zone = el("div", { className: "exemple-anime" });
   if (!ex) return null;
   const legende = el("div", { className: "exemple-legende", "aria-live": "polite" });

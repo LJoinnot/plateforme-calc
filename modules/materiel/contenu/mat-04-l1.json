@@ -1,0 +1,78 @@
+{
+ "titre": "Les périphériques et les prises",
+ "sections": [
+  {
+   "titre": "Qu'est-ce qu'un périphérique ?",
+   "html": "<p>Un <strong>périphérique</strong> est un appareil branché à l'unité centrale, avec un câble ou sans fil. Il sert à faire <strong>entrer</strong> des informations, à les faire <strong>sortir</strong>, ou les deux.</p>"
+  },
+  {
+   "titre": "Entrée, sortie, entrée-sortie",
+   "html": "<table><tr><th>Type</th><th>L'information va…</th><th>Exemples</th></tr><tr><td><strong>Entrée</strong></td><td>de toi (ou du monde) vers l'ordinateur</td><td>clavier, souris, micro, webcam, scanner, manette, lecteur de code-barres</td></tr><tr><td><strong>Sortie</strong></td><td>de l'ordinateur vers toi</td><td>écran, imprimante, haut-parleurs, casque, vidéoprojecteur</td></tr><tr><td><strong>Entrée-sortie</strong></td><td>dans les deux sens</td><td>écran tactile, clé USB, disque dur externe, casque-micro, imprimante multifonction (elle imprime <em>et</em> scanne)</td></tr></table><p class=\"encadre\">Une clé USB est un périphérique d'entrée-sortie : l'ordinateur y <strong>écrit</strong> des fichiers (sortie) et les y <strong>lit</strong> (entrée).</p>"
+  },
+  {
+   "titre": "Les prises",
+   "html": "<table><tr><th>Prise</th><th>Forme</th><th>Pour quoi faire ?</th></tr><tr><td><strong>USB</strong> (type A)</td><td>rectangulaire, un seul sens</td><td>clavier, souris, clé USB, imprimante</td></tr><tr><td><strong>USB-C</strong></td><td>petite, ovale, se branche dans les deux sens</td><td>charge, données, et même image vers un écran</td></tr><tr><td><strong>HDMI</strong></td><td>trapèze aplati</td><td>image <em>et</em> son vers un écran, une télévision ou un vidéoprojecteur</td></tr><tr><td><strong>Réseau (RJ45)</strong></td><td>carrée avec une encoche, petit clip</td><td>câble réseau : Internet par câble, plus stable que le sans-fil</td></tr><tr><td><strong>Jack audio</strong> 3,5 mm</td><td>petit trou rond</td><td>casque, haut-parleurs (prise verte), micro (prise rose)</td></tr><tr><td><strong>Alimentation</strong></td><td>trois broches, sur le bloc d'alimentation</td><td>le câble électrique vers la prise murale</td></tr></table>"
+  },
+  {
+   "titre": "Sans fil",
+   "html": "<ul><li><strong>Wi-Fi</strong> : relier l'ordinateur au réseau et à Internet sans câble, à travers la maison ou l'école.</li><li><strong>Bluetooth</strong> : relier des appareils proches (quelques mètres) : souris, écouteurs, enceinte, manette.</li><li><strong>NFC</strong> : à quelques centimètres seulement, par exemple pour payer sans contact avec un téléphone.</li></ul>"
+  },
+  {
+   "titre": "Bien brancher, bien débrancher",
+   "html": "<ul><li>Ne force jamais : une prise ne rentre que dans un sens (sauf l'USB-C).</li><li>Avant de retirer une clé USB, <strong>éjecte-la</strong> : sinon, un fichier en cours d'écriture peut être abîmé.</li><li>Si le PC a une carte graphique dédiée, branche l'écran sur <strong>ses</strong> prises vidéo, pas sur celles de la carte mère.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Autour de l'unité centrale",
+  "fichier": "medias/peripheriques.svg",
+  "etapes": [
+   {
+    "texte": "Autour de l'unité centrale, plein d'appareils branchés : les périphériques.",
+    "allumer": [
+     "#p-uc"
+    ]
+   },
+   {
+    "texte": "À gauche, les périphériques d'ENTRÉE : ils envoient des informations à l'ordinateur.",
+    "montrer": [
+     "#l-entree"
+    ],
+    "allumer": [
+     ".p-entree",
+     "#l-entree"
+    ]
+   },
+   {
+    "texte": "À droite, les périphériques de SORTIE : l'ordinateur leur envoie le résultat.",
+    "montrer": [
+     "#l-sortie"
+    ],
+    "allumer": [
+     ".p-sortie",
+     "#l-sortie"
+    ]
+   },
+   {
+    "texte": "Les périphériques d'ENTRÉE-SORTIE font les deux : la clé USB reçoit et rend des fichiers, l'écran tactile affiche et capte ton doigt, le casque-micro écoute et parle.",
+    "montrer": [
+     "#l-es"
+    ],
+    "allumer": [
+     ".p-es",
+     "#l-es"
+    ],
+    "pause": 4200
+   },
+   {
+    "texte": "Astuce : demande-toi toujours dans quel sens voyage l'information.",
+    "allumer": [
+     ".p-entree",
+     ".p-sortie",
+     ".p-es"
+    ],
+    "pause": 3000
+   }
+  ]
+ }
+}

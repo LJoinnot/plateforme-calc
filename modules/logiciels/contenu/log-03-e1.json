@@ -1,0 +1,56 @@
+{
+ "titre": "Ranger le dossier Documents",
+ "enonce": "<p>Le dossier Documents de Noah est en désordre. Dans l'explorateur ci-dessous :</p><ol><li>crée un dossier <strong>Sciences</strong> dans Documents ;</li><li>range <strong>photosynthese.odt</strong> et <strong>respiration.odt</strong> dans Sciences ;</li><li>renomme la photo <strong>IMG_2041.jpg</strong> en <strong>volcan.jpg</strong> (garde-la dans Documents) ;</li><li>supprime <strong>copie de copie.txt</strong>.</li></ol>",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Fais les quatre actions dans l'explorateur, puis vérifie.",
+   "depart": {
+    "Bureau/": "",
+    "Documents/": "",
+    "Documents/photosynthese.odt": "La photosynthèse",
+    "Documents/IMG_2041.jpg": "@3,1 Mo",
+    "Documents/copie de copie.txt": "brouillon inutile",
+    "Documents/respiration.odt": "La respiration",
+    "Images/": "",
+    "Musique/": "",
+    "Téléchargements/": ""
+   },
+   "points": 4,
+   "astuce": "Ouvre Documents d'abord. Pour déplacer, glisse le fichier sur le dossier Sciences, ou coupe (Ctrl+X) puis colle (Ctrl+V) dans Sciences.",
+   "verifs": [
+    {
+     "type": "existe",
+     "chemin": "Documents/Sciences/",
+     "message": "Le dossier Sciences n'existe pas dans Documents."
+    },
+    {
+     "type": "existe",
+     "chemin": "Documents/Sciences/photosynthese.odt",
+     "message": "photosynthese.odt n'est pas dans Sciences."
+    },
+    {
+     "type": "existe",
+     "chemin": "Documents/Sciences/respiration.odt",
+     "message": "respiration.odt n'est pas dans Sciences."
+    },
+    {
+     "type": "existe",
+     "chemin": "Documents/volcan.jpg",
+     "message": "La photo volcan.jpg n'est pas dans Documents."
+    },
+    {
+     "type": "absent",
+     "chemin": "Documents/IMG_2041.jpg",
+     "message": "IMG_2041.jpg porte encore son ancien nom."
+    },
+    {
+     "type": "corbeille",
+     "nom": "copie de copie.txt",
+     "message": "copie de copie.txt n'est pas dans la corbeille."
+    }
+   ]
+  }
+ ]
+}

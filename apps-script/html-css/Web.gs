@@ -11,7 +11,7 @@ var SOURCE_WEB = { source: "vide", erreurs: [] };
 var TAILLE_MAX_PROJET = 200000; // caractères (tous les fichiers du projet de l'élève)
 
 function estExerciceWeb(exId) { return /^web-/.test(String(exId || "")); }
-function ongletProgression(exId) { return estExerciceWeb(exId) ? ONGLETS.WEB_PROGRESSION : ONGLETS.PROGRESSION; }
+function ongletProgression(exId) { return ONGLETS_MODULES[moduleDe(exId)].progression; } // Code.gs : un onglet par module
 
 function lireCorrigesWeb() {
   var sh = classeur().getSheetByName(ONGLETS.WEB_CORRIGES);

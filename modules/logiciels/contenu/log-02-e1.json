@@ -1,0 +1,74 @@
+{
+ "titre": "Reconnaître les systèmes",
+ "enonce": "<p>Chaque appareil a son système d'exploitation.</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Ce système est surtout utilisé sur…",
+   "categories": [
+    "Ordinateurs",
+    "Smartphones et tablettes"
+   ],
+   "elements": [
+    "Windows",
+    "macOS",
+    "ChromeOS",
+    "Android",
+    "iOS"
+   ],
+   "solution": [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "points": 2,
+   "astuce": "Deux de ces noms se retrouvent dans presque toutes les poches."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel système fait tourner la majorité des serveurs du web ?",
+   "choix": [
+    "Linux",
+    "iOS",
+    "Android",
+    "Aucun : les serveurs n'ont pas de système"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que veut dire « système libre » ?",
+   "choix": [
+    "Il est vendu sans boîte",
+    "Son code est public : on peut l'étudier, le modifier et le partager",
+    "Il fonctionne sans électricité",
+    "Il n'a pas d'interface graphique"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Peut-on installer un programme pour ordinateur sur un smartphone ?",
+   "choix": [
+    "Oui, toujours",
+    "Non : une application est faite pour un système précis"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

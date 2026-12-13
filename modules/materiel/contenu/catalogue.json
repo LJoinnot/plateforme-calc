@@ -1,0 +1,157 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "mat-01",
+   "titre": "Le matériel 1 — L'ordinateur",
+   "description": "Entrée, traitement, sortie et stockage ; les familles d'ordinateurs, du serveur à la montre connectée.",
+   "etapes": [
+    {
+     "id": "mat-01-l1",
+     "type": "lecon",
+     "titre": "Qu'est-ce qu'un ordinateur ?"
+    },
+    {
+     "id": "mat-01-e1",
+     "type": "entrainement",
+     "titre": "Entrée, traitement, sortie ou stockage ?"
+    },
+    {
+     "id": "mat-01-e2",
+     "type": "entrainement",
+     "titre": "Les familles d'appareils"
+    },
+    {
+     "id": "mat-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'ordinateur du secrétariat"
+    }
+   ]
+  },
+  {
+   "id": "mat-02",
+   "titre": "Le matériel 2 — Les unités",
+   "description": "Bit, octet, Ko, Mo, Go, To : comprendre les tailles et convertir ; GHz, Mb/s et pouces.",
+   "etapes": [
+    {
+     "id": "mat-02-l1",
+     "type": "lecon",
+     "titre": "Bits, octets et compagnie"
+    },
+    {
+     "id": "mat-02-e1",
+     "type": "entrainement",
+     "titre": "L'escalier des unités"
+    },
+    {
+     "id": "mat-02-e2",
+     "type": "entrainement",
+     "titre": "Convertir les unités"
+    },
+    {
+     "id": "mat-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : la clé USB de la classe"
+    }
+   ]
+  },
+  {
+   "id": "mat-03",
+   "titre": "Le matériel 3 — Dans le boîtier",
+   "description": "Carte mère, processeur, mémoire vive, disque dur et SSD, carte graphique, alimentation et refroidissement.",
+   "etapes": [
+    {
+     "id": "mat-03-l1",
+     "type": "lecon",
+     "titre": "Ouvrons la tour"
+    },
+    {
+     "id": "mat-03-e1",
+     "type": "entrainement",
+     "titre": "Légender l'intérieur de la tour"
+    },
+    {
+     "id": "mat-03-e2",
+     "type": "entrainement",
+     "titre": "Qui fait quoi ?"
+    },
+    {
+     "id": "mat-03-e3",
+     "type": "entrainement",
+     "titre": "Mémoire vive ou stockage ?"
+    },
+    {
+     "id": "mat-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : le PC en panne"
+    }
+   ]
+  },
+  {
+   "id": "mat-04",
+   "titre": "Le matériel 4 — Périphériques et prises",
+   "description": "Périphériques d'entrée, de sortie et d'entrée-sortie ; les prises USB, HDMI, réseau, audio ; le sans-fil.",
+   "etapes": [
+    {
+     "id": "mat-04-l1",
+     "type": "lecon",
+     "titre": "Les périphériques et les prises"
+    },
+    {
+     "id": "mat-04-e1",
+     "type": "entrainement",
+     "titre": "Entrée, sortie ou les deux ?"
+    },
+    {
+     "id": "mat-04-e2",
+     "type": "entrainement",
+     "titre": "Légender les prises"
+    },
+    {
+     "id": "mat-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : brancher la salle de classe"
+    }
+   ]
+  },
+  {
+   "id": "mat-05",
+   "titre": "Le matériel 5 — Choisir un ordinateur",
+   "description": "Lire une fiche technique, partir du besoin, éviter les pièges et penser durable.",
+   "etapes": [
+    {
+     "id": "mat-05-l1",
+     "type": "lecon",
+     "titre": "Choisir un ordinateur adapté"
+    },
+    {
+     "id": "mat-05-e1",
+     "type": "entrainement",
+     "titre": "Décoder une fiche technique"
+    },
+    {
+     "id": "mat-05-e2",
+     "type": "entrainement",
+     "titre": "Configurer le PC de Léa"
+    },
+    {
+     "id": "mat-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : le PC du club vidéo"
+    }
+   ]
+  },
+  {
+   "id": "mat-eval",
+   "titre": "Évaluation sommative",
+   "description": "L'évaluation reprend tout le parcours : entrée-traitement-sortie, unités, composants de la tour, périphériques et prises, choix d'un ordinateur. Ton professeur l'ouvre quand toute la classe est prête.",
+   "etapes": [
+    {
+     "id": "mat-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : le matériel"
+    }
+   ]
+  }
+ ]
+}

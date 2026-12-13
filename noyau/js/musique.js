@@ -27,6 +27,18 @@ const AMBIANCES = {
     accords: [[0, 2, 4, 6], [3, 5, 7, 8], [1, 3, 5, 7], [4, 6, 8, 9]],
     dureeAccord: 6, notesParAccord: 5, filtre: 1300,
   },
+  // Le matériel : pulsations lentes et chaudes, comme une forge au repos.
+  "forge-douce": {
+    gamme: [110.0, 123.47, 146.83, 164.81, 196.0, 220.0, 246.94, 293.66, 329.63, 392.0],
+    accords: [[0, 2, 4, 6], [1, 3, 5, 7], [2, 4, 6, 8], [0, 3, 5, 7]],
+    dureeAccord: 7, notesParAccord: 3, filtre: 800, forme: "triangle",
+  },
+  // Logiciels et systèmes : nappes aériennes, notes cristallines espacées.
+  "flux-systeme": {
+    gamme: [155.56, 174.61, 207.65, 233.08, 261.63, 311.13, 349.23, 415.3, 466.16, 523.25],
+    accords: [[0, 2, 4, 6], [3, 5, 7, 8], [1, 3, 5, 7], [2, 4, 6, 9]],
+    dureeAccord: 8, notesParAccord: 4, filtre: 1100,
+  },
   // Ambiances de la boutique de Bot-7
   "lofi-lunaire": {
     gamme: [110.0, 130.81, 146.83, 164.81, 196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0],
@@ -45,7 +57,7 @@ const AMBIANCES = {
   },
 };
 // Ambiance par défaut de chaque contexte (si l'élève n'a pas choisi la sienne dans la boutique)
-const PAR_DEFAUT = { tableur: "station-calme", web: "atelier-orbital", boutique: "station-calme" };
+const PAR_DEFAUT = { tableur: "station-calme", web: "atelier-orbital", materiel: "forge-douce", logiciels: "flux-systeme", boutique: "station-calme" };
 
 let ctx = null, sortie = null, filtre = null, echo = null;
 let ambianceVoulue = null, ambianceJouee = null, minuteur = null, pas = 0;

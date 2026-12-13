@@ -1,0 +1,65 @@
+{
+ "titre": "Formatif : les appareils de la famille",
+ "enonce": "<p>Chez Inès, il y a beaucoup d'appareils différents. Aide-la à s'y retrouver.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque appareil de la maison au système qu'il utilise le plus probablement.",
+   "gauche": [
+    "La box Internet",
+    "Le smartphone de papa, de la même marque que l'ordinateur à la pomme",
+    "L'ordinateur portable à la pomme",
+    "La tablette d'une autre marque"
+   ],
+   "droite": [
+    "un système libre de la famille Linux",
+    "iOS",
+    "macOS",
+    "Android"
+   ],
+   "points": 3
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Inès décrit ce qu'elle voit. Graphique ou ligne de commande ?",
+   "categories": [
+    "Interface graphique",
+    "Ligne de commande"
+   ],
+   "elements": [
+    "Elle fait glisser un fichier dans la corbeille",
+    "Elle tape une commande puis Entrée",
+    "Elle clique sur une icône",
+    "L'écran noir n'affiche que du texte"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi Inès ne peut-elle pas installer le jeu de son ordinateur sur sa tablette ?",
+   "choix": [
+    "La tablette est trop petite",
+    "Le jeu est fait pour un autre système d'exploitation",
+    "Les jeux sont interdits sur tablette"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle phrase est vraie ?",
+   "choix": [
+    "Seuls les ordinateurs ont un système d'exploitation",
+    "Les smartphones, les serveurs et les ordinateurs ont tous un système d'exploitation",
+    "Un système libre ne marche pas aussi bien"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

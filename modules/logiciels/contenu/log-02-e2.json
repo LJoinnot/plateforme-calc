@@ -1,0 +1,70 @@
+{
+ "titre": "Graphique ou ligne de commande ?",
+ "enonce": "<p>Deux façons de parler à l'ordinateur.</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "À quelle interface appartient chaque élément ?",
+   "categories": [
+    "Interface graphique",
+    "Ligne de commande"
+   ],
+   "elements": [
+    "Icônes",
+    "Fenêtres qu'on réduit ou agrandit",
+    "Pointeur de la souris",
+    "Invite qui attend une commande",
+    "Commande tapée au clavier",
+    "Réponse en texte seulement"
+   ],
+   "solution": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque élément de l'interface graphique à sa description.",
+   "gauche": [
+    "Bureau",
+    "Barre des tâches",
+    "Menu de démarrage",
+    "Fenêtre"
+   ],
+   "droite": [
+    "le fond d'écran avec des raccourcis, affiché après la connexion",
+    "la bande qui montre les programmes ouverts et l'heure",
+    "la liste pour lancer les programmes installés",
+    "le cadre dans lequel une application s'affiche"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel est un avantage de la ligne de commande ?",
+   "choix": [
+    "Elle est plus jolie",
+    "Elle permet de répéter vite une tâche ou de gérer un serveur à distance",
+    "Il n'y a rien à retenir"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

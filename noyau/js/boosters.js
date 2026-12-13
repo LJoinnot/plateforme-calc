@@ -64,8 +64,18 @@ window.addEventListener("envoi-confirme", (e) => {
   if (rep && rep.gains) annoncerGains(rep.gains);
 });
 
-/** Album du module affiché : HTML/CSS sur les pages #/web…, tableur ailleurs. */
-export function appCourante() { return (location.hash || "").startsWith("#/web") ? "web" : "calc"; }
+// Albums des modules : application des cartes → page de l'album (chaque module a le sien)
+export const ALBUMS = {
+  calc: { route: "#/album", parcours: "#/tableur", titre: "du tableur", nom: "Tableur" },
+  web: { route: "#/web/album", parcours: "#/web", titre: "HTML et CSS", nom: "HTML et CSS" },
+  mat: { route: "#/materiel/album", parcours: "#/materiel", titre: "du matériel", nom: "Le matériel" },
+  log: { route: "#/logiciels/album", parcours: "#/logiciels", titre: "des logiciels et systèmes", nom: "Logiciels et systèmes" },
+};
+/** Album du module affiché, d'après l'adresse (#/web…, #/materiel…, #/logiciels…), tableur ailleurs. */
+export function appCourante() {
+  const h = location.hash || "";
+  return h.startsWith("#/web") ? "web" : h.startsWith("#/materiel") ? "mat" : h.startsWith("#/logiciels") ? "log" : "calc";
+}
 
 /** Lien de l'en-tête « Album » (album du module en cours) avec le nombre de boosters à ouvrir. */
 export function lienAlbum() {
@@ -73,7 +83,7 @@ export function lienAlbum() {
   const lien = el("a", { className: "lien-album", href: "#/album", id: "lienAlbum", title: "Mon album de cartes" }, "🎴 Album ", badge);
   const maj = () => {
     const app = appCourante();
-    lien.href = app === "web" ? "#/web/album" : "#/album";
+    lien.href = (ALBUMS[app] || ALBUMS.calc).route;
     const n = album.nbFermes(app);
     badge.hidden = !n;
     badge.textContent = String(n);

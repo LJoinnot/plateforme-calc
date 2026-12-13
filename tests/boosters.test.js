@@ -19,7 +19,7 @@ t("catalogue cohérent", () => {
     assert.ok(!ids.has(c.id), "doublon " + c.id); ids.add(c.id);
     assert.ok(C.SERIES_CARTES.some((s) => s.id === c.serie), "série inconnue " + c.id);
     assert.ok(C.RARETES.includes(c.rarete), "rareté " + c.id);
-    assert.ok(["calc", "word", "commun", "web"].includes(c.app));
+    assert.ok(["calc", "word", "commun", "web", "mat", "log"].includes(c.app));
     assert.ok(c.theorie && c.theorie.length < 260, "théorie trop longue (carte) : " + c.id);
     assert.ok(c.nom.length <= 32, "nom trop long : " + c.id);
     assert.ok(c.defi && c.defi.taches.length, "défi manquant " + c.id);
@@ -30,7 +30,7 @@ t("catalogue cohérent", () => {
 
 t("chaque défi est réussi par sa propre référence (et raté par une cellule vide)", () => {
   const E = C.CalcEngine;
-  C.CARTES.filter((c) => c.app !== "web").forEach((c) => { // cartes web : tests/boosters-web.test.js
+  C.CARTES.filter((c) => c.app === "calc" || c.app === "commun").forEach((c) => { // cartes web, mat, log : tests dédiés
     const formules = c.defi.taches.filter((x) => x.type !== "format");
     if (!formules.length) return;
     const rep = {}; formules.forEach((x) => { rep[x.cell] = x.ref; });
