@@ -6,6 +6,6 @@ const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 const surcharge = local ? new URLSearchParams(location.search).get("api") : null;
 
 export const API_URL = surcharge || URL_APPS_SCRIPT;
-// ?demo dans l'adresse (par ex. https://…/plateforme-calc/?demo) : mode démonstration, sans toucher au vrai classeur.
+// ?demo dans l'adresse (par ex. https://…/plateforme-info/?demo) : mode démonstration, sans toucher au vrai classeur.
 const demo = new URLSearchParams(location.search).has("demo");
 export const API_CONFIGUREE = !demo && !API_URL.includes("A_REMPLACER");

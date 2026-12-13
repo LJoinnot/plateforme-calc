@@ -3149,7 +3149,7 @@ var TOLERANCE_MIN = 10;
 
 var CONFIG_DEFAUT = [
   ["CodeProfesseur", "", "Code d'accès enseignant (généré automatiquement, à garder secret)"],
-  ["UrlSite", "https://ljoinnot.github.io/plateforme-calc/", "Adresse du site (utilisée dans les messages aux élèves)"],
+  ["UrlSite", "https://ljoinnot.github.io/plateforme-info/", "Adresse du site (utilisée dans les messages aux élèves)"],
   ["SommatifActif", "S1", "Identifiant de l'épreuve sommative en cours (voir Exercices.gs)"],
   ["EtatSommatif", "FERME", "FERME ou OUVERT (modifiable depuis le panneau enseignant)"],
   ["FinSommatif", "", "Heure limite de l'épreuve (obligatoire pour l'ouvrir) : à l'heure dite, les copies partent automatiquement"],
