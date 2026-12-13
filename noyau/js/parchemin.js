@@ -47,7 +47,7 @@ export const ADIEU = [
 ];
 
 // Signature inventée
-export const MAGICIEN = { nom: "Aldaric Nébulon", titre: "Archimage du Code, gardien de l'Académie Auralis" };
+export const MAGICIEN = { nom: "Shadowheart", titre: "Archimage du Code, gardien de l'Académie Auralis" };
 
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (html, attrs) => { const s = document.createElementNS(SVG, "svg"); Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); s.innerHTML = html; return s; };
