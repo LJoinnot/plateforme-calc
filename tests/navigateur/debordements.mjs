@@ -49,11 +49,12 @@ for (const largeur of [1366, 1024, 800, 390]) {
   const noter = async (etat) => { const r = await p.evaluate(verif); if (r.length) rapport[`${largeur}px ${etat}`] = r.slice(0, 6); };
   await p.goto(B); await p.waitForSelector('#champCode'); await noter('connexion');
   await p.type('#champCode', codes.eleves[1]); await p.click('#boutonConnexion'); await wait(1000); await noter('accueil');
+  await p.goto(B + '#/tableur'); await wait(800); await noter('parcours tableur');
   // Remédiation : formatif raté sur SOMME → encart, panneau d'accueil, entraînement conseillé à données variables
   await p.goto(B + '#/exercice/calc-01-f1'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(400);
   await p.evaluate((rep) => { const t = window.__tableurCourant; for (const [c, f] of Object.entries(rep)) t.ecrire(c, f); }, { ...R('calc-01-f1'), B7: '=B2+B3' });
   await p.click('#boutonVerifier'); await p.waitForSelector('#encartRemediation', { timeout: 15000 }).catch(() => {}); await noter('formatif remédiation');
-  await p.goto(B + '#/accueil'); await wait(800); await noter('accueil remédiation');
+  await p.goto(B + '#/tableur'); await wait(800); await noter('accueil remédiation');
   await p.goto(B + '#/exercice/calc-01-e5'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(500); await noter('entraînement remédiation');
   for (const l of ['calc-01-l1', 'calc-01-l2', 'calc-01-l3', 'calc-02-l1', 'calc-03-l1', 'calc-03-l2']) { await p.goto(B + '#/lecon/' + l); await p.waitForSelector('#vueLecon'); await wait(600); await noter('leçon ' + l); }
   await p.goto(B + '#/exercice/calc-01-e3'); await p.waitForFunction(() => window.__tableurCourant && document.querySelector('#zoneTableur canvas'), { timeout: 30000 }); await wait(800);
@@ -102,6 +103,7 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.goto(B + '#/donnees'); await wait(500); await noter('données personnelles');
   const pp = await b.newPage(); await pp.setViewport({ width: largeur, height: 860 });
   await pp.goto(B); await pp.waitForSelector('#champCode'); await pp.type('#champCode', codes.prof); await pp.click('#boutonConnexion'); await wait(1000);
+  await pp.goto(B + '#/accueil'); await wait(700); { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px accueil prof`] = r.slice(0, 6); }
   await pp.goto(B + '#/prof'); await pp.waitForSelector('#profEtatEpreuve'); await wait(300);
   { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px prof`] = r.slice(0, 6); }
   await pp.click('#boutonCompetences'); await wait(600);

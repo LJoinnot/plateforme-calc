@@ -31,7 +31,7 @@ ok(await p.$eval("#encartRemediation", (x) => x.textContent.includes("SOMME") &&
 await p.screenshot({ path: "/tmp/remediation-formatif.png" });
 
 // Accueil
-await p.goto(B + "#/accueil"); await p.waitForSelector("#panneauRemediation", { timeout: 5000 }).catch(() => {});
+await p.goto(B + "#/tableur"); await p.waitForSelector("#panneauRemediation", { timeout: 5000 }).catch(() => {});
 ok(await p.$eval("#panneauRemediation", (x) => x.textContent.includes("SOMME") && x.textContent.includes("0 / 2")).catch(() => false), "accueil : panneau À revoir (SOMME, 0 / 2)");
 ok(await p.$$eval("#panneauRemediation .remediation-carte.a-gagner", (x) => x.length >= 1), "accueil : cartes de la compétence à gagner");
 await p.screenshot({ path: "/tmp/remediation-accueil.png", fullPage: true });
@@ -70,7 +70,7 @@ await p.evaluate(() => { const t = window.__tableurCourant; t.ecrire("B9", "=SOM
 await p.click("#boutonVerifier");
 await p.waitForFunction(() => [...document.querySelectorAll(".notification")].some((n) => n.textContent.includes("révision")), { timeout: 15000 }).catch(() => {});
 ok(await p.evaluate(() => [...document.querySelectorAll(".notification")].some((n) => n.textContent.includes("Booster de révision (SOMME)"))), "booster de révision (SOMME) gagné");
-await p.goto(B + "#/accueil"); await wait(700);
+await p.goto(B + "#/tableur"); await wait(700);
 ok(!(await p.$("#panneauRemediation")), "accueil : plus rien à revoir");
 await p.goto(B + "#/resultats"); await wait(900);
 ok(await p.$eval("#panneauRemediation", (x) => x.textContent.includes("terminée") && x.textContent.includes("Booster de révision gagné")).catch(() => false), "résultats : remédiation terminée, booster gagné");

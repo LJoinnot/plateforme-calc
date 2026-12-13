@@ -10,7 +10,7 @@ export async function vueLecon(id, ctx) {
   if (!info) throw new Error("Leçon introuvable.");
   const lecon = await chargerJson(`modules/tableur/contenu/${id}.json`);
   const noeud = el("div", { className: "lecon", id: "vueLecon" });
-  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Parcours"));
+  noeud.append(el("a", { className: "retour", href: "#/tableur" }, "← Parcours"));
   const n = lecon.sections.length;
   noeud.append(el("header", { className: "lecon-entete" },
     el("span", { className: "lecon-surtitre" }, "Leçon"),
@@ -51,7 +51,7 @@ export async function vueLecon(id, ctx) {
   const legende = el("div", { className: "demo-legende", id: "demoLegende", "aria-live": "polite" }, "Clique sur « Lancer la démonstration ».");
   const hote = el("div", { className: "demo-tableur", id: "demoTableur" });
   const bouton = el("button", { className: "bouton principal", type: "button", id: "boutonDemo" }, "▶ Lancer la démonstration");
-  const suite = el("a", { className: "bouton secondaire", href: "#/accueil" }, "Retour au parcours");
+  const suite = el("a", { className: "bouton secondaire", href: "#/tableur" }, "Retour au parcours");
 
   async function jouer() {
     if (enCours) return;

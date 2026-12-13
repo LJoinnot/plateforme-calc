@@ -1,15 +1,85 @@
 {
   "version": 1,
-  "commentaire": "Registre des modules de la plateforme (ordre d'affichage). etat : actif (dans le parcours), bientot (annoncé sur l'accueil) ou masque (prévu, invisible pour les élèves). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ».",
+  "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ».",
   "modules": [
-    { "id": "cmd", "titre": "Ligne de commande (CMD)", "icone": "⌨️", "dossier": "cmd", "onglets": "CMD", "etat": "bientot" },
-    { "id": "tableur", "titre": "Tableur", "icone": "▦", "dossier": "tableur", "onglets": "Tableur", "etat": "actif", "catalogue": "modules/tableur/contenu/catalogue.json" },
-    { "id": "traitement-texte", "titre": "Traitement de texte", "icone": "📄", "dossier": "traitement-texte", "onglets": "Texte", "etat": "masque" },
-    { "id": "materiel", "titre": "Le matériel (hardware)", "icone": "🖥️", "dossier": "materiel", "onglets": "Materiel", "etat": "masque" },
-    { "id": "logiciels", "titre": "Les logiciels (software)", "icone": "💿", "dossier": "logiciels", "onglets": "Logiciels", "etat": "masque" },
-    { "id": "systemes", "titre": "Les systèmes d'exploitation", "icone": "🪟", "dossier": "systemes", "onglets": "Systemes", "etat": "masque" },
-    { "id": "clavier", "titre": "Utiliser le clavier", "icone": "🔤", "dossier": "clavier", "onglets": "Clavier", "etat": "masque" },
-    { "id": "html-css", "titre": "HTML et CSS", "icone": "🌐", "dossier": "html-css", "onglets": "Web", "etat": "masque" },
-    { "id": "blockly", "titre": "Programmer avec Blockly", "icone": "🧩", "dossier": "blockly", "onglets": "Blockly", "etat": "masque" }
+    {
+      "id": "cmd",
+      "titre": "Ligne de commande (CMD)",
+      "icone": "⌨️",
+      "dossier": "cmd",
+      "onglets": "CMD",
+      "etat": "actif",
+      "entree": "modules/cmd/index.html",
+      "description": "L'invite de commande en mission spatiale (connexion avec ton code CMD)."
+    },
+    {
+      "id": "tableur",
+      "titre": "Tableur",
+      "icone": "▦",
+      "dossier": "tableur",
+      "onglets": "Tableur",
+      "etat": "actif",
+      "catalogue": "modules/tableur/contenu/catalogue.json",
+      "entree": "#/tableur",
+      "description": "Formules, mise en forme et mise en page."
+    },
+    {
+      "id": "traitement-texte",
+      "titre": "Traitement de texte",
+      "icone": "📄",
+      "dossier": "traitement-texte",
+      "onglets": "Texte",
+      "etat": "masque"
+    },
+    {
+      "id": "materiel",
+      "titre": "Le matériel (hardware)",
+      "icone": "🖥️",
+      "dossier": "materiel",
+      "onglets": "Materiel",
+      "etat": "masque"
+    },
+    {
+      "id": "logiciels",
+      "titre": "Les logiciels (software)",
+      "icone": "💿",
+      "dossier": "logiciels",
+      "onglets": "Logiciels",
+      "etat": "masque"
+    },
+    {
+      "id": "systemes",
+      "titre": "Les systèmes d'exploitation",
+      "icone": "🪟",
+      "dossier": "systemes",
+      "onglets": "Systemes",
+      "etat": "masque"
+    },
+    {
+      "id": "clavier",
+      "titre": "Utiliser le clavier",
+      "icone": "🔤",
+      "dossier": "clavier",
+      "onglets": "Clavier",
+      "etat": "masque"
+    },
+    {
+      "id": "html-css",
+      "titre": "HTML et CSS",
+      "icone": "🌐",
+      "dossier": "html-css",
+      "onglets": "Web",
+      "etat": "masque",
+      "apercu": "modules/html-css/atelier.html",
+      "description": "Créer ses premières pages web."
+    },
+    {
+      "id": "blockly",
+      "titre": "Programmer avec Blockly",
+      "icone": "🧩",
+      "dossier": "blockly",
+      "onglets": "Blockly",
+      "etat": "masque"
+    }
   ]
 }

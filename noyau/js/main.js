@@ -1,4 +1,4 @@
-// main.js — Point d'entrée : connexion et navigation (#/accueil, #/lecon/<id>, #/exercice/<id>, #/sommatif, #/resultats, #/album, #/defi/<carte>, #/prof)
+// main.js — Point d'entrée : connexion et navigation (#/accueil = menu des modules, #/tableur = parcours tableur, #/lecon/<id>, #/exercice/<id>, #/sommatif, #/resultats, #/album, #/defi/<carte>, #/prof)
 import { session, garde, migrerAnciennesCles } from "./session.js";
 import { appeler, ErreurApi } from "./api.js";
 import { API_CONFIGUREE } from "./config.js";
@@ -7,6 +7,7 @@ import { el, chargerJson, notifier, confirmer } from "./outils.js";
 import { fileEnvoi } from "./file-envoi.js";
 import { progression } from "./progression.js";
 import { vueAccueil } from "./vues/accueil.js";
+import { vuePortail } from "./vues/portail.js";
 import { vueLecon } from "../../modules/tableur/js/vues/lecon.js";
 import { vueExercice } from "../../modules/tableur/js/vues/exercice.js";
 import { vueSommatif } from "../../modules/tableur/js/vues/sommatif.js";
@@ -156,8 +157,8 @@ function vueConnexion() {
   const info = messageAvant ? el("p", { className: "message-info", id: "messageConnexion", role: "status" }, messageAvant) : null;
   const bouton = el("button", { className: "bouton principal", type: "submit", id: "boutonConnexion" }, "Entrer");
   const form = el("form", { className: "carte connexion", id: "formConnexion" },
-    el("h1", {}, "Atelier Tableur"),
-    el("p", { className: "sous-titre" }, "Théorie, démonstrations et exercices pour apprendre le tableur pas à pas."),
+    el("h1", {}, "Atelier informatique"),
+    el("p", { className: "sous-titre" }, "Théorie, démonstrations et exercices pour apprendre l'informatique pas à pas."),
     info,
     el("label", { htmlFor: "champCode" }, "Ton code personnel"),
     el("div", { className: "champ-code-ligne" }, champ, voir), erreur, bouton,
@@ -214,7 +215,8 @@ async function route() {
     else if (chemin === "album") vueCourante = await vueAlbum(contexte);
     else if (chemin === "defi") vueCourante = await vueDefi(param, contexte);
     else if (chemin === "prof" && u.role === "prof") vueCourante = await vueProf(contexte);
-    else vueCourante = await vueAccueil(contexte);
+    else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
+    else vueCourante = await vuePortail(contexte);
     if (monJeton !== jeton) { if (vueCourante.quitter) vueCourante.quitter(); return; }
     racine.innerHTML = "";
     racine.append(vueCourante.noeud);
