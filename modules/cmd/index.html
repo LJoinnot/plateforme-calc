@@ -202,6 +202,8 @@
     background: #12203b; border: 1px solid var(--panel-border); padding: 4px 9px; border-radius: 5px;
   }
   .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hud-sync { font-size: 0.75rem; max-width: 18rem; overflow-wrap: anywhere; }
+  .hud-sync.ok { color: var(--green); } .hud-sync.attente { color: var(--accent2); } .hud-sync.erreur { color: var(--red); }
 
   .workspace {
     flex: 1 1 0; min-height: 0; overflow: hidden;
@@ -494,6 +496,7 @@
       <span class="hud-badge">Cristaux ★ : <b id="hud-stars" class="c-purple">0/30</b></span>
     </div>
     <div class="hud-right">
+      <span class="hud-badge hud-sync" id="hud-sync" title="Sauvegarde de ta mission dans le classeur de l'école">☁ …</span>
       <button class="btn-sec hidden" id="btn-quiz" style="border-color:#4ade80;color:#4ade80;font-weight:bold;" onclick="openQuizModal()">📝 Passer le test (/20)</button>
       <button class="btn-sec hidden" id="btn-diploma" style="border-color:#facc15;color:#facc15;" onclick="openDiploma()">🎓 Diplôme</button>
       <button class="btn-sec hidden" id="btn-jukebox" onclick="cycleJukebox()">🎛️ Piste</button>
@@ -3335,31 +3338,77 @@ function demarrerLancement() {
     bouton.replaceWith(lien);
     return;
   }
-  const { partie, reprise, nouvelle } = chargerPartiePlateforme(u);
-  lancementPret = partie;
-  const etapes = [
-    '> Démarrage du noyau AuralisOS...',
-    '> Badge de cadet reconnu : ' + partie.fname + ' ' + partie.lname,
-    reprise ? '> Ancienne mission retrouvée sur ce PC : récupération...' : (nouvelle ? '> Nouvelle mission : préparation du vaisseau...' : '> Chargement de ta mission en cours...'),
-    '> Calibrage des propulseurs............ OK',
-    '> Synchronisation avec Bot-7........... OK',
-    '> Prêt au décollage.',
-  ];
+  const local = chargerPartiePlateforme(u);
   const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pas = reduit ? 60 : 420;
   const barre = document.getElementById('launch-bar-fill');
-  etapes.forEach((t, i) => setTimeout(() => {
-    ecrireLigneLancement(t, i === etapes.length - 1 ? 'ok' : '');
-    barre.style.width = Math.round(((i + 1) / etapes.length) * 100) + '%';
-    if (i === etapes.length - 1) {
-      document.getElementById('launch-pilot').textContent = 'Cadet ' + partie.fname + ', ton vaisseau est prêt.';
-      bouton.classList.remove('hidden');
-      document.getElementById('btn-import-auth').classList.remove('hidden');
-      bouton.focus();
+  const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const etape = async (t, pct, cls) => { await attendre(pas); ecrireLigneLancement(t, cls); barre.style.width = pct + '%'; };
+  (async () => {
+    await etape('> Démarrage du noyau AuralisOS...', 15);
+    await etape('> Badge de cadet reconnu : ' + local.partie.fname + ' ' + local.partie.lname, 30);
+    // Partie enregistrée dans le classeur (autre PC) : on garde la plus récente des deux.
+    const distant = await Promise.race([chargerDistant(u), attendre(9000).then(() => ({ statut: 'lent' }))]);
+    let partie = local.partie, origine = local.reprise ? 'reprise' : (local.nouvelle ? 'nouvelle' : 'locale');
+    if (distant.partie && (Number(distant.le) || 0) > (Number(local.partie.sauveLe) || 0) + 1000) {
+      partie = distant.partie; partie.idLocal = u.idLocal; origine = 'classeur';
     }
-  }, (i + 1) * pas));
+    await etape(distant.statut === 'ok' ? '> Base Auralis (classeur de l\'école) : connectée' : (distant.statut === 'local' ? '> Mode démonstration : mission gardée sur ce PC' : '> Base Auralis injoignable : mission gardée sur ce PC'), 50);
+    await etape(origine === 'classeur' ? '> Mission récupérée depuis le classeur de l\'école...' : origine === 'reprise' ? '> Ancienne mission retrouvée sur ce PC : récupération...' : origine === 'nouvelle' ? '> Nouvelle mission : préparation du vaisseau...' : '> Chargement de ta mission en cours...', 65);
+    await etape('> Calibrage des propulseurs............ OK', 80);
+    await etape('> Synchronisation avec Bot-7........... OK', 92);
+    await etape('> Prêt au décollage.', 100, 'ok');
+    lancementPret = partie;
+    document.getElementById('launch-pilot').textContent = 'Cadet ' + partie.fname + ', ton vaisseau est prêt.';
+    bouton.classList.remove('hidden');
+    document.getElementById('btn-import-auth').classList.remove('hidden');
+    bouton.focus();
+  })();
   err.textContent = '';
 }
+
+// ---------------------------------------------------------------------------- sauvegarde dans le classeur
+// La partie part dans le classeur de l'école (onglet « CMD - Sauvegardes ») toutes les 45 s si elle a changé,
+// quand la page passe en arrière-plan et en revenant à la plateforme. Sans réseau, elle reste sur ce PC.
+let aSynchroniser = false, envoiEnCours = null;
+function statutSync(texte, cls) {
+  const b = document.getElementById('hud-sync');
+  if (!b) return;
+  b.textContent = texte;
+  b.className = 'hud-badge hud-sync ' + (cls || '');
+}
+async function chargerDistant(u) {
+  if (!window.plateforme || !window.plateforme.configuree) return { statut: 'local' };
+  try {
+    const r = await window.plateforme.appeler('cmd.charger', {}, { essais: 2 });
+    if (!r.partie) return { statut: 'ok', partie: null, le: 0 };
+    const d = JSON.parse(r.partie);
+    return validateImportedSave(d) ? { statut: 'ok', partie: d, le: r.le } : { statut: 'ok', partie: null, le: 0 };
+  } catch (e) { return { statut: e && e.session ? 'session' : 'erreur' }; }
+}
+function envoyerAuClasseur() {
+  if (!state || !aSynchroniser) return Promise.resolve(true);
+  if (!window.plateforme || !window.plateforme.configuree) { statutSync('💾 Sauvegardé sur ce PC', 'attente'); return Promise.resolve(false); }
+  if (envoiEnCours) return envoiEnCours;
+  aSynchroniser = false;
+  const le = state.sauveLe || Date.now();
+  statutSync('☁ Envoi…', 'attente');
+  envoiEnCours = window.plateforme.appeler('cmd.sauver', { partie: JSON.stringify(state), le }, { essais: 2 })
+    .then((r) => {
+      statutSync(r.plusRecente ? '⚠ Partie plus récente sur un autre PC' : '☁ Sauvegardé dans le classeur', r.plusRecente ? 'erreur' : 'ok');
+      return true;
+    })
+    .catch((e) => {
+      aSynchroniser = true;
+      statutSync(e && e.session ? '⚠ Session expirée : reconnecte-toi sur la plateforme' : '💾 Sur ce PC (nouvel essai bientôt)', 'erreur');
+      return false;
+    })
+    .finally(() => { envoiEnCours = null; });
+  return envoiEnCours;
+}
+setInterval(envoyerAuClasseur, 45000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && state) { saveState(); envoyerAuClasseur(); } });
+
 // Le clic sur DÉCOLLER sert aussi d'autorisation au navigateur pour lancer la musique.
 function decoller() {
   if (!lancementPret) return;
@@ -3368,10 +3417,14 @@ function decoller() {
   saveState();
   sfx('coin');
   launchGame();
+  statutSync('☁ Connexion à la base…', 'attente');
+  envoyerAuClasseur();
 }
 
 function saveState() {
   if (!state) return;
+  state.sauveLe = Date.now();
+  aSynchroniser = true;
   const key = state.idLocal ? cleSauvegardePlateforme(state.idLocal) : getStorageKey(state.fname, state.lname);
   safeSetStorage(key, JSON.stringify(state));
 }
@@ -3429,8 +3482,10 @@ function stopperPartie() {
   if (musicTimer) clearInterval(musicTimer);
   if (sceneAnimTimer) clearInterval(sceneAnimTimer);
 }
-function logout() {
+async function logout() {
   stopperPartie();
+  statutSync('☁ Envoi avant de partir…', 'attente');
+  await Promise.race([envoyerAuClasseur(), new Promise((ok) => setTimeout(ok, 5000))]);
   window.location.href = ADRESSE_PLATEFORME;
 }
 
@@ -5270,6 +5325,12 @@ inp.addEventListener('keydown', e => {
     }
   }
 });
+</script>
+<script type="module">
+  // Pont vers la plateforme : mêmes appels au serveur que le reste du site (jeton de session de l'élève).
+  import { appeler } from "../../noyau/js/api.js";
+  import { API_CONFIGUREE } from "../../noyau/js/config.js";
+  window.plateforme = { appeler, configuree: API_CONFIGUREE };
 </script>
 </body>
 </html>
