@@ -12,7 +12,7 @@ export async function vueProf() {
   const zoneBulletin = el("section", { className: "carte", id: "profBulletin" });
   const zoneCompetences = el("section", { className: "carte", id: "profCompetences" });
   const zoneBoosters = el("section", { className: "carte", id: "profBoosters" });
-  noeud.append(el("p", {}, el("a", { href: "#/accueil" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve"), " · ", el("a", { href: "outils/essai-cle.html", target: "_blank", rel: "noopener", id: "lienEssaiCle" }, "Essai de la clé du PC (avant le premier sommatif)")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
+  noeud.append(el("p", {}, el("a", { href: "#/tableur" }, "Voir le parcours élève"), " · ", el("a", { href: "#/sommatif" }, "Tester l'épreuve"), " · ", el("a", { href: "outils/essai-cle.html", target: "_blank", rel: "noopener", id: "lienEssaiCle" }, "Essai de la clé du PC (avant le premier sommatif)")), zoneEtat, zoneCompetences, zoneBoosters, zoneBulletin, zoneEleves);
   let rafraichissement = null;
   const recharger = async () => afficherEtat(await appeler("admin.etat", {}));
 

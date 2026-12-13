@@ -1,5 +1,6 @@
-// vues/accueil.js — Parcours : modules, étapes et état d'avancement
-import { el, chargerJson } from "../outils.js";
+// vues/accueil.js — Parcours du module Tableur (#/tableur) : chapitres, étapes et état d'avancement.
+// Le menu de départ de la plateforme est vues/portail.js (#/accueil).
+import { el } from "../outils.js";
 import { session } from "../session.js";
 import { progression } from "../progression.js";
 import { album } from "../boosters.js";
@@ -29,7 +30,8 @@ export async function vueAccueil(ctx) {
   const cat = await ctx.catalogue();
   const prog = u.progression || {};
   const noeud = el("div", { className: "accueil", id: "vueAccueil" });
-  noeud.append(el("h1", {}, u.role === "prof" ? "Parcours (aperçu enseignant)" : `Bonjour ${u.prenom} !`));
+  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Accueil"));
+  noeud.append(el("h1", {}, u.role === "prof" ? "Tableur · parcours (aperçu enseignant)" : "Tableur · ton parcours"));
   noeud.append(el("div", { className: "raccourcis" },
     el("a", { className: "carte raccourci", href: "#/sommatif", id: "lienSommatif" }, el("strong", {}, "🎯 Évaluation sommative"), el("span", {}, "Accessible quand ton professeur l'ouvre")),
     el("a", { className: "carte raccourci", href: "#/resultats", id: "lienResultats" }, el("strong", {}, "📊 Mes résultats"), el("span", {}, "Formatif et sommatif publiés")),
@@ -62,13 +64,5 @@ export async function vueAccueil(ctx) {
     });
     noeud.append(el("section", { className: "carte module" }, el("h2", {}, m.titre), el("p", {}, m.description), liste));
   });
-  // Modules annoncés (registre modules/modules.json) : affichés pour donner envie, pas encore cliquables
-  const registre = await chargerJson("modules/modules.json").catch(() => null);
-  const bientot = registre ? registre.modules.filter((m) => m.etat === "bientot") : [];
-  if (bientot.length) {
-    noeud.append(el("section", { className: "carte modules-bientot", id: "modulesBientot" },
-      el("h2", {}, "Bientôt sur la plateforme"),
-      el("ul", { className: "liste-bientot" }, ...bientot.map((m) => el("li", {}, el("span", { "aria-hidden": "true" }, m.icone), el("span", {}, m.titre))))));
-  }
   return { noeud };
 }

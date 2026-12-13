@@ -15,6 +15,7 @@ async function tableurPret(p) { await p.waitForFunction(() => window.__tableurCo
 const el = await page();
 await login(el, codes.eleves[0]);
 await shot(el, '01-accueil');
+await el.goto(B + '#/tableur'); await wait(500);
 console.log('accueil:', await el.$$eval('.etape', x => x.length), 'étapes');
 // Leçon + démo
 await el.goto(B + '#/lecon/calc-01-l1'); await el.waitForSelector('#boutonDemo'); await el.click('#boutonDemo');

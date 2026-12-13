@@ -400,3 +400,15 @@ body { overflow-wrap: break-word; }
 /* Accueil : modules annoncés (modules/modules.json, etat « bientot ») */
 .liste-bientot { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .liste-bientot li { display: flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; padding: .35rem .75rem; border: 1px dashed var(--bordure); border-radius: 999px; color: var(--texte-doux, inherit); overflow-wrap: anywhere; }
+
+/* Accueil de la plateforme : une tuile par module */
+.portail .sous-titre { color: var(--texte-doux); margin-top: -.3rem; }
+.tuiles-modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.tuiles-modules > * { min-width: 0; }
+.tuile-module { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; text-decoration: none; color: inherit; overflow-wrap: anywhere; border: 1px solid var(--bordure); transition: border-color .15s, transform .15s; }
+a.tuile-module:hover, a.tuile-module:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.tuile-icone { font-size: 2rem; line-height: 1; }
+.tuile-module strong { font-size: 1.15rem; }
+.tuile-texte { color: var(--texte-doux); font-size: .9rem; }
+.tuile-prepa { border-style: dashed; opacity: .85; }
+.modules-prepa h2 { margin-bottom: .2rem; }
