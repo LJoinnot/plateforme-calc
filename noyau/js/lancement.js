@@ -8,7 +8,7 @@ import { el } from "./outils.js";
 
 const SCENES = {
   tableur: {
-    titre: "Tableur",
+    titre: "AstroTableur",
     icone: "▦",
     scene: "grille",
     messages: ["Allumage des cellules…", "Chargement des formules…", "Calibrage des colonnes…", "Feuille de calcul prête !"],
@@ -48,6 +48,8 @@ function sceneOrbite() {
 export function afficherLancement(idModule) {
   const conf = SCENES[idModule];
   if (!conf) return Promise.resolve();
+  // Navigateur piloté par les tests automatiques : pas d'écran par-dessus la page, sauf avec ?lancement dans l'adresse.
+  if (navigator.webdriver && !/[?&]lancement\b/.test(location.search)) return Promise.resolve();
   const reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const duree = reduit ? DUREE_REDUITE_MS : DUREE_MS;
   const message = el("p", { className: "lancement-message", role: "status" }, conf.messages[0]);

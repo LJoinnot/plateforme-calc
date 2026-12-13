@@ -1,0 +1,139 @@
+// musique.js — Musique d'ambiance douce, fabriquée en direct par le navigateur (Web Audio) : aucun fichier audio,
+// donc libre de droits et sans téléchargement. Même principe que la musique d'AstroCMD.
+//
+// Trois réglages : « douce » (par défaut : les élèves écoutent au casque), « normale », « coupée ».
+// Le réglage est retenu pour l'élève sur ce PC. Les navigateurs interdisent le son avant un premier clic ou une
+// première touche : la musique démarre donc à la première action de l'élève.
+// Aucune musique pendant les formatifs et les sommatifs (main.js choisit l'ambiance de chaque page).
+import { el } from "./outils.js";
+import { session } from "./session.js";
+
+const VOLUMES = { douce: 0.07, normale: 0.16, coupee: 0 };
+const SUIVANT = { douce: "normale", normale: "coupee", coupee: "douce" };
+const LIBELLES = { douce: "♪ Musique douce", normale: "♪ Musique normale", coupee: "🔇 Musique coupée" };
+
+// Ambiances : gamme (fréquences en Hz), suite d'accords (indices dans la gamme), tempo des accords et des notes.
+const AMBIANCES = {
+  // Tableur : nappes lentes, quelques notes de cloche espacées, pas de percussions.
+  "station-calme": {
+    gamme: [130.81, 146.83, 164.81, 196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33],
+    accords: [[0, 2, 4, 7], [3, 5, 7, 9], [1, 4, 6, 8], [4, 6, 8, 10]],
+    dureeAccord: 8, notesParAccord: 3, filtre: 900,
+  },
+  // HTML/CSS : un peu plus vivant, toujours doux.
+  "atelier-orbital": {
+    gamme: [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0, 493.88, 587.33],
+    accords: [[0, 2, 4, 6], [3, 5, 7, 8], [1, 3, 5, 7], [4, 6, 8, 9]],
+    dureeAccord: 6, notesParAccord: 5, filtre: 1300,
+  },
+};
+
+let ctx = null, sortie = null, filtre = null, echo = null;
+let ambianceVoulue = null, ambianceJouee = null, minuteur = null, pas = 0;
+const abonnes = new Set();
+
+function cle() { const u = session.get(); return `plateforme-calc:${u ? u.idLocal : "anonyme"}:musique`; }
+function reglage() { try { return VOLUMES[localStorage.getItem(cle())] !== undefined ? localStorage.getItem(cle()) : "douce"; } catch (e) { return "douce"; } }
+
+function preparer() {
+  if (ctx) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  ctx = new AC();
+  sortie = ctx.createGain();
+  sortie.gain.value = 0;
+  sortie.connect(ctx.destination);
+  filtre = ctx.createBiquadFilter();
+  filtre.type = "lowpass";
+  filtre.frequency.value = 1000;
+  filtre.connect(sortie);
+  // Écho léger : donne de l'espace (« station spatiale ») sans fichier de réverbération.
+  echo = ctx.createDelay(1.5);
+  echo.delayTime.value = 0.45;
+  const retour = ctx.createGain();
+  retour.gain.value = 0.35;
+  echo.connect(retour); retour.connect(echo); echo.connect(filtre);
+  return true;
+}
+
+function note(freq, debut, duree, volume, forme = "sine", versEcho = false) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = forme;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0, debut);
+  g.gain.linearRampToValueAtTime(volume, debut + Math.min(1.5, duree * 0.3));
+  g.gain.linearRampToValueAtTime(0, debut + duree);
+  o.connect(g);
+  g.connect(filtre);
+  if (versEcho) g.connect(echo);
+  o.start(debut);
+  o.stop(debut + duree + 0.05);
+}
+
+function jouerMesure() {
+  const a = AMBIANCES[ambianceJouee];
+  if (!a || !ctx) return;
+  const t = ctx.currentTime + 0.05;
+  const accord = a.accords[pas % a.accords.length];
+  pas++;
+  // Nappe : chaque note de l'accord, très lente, une octave plus bas pour la première
+  accord.forEach((i, k) => note(a.gamme[i] / (k === 0 ? 2 : 1), t, a.dureeAccord + 1.5, k === 0 ? 0.22 : 0.12, k % 2 ? "triangle" : "sine"));
+  // Cloches : quelques notes aiguës au hasard, avec écho
+  for (let n = 0; n < a.notesParAccord; n++) {
+    if (Math.random() < 0.35) continue;
+    const i = a.gamme.length - 1 - Math.floor(Math.random() * 6);
+    note(a.gamme[i] * 2, t + (n + Math.random() * 0.5) * (a.dureeAccord / a.notesParAccord), 2.2, 0.05, "sine", true);
+  }
+}
+
+function appliquer() {
+  const r = reglage();
+  const jouer = ambianceVoulue && r !== "coupee";
+  if (!jouer) {
+    if (ctx && sortie) sortie.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+    if (minuteur) { clearInterval(minuteur); minuteur = null; }
+    ambianceJouee = null;
+    return;
+  }
+  if (!preparer()) return;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  sortie.gain.setTargetAtTime(VOLUMES[r], ctx.currentTime, 0.8);
+  filtre.frequency.setTargetAtTime(AMBIANCES[ambianceVoulue].filtre, ctx.currentTime, 0.5);
+  if (ambianceJouee !== ambianceVoulue) {
+    ambianceJouee = ambianceVoulue;
+    if (minuteur) clearInterval(minuteur);
+    jouerMesure();
+    minuteur = setInterval(jouerMesure, AMBIANCES[ambianceJouee].dureeAccord * 1000);
+  }
+}
+
+// Premier geste de l'élève : le navigateur autorise enfin le son.
+function premierGeste() { if (ambianceVoulue) appliquer(); }
+["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, premierGeste, { capture: true, passive: true }));
+
+export const musique = {
+  // nom d'ambiance (voir AMBIANCES) ou null pour le silence (formatif, sommatif, menu…)
+  ambiance(nom) {
+    ambianceVoulue = AMBIANCES[nom] ? nom : null;
+    if (ctx || !ambianceVoulue) appliquer();
+    abonnes.forEach((f) => f());
+  },
+  reglage,
+  changer() {
+    try { localStorage.setItem(cle(), SUIVANT[reglage()]); } catch (e) { /* ignore */ }
+    appliquer();
+    abonnes.forEach((f) => f());
+  },
+  arreter() { ambianceVoulue = null; appliquer(); abonnes.forEach((f) => f()); },
+};
+
+// Bouton de l'en-tête : visible seulement là où une ambiance joue.
+export function boutonMusique() {
+  const b = el("button", { type: "button", className: "bouton lien bouton-musique", id: "boutonMusique", title: "Changer le volume de la musique (douce, normale, coupée)" });
+  const maj = () => { b.textContent = LIBELLES[reglage()]; b.hidden = !ambianceVoulue; };
+  b.addEventListener("click", () => musique.changer());
+  abonnes.add(maj);
+  maj();
+  return { noeud: b, desabonner: () => abonnes.delete(maj) };
+}

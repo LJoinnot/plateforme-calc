@@ -1,0 +1,118 @@
+/* astro.css — Thème spatial « Académie Auralis » de toute la plateforme (et AstroTableur à l'intérieur du tableur).
+   Actif quand <body class="theme-astro"> (par défaut). Retirer la classe rend l'apparence claire d'origine.
+   Règles : contrastes lisibles, aucun texte qui déborde, l'aperçu avant impression reste une feuille blanche,
+   les cartes à collectionner restent des cartes « papier » claires. */
+body.theme-astro {
+  --fond: #070b14;
+  --carte: #0e1628;
+  --texte: #e2e8f0;
+  --texte-doux: #9fb0c6;
+  --bordure: #24406b;
+  --ombre: 0 4px 18px rgba(0, 0, 0, .35);
+  --lien: #7dd3fc;
+  --code-fond: #13223e;
+  --entete-fond: #091020;
+  --entete-texte: #e2e8f0;
+  --accent: #4ade80;
+  --accent-fonce: #22c55e;
+  --succes: #4ade80;
+  --succes-fond: #0f2e1c;
+  --erreur: #f87171;
+  --erreur-fond: #3a1016;
+  --avertissement: #fbbf24;
+  --avertissement-fond: #33260a;
+  --lecon: #7dd3fc;
+  --lecon-fond: #0c2440;
+  --entrainement: #c4b5fd;
+  --entrainement-fond: #23154a;
+  --formatif: #fdba74;
+  --formatif-fond: #3a1d08;
+  --sommatif: #93c5fd;
+  --sommatif-fond: #11224d;
+  --tableur-bordure: #24406b;
+  --tableur-barre: #0b1426;
+  --tableur-chrome: #0c1830;
+  color-scheme: dark;
+  background-color: var(--fond);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 12%, #bae6fd 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 34% 76%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 64%, #fde68a 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 42%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 8% 88%, #c4b5fd 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 92%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 30%, #fff 50%, transparent 51%),
+    radial-gradient(ellipse 60% 40% at 85% 0%, rgba(56, 189, 248, .10), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(168, 85, 247, .10), transparent 70%);
+  background-size: 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 360px 360px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* En-tête : barre de cockpit */
+.theme-astro .barre-haut { border-bottom: 2px solid #1f3358; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+.theme-astro .logo { font-family: var(--police-code); letter-spacing: .08em; text-transform: uppercase; color: #7dd3fc; text-shadow: 0 0 10px rgba(56, 189, 248, .55); }
+.theme-astro .logo-carre { background: radial-gradient(circle at 35% 30%, #5eead4, #0ea5e9 55%, #1e3a8a); color: #fff; box-shadow: 0 0 10px rgba(56, 189, 248, .6); text-shadow: none; }
+.theme-astro h1, .theme-astro h2 { color: #f1f5f9; }
+.theme-astro h1 { text-shadow: 0 0 14px rgba(56, 189, 248, .25); }
+
+/* Panneaux et boutons dans l'esprit du terminal AstroCMD */
+.theme-astro .carte, .theme-astro .modale { border-color: #24406b; background: linear-gradient(180deg, #0f1a30 0%, #0b1426 100%); }
+.theme-astro .bouton.principal { color: #04130a; }
+.theme-astro .bouton.principal:hover { color: #04130a; }
+.theme-astro .bouton.secondaire { background: #13223e; }
+.theme-astro .bouton.secondaire:hover { border-color: #7dd3fc; color: #7dd3fc; }
+.theme-astro .bouton.danger { color: #1b0507; }
+.theme-astro .champ, .theme-astro .champ-code { background: #050a14; color: #f1f5f9; border-color: #24406b; }
+.theme-astro .champ:focus, .theme-astro .champ-code:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.theme-astro .notification { background: #13223e; border: 1px solid #38bdf8; }
+.theme-astro .modale-fond { background: rgba(2, 4, 12, .7); }
+.theme-astro .etape a { background: #0e1628; }
+.theme-astro .etape a:hover { border-color: #7dd3fc; box-shadow: 0 0 0 1px #7dd3fc inset; }
+.theme-astro .compte-a-rebours.urgent { color: #1b0507; }
+.theme-astro .niveau.acquis { background: #0f2e1c; }
+.theme-astro .niveau.en-cours { background: #33260a; }
+.theme-astro .niveau.a-revoir { background: #3a1016; }
+.theme-astro .section-lecon h2 .lecon-num { color: #04101f; }
+.theme-astro .section-lecon .lecon-texte code { border-color: #24406b; }
+.theme-astro .lecon-texte kbd { background: #13223e; color: #f1f5f9; }
+.theme-astro .lecon-texte .tableau-lecon tr:nth-child(odd) td { background: #0b1426; }
+.theme-astro .lecon-texte .tableau-empilable tr { background: #0b1426; }
+.theme-astro .tableur-contextuel hr { border-top-color: #24406b; }
+
+/* ---- AstroTableur : le tableur devient une console de bord ---- */
+.theme-astro .tableur { border: 1px solid #2b4f85; border-radius: 8px; box-shadow: 0 0 0 1px rgba(56, 189, 248, .15), 0 8px 26px rgba(0, 0, 0, .45); }
+.theme-astro .tableur-titre { color: #7dd3fc; font-family: var(--police-code); letter-spacing: .04em; background: linear-gradient(90deg, #0a1328, #10203f 50%, #0a1328); }
+.theme-astro .tableur-titre-icone { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, .7); }
+.theme-astro .tableur-menu { color: #dbe7f5; }
+.theme-astro .tableur-menu:hover, .theme-astro .tableur-menu.actif { background: #163056; border-color: #2b4f85; color: #fff; }
+.theme-astro .tableur-sous-menu { background: #0e1a31; border-color: #2b4f85; box-shadow: 0 8px 22px rgba(0, 0, 0, .55); color: #e2e8f0; }
+.theme-astro .tableur-sous-menu button { color: #e2e8f0; }
+.theme-astro .tableur-sous-menu button:hover:not(:disabled) { background: #163056; }
+.theme-astro .tableur-sous-menu button:disabled { color: #5d6f88; }
+.theme-astro .tableur-sous-menu .raccourci { color: #8aa0bd; }
+.theme-astro .tableur-bouton, .theme-astro .tableur-outil { color: #dbe7f5; }
+.theme-astro .tableur-bouton:hover { background: #163056; }
+.theme-astro .tableur-outil:hover:not(:disabled) { background: #163056; border-color: #2b4f85; }
+.theme-astro .tableur-outil.actif { background: #1d3d6b; border-color: #38bdf8; }
+.theme-astro .tableur-outils select, .theme-astro .tableur-zone-nom, .theme-astro .tableur-saisie { background: #050a14; color: #f1f5f9; border-color: #2b4f85; }
+.theme-astro .tableur-outils-sep { background: #2b4f85; }
+.theme-astro .tableur-saisie-demo { background: #2a2408; }
+.theme-astro .tableur-suggestions { background: #0e1a31; border-color: #2b4f85; color: #e2e8f0; }
+.theme-astro .tableur-suggestions .suggestion span { color: #8aa0bd; }
+.theme-astro .tableur-suggestions .suggestion.choisi, .theme-astro .tableur-suggestions .suggestion:hover { background: #163056; }
+.theme-astro .tableur-infobulle { background: #1d2b12; color: #ecfccb; border-color: #4d7c0f; }
+.theme-astro .tableur-statut { color: #9fb0c6; }
+.theme-astro .tableur-onglet { background: #13223e; color: #e2e8f0; }
+.theme-astro .tableur-onglet.actif { background: #1d3d6b; color: #fff; box-shadow: inset 0 -2px 0 #4ade80; }
+.theme-astro .tableur-avertissement { background: #13223e; border: 1px solid #fbbf24; }
+.theme-astro .palette-aucun { color: #e2e8f0; }
+.theme-astro .palette-aucun:hover, .theme-astro .assistant-item:hover, .theme-astro .assistant-item.choisi { background: #163056; }
+.theme-astro .palette-couleur { border-color: #5d6f88; }
+.theme-astro .tableur.grille-sombre .tableur-univer { background: #121418; }
+
+/* L'aperçu avant impression reste une vraie feuille blanche */
+.theme-astro .apercu-page { color: #000; }
+
+/* Cartes à collectionner : toujours des cartes « papier » claires, texte sombre */
+.theme-astro .carte-collection { color: #1f2328; }
+.theme-astro .carte-collection * { --texte: #1f2328; --texte-doux: #5b6670; }
+.theme-astro .raccourci-album.a-ouvrir span { color: #fcd34d; }
+.theme-astro .lecon-texte strong { color: #fde68a; }
+.theme-astro .bouton:not(.principal):not(.danger):not(.indice):not(.lien):not(.secondaire) { background: #13223e; color: var(--texte); border-color: var(--bordure); }

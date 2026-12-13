@@ -121,7 +121,7 @@ export class Tableur {
     this.hote.classList.add("tableur");
 
     const nomFichier = (this.options.fichier || this.options.titre || "Sans nom 1").replace(/[\\/:*?"<>|]/g, "") + ".ods";
-    this.titre = el("div", { className: "tableur-titre" }, el("span", { className: "tableur-titre-icone", "aria-hidden": "true" }, "▦"), `${nomFichier} — Tableur`);
+    this.titre = el("div", { className: "tableur-titre" }, el("span", { className: "tableur-titre-icone", "aria-hidden": "true" }, "▦"), `${nomFichier} — AstroTableur`);
     this.menus = this.construireMenus();
     this.barreOutils = F.construireOutils(this);
     this.barre = this.construireBarre();
@@ -147,6 +147,7 @@ export class Tableur {
     this.univer = univer;
     this.api = univerAPI;
     this.enregistrerFonctionsFr();
+    this.appliquerGrille();
     this.classeur = univerAPI.createWorkbook({
       name: nomFichier, sheetOrder: ["f1"],
       sheets: { f1: { id: "f1", name: "Feuille1", rowCount: NB_LIGNES, columnCount: NB_COLONNES, defaultRowHeight: 18, defaultColumnWidth: 85, defaultStyle: { ff: "Liberation Sans", fs: 10 } } },
@@ -162,6 +163,23 @@ export class Tableur {
     return this;
   }
 
+  // ------------------------------------------------------------------ thème AstroTableur
+  // Grille sombre par défaut avec le thème spatial ; l'élève peut repasser en grille claire (menu Affichage).
+  // Le choix est retenu sur ce PC. L'aperçu avant impression reste toujours une feuille blanche.
+  grilleSombre() {
+    if (!document.body.classList.contains("theme-astro")) return false;
+    try { return localStorage.getItem("plateforme-calc:grille") !== "claire"; } catch (e) { return true; }
+  }
+  appliquerGrille() {
+    const sombre = this.grilleSombre();
+    this.hote.classList.toggle("grille-sombre", sombre);
+    try { this.api.toggleDarkMode(sombre); } catch (e) { /* version d'Univer sans mode sombre */ }
+  }
+  basculerGrille() {
+    try { localStorage.setItem("plateforme-calc:grille", this.grilleSombre() ? "claire" : "sombre"); } catch (e) { /* ignore */ }
+    this.appliquerGrille();
+  }
+
   // ------------------------------------------------------------------ construction de l'interface
   construireMenus() {
     const action = (libelle, raccourci, fn) => ({ libelle, raccourci, fn });
@@ -169,7 +187,7 @@ export class Tableur {
     const menus = {
       "Fichier": [grise("Nouveau"), grise("Ouvrir…"), grise("Enregistrer"), action("Aperçu", "Ctrl+Maj+O", () => F.apercu(this)), action("Imprimer…", "Ctrl+P", () => F.apercu(this, true)), grise("Exporter au format PDF…")],
       "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), action("Couper", "Ctrl+X", () => this.presse("cut")), action("Copier", "Ctrl+C", () => this.presse("copy")), action("Coller", "Ctrl+V", () => this.presse("paste")), action("Supprimer le contenu", "Suppr", () => this.effacerSelection()), grise("Rechercher et remplacer…")],
-      "Affichage": [grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
+      "Affichage": [action("Grille sombre ou claire", "", () => this.basculerGrille()), grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
       "Insertion": [action("Fonction…", "Ctrl+F2", () => this.ouvrirAssistant()), grise("Diagramme…"), grise("Image…"), grise("Commentaire")],
       "Format": [
         action("Cellules…", "Ctrl+1", () => F.dialogueFormatCellules(this)),

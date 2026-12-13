@@ -18,6 +18,7 @@ import { vueAlbum } from "./vues/album.js";
 import { vueDefi } from "../../modules/tableur/js/vues/defi.js";
 import { album, lienAlbum } from "./boosters.js";
 import { afficherLancement } from "./lancement.js";
+import { musique, boutonMusique } from "./musique.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -46,7 +47,7 @@ export const contexte = {
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
 const indicateur = el("button", { className: "etat-enregistrement", type: "button", id: "etatEnregistrement", title: "État de l'enregistrement dans le classeur" });
 indicateur.addEventListener("click", () => fileEnvoi.relancer());
-let desabonner = null, desabonnerAlbum = null;
+let desabonner = null, desabonnerAlbum = null, desabonnerMusique = null;
 function majIndicateur(etat) {
   indicateur.classList.toggle("en-attente", etat.attente > 0);
   if (!etat.attente) { indicateur.textContent = "✔ Tout est enregistré"; return; }
@@ -67,6 +68,7 @@ async function deconnecter({ message = "", auto = false } = {}) {
   // Le jeton est annulé sur le serveur, sauf si des envois de cet élève attendent encore sur ce PC
   // (ils partent avec ce jeton dès que le réseau revient ; il expire seul 2 h après la dernière activité).
   if (u && u.jeton && fileEnvoi.vide()) appeler("deconnexion", { jeton: u.jeton }, { essais: 1 }).catch(() => {});
+  musique.arreter();
   session.clear();
   if (message) sessionStorage.setItem(CLE_MESSAGE, message);
   album.oublier();
@@ -79,7 +81,11 @@ function afficherEntete(u) {
   zone.innerHTML = "";
   if (desabonner) { desabonner(); desabonner = null; }
   if (desabonnerAlbum) { desabonnerAlbum(); desabonnerAlbum = null; }
+  if (desabonnerMusique) { desabonnerMusique(); desabonnerMusique = null; }
   if (!u) return;
+  const bm = boutonMusique();
+  desabonnerMusique = bm.desabonner;
+  zone.append(bm.noeud);
   if (u.role === "eleve") {
     const lien = lienAlbum();
     desabonnerAlbum = lien.desabonner;
@@ -194,6 +200,19 @@ function vueConnexion() {
   return { noeud: form };
 }
 
+// Musique douce dans le parcours tableur (leçons, entraînements, album…), jamais pendant un formatif ou un sommatif.
+async function choisirAmbiance(u, chemin, param) {
+  if (!u || !ROUTES_TABLEUR.has(chemin) || chemin === "sommatif") { musique.ambiance(null); return; }
+  if (chemin === "exercice") {
+    musique.ambiance(null); // silence le temps de vérifier le type de l'étape
+    const info = await contexte.etape(param).catch(() => null);
+    if (!info || ["formatif", "sommatif"].includes(info.etape.type)) return;
+    const [, cheminActuel, paramActuel] = (location.hash || "").split("/");
+    if (cheminActuel !== chemin || paramActuel !== param) return;
+  }
+  musique.ambiance("station-calme");
+}
+
 const ROUTES_TABLEUR = new Set(["tableur", "lecon", "exercice", "sommatif", "resultats", "album", "defi"]);
 let cheminPrecedent = null;
 let jeton = 0;
@@ -213,6 +232,7 @@ async function route() {
   // Écran de lancement quand on ENTRE dans le parcours tableur (depuis le menu ou au chargement), pas en y naviguant.
   if (u && chemin === "tableur" && !ROUTES_TABLEUR.has(cheminPrecedent)) afficherLancement("tableur");
   cheminPrecedent = chemin;
+  choisirAmbiance(u, chemin, param);
   try {
     if (chemin === "donnees") vueCourante = vueDonnees();
     else if (!u) vueCourante = vueConnexion();

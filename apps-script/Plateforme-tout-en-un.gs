@@ -2744,9 +2744,9 @@ var CARTES = [
     theorie: "#NOM? veut dire que Calc ne connaît pas un mot de ta formule : fonction mal écrite (SOME au lieu de SOMME) ou texte oublié sans guillemets.",
     exemple: { grille: [[5], [8], [""]], cellule: "A3", formule: "=SOME(A1:A2)" },
     defi: defiFormule_("Un élève a écrit =SOME(B1:B4) en B5. Écris la bonne formule.", [["Article 1", 15], ["Article 2", 22], ["Article 3", 9], ["Article 4", 31], ["Total", ""]], "B5", "=SOMME(B1:B4)", ["SOMME"]) },
-  { id: "calc-visicalc", app: "calc", serie: "calc-formules", rarete: "legendaire", nom: "VisiCalc, 1979", icone: "💾",
-    theorie: "Le tout premier tableur, créé en 1979 par Dan Bricklin et Bob Frankston pour l'ordinateur Apple II. Beaucoup de gens achetaient l'ordinateur juste pour lui.",
-    defi: defiAnnees_("En B3, calcule l'âge de VisiCalc cette année.", "Création de VisiCalc", 1979, "Cette année", 2026, "Âge") },
+  { id: "calc-visicalc", app: "calc", serie: "calc-formules", rarete: "legendaire", nom: "Le tout premier tableur, 1979", icone: "💾",
+    theorie: "Le tout premier tableur pour ordinateur personnel est créé en 1979 par deux étudiants américains. Beaucoup de gens achetaient un ordinateur juste pour pouvoir l'utiliser !",
+    defi: defiAnnees_("En B3, calcule l'âge du tout premier tableur cette année.", "Premier tableur", 1979, "Cette année", 2026, "Âge") },
 
   // ---------------------------------------------------------------- Conditions
   { id: "calc-si", app: "calc", serie: "calc-conditions", rarete: "commune", nom: "La fonction SI", icone: "🔀",
@@ -2773,9 +2773,9 @@ var CARTES = [
     theorie: "Un SI dans un SI pour trois cas : =SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\")). Teste du plus grand au plus petit.",
     exemple: { grille: [["Note", 17], ["Mention", ""]], cellule: "B2", formule: "=SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\"))" },
     defi: defiFormule_("En B2 : « Très bien » à partir de 16, « Réussi » à partir de 10, sinon « Échec ».", [["Note", 12], ["Mention", ""]], "B2", "=SI(B1>=16;\"Très bien\";SI(B1>=10;\"Réussi\";\"Échec\"))", ["SI"]) },
-  { id: "calc-lotus", app: "calc", serie: "calc-conditions", rarete: "legendaire", nom: "Lotus 1-2-3, 1983", icone: "🌸",
-    theorie: "Sorti en janvier 1983 pour l'IBM PC, Lotus 1-2-3 a été le tableur le plus utilisé des années 1980, avant l'arrivée d'Excel.",
-    defi: defiAnnees_("En B3, calcule combien d'années séparent VisiCalc de Lotus 1-2-3.", "VisiCalc", 1979, "Lotus 1-2-3", 1983, "Écart (années)") },
+  { id: "calc-lotus", app: "calc", serie: "calc-conditions", rarete: "legendaire", nom: "Le roi des années 80, 1983", icone: "🌸",
+    theorie: "En janvier 1983 sort le tableur qui va régner sur les ordinateurs de bureau pendant toutes les années 1980 : il ajoute des graphiques et une petite base de données au calcul.",
+    defi: defiAnnees_("En B3, calcule combien d'années séparent le premier tableur du roi des années 80.", "Premier tableur", 1979, "Roi des années 80", 1983, "Écart (années)") },
 
   // ---------------------------------------------------------------- Recopie et références
   { id: "calc-poignee", app: "calc", serie: "calc-recopie", rarete: "commune", nom: "La poignée de recopie", icone: "➕",
@@ -2811,9 +2811,9 @@ var CARTES = [
     exemple: { grille: [["Part A", 30, ""], ["Part B", 70, ""], ["Total", 100, ""]], cellule: "C1", formule: "=B1/$B$3" },
     defi: { consigne: "En C1, calcule la part de A dans le total (B4, figé), puis recopie jusqu'en C3.", grille: [["Pommes", 45, ""], ["Poires", 30, ""], ["Prunes", 25, ""], ["Total", 100, ""]],
       taches: [{ id: "c1", cell: "C1", ref: "=B1/$B$4", points: 1 }, { id: "c2", cell: "C2", ref: "=B2/$B$4", points: 1 }, { id: "c3", cell: "C3", ref: "=B3/$B$4", points: 1 }] } },
-  { id: "calc-excel85", app: "calc", serie: "calc-recopie", rarete: "legendaire", nom: "Excel, 1985", icone: "📗",
-    theorie: "La toute première version d'Excel est sortie en 1985… sur Macintosh, pas sur PC. La version Windows n'est arrivée qu'en 1987.",
-    defi: defiAnnees_("En B3, calcule l'âge d'Excel cette année.", "Première version d'Excel", 1985, "Cette année", 2026, "Âge") },
+  { id: "calc-excel85", app: "calc", serie: "calc-recopie", rarete: "legendaire", nom: "Le tableur d'aujourd'hui, 1985", icone: "📗",
+    theorie: "Le tableur le plus utilisé au monde aujourd'hui est né en 1985… et sa toute première version ne fonctionnait pas sur PC ! Il n'y est arrivé qu'en 1987.",
+    defi: defiAnnees_("En B3, calcule l'âge du tableur d'aujourd'hui cette année.", "Sa première version", 1985, "Cette année", 2026, "Âge") },
 
   // ---------------------------------------------------------------- Mise en forme
   { id: "calc-gras", app: "calc", serie: "calc-forme", rarete: "commune", nom: "Gras, italique, souligné", icone: "🅱️",
@@ -2852,9 +2852,9 @@ var CARTES = [
     theorie: "Un tableau soigné : toutes les bordures fines à l'intérieur, et un contour épais autour. Fais d'abord les fines, puis le contour.",
     exemple: { grille: [["Jour", "Recette"], ["Lundi", 960], ["Mardi", 1120]], plage: "A1:B3", effet: "exterieur" },
     defi: defiFormat_("Sur A1:C3 : toutes les bordures, et une bordure extérieure épaisse.", [["Jour", "Visiteurs", "Recette"], ["Samedi", 310, 2480], ["Dimanche", 275, 2200]], "A1:C3", { bordures: "toutes", exterieurEpais: true }) },
-  { id: "calc-libreoffice", app: "calc", serie: "calc-forme", rarete: "legendaire", nom: "OpenOffice puis LibreOffice", icone: "🕊️",
-    theorie: "OpenOffice.org 1.0, suite bureautique gratuite et libre, sort en 2002. En 2010, ses développeurs créent LibreOffice, dont Calc est le tableur.",
-    defi: defiAnnees_("En B3, calcule combien d'années séparent OpenOffice.org 1.0 de LibreOffice.", "OpenOffice.org 1.0", 2002, "LibreOffice", 2010, "Écart (années)") },
+  { id: "calc-libreoffice", app: "calc", serie: "calc-forme", rarete: "legendaire", nom: "La suite libre, 2002 puis 2010", icone: "🕊️",
+    theorie: "En 2002 sort une suite bureautique gratuite et libre, avec son propre tableur. En 2010, ses développeurs créent une nouvelle suite indépendante, toujours gratuite et libre.",
+    defi: defiAnnees_("En B3, calcule combien d'années séparent les deux suites libres.", "Première suite libre", 2002, "Nouvelle suite libre", 2010, "Écart (années)") },
 
   // ---------------------------------------------------------------- Mise en page
   { id: "calc-paysage", app: "calc", serie: "calc-page", rarete: "commune", nom: "Orientation paysage", icone: "🖼️",
@@ -2911,7 +2911,7 @@ var CARTES = [
     exemple: { grille: [[9], [11], [16]], plage: "A1:A3", effet: "mfc" },
     defi: defiFormat_("Sur B2:B6, mets en évidence (couleur au choix) les notes comprises entre 10 et 13.", [["Élève", "Note"], ["Camille", 12], ["Léa", 8], ["Noah", 15], ["Lucas", 10], ["Emma", 13]], "B2:B6", { mfc: { condition: { type: "nombre", op: "entre", valeurs: [10, 13] }, couleur: "any" } }) },
   { id: "calc-million", app: "calc", serie: "calc-texte", rarete: "legendaire", nom: "1 048 576 lignes", icone: "🗻",
-    theorie: "Depuis 2007, une feuille Excel compte 1 048 576 lignes et 16 384 colonnes. LibreOffice Calc offre aujourd'hui la même taille.",
+    theorie: "Depuis 2007, une feuille des grands tableurs compte 1 048 576 lignes et 16 384 colonnes. Les tableurs libres offrent aujourd'hui la même taille.",
     defi: defiFormule_("En B3, calcule le nombre de cellules d'une feuille (lignes × colonnes).", [["Lignes", 1048576], ["Colonnes", 16384], ["Cellules", ""]], "B3", "=B1*B2") },
 ];
 
