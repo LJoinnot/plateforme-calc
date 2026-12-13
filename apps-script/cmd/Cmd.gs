@@ -59,21 +59,28 @@ function actionCmdSauver(req) {
       return { ok: true, enregistre: true, le: le };
     });
     // Hors verrou (Academie.gs et Equipage.gs prennent le leur) : cristaux ★ et secteurs rapportent à l'Académie
-    if (r.enregistre) r.academie = academieGainsCmd(u, obj);
+    if (r.enregistre) { r.academie = academieGainsCmd(u, obj); verifierParchemin(u, obj); }
     return r;
   });
 }
 
-function actionCmdCharger(req) {
-  var u = exigerEleve(req);
+// Dernière partie enregistrée d'un élève : { partie (texte JSON) , le } ou null
+function lirePartieCmd(code) {
   var sh = ongletCmd();
-  var ligne = ligneCmd(sh, u.code);
-  if (!ligne) return { ok: true, partie: null, le: 0 };
+  var ligne = ligneCmd(sh, code);
+  if (!ligne) return null;
   var l = sh.getRange(ligne, 1, 1, CMD_COL_PARTIE - 1 + CMD_MORCEAUX_MAX).getValues()[0];
   var partie = "";
   for (var i = 0; i < CMD_MORCEAUX_MAX; i++) {
     var m = String(l[CMD_COL_PARTIE - 1 + i] || "");
     if (m.charAt(0) === "§") partie += m.slice(1);
   }
-  return { ok: true, partie: partie || null, le: Number(l[5]) || 0 };
+  return { partie: partie || null, le: Number(l[5]) || 0 };
+}
+function partieCmdDe(code) { var p = lirePartieCmd(code); return p ? p.partie : null; }
+
+function actionCmdCharger(req) {
+  var u = exigerEleve(req);
+  var p = lirePartieCmd(u.code);
+  return p ? { ok: true, partie: p.partie, le: p.le } : { ok: true, partie: null, le: 0 };
 }

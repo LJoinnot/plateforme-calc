@@ -5,6 +5,7 @@
 import { el, chargerJson } from "../outils.js";
 import { session } from "../session.js";
 import { carteStellaire } from "../carte-stellaire.js";
+import { academie } from "../academie.js";
 
 export async function vuePortail() {
   const u = session.get();
@@ -17,6 +18,14 @@ export async function vuePortail() {
   const carte = carteStellaire(registre, { prof });
   noeud.append(carte.noeud);
 
+  // Easter egg final : un parchemin scellé apparaît sur la carte quand l'élève a tout en shiny (Parchemin.gs)
+  const secret = el("a", { className: "parchemin-secret", href: "#/parchemin", id: "lienParchemin", hidden: true, title: "Un parchemin scellé…", "aria-label": "Un parchemin scellé est apparu" }, "📜");
+  carte.noeud.append(secret);
+  const montrer = (e) => { secret.hidden = !(e && e.parchemin); };
+  const desabonner = academie.abonner(montrer);
+  montrer(academie.etat());
+  academie.charger();
+
   // Motivation collective : le vaisseau de la classe (Equipage.gs)
   noeud.append(el("div", { className: "raccourcis" },
     el("a", { className: "carte raccourci raccourci-equipage", href: "#/equipage", id: "lienEquipage" },
@@ -26,5 +35,5 @@ export async function vuePortail() {
   // L'album et les résultats appartiennent à chaque module (le CMD a les siens) : ils sont dans le module, pas ici.
   if (prof) noeud.append(el("div", { className: "raccourcis" },
     el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication"))));
-  return { noeud, apresAffichage: () => carte.demarrer(), quitter: () => { carte.arreter(); } };
+  return { noeud, apresAffichage: () => carte.demarrer(), quitter: () => { carte.arreter(); desabonner(); } };
 }

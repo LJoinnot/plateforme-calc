@@ -334,6 +334,7 @@ function actionBoostersOuvrir(req) {
     });
     var e = etatAlbum(u);
     e.ouvert = { id: id, type: String(l[COL_BOOSTERS.TYPE]), nom: (TYPES_BOOSTER[String(l[COL_BOOSTERS.TYPE])] || TYPES_BOOSTER.entrainement).nom, cartes: cartes };
+    if (cartes.some(function (c) { return c.shinyNouvelle; })) verifierParchemin(u); // Parchemin.gs
     e.gains = gains;
     return e;
   });
@@ -358,7 +359,7 @@ function actionCarteDefi(req) {
       return true;
     });
   }
-  if (shiny) academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]);
+  if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
   var rep = reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;

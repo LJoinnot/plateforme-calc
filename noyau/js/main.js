@@ -24,6 +24,7 @@ import { musique, boutonMusique } from "./musique.js";
 import { academie, lienAcademie } from "./academie.js";
 import { vueBoutique } from "./vues/boutique.js";
 import { vueEquipage } from "./vues/equipage.js";
+import { vueParchemin } from "./vues/parchemin.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -280,6 +281,7 @@ async function route() {
     else if (chemin === "prof" && u.role === "prof") vueCourante = await vueProf(contexte);
     else if (chemin === "boutique") vueCourante = await vueBoutique(contexte);
     else if (chemin === "equipage") vueCourante = await vueEquipage(contexte);
+    else if (chemin === "parchemin") vueCourante = await vueParchemin(contexte);
     else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
     else if (chemin === "web" && await moduleOuvert("html-css", u)) vueCourante = await vueWeb(param, param2);
     else vueCourante = await vuePortail(contexte);
