@@ -1,0 +1,64 @@
+{
+ "titre": "Le menu du club",
+ "enonce": "<p>Le club a trois pages. Ajoute sur la page d'accueil un menu qui mène à chacune d'elles.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <h1>Club de lecture</h1>\n\n</body>\n</html>\n",
+  "pages/agenda.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Agenda</title>\n</head>\n<body>\n  <h1>Agenda</h1>\n</body>\n</html>\n",
+  "pages/membres.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Membres</title>\n</head>\n<body>\n  <h1>Membres</h1>\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "element",
+   "libelle": "liste à puces <ul>",
+   "selecteur": "body > ul",
+   "consigne": "Sous le titre, ajoute une liste à puces <ul>.",
+   "astuce": "<ul> … </ul>"
+  },
+  {
+   "id": "t2",
+   "type": "element",
+   "libelle": "élément de liste <li>",
+   "selecteur": "ul > li",
+   "min": 3,
+   "consigne": "La liste contient 3 éléments <li>.",
+   "astuce": "Chaque élément : <li> … </li>"
+  },
+  {
+   "id": "t3",
+   "type": "chemin",
+   "libelle": "lien du menu",
+   "selecteur": "li a",
+   "vers": "index.html",
+   "consigne": "Le premier lien mène à l'accueil (index.html).",
+   "astuce": "<li><a href=\"index.html\">Accueil</a></li>"
+  },
+  {
+   "id": "t4",
+   "type": "chemin",
+   "libelle": "lien du menu",
+   "selecteur": "li a",
+   "vers": "pages/agenda.html",
+   "consigne": "Un lien mène à la page agenda.",
+   "astuce": "La page est dans le dossier pages : href=\"pages/agenda.html\""
+  },
+  {
+   "id": "t5",
+   "type": "chemin",
+   "libelle": "lien du menu",
+   "selecteur": "li a",
+   "vers": "pages/membres.html",
+   "consigne": "Un lien mène à la page membres.",
+   "astuce": "href=\"pages/membres.html\""
+  },
+  {
+   "id": "t6",
+   "type": "texte",
+   "libelle": "lien du menu",
+   "selecteur": "li a",
+   "motif": "\\S",
+   "consigne": "Chaque lien a un texte cliquable (Accueil, Agenda, Membres).",
+   "astuce": "Le texte va entre <a …> et </a>."
+  }
+ ]
+}

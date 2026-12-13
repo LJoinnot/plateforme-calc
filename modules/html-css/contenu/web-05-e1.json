@@ -1,0 +1,71 @@
+{
+ "titre": "Structurer la page d'accueil",
+ "enonce": "<p>La page d'accueil du club est un vrai fouillis. Range son contenu dans des zones : <code>header</code>, <code>main</code> (avec deux cartes) et <code>footer</code>. Le fichier style.css dessine les zones pour t'aider : ne le modifie pas.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Club de lecture</h1>\n  <h2>Le livre du mois</h2>\n  <p>Un roman d'aventure.</p>\n  <h2>Prochaine séance</h2>\n  <p>Mardi à 12 h 30.</p>\n  <p>Bibliothèque de l'école</p>\n</body>\n</html>\n",
+  "style.css": "header, nav, main, footer {\n  border: 2px dashed gray;\n  margin: 6px;\n  padding: 6px;\n}\n.carte {\n  border: 2px solid orange;\n  margin: 6px;\n  padding: 6px;\n}\n#contact {\n  font-style: italic;\n}\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "parent",
+   "libelle": "le titre <h1>",
+   "selecteur": "h1",
+   "dans": "header",
+   "consigne": "Place le grand titre dans un <header>.",
+   "astuce": "<header> <h1>…</h1> </header>"
+  },
+  {
+   "id": "t2",
+   "type": "element",
+   "libelle": "<main>",
+   "selecteur": "body > main",
+   "min": 1,
+   "max": 1,
+   "consigne": "Ajoute une zone <main> pour le contenu principal.",
+   "astuce": "Un seul <main> par page."
+  },
+  {
+   "id": "t3",
+   "type": "element",
+   "libelle": "<div class=\"carte\"> dans <main>",
+   "selecteur": "main > div.carte",
+   "min": 2,
+   "consigne": "Dans <main>, chaque bloc (un h2 + son paragraphe) est dans une <div class=\"carte\">.",
+   "astuce": "<div class=\"carte\"> <h2>…</h2> <p>…</p> </div>"
+  },
+  {
+   "id": "t4",
+   "type": "parent",
+   "libelle": "chaque sous-titre <h2>",
+   "selecteur": "h2",
+   "dans": "div.carte",
+   "direct": true,
+   "consigne": "Les deux sous-titres h2 sont chacun dans une carte.",
+   "astuce": "Vérifie qu'aucun h2 n'est resté en dehors d'une div."
+  },
+  {
+   "id": "t5",
+   "type": "element",
+   "libelle": "<footer id=\"contact\">",
+   "selecteur": "body > footer#contact",
+   "consigne": "Le dernier paragraphe va dans un <footer> qui a l'identifiant contact.",
+   "astuce": "<footer id=\"contact\"> … </footer> (sans # dans le HTML)"
+  },
+  {
+   "id": "t6",
+   "type": "ordre",
+   "liste": [
+    "header",
+    "main",
+    "footer"
+   ],
+   "consigne": "Les zones sont dans l'ordre : header, main, footer."
+  },
+  {
+   "id": "t7",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

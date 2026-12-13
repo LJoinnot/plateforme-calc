@@ -1,16 +1,49 @@
 {
-  "id": "web-01-e1",
-  "type": "entrainement",
-  "titre": "Ma première page",
-  "enonce": "Tu crées la page d'accueil du club de lecture de l'école.",
-  "projet": {
-    "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>\n"
+ "titre": "Ranger le site du club",
+ "enonce": "<p>Le site du club de lecture n'est pas encore organisé. Utilise les boutons <strong>+🗎</strong> (nouveau fichier) et <strong>+🗀</strong> (nouveau dossier) en haut de l'explorateur. Sélectionne d'abord le dossier dans lequel tu veux créer quelque chose.</p>",
+ "arborescence": true,
+ "medias": {
+  "images/livre.svg": "modules/html-css/contenu/medias/livre.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <h1>Club de lecture</h1>\n</body>\n</html>\n",
+  "images/livre.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "fichier",
+   "chemin": "css/",
+   "consigne": "Crée un dossier css à la racine du site.",
+   "astuce": "Clique sur le nom du site (ou ailleurs que dans un dossier), puis sur +🗀."
   },
-  "taches": [
-    { "id": "t1", "type": "texte", "selecteur": "title", "egal": "Club de lecture", "points": 1, "consigne": "Donne le titre « Club de lecture » à l'onglet du navigateur (balise <title>).", "astuce": "Le texte va entre <title> et </title>, dans <head>." },
-    { "id": "t2", "type": "texte", "selecteur": "body > h1", "egal": "Bienvenue au club de lecture", "points": 1, "consigne": "Dans <body>, ajoute un grand titre <h1> : « Bienvenue au club de lecture ».", "astuce": "<h1>Bienvenue au club de lecture</h1>" },
-    { "id": "t3", "type": "element", "selecteur": "body > p", "min": 2, "points": 1, "consigne": "Sous le titre, écris deux paragraphes <p> pour présenter le club.", "astuce": "Chaque paragraphe a sa propre paire <p> … </p>." },
-    { "id": "t4", "type": "element", "selecteur": "p strong", "min": 1, "points": 1, "consigne": "Mets en valeur un mot important d'un paragraphe avec <strong>.", "astuce": "<p>Nous lisons <strong>chaque mardi</strong>.</p>" },
-    { "id": "t5", "type": "valide", "points": 1, "consigne": "Ta page ne doit contenir aucune erreur (regarde le panneau PROBLÈMES)." }
-  ]
+  {
+   "id": "t2",
+   "type": "fichier",
+   "chemin": "css/style.css",
+   "consigne": "Dans le dossier css, crée le fichier style.css.",
+   "astuce": "Clique d'abord sur le dossier css pour le sélectionner, puis sur +🗎."
+  },
+  {
+   "id": "t3",
+   "type": "fichier",
+   "chemin": "pages/",
+   "consigne": "Crée un dossier pages à la racine.",
+   "astuce": "Le nom s'écrit en minuscules, sans espace."
+  },
+  {
+   "id": "t4",
+   "type": "fichier",
+   "chemin": "pages/agenda.html",
+   "consigne": "Dans pages, crée la page agenda.html.",
+   "astuce": "N'oublie pas l'extension .html."
+  },
+  {
+   "id": "t5",
+   "type": "fichier",
+   "chemin": "pages/membres.html",
+   "consigne": "Toujours dans pages, crée la page membres.html.",
+   "astuce": "Sélectionne le dossier pages avant de cliquer sur +🗎."
+  }
+ ]
 }

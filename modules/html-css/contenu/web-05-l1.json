@@ -1,0 +1,51 @@
+{
+ "titre": "Organiser la page : div, span, classes et identifiants",
+ "sections": [
+  {
+   "titre": "Des zones pour structurer",
+   "html": "<p>Une page se découpe en <strong>grandes zones</strong>. HTML a des balises dont le nom dit leur rôle :</p><table><tr><th>Balise</th><th>Rôle</th></tr><tr><td><code>&lt;header&gt;</code></td><td>l'en-tête : logo, nom du site</td></tr><tr><td><code>&lt;nav&gt;</code></td><td>le menu de navigation</td></tr><tr><td><code>&lt;main&gt;</code></td><td>le contenu principal (un seul par page)</td></tr><tr><td><code>&lt;footer&gt;</code></td><td>le pied de page : contact, mentions</td></tr></table><p>Elles ne changent rien à l'affichage, mais elles rendent le code clair et aident les moteurs de recherche et les lecteurs d'écran.</p>"
+  },
+  {
+   "titre": "div et span : des boîtes sans signification",
+   "html": "<p>Quand aucune balise ne convient, on utilise :</p><ul><li><code>&lt;div&gt;</code> : une <strong>boîte</strong> (bloc) qui regroupe d'autres éléments. Elle commence sur une nouvelle ligne et prend toute la largeur. Les sites en sont remplis : cartes, encadrés, colonnes…</li><li><code>&lt;span&gt;</code> : un morceau de <strong>texte</strong> dans une ligne, sans retour à la ligne.</li></ul><p>Seules, elles ne font rien de visible : elles servent à accrocher du CSS.</p>"
+  },
+  {
+   "titre": "class et id",
+   "html": "<p>Pour pouvoir viser un élément précis avec le CSS, on lui donne un nom :</p><ul><li><code>class=\"carte\"</code> : une <strong>classe</strong>, que l'on peut donner à <strong>plusieurs</strong> éléments (toutes les cartes du site) ;</li><li><code>id=\"menu\"</code> : un <strong>identifiant</strong>, <strong>unique</strong> dans la page.</li></ul><pre>&lt;div class=\"carte\"&gt; … &lt;/div&gt;\n&lt;div class=\"carte important\"&gt; … &lt;/div&gt;   ← deux classes, séparées par un espace\n&lt;nav id=\"menu\"&gt; … &lt;/nav&gt;</pre><p>Dans le HTML, on écrit le nom <strong>sans</strong> point ni dièse. Le point (<code>.carte</code>) et le dièse (<code>#menu</code>) servent seulement dans le CSS.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Découper une page en zones",
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n</body>\n</html>\n",
+   "style.css": "header, nav, main, footer, .carte {\n  border: 2px dashed gray;\n  margin: 6px;\n  padding: 6px;\n}\n.carte {\n  border-color: orange;\n}\n"
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<body>\n",
+    "code": "  <header>\n    <h1>Club de lecture</h1>\n  </header>\n  <nav>Accueil · Agenda</nav>\n",
+    "vitesse": 24,
+    "texte": "Un header pour l'en-tête, un nav pour le menu. (Le fichier style.css dessine les zones en pointillés pour qu'on les voie.)"
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "</nav>\n",
+    "code": "  <main>\n    <div class=\"carte\">\n      <h2>Le livre du mois</h2>\n      <p>Un roman d'aventure.</p>\n    </div>\n    <div class=\"carte\">\n      <h2>Prochaine séance</h2>\n      <p>Mardi à <span>12 h 30</span>.</p>\n    </div>\n  </main>\n",
+    "vitesse": 18,
+    "texte": "Le contenu dans main, découpé en deux div de la même classe « carte » : le CSS les met en forme toutes les deux d'un coup."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "</main>\n",
+    "code": "  <footer id=\"contact\">Bibliothèque de l'école</footer>\n",
+    "vitesse": 24,
+    "texte": "Un footer, avec un identifiant unique : id=\"contact\"."
+   }
+  ]
+ }
+}

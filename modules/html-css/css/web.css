@@ -20,3 +20,14 @@
 .r-404 { font: 700 30px var(--police); fill: #b42318; } .r-texte-page { font-size: 13px; fill: #3c4043; }
 .demo-editeur .editeur-code { height: min(70vh, 560px); }
 .demo-editeur.spectateur .cm-content { pointer-events: none; }
+/* Exercices : consignes au-dessus, éditeur sur toute la largeur */
+.exercice-web { max-width: 100rem; margin: 0 auto; }
+.exercice-web-corps { display: grid; gap: 1rem; }
+.exercice-web-corps > * { min-width: 0; }
+.consigne-web .liste-taches-web { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .4rem 1.5rem; padding-left: 1.4rem; }
+.consigne-web .liste-taches-web li { overflow-wrap: anywhere; padding: .15rem .3rem; border-radius: 4px; }
+.consigne-web .liste-taches-web li.tache-ok { background: var(--succes-fond); }
+.consigne-web .liste-taches-web li.tache-faux { background: var(--erreur-fond); }
+.consigne-web .conseil { overflow-wrap: anywhere; }
+/* Exemples de code des leçons : retour à la ligne plutôt que de sortir du cadre */
+.lecon-web .lecon-texte pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; background: var(--code-fond); padding: .6rem .8rem; border-radius: 6px; font-family: var(--police-code); font-size: .9em; }

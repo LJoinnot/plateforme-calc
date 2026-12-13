@@ -29,7 +29,7 @@
   var TEXTE_BRUT = { style: 1, script: 1, title: 1, textarea: 1 };
   // Balises fermées implicitement par l'ouverture d'une autre (règles simplifiées du HTML5)
   var FERME_P = "address article aside blockquote div dl fieldset footer form h1 h2 h3 h4 h5 h6 header hr main nav ol p pre section table ul figure figcaption".split(" ");
-  var IMPLICITES = { li: { li: 1 }, dt: { dt: 1, dd: 1 }, dd: { dt: 1, dd: 1 }, option: { option: 1 }, tr: { tr: 1 }, td: { td: 1, th: 1, tr: 1 }, th: { td: 1, th: 1, tr: 1 } };
+  var IMPLICITES = { li: { li: 1 }, dt: { dt: 1, dd: 1 }, dd: { dt: 1, dd: 1 }, option: { option: 1 }, tr: { tr: 1, td: 1, th: 1 }, td: { td: 1, th: 1 }, th: { td: 1, th: 1 } };
   var CONNUES = ("html head body title meta link style script base main header footer nav section article aside div span p a img br hr " +
     "h1 h2 h3 h4 h5 h6 ul ol li dl dt dd strong em b i u s small mark sub sup code pre kbd blockquote q cite abbr time address " +
     "table thead tbody tfoot tr td th caption colgroup col form label input button select option optgroup textarea fieldset legend " +
@@ -62,7 +62,8 @@
     function fermerImplicite(tag) {
       var p = courant();
       if (p.tag === "p" && FERME_P.indexOf(tag) >= 0) { pile.pop(); return; }
-      if (IMPLICITES[tag] && IMPLICITES[tag][p.tag]) pile.pop();
+      // ex. un nouveau <tr> ferme la cellule puis la ligne en cours
+      while (IMPLICITES[tag] && IMPLICITES[tag][courant().tag] && pile.length > 1) pile.pop();
     }
 
     while (i < n) {
@@ -570,7 +571,12 @@
     }
     var d = DEFAUTS_BALISE[e.tag] && DEFAUTS_BALISE[e.tag][prop];
     if (d != null) return { valeur: normaliser(prop, d), brute: d, source: null, defaut: true };
-    if (prop === "display") return { valeur: BLOCS[e.tag] ? "block" : e.tag === "li" ? "list-item" : "inline", source: null, defaut: true };
+    if (prop === "display") return { valeur: BLOCS[e.tag] ? "block" : e.tag === "li" ? "list-item" : e.tag === "table" ? "table" : "inline", source: null, defaut: true };
+    // Valeurs initiales utiles : un côté sans bordure, des marges nulles, un fond transparent
+    if (/^border-(top|right|bottom|left)-style$/.test(prop) || prop === "border-style") return { valeur: "none", source: null, defaut: true };
+    if (/^(padding|margin)(-(top|right|bottom|left))?$/.test(prop) && !(e.tag === "body" && /^margin/.test(prop))) return { valeur: "0", source: null, defaut: true };
+    if (prop === "background-color") return { valeur: "transparent", source: null, defaut: true };
+    if (prop === "border-collapse") return { valeur: "separate", source: null, defaut: true };
     return { valeur: null, source: null };
   }
 

@@ -1,0 +1,55 @@
+{
+ "titre": "Les tableaux",
+ "sections": [
+  {
+   "titre": "Lignes et cellules",
+   "html": "<p>Un tableau <code>&lt;table&gt;</code> se construit <strong>ligne par ligne</strong> : chaque ligne est un <code>&lt;tr&gt;</code> (<em>table row</em>), qui contient des cellules <code>&lt;td&gt;</code> (<em>table data</em>).</p><pre>&lt;table&gt;\n  &lt;tr&gt;\n    &lt;td&gt;Lundi&lt;/td&gt;\n    &lt;td&gt;Lecture libre&lt;/td&gt;\n  &lt;/tr&gt;\n&lt;/table&gt;</pre><p>Toutes les lignes ont normalement le même nombre de cellules.</p>"
+  },
+  {
+   "titre": "Les cellules d'en-tête",
+   "html": "<p>La première ligne donne souvent le titre de chaque colonne : on utilise alors <code>&lt;th&gt;</code> (<em>table header</em>) à la place de <code>&lt;td&gt;</code>. Le navigateur les affiche en gras et centrées.</p><p>Un titre pour tout le tableau se met dans <code>&lt;caption&gt;</code>, juste après <code>&lt;table&gt;</code>.</p>"
+  },
+  {
+   "titre": "Fusionner des cellules",
+   "html": "<p>L'attribut <code>colspan</code> fait qu'une cellule s'étend sur plusieurs colonnes : <code>&lt;td colspan=\"2\"&gt;</code> prend la place de deux cellules. (Dans cette ligne-là, il y a donc une cellule de moins.)</p>"
+  },
+  {
+   "titre": "Et les bordures ?",
+   "html": "<p>Par défaut, un tableau HTML n'a <strong>pas de bordures</strong> : c'est normal, l'apparence est le travail du CSS. Tu apprendras à les ajouter au chapitre sur les bordures et les marges.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Construire l'horaire du club",
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Horaire</title>\n</head>\n<body>\n  <h1>Horaire du club</h1>\n</body>\n</html>\n",
+   "style.css": "table, th, td {\n  border: 1px solid gray;\n  border-collapse: collapse;\n  padding: 6px;\n}\n"
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<h1>Horaire du club</h1>",
+    "code": "\n  <table>\n    <caption>Activités de la semaine</caption>\n    <tr>\n      <th>Jour</th>\n      <th>Activité</th>\n    </tr>",
+    "vitesse": 24,
+    "texte": "Le tableau, son titre (caption) et une première ligne tr de cellules d'en-tête th."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "</tr>",
+    "code": "\n    <tr>\n      <td>Mardi</td>\n      <td>Lecture à voix haute</td>\n    </tr>\n    <tr>\n      <td>Jeudi</td>\n      <td>Club BD</td>\n    </tr>",
+    "vitesse": 22,
+    "texte": "Puis une ligne tr par jour, avec des cellules td."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<td>Club BD</td>\n    </tr>",
+    "code": "\n    <tr>\n      <td colspan=\"2\">Vacances : le club est fermé</td>\n    </tr>\n  </table>",
+    "vitesse": 22,
+    "texte": "Une cellule qui s'étend sur les deux colonnes : colspan=\"2\". (Les bordures viennent du fichier style.css, déjà écrit.)"
+   }
+  ]
+ }
+}

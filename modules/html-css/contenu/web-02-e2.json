@@ -1,0 +1,50 @@
+{
+ "titre": "Chasse aux erreurs",
+ "enonce": "<p>Cette page a été écrite trop vite : des balises sont mal fermées ou mal imbriquées. Le navigateur l'affiche quand même, mais pas comme prévu. Corrige toutes les erreurs signalées dans le panneau <strong>PROBLÈMES</strong>.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Recette des crêpes</title>\n</head>\n<body>\n  <h1>Recette des crêpes</h2>\n  <p>Pour <strong>4 personnes</p></strong>\n  <h2>Ingrédients\n  <p>250 g de farine, 4 œufs, un demi-litre de lait.</p>\n  <p>Bon <em>appétit</em> !\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "texte",
+   "libelle": "le titre <h1>",
+   "selecteur": "h1",
+   "egal": "Recette des crêpes",
+   "consigne": "Le titre h1 doit contenir seulement « Recette des crêpes ».",
+   "astuce": "Une balise <h1> se ferme avec </h1>, pas </h2>."
+  },
+  {
+   "id": "t2",
+   "type": "element",
+   "libelle": "<strong> dans le premier paragraphe",
+   "selecteur": "p > strong",
+   "consigne": "« 4 personnes » doit être en gras à l'intérieur du paragraphe.",
+   "astuce": "La dernière balise ouverte est la première fermée : …</strong></p>"
+  },
+  {
+   "id": "t3",
+   "type": "texte",
+   "libelle": "le sous-titre <h2>",
+   "selecteur": "h2",
+   "egal": "Ingrédients",
+   "consigne": "Le sous-titre h2 doit contenir seulement « Ingrédients ».",
+   "astuce": "Il manque </h2> à la fin de la ligne."
+  },
+  {
+   "id": "t4",
+   "type": "element",
+   "libelle": "paragraphe",
+   "selecteur": "body > p",
+   "min": 3,
+   "max": 3,
+   "consigne": "La page doit avoir exactement 3 paragraphes, tous directement dans body.",
+   "astuce": "Un titre ne peut pas contenir de paragraphe : ferme d'abord le h2."
+  },
+  {
+   "id": "t5",
+   "type": "valide",
+   "consigne": "Plus aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

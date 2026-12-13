@@ -1,0 +1,100 @@
+{
+ "titre": "L'arborescence d'un site : dossiers, fichiers et chemins",
+ "sections": [
+  {
+   "titre": "Un site = un dossier",
+   "html": "<p>Un site web, c'est un <strong>dossier</strong> qui contient des <strong>fichiers</strong> (pages, feuilles de style, images), souvent rangés dans des <strong>sous-dossiers</strong>. Cette organisation en dossiers emboîtés s'appelle l'<strong>arborescence</strong> : elle ressemble à un arbre à l'envers, avec la <strong>racine</strong> en haut.</p><pre>mon-site/            ← la racine\n├── index.html       ← la page d'accueil\n├── css/\n│   └── style.css\n├── images/\n│   └── livre.png\n└── pages/\n    └── agenda.html</pre><p>La page d'accueil s'appelle presque toujours <code>index.html</code> : c'est le fichier que le serveur envoie quand on demande seulement le nom du site.</p>"
+  },
+  {
+   "titre": "Les extensions",
+   "html": "<p>La fin du nom d'un fichier, après le point, est son <strong>extension</strong>. Elle indique le type de fichier :</p><table><tr><th>Extension</th><th>Contenu</th></tr><tr><td><code>.html</code></td><td>une page web (contenu et structure)</td></tr><tr><td><code>.css</code></td><td>une feuille de style (apparence)</td></tr><tr><td><code>.png</code> <code>.jpg</code> <code>.svg</code></td><td>des images</td></tr></table>"
+  },
+  {
+   "titre": "Bien nommer ses fichiers",
+   "html": "<p>Sur un serveur web, les noms de fichiers obéissent à des règles strictes :</p><ul><li><strong>pas d'espace</strong> : <code>mon-chat.png</code> et pas <code>mon chat.png</code> ;</li><li><strong>pas d'accent</strong> ni de caractère spécial : <code>ecole.html</code> et pas <code>école.html</code> ;</li><li><strong>tout en minuscules</strong> : sur la plupart des serveurs, <code>Chat.png</code> et <code>chat.png</code> sont deux fichiers <em>différents</em>. Une seule majuscule de travers, et c'est l'erreur 404.</li></ul>"
+  },
+  {
+   "titre": "Le chemin relatif",
+   "html": "<p>Pour relier deux fichiers (un lien, une image, une feuille de style), on écrit le <strong>chemin</strong> pour aller de la page <em>où l'on est</em> jusqu'au fichier visé :</p><table><tr><th>Depuis</th><th>Vers</th><th>Chemin</th></tr><tr><td><code>index.html</code></td><td><code>images/livre.png</code></td><td><code>images/livre.png</code> (on descend dans le dossier images)</td></tr><tr><td><code>pages/agenda.html</code></td><td><code>index.html</code></td><td><code>../index.html</code> (<code>..</code> = remonter d'un dossier)</td></tr><tr><td><code>pages/agenda.html</code></td><td><code>css/style.css</code></td><td><code>../css/style.css</code> (remonter, puis descendre dans css)</td></tr></table><p>Le <code>/</code> sépare les dossiers. <code>..</code> veut dire « le dossier parent ». C'est un chemin <strong>relatif</strong> : il dépend de l'endroit d'où l'on part. Si le site est déplacé sur un autre serveur, il continue de fonctionner.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Ranger un site et relier ses fichiers",
+  "medias": {
+   "images/livre.svg": "modules/html-css/contenu/medias/livre.svg"
+  },
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <h1>Club de lecture</h1>\n</body>\n</html>\n",
+   "images/livre.svg": ""
+  },
+  "etapes": [
+   {
+    "action": "pause",
+    "duree": 2200,
+    "texte": "À gauche, l'explorateur montre l'arborescence du site : index.html à la racine et un dossier images."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<h1>Club de lecture</h1>",
+    "code": "\n  <img src=\"livre.svg\" alt=\"Un livre ouvert\">",
+    "texte": "On ajoute une image… mais le chemin oublie le dossier images."
+   },
+   {
+    "action": "pause",
+    "duree": 3000,
+    "texte": "Résultat : l'image ne s'affiche pas, et le panneau PROBLÈMES propose le bon chemin."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<img src=\"",
+    "code": "images/",
+    "texte": "On corrige : images/livre.svg. L'image apparaît dans l'aperçu."
+   },
+   {
+    "action": "creer",
+    "chemin": "pages/",
+    "texte": "On crée un dossier pages pour ranger les autres pages du site…"
+   },
+   {
+    "action": "creer",
+    "chemin": "pages/agenda.html",
+    "texte": "…et une page agenda.html dedans."
+   },
+   {
+    "action": "taper",
+    "fichier": "pages/agenda.html",
+    "code": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Agenda</title>\n</head>\n<body>\n  <h1>Agenda du club</h1>\n  <p><a href=\"../index.html\">Retour à l'accueil</a></p>\n</body>\n</html>\n",
+    "vitesse": 12,
+    "texte": "Pour revenir à l'accueil depuis pages/, le lien remonte d'un dossier : ../index.html"
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "alt=\"Un livre ouvert\">",
+    "code": "\n  <p><a href=\"pages/agenda.html\">Voir l'agenda</a></p>",
+    "texte": "Depuis l'accueil, le lien descend dans le dossier pages : pages/agenda.html"
+   },
+   {
+    "action": "naviguer",
+    "href": "pages/agenda.html",
+    "pause": 2600,
+    "texte": "Dans l'aperçu, on clique sur le lien : la page agenda s'ouvre."
+   },
+   {
+    "action": "naviguer",
+    "href": "../index.html",
+    "pause": 2600,
+    "texte": "Et le lien « Retour » ramène bien à l'accueil."
+   },
+   {
+    "action": "naviguer",
+    "href": "pages/Agenda.html",
+    "pause": 3200,
+    "texte": "Avec une majuscule de travers (Agenda.html), le serveur ne trouve rien : erreur 404."
+   }
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "titre": "Les boîtes : bordures, marges et largeurs",
+ "sections": [
+  {
+   "titre": "Chaque élément est une boîte",
+   "html": "<p>Pour le navigateur, chaque élément est une <strong>boîte</strong> rectangulaire, faite de quatre couches, de l'intérieur vers l'extérieur :</p><table><tr><th>Couche</th><th>Propriété</th><th>Rôle</th></tr><tr><td>le contenu</td><td><code>width</code>, <code>height</code></td><td>la largeur et la hauteur du contenu</td></tr><tr><td>la marge intérieure</td><td><code>padding</code></td><td>l'espace entre le contenu et la bordure</td></tr><tr><td>la bordure</td><td><code>border</code></td><td>le trait autour</td></tr><tr><td>la marge extérieure</td><td><code>margin</code></td><td>l'espace entre la boîte et ses voisines</td></tr></table>"
+  },
+  {
+   "titre": "Les bordures",
+   "html": "<p>La propriété <code>border</code> regroupe trois valeurs : épaisseur, style et couleur.</p><pre>border: 2px solid navy;</pre><p>Styles possibles : <code>solid</code> (plein), <code>dashed</code> (tirets), <code>dotted</code> (pointillés), <code>double</code>. On peut viser un seul côté : <code>border-bottom: 1px solid gray;</code>. Et arrondir les coins : <code>border-radius: 8px;</code>.</p>"
+  },
+  {
+   "titre": "Les marges",
+   "html": "<p><code>padding</code> (intérieur) et <code>margin</code> (extérieur) acceptent 1, 2 ou 4 valeurs :</p><table><tr><th>Écriture</th><th>Signifie</th></tr><tr><td><code>margin: 10px;</code></td><td>10 px des quatre côtés</td></tr><tr><td><code>margin: 10px 20px;</code></td><td>10 px en haut et en bas, 20 px à gauche et à droite</td></tr><tr><td><code>margin: 5px 10px 15px 20px;</code></td><td>haut, droite, bas, gauche (sens des aiguilles d'une montre)</td></tr></table><p>Pour <strong>centrer</strong> une boîte qui a une largeur : <code>width: 600px; margin: 0 auto;</code>.</p>"
+  },
+  {
+   "titre": "Les bordures d'un tableau",
+   "html": "<p>Pour quadriller un tableau, on met une bordure au tableau <em>et</em> à ses cellules, puis on fusionne les traits doubles :</p><pre>table, th, td {\n  border: 1px solid gray;\n}\ntable {\n  border-collapse: collapse;\n}\nth, td {\n  padding: 6px;\n}</pre>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Quadriller l'horaire et faire une carte",
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Horaire</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Horaire du club</h1>\n  <table>\n    <tr>\n      <th>Jour</th>\n      <th>Activité</th>\n    </tr>\n    <tr>\n      <td>Mardi</td>\n      <td>Lecture à voix haute</td>\n    </tr>\n    <tr>\n      <td>Jeudi</td>\n      <td>Club BD</td>\n    </tr>\n  </table>\n  <div class=\"carte\">\n    <h2>Inscriptions</h2>\n    <p>À la bibliothèque, avant vendredi.</p>\n  </div>\n</body>\n</html>\n",
+   "style.css": "body {\n  font-family: Arial, sans-serif;\n}\n"
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\ntable, th, td {\n  border: 1px solid gray;\n}\n",
+    "vitesse": 28,
+    "texte": "Une bordure grise d'un pixel au tableau et à chaque cellule : on voit des traits doubles."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\ntable {\n  border-collapse: collapse;\n}\n",
+    "vitesse": 28,
+    "texte": "border-collapse: collapse fusionne les traits doubles en un seul."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\nth, td {\n  padding: 6px 12px;\n}\n",
+    "vitesse": 28,
+    "texte": "padding donne de l'air dans les cellules : 6 px en haut et en bas, 12 px sur les côtés."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\n.carte {\n  width: 300px;\n  border: 2px solid orange;\n  border-radius: 8px;\n  padding: 10px;\n  margin: 20px 0;\n}\n",
+    "vitesse": 24,
+    "texte": "La carte : largeur fixe, bordure orange arrondie, marge intérieure et marge extérieure."
+   }
+  ]
+ }
+}

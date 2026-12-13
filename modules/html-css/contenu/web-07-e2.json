@@ -1,0 +1,103 @@
+{
+ "titre": "Des cartes bien espacées",
+ "enonce": "<p>Transforme les deux blocs de classe <code>carte</code> en vraies cartes : bordure, coins arrondis, espace à l'intérieur et entre elles. Le menu reçoit un trait en dessous.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <h1>Club de lecture</h1>\n  </header>\n  <nav id=\"menu\">\n    <a href=\"index.html\">Accueil</a>\n    <a href=\"index.html\">Agenda</a>\n  </nav>\n  <main>\n    <div class=\"carte\">\n      <h2>Le livre du mois</h2>\n      <p>Un roman d'aventure <span class=\"note\">très apprécié</span>.</p>\n    </div>\n    <div class=\"carte important\">\n      <h2>Prochaine séance</h2>\n      <p>Mardi à 12 h 30.</p>\n    </div>\n  </main>\n  <footer>Bibliothèque de l'école</footer>\n</body>\n</html>\n",
+  "style.css": "body {\n  font-family: Arial, sans-serif;\n}\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "border-top-style",
+   "valeur": [
+    "solid",
+    "dashed",
+    "dotted",
+    "double"
+   ],
+   "consigne": "Les cartes ont une bordure (épaisseur, style et couleur de ton choix).",
+   "astuce": ".carte { border: 2px solid orange; }"
+  },
+  {
+   "id": "t2",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "border-radius",
+   "min": 1,
+   "unite": "px",
+   "consigne": "Les coins des cartes sont arrondis.",
+   "astuce": "border-radius: 8px;"
+  },
+  {
+   "id": "t3",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "padding-top",
+   "valeur": "10px",
+   "consigne": "Les cartes ont 10px de marge intérieure de chaque côté.",
+   "astuce": "padding: 10px;"
+  },
+  {
+   "id": "t4",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "padding-left",
+   "valeur": "10px",
+   "consigne": "(10px aussi à gauche et à droite.)",
+   "astuce": "padding: 10px; s'applique aux 4 côtés."
+  },
+  {
+   "id": "t5",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "margin-bottom",
+   "valeur": "20px",
+   "consigne": "Il y a 20px d'espace sous chaque carte.",
+   "astuce": "margin-bottom: 20px; (ou margin: 0 0 20px 0;)"
+  },
+  {
+   "id": "t6",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte",
+   "propriete": "width",
+   "valeur": "300px",
+   "consigne": "Les cartes font 300px de large.",
+   "astuce": "width: 300px;"
+  },
+  {
+   "id": "t7",
+   "type": "style",
+   "libelle": "le menu",
+   "selecteur": "#menu",
+   "propriete": "border-bottom-style",
+   "valeur": "solid",
+   "consigne": "Le menu a un trait plein seulement en dessous.",
+   "astuce": "#menu { border-bottom: 2px solid navy; }"
+  },
+  {
+   "id": "t8",
+   "type": "style",
+   "libelle": "le menu",
+   "selecteur": "#menu",
+   "propriete": "border-top-style",
+   "valeur": [
+    "none"
+   ],
+   "consigne": "(Pas de trait au-dessus du menu.)",
+   "astuce": "Utilise border-bottom, pas border."
+  },
+  {
+   "id": "t9",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

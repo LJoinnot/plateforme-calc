@@ -1,0 +1,87 @@
+{
+ "titre": "Les couleurs du club",
+ "enonce": "<p>La page du club est déjà reliée à <code>style.css</code>, qui est vide. Écris les règles demandées dans <strong>style.css</strong> (pas d'attribut style=\"…\" dans le HTML).</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <h1>Club de lecture</h1>\n  </header>\n  <nav id=\"menu\">\n    <a href=\"index.html\">Accueil</a>\n    <a href=\"index.html\">Agenda</a>\n  </nav>\n  <main>\n    <div class=\"carte\">\n      <h2>Le livre du mois</h2>\n      <p>Un roman d'aventure <span class=\"note\">très apprécié</span>.</p>\n    </div>\n    <div class=\"carte important\">\n      <h2>Prochaine séance</h2>\n      <p>Mardi à 12 h 30.</p>\n    </div>\n  </main>\n  <footer>Bibliothèque de l'école</footer>\n</body>\n</html>\n",
+  "style.css": "/* Écris tes règles ici */\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "style",
+   "libelle": "la page (body)",
+   "selecteur": "body",
+   "propriete": "background-color",
+   "valeur": [
+    "#fff8ec"
+   ],
+   "sansEnLigne": true,
+   "consigne": "Donne à toute la page (body) la couleur de fond #fff8ec.",
+   "astuce": "body { background-color: #fff8ec; }"
+  },
+  {
+   "id": "t2",
+   "type": "style",
+   "libelle": "le paragraphe",
+   "selecteur": "p",
+   "propriete": "font-family",
+   "valeur": [
+    "arial, sans-serif",
+    "arial"
+   ],
+   "sansEnLigne": true,
+   "consigne": "Tout le texte de la page s'affiche en Arial (avec sans-serif en secours).",
+   "astuce": "Une règle sur body suffit : la police est héritée."
+  },
+  {
+   "id": "t3",
+   "type": "style",
+   "libelle": "le titre <h1>",
+   "selecteur": "h1",
+   "propriete": "color",
+   "valeur": [
+    "navy"
+   ],
+   "sansEnLigne": true,
+   "consigne": "Le titre h1 est bleu marine (navy)…",
+   "astuce": "h1 { color: navy; }"
+  },
+  {
+   "id": "t4",
+   "type": "style",
+   "libelle": "le titre <h1>",
+   "selecteur": "h1",
+   "propriete": "text-align",
+   "valeur": "center",
+   "consigne": "…et centré.",
+   "astuce": "text-align: center;"
+  },
+  {
+   "id": "t5",
+   "type": "style",
+   "libelle": "les sous-titres <h2>",
+   "selecteur": "h2",
+   "propriete": "font-size",
+   "valeur": "22px",
+   "consigne": "Les sous-titres h2 ont une taille de 22 pixels.",
+   "astuce": "font-size: 22px; (sans espace entre 22 et px)"
+  },
+  {
+   "id": "t6",
+   "type": "style",
+   "libelle": "les liens du menu",
+   "selecteur": "#menu a",
+   "propriete": "text-decoration",
+   "valeur": [
+    "none"
+   ],
+   "consigne": "Les liens du menu ne sont plus soulignés.",
+   "astuce": "#menu a { text-decoration: none; }"
+  },
+  {
+   "id": "t7",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

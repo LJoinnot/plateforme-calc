@@ -1,0 +1,75 @@
+{
+ "titre": "Classes et identifiants en CSS",
+ "enonce": "<p>Utilise les <strong>classes</strong> et l'<strong>identifiant</strong> déjà présents dans la page pour viser les bons éléments, sans toucher au HTML.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <h1>Club de lecture</h1>\n  </header>\n  <nav id=\"menu\">\n    <a href=\"index.html\">Accueil</a>\n    <a href=\"index.html\">Agenda</a>\n  </nav>\n  <main>\n    <div class=\"carte\">\n      <h2>Le livre du mois</h2>\n      <p>Un roman d'aventure <span class=\"note\">très apprécié</span>.</p>\n    </div>\n    <div class=\"carte important\">\n      <h2>Prochaine séance</h2>\n      <p>Mardi à 12 h 30.</p>\n    </div>\n  </main>\n  <footer>Bibliothèque de l'école</footer>\n</body>\n</html>\n",
+  "style.css": "body {\n  font-family: Arial, sans-serif;\n}\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "style",
+   "libelle": "les cartes",
+   "selecteur": ".carte:not(.important)",
+   "propriete": "background-color",
+   "valeur": [
+    "white",
+    "#ffffff"
+   ],
+   "consigne": "Toutes les cartes (classe carte) ont un fond blanc.",
+   "astuce": ".carte { background-color: white; } avec le point devant carte."
+  },
+  {
+   "id": "t2",
+   "type": "style",
+   "libelle": "la carte importante",
+   "selecteur": ".important",
+   "propriete": "background-color",
+   "valeur": [
+    "lightyellow",
+    "#ffffe0"
+   ],
+   "consigne": "La carte qui a aussi la classe important a un fond lightyellow (elle garde la classe carte).",
+   "astuce": "Écris la règle .important APRÈS la règle .carte : à force égale, la dernière gagne."
+  },
+  {
+   "id": "t3",
+   "type": "style",
+   "libelle": "le menu",
+   "selecteur": "#menu",
+   "propriete": "background-color",
+   "different": "transparent",
+   "consigne": "Le menu (identifiant menu) a une couleur de fond de ton choix.",
+   "astuce": "#menu { background-color: … } avec un dièse devant menu."
+  },
+  {
+   "id": "t4",
+   "type": "style",
+   "libelle": "le texte en note",
+   "selecteur": ".note",
+   "propriete": "font-weight",
+   "valeur": "bold",
+   "consigne": "Le texte de classe note est en gras.",
+   "astuce": ".note { font-weight: bold; }"
+  },
+  {
+   "id": "t5",
+   "type": "style",
+   "libelle": "le pied de page",
+   "selecteur": "footer",
+   "propriete": "color",
+   "valeur": [
+    "gray",
+    "grey",
+    "#808080"
+   ],
+   "consigne": "Le texte du pied de page est gris (gray).",
+   "astuce": "footer { color: gray; }"
+  },
+  {
+   "id": "t6",
+   "type": "sansStyleEnLigne",
+   "consigne": "Aucun attribut style=\"…\" dans le HTML : tout est dans style.css."
+  }
+ ]
+}

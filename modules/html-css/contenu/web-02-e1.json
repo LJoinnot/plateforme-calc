@@ -1,0 +1,49 @@
+{
+ "titre": "Ma première page",
+ "enonce": "<p>Tu crées la page d'accueil du club de lecture de l'école. Le squelette est déjà écrit : complète-le.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "texte",
+   "libelle": "le titre de l'onglet",
+   "selecteur": "title",
+   "egal": "Club de lecture",
+   "consigne": "Donne le titre « Club de lecture » à l'onglet du navigateur.",
+   "astuce": "Le texte va entre <title> et </title>, dans <head>."
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "libelle": "un grand titre <h1> dans <body>",
+   "selecteur": "body > h1",
+   "egal": "Bienvenue au club de lecture",
+   "consigne": "Dans <body>, ajoute un grand titre <h1> : « Bienvenue au club de lecture ».",
+   "astuce": "<h1>Bienvenue au club de lecture</h1>"
+  },
+  {
+   "id": "t3",
+   "type": "element",
+   "libelle": "paragraphe <p> dans <body>",
+   "selecteur": "body > p",
+   "min": 2,
+   "consigne": "Sous le titre, écris deux paragraphes <p> pour présenter le club.",
+   "astuce": "Chaque paragraphe a sa propre paire <p> … </p>."
+  },
+  {
+   "id": "t4",
+   "type": "element",
+   "libelle": "<strong> dans un paragraphe",
+   "selecteur": "p strong",
+   "consigne": "Mets en valeur un mot important d'un paragraphe avec <strong>.",
+   "astuce": "<p>Nous lisons <strong>chaque mardi</strong>.</p>"
+  },
+  {
+   "id": "t5",
+   "type": "valide",
+   "consigne": "Ta page ne doit contenir aucune erreur (regarde le panneau PROBLÈMES)."
+  }
+ ]
+}

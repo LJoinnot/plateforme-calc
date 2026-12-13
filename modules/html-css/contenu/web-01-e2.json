@@ -1,0 +1,62 @@
+{
+ "titre": "Réparer les chemins",
+ "enonce": "<p>Ce site est bien rangé, mais plusieurs <strong>chemins</strong> sont faux : l'image et les liens ne fonctionnent pas, et la page agenda n'a pas de couleurs. Regarde le panneau <strong>PROBLÈMES</strong>, puis teste tes liens en cliquant dessus dans l'aperçu.</p>",
+ "medias": {
+  "images/livre.svg": "modules/html-css/contenu/medias/livre.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Club de lecture</h1>\n  <img src=\"Images/livre.svg\" alt=\"Un livre ouvert\">\n  <p><a href=\"agenda.html\">Voir l'agenda</a></p>\n</body>\n</html>\n",
+  "pages/agenda.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Agenda</title>\n  <link rel=\"stylesheet\" href=\"css/style.css\">\n</head>\n<body>\n  <h1>Agenda du club</h1>\n  <img src=\"images/livre.svg\" alt=\"Un livre ouvert\">\n  <p><a href=\"index.html\">Retour à l'accueil</a></p>\n</body>\n</html>\n",
+  "css/style.css": "h1 {\n  color: navy;\n}\n",
+  "images/livre.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "chemin",
+   "libelle": "l'image de l'accueil",
+   "selecteur": "img",
+   "attribut": "src",
+   "vers": "images/livre.svg",
+   "consigne": "Dans index.html, l'image doit s'afficher.",
+   "astuce": "Le dossier s'appelle images, tout en minuscules."
+  },
+  {
+   "id": "t2",
+   "type": "chemin",
+   "libelle": "le lien de l'accueil",
+   "selecteur": "a",
+   "vers": "pages/agenda.html",
+   "consigne": "Dans index.html, le lien doit ouvrir la page agenda.",
+   "astuce": "agenda.html est rangé dans le dossier pages : pages/agenda.html"
+  },
+  {
+   "id": "t3",
+   "type": "lienCss",
+   "page": "pages/agenda.html",
+   "consigne": "La page agenda doit être reliée à la feuille de style css/style.css.",
+   "astuce": "Depuis pages/, il faut d'abord remonter : ../css/style.css"
+  },
+  {
+   "id": "t4",
+   "type": "chemin",
+   "page": "pages/agenda.html",
+   "libelle": "l'image de l'agenda",
+   "selecteur": "img",
+   "attribut": "src",
+   "vers": "images/livre.svg",
+   "consigne": "Dans agenda.html, l'image doit s'afficher.",
+   "astuce": "../images/livre.svg"
+  },
+  {
+   "id": "t5",
+   "type": "chemin",
+   "page": "pages/agenda.html",
+   "libelle": "le lien « Retour »",
+   "selecteur": "a",
+   "vers": "index.html",
+   "consigne": "Dans agenda.html, le lien « Retour à l'accueil » doit ramener à index.html.",
+   "astuce": "../index.html"
+  }
+ ]
+}

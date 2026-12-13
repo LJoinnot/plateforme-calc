@@ -1,0 +1,60 @@
+{
+ "titre": "Listes, liens et images",
+ "sections": [
+  {
+   "titre": "Les listes",
+   "html": "<p>Une liste à puces <code>&lt;ul&gt;</code> (<em>unordered list</em>) ou numérotée <code>&lt;ol&gt;</code> (<em>ordered list</em>) contient des éléments <code>&lt;li&gt;</code> (<em>list item</em>) :</p><pre>&lt;ul&gt;\n  &lt;li&gt;Farine&lt;/li&gt;\n  &lt;li&gt;Œufs&lt;/li&gt;\n&lt;/ul&gt;</pre><p>Un <code>&lt;li&gt;</code> doit toujours être <em>dans</em> un <code>&lt;ul&gt;</code> ou un <code>&lt;ol&gt;</code>.</p>"
+  },
+  {
+   "titre": "Les liens",
+   "html": "<p>Le lien est l'invention qui a créé le web. La balise <code>&lt;a&gt;</code> (<em>anchor</em>, ancre) porte l'adresse dans son attribut <code>href</code> :</p><table><tr><th>Lien vers…</th><th>Exemple</th></tr><tr><td>une page de ton site</td><td><code>&lt;a href=\"pages/agenda.html\"&gt;Agenda&lt;/a&gt;</code></td></tr><tr><td>un autre site</td><td><code>&lt;a href=\"https://www.exemple.org\"&gt;Exemple&lt;/a&gt;</code> (adresse complète, avec https://)</td></tr></table><p>Le texte entre <code>&lt;a&gt;</code> et <code>&lt;/a&gt;</code> est ce sur quoi on clique : écris un texte qui dit où mène le lien, pas « cliquez ici ».</p><p>Un <strong>menu</strong> de site, c'est souvent une liste de liens.</p>"
+  },
+  {
+   "titre": "Les images",
+   "html": "<p>La balise orpheline <code>&lt;img&gt;</code> affiche une image. Deux attributs sont indispensables :</p><ul><li><code>src</code> (<em>source</em>) : le chemin vers le fichier image ;</li><li><code>alt</code> (<em>alternative</em>) : une courte description, lue par les logiciels qui aident les personnes aveugles, et affichée si l'image ne se charge pas.</li></ul><pre>&lt;img src=\"images/chat.svg\" alt=\"Un chat roux qui sourit\"&gt;</pre><p>L'attribut <code>width</code> fixe la largeur en pixels (<code>width=\"200\"</code>) ; la hauteur suit, pour ne pas déformer l'image.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Un menu, des liens, une image",
+  "medias": {
+   "images/livre.svg": "modules/html-css/contenu/medias/livre.svg",
+   "images/chat.svg": "modules/html-css/contenu/medias/chat.svg"
+  },
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <h1>Club de lecture</h1>\n</body>\n</html>\n",
+   "pages/agenda.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Agenda</title>\n</head>\n<body>\n  <h1>Agenda</h1>\n  <p><a href=\"../index.html\">Accueil</a></p>\n</body>\n</html>\n",
+   "images/chat.svg": ""
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<h1>Club de lecture</h1>",
+    "code": "\n  <ul>\n    <li><a href=\"index.html\">Accueil</a></li>\n    <li><a href=\"pages/agenda.html\">Agenda</a></li>\n  </ul>",
+    "vitesse": 26,
+    "texte": "Un menu : une liste ul, et dans chaque li un lien a. Le href de l'agenda descend dans le dossier pages."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "</ul>",
+    "code": "\n  <img src=\"images/chat.svg\" alt=\"Le chat mascotte du club\" width=\"160\">",
+    "vitesse": 26,
+    "texte": "Une image : src donne le chemin du fichier, alt le décrit, width fixe sa largeur."
+   },
+   {
+    "action": "naviguer",
+    "href": "pages/agenda.html",
+    "pause": 2600,
+    "texte": "On teste le lien « Agenda » dans l'aperçu : la page s'ouvre."
+   },
+   {
+    "action": "naviguer",
+    "href": "../index.html",
+    "pause": 2400,
+    "texte": "Et « Accueil » ramène à la page de départ."
+   }
+  ]
+ }
+}
