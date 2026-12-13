@@ -33,6 +33,14 @@
 </main>
 <script type="module">
 import { EditeurWeb } from "./modules/html-css/js/editeur.js";
+const p0 = new URLSearchParams(location.search);
+if (p0.get("lecon")) {
+  const { vueLecon } = await import("./modules/html-css/js/vues/lecon.js");
+  const v = await vueLecon(p0.get("lecon"), null);
+  document.querySelector(".atelier").replaceChildren(v.noeud);
+} else await exercice();
+
+async function exercice() {
 const ex = await (await fetch("modules/html-css/contenu/web-01-e1.json", { cache: "no-cache" })).json();
 document.getElementById("enonce").textContent = ex.enonce;
 const liste = document.getElementById("consignes");
@@ -57,6 +65,7 @@ document.getElementById("demo").onclick = async () => {
   await ed.taper("index.html", "\n  <h1>Bienvenue au club de lecture</h1>\n  <p>On se retrouve <strong>chaque mardi</strong> à la bibliothèque.</p>\n  <p>Tout le monde est le bienvenu !</p>", { apres: "<body>" });
 };
 window.ed = ed;
+}
 </script>
 </body>
 </html>

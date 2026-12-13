@@ -1,0 +1,137 @@
+{
+ "titre": "Le web : comment une page arrive sur ton écran",
+ "sections": [
+  {
+   "titre": "Internet et le web, ce n'est pas pareil",
+   "html": "<p><strong>Internet</strong> est un immense <strong>réseau</strong> : des millions d'ordinateurs, de téléphones et de serveurs reliés par des câbles, des antennes et la fibre optique. Il transporte toutes sortes de données : messages, vidéos, jeux en ligne…</p><p>Le <strong>web</strong> est <em>un</em> des services qui utilisent Internet : l'ensemble des <strong>pages</strong> que l'on consulte avec un <strong>navigateur</strong> et que l'on relie entre elles par des <strong>liens</strong>.</p>"
+  },
+  {
+   "titre": "Le client et le serveur",
+   "html": "<p>Quand tu visites un site, deux ordinateurs discutent :</p><ul><li>le <strong>client</strong> : ton PC ou ton téléphone, avec son <strong>navigateur</strong>. C'est lui qui <em>demande</em> la page ;</li><li>le <strong>serveur</strong> : un ordinateur allumé jour et nuit, qui <em>garde les fichiers</em> du site et les <em>envoie</em> à ceux qui les demandent.</li></ul><p>Le site n'est donc pas « dans » ton navigateur : il est stocké sur le serveur, et ton navigateur en reçoit une copie à chaque visite.</p>"
+  },
+  {
+   "titre": "L'adresse d'une page (URL)",
+   "html": "<p>Chaque page a une adresse, l'<strong>URL</strong>. Exemple : <code>https://www.club-lecture.exemple/pages/agenda.html</code></p><table><tr><th>Partie</th><th>Exemple</th><th>Rôle</th></tr><tr><td>Protocole</td><td><code>https://</code></td><td>la façon de communiquer (le <em>s</em> veut dire « sécurisé », chiffré)</td></tr><tr><td>Nom de domaine</td><td><code>www.club-lecture.exemple</code></td><td>le nom du serveur, plus facile à retenir que son adresse IP (des chiffres)</td></tr><tr><td>Chemin</td><td><code>/pages/agenda.html</code></td><td>le <strong>dossier</strong> et le <strong>fichier</strong> demandés sur le serveur</td></tr></table><p>Le chemin ressemble à l'<strong>arborescence</strong> des dossiers sur ton PC : c'est la même idée, que tu reverras dans la leçon suivante.</p>"
+  },
+  {
+   "titre": "La requête et la réponse",
+   "html": "<p>Le navigateur envoie une <strong>requête</strong> au serveur : « donne-moi le fichier <code>/index.html</code> ». Le serveur cherche ce fichier et renvoie une <strong>réponse</strong> avec un <strong>code</strong> :</p><table><tr><th>Code</th><th>Signification</th></tr><tr><td><code>200</code></td><td>OK : voici le fichier.</td></tr><tr><td><code>404</code></td><td>Introuvable : aucun fichier à ce chemin (faute de frappe, mauvais dossier, majuscule…).</td></tr><tr><td><code>500</code></td><td>Le serveur a un problème.</td></tr></table><p>Ces messages voyagent sur Internet découpés en petits <strong>paquets</strong>.</p>"
+  },
+  {
+   "titre": "Une page = plusieurs fichiers",
+   "html": "<p>Une page web est faite de plusieurs fichiers, chacun avec son rôle :</p><ul><li>le fichier <strong>HTML</strong> (<code>.html</code>) : le <strong>contenu</strong> et sa <strong>structure</strong> (titres, paragraphes, liens, images, tableaux) ;</li><li>le fichier <strong>CSS</strong> (<code>.css</code>) : l'<strong>apparence</strong> (couleurs, polices, marges, bordures) ;</li><li>les <strong>images</strong> (<code>.png</code>, <code>.jpg</code>…).</li></ul><p>Le navigateur reçoit d'abord le HTML. En le lisant, il découvre qu'il lui faut aussi le CSS et les images : il envoie <strong>une requête de plus pour chacun</strong>. C'est pour cela qu'une page s'affiche parfois d'abord sans couleurs, puis se met en forme.</p>"
+  }
+ ],
+ "demo": {
+  "type": "reseau",
+  "titre": "Le trajet d'une page sur le réseau",
+  "options": {
+   "domaine": "www.club-lecture.exemple",
+   "fichiers": [
+    "index.html",
+    "style.css",
+    "images/livre.png"
+   ]
+  },
+  "etapes": [
+   {
+    "action": "adresse",
+    "valeur": "https://www.club-lecture.exemple/",
+    "texte": "1. Tu tapes l'adresse du site dans le navigateur de ton PC (le client)."
+   },
+   {
+    "action": "requete",
+    "etiquette": "GET /index.html",
+    "texte": "2. Le navigateur envoie une requête à travers Internet : « donne-moi index.html »."
+   },
+   {
+    "action": "chercher",
+    "fichier": "index.html",
+    "texte": "3. Le serveur cherche le fichier dans ses dossiers… il le trouve."
+   },
+   {
+    "action": "reponse",
+    "etiquette": "200 OK · index.html",
+    "texte": "4. Il répond « 200 OK » et envoie le fichier HTML."
+   },
+   {
+    "action": "page",
+    "etat": "html",
+    "texte": "5. Le navigateur affiche le contenu : titre et paragraphes, encore sans mise en forme. L'image manque."
+   },
+   {
+    "action": "requete",
+    "etiquette": "GET /style.css",
+    "texte": "6. Le HTML contient un lien vers style.css : nouvelle requête."
+   },
+   {
+    "action": "chercher",
+    "fichier": "style.css",
+    "pause": 900,
+    "texte": "6. Le HTML contient un lien vers style.css : nouvelle requête."
+   },
+   {
+    "action": "reponse",
+    "etiquette": "200 OK · style.css",
+    "texte": "7. Le serveur envoie le CSS…"
+   },
+   {
+    "action": "page",
+    "etat": "html+css",
+    "texte": "8. …et la page prend ses couleurs et sa police : c'est le rôle du CSS."
+   },
+   {
+    "action": "requete",
+    "etiquette": "GET /images/livre.png",
+    "texte": "9. Même chose pour l'image, rangée dans le dossier images."
+   },
+   {
+    "action": "chercher",
+    "fichier": "images/livre.png",
+    "pause": 900,
+    "texte": "9. Même chose pour l'image, rangée dans le dossier images."
+   },
+   {
+    "action": "reponse",
+    "etiquette": "200 OK · livre.png",
+    "texte": "10. L'image arrive…"
+   },
+   {
+    "action": "page",
+    "etat": "html+css+image",
+    "texte": "11. La page est complète : 3 fichiers, 3 requêtes, 3 réponses."
+   },
+   {
+    "action": "vider",
+    "texte": "Et si l'adresse est fausse ?"
+   },
+   {
+    "action": "adresse",
+    "valeur": "https://www.club-lecture.exemple/agenda.html",
+    "texte": "12. Tu tapes une adresse vers un fichier qui n'existe pas sur le serveur…"
+   },
+   {
+    "action": "requete",
+    "etiquette": "GET /agenda.html",
+    "texte": "13. La requête part comme d'habitude."
+   },
+   {
+    "action": "chercher",
+    "fichier": "agenda.html",
+    "absent": true,
+    "texte": "14. Le serveur ne trouve aucun fichier agenda.html."
+   },
+   {
+    "action": "reponse",
+    "etiquette": "404 Not Found",
+    "erreur": true,
+    "texte": "15. Il répond « 404 » : page introuvable."
+   },
+   {
+    "action": "page",
+    "etat": "404",
+    "texte": "16. Le navigateur affiche l'erreur 404. Vérifie toujours le nom du fichier, le dossier et les majuscules !"
+   }
+  ]
+ }
+}
