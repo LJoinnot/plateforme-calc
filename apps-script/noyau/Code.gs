@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-13.3";
+var VERSION_API = "2026-12-13.4";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -175,6 +175,8 @@ var ACTIONS = {
   "academie.etat": function (r) { return actionAcademieEtat(r); },
   "academie.acheter": function (r) { return actionAcademieAcheter(r); },
   "academie.reglages": function (r) { return actionAcademieReglages(r); },
+  "equipage.etat": function (r) { return actionEquipageEtat(r); },
+  "admin.equipage.meteores": function (r) { return actionAdminEquipageMeteores(r); },
 };
 
 // ============================================================================

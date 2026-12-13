@@ -58,9 +58,9 @@ t("réglages : seulement les articles possédés, valeurs contrôlées", () => {
 t("CMD : cristaux ★ et étapes rapportent une fois, plafonnés", () => {
   const partie = (crystals, flags) => JSON.stringify({ fname: "Léa", lname: "Martin", passHash: "p", path: [], fs: { type: "dir", children: {} }, crystals, flags });
   let r = gas.post({ action: "cmd.sauver", code: lea, partie: partie(["c1", "c2"], { s3: true, s4: false }), le: 1 });
-  assert.deepStrictEqual(r.academie, { cristaux: 2, credits: 10 + 10 + 25 });
+  assert.deepStrictEqual({ cristaux: r.academie.cristaux, credits: r.academie.credits }, { cristaux: 2, credits: 10 + 10 + 25 });
   r = gas.post({ action: "cmd.sauver", code: lea, partie: partie(["c1", "c2", "c3"], { s3: true }), le: 2 });
-  assert.deepStrictEqual(r.academie, { cristaux: 1, credits: 10 });
+  assert.deepStrictEqual({ cristaux: r.academie.cristaux, credits: r.academie.credits }, { cristaux: 1, credits: 10 });
   r = gas.post({ action: "cmd.sauver", code: lea, partie: partie(Array.from({ length: 200 }, (_, i) => "z" + i), {}), le: 3 });
   assert.ok(etat(lea).cristaux <= 3 + 30);
 });

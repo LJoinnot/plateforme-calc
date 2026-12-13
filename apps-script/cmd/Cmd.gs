@@ -40,7 +40,7 @@ function actionCmdSauver(req) {
   if (!obj || typeof obj !== "object" || !obj.fs || obj.fs.type !== "dir") throw new ErreurUtilisateur("Sauvegarde illisible.");
   var le = Math.floor(Number(req.le) || Date.now());
   return avecEleve(u, function () {
-    return avecVerrou(function () {
+    var r = avecVerrou(function () {
       var sh = ongletCmd();
       var ligne = ligneCmd(sh, u.code);
       if (ligne) {
@@ -56,9 +56,11 @@ function actionCmdSauver(req) {
       if (ligne) sh.getRange(ligne, 1, 1, valeurs.length).setValues([valeurs]);
       else sh.appendRow(valeurs);
       oublier(ONGLET_CMD_SAUVEGARDES);
-      var gains = academieGainsCmd(u, obj); // Academie.gs : cristaux ★ et secteurs rapportent à l'Académie
-      return { ok: true, enregistre: true, le: le, academie: gains };
+      return { ok: true, enregistre: true, le: le };
     });
+    // Hors verrou (Academie.gs et Equipage.gs prennent le leur) : cristaux ★ et secteurs rapportent à l'Académie
+    if (r.enregistre) r.academie = academieGainsCmd(u, obj);
+    return r;
   });
 }
 
