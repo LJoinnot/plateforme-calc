@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui, sans-serif">
+  <title>L'intérieur d'une tour d'ordinateur</title>
+  <rect width="800" height="450" rx="14" fill="#0b1324"/>
+  <!-- Boîtier ouvert -->
+  <rect x="40" y="18" width="720" height="414" rx="12" fill="#111827" stroke="#64748b" stroke-width="3"/>
+  <!-- Carte mère -->
+  <g id="b-cartemere"><rect class="s-contour" x="270" y="36" width="420" height="300" rx="6" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+    <g stroke="#4ade80" stroke-width="1.5" opacity=".55" fill="none"><path d="M290 300 H420 V260"/><path d="M300 320 H600"/><path d="M640 60 V200 H610"/><path d="M500 300 V250"/><path d="M290 60 H400"/></g>
+    <rect x="610" y="270" width="60" height="50" rx="3" fill="#166534" stroke="#4ade80"/><circle cx="640" cy="295" r="9" fill="#e2e8f0"/>
+  </g>
+  <!-- Processeur + ventirad -->
+  <g id="b-processeur"><rect class="s-contour" x="390" y="70" width="110" height="110" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="445" cy="125" r="44" fill="#1f2937" stroke="#94a3b8" stroke-width="2"/>
+    <g fill="#64748b"><path d="M445 125 L445 85 Q470 92 470 110 z"/><path d="M445 125 L485 125 Q478 150 460 150 z"/><path d="M445 125 L445 165 Q420 158 420 140 z"/><path d="M445 125 L405 125 Q412 100 430 100 z"/></g>
+    <circle cx="445" cy="125" r="8" fill="#cbd5e1"/></g>
+  <!-- Mémoire vive -->
+  <g id="b-ram"><g class="s-contour" stroke="#93c5fd" stroke-width="2"><rect x="530" y="60" width="14" height="150" rx="2" fill="#1d4ed8"/><rect x="552" y="60" width="14" height="150" rx="2" fill="#1d4ed8"/></g>
+    <g fill="#facc15"><rect x="533" y="72" width="8" height="18"/><rect x="533" y="100" width="8" height="18"/><rect x="533" y="128" width="8" height="18"/><rect x="533" y="156" width="8" height="18"/><rect x="555" y="72" width="8" height="18"/><rect x="555" y="100" width="8" height="18"/><rect x="555" y="128" width="8" height="18"/><rect x="555" y="156" width="8" height="18"/></g></g>
+  <!-- Carte graphique -->
+  <g id="b-gpu"><rect class="s-contour" x="285" y="225" width="300" height="52" rx="5" fill="#3f3f46" stroke="#a1a1aa" stroke-width="2"/>
+    <circle cx="345" cy="251" r="20" fill="#18181b" stroke="#71717a"/><circle cx="420" cy="251" r="20" fill="#18181b" stroke="#71717a"/><circle cx="495" cy="251" r="20" fill="#18181b" stroke="#71717a"/>
+    <rect x="285" y="277" width="120" height="8" fill="#ca8a04"/></g>
+  <!-- Ports arrière -->
+  <g id="b-ports"><rect class="s-contour" x="700" y="50" width="38" height="170" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+    <g fill="#0b1324"><rect x="710" y="62" width="18" height="9"/><rect x="710" y="78" width="18" height="9"/><rect x="710" y="94" width="18" height="9"/><rect x="709" y="112" width="20" height="16"/><circle cx="719" cy="145" r="5"/><circle cx="719" cy="162" r="5"/><circle cx="719" cy="179" r="5"/></g></g>
+  <!-- Stockage -->
+  <g id="b-hdd"><rect class="s-contour" x="70" y="50" width="160" height="95" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="140" cy="97" r="34" fill="#94a3b8" stroke="#e2e8f0"/><circle cx="140" cy="97" r="6" fill="#475569"/><path d="M200 70 L160 105" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/></g>
+  <g id="b-ssd"><rect class="s-contour" x="80" y="165" width="140" height="62" rx="5" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+    <rect x="95" y="178" width="34" height="34" rx="2" fill="#134e4a"/><rect x="137" y="178" width="34" height="34" rx="2" fill="#134e4a"/><rect x="179" y="182" width="28" height="26" rx="2" fill="#134e4a"/></g>
+  <!-- Ventilateur du boîtier -->
+  <g id="b-ventilateur"><circle class="s-contour" cx="150" cy="290" r="42" fill="#1f2937" stroke="#94a3b8" stroke-width="2"/>
+    <g fill="#64748b"><path d="M150 290 L150 254 Q172 262 170 280 z"/><path d="M150 290 L186 290 Q178 312 160 310 z"/><path d="M150 290 L150 326 Q128 318 130 300 z"/><path d="M150 290 L114 290 Q122 268 140 270 z"/></g><circle cx="150" cy="290" r="7" fill="#cbd5e1"/></g>
+  <!-- Alimentation -->
+  <g id="b-alim"><rect class="s-contour" x="60" y="350" width="230" height="70" rx="6" fill="#27272a" stroke="#a1a1aa" stroke-width="2"/>
+    <circle cx="120" cy="385" r="26" fill="#18181b" stroke="#71717a"/><g stroke="#71717a"><line x1="98" y1="385" x2="142" y2="385"/><line x1="120" y1="363" x2="120" y2="407"/></g>
+    <rect x="170" y="368" width="40" height="30" rx="3" fill="#3f3f46"/><rect x="225" y="372" width="45" height="22" rx="3" fill="#0b1324"/></g>
+  <path d="M290 385 C 340 385 330 330 360 320" stroke="#e11d48" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M290 395 C 360 400 380 350 420 330" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Noms (cachés dans l'exercice « légender ») -->
+  <g class="s-etiquettes" fill="#ffffff" font-size="14" font-weight="700" paint-order="stroke" stroke="#0b1324" stroke-width="4">
+    <text x="420" y="206" data-nom="processeur">processeur</text>
+    <text x="574" y="230" data-nom="ram">mémoire vive</text>
+    <text x="440" y="305" text-anchor="middle" data-nom="gpu">carte graphique</text>
+    <text x="620" y="352" text-anchor="middle" data-nom="cartemere">carte mère</text>
+    <text x="150" y="162" text-anchor="middle" data-nom="hdd">disque dur</text>
+    <text x="150" y="243" text-anchor="middle" data-nom="ssd">SSD</text>
+    <text x="210" y="330" data-nom="ventilateur">ventilateur</text>
+    <text x="175" y="440" text-anchor="middle" data-nom="alim">alimentation</text>
+    <text x="718" y="240" text-anchor="middle" data-nom="ports">ports</text>
+  </g>
+</svg>

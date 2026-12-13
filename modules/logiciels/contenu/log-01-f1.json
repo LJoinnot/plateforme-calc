@@ -1,0 +1,70 @@
+{
+ "titre": "Formatif : le nouvel ordinateur de Sam",
+ "enonce": "<p>Sam vient de recevoir un ordinateur. Il pose plein de questions : aide-le !</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ce que Sam a trouvé dans le carton et sur l'écran.",
+   "categories": [
+    "Matériel",
+    "Système d'exploitation",
+    "Application"
+   ],
+   "elements": [
+    "Souris sans fil",
+    "Chargeur",
+    "Écran de connexion avec les comptes",
+    "Gestion des fichiers et dossiers",
+    "Logiciel de dessin",
+    "Lecteur de musique"
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque couche à ce qu'elle fait quand Sam imprime.",
+   "gauche": [
+    "Sam",
+    "L'application",
+    "Le système d'exploitation",
+    "Le matériel"
+   ],
+   "droite": [
+    "clique sur « Imprimer »",
+    "transmet la demande au système",
+    "envoie le travail grâce au pilote",
+    "l'imprimante dépose l'encre sur la feuille"
+   ],
+   "points": 2
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Sam allume son ordinateur. Remets dans l'ordre.",
+   "elements": [
+    "Connexion au compte",
+    "Vérification du matériel par le micrologiciel",
+    "Affichage du bureau",
+    "Allumage",
+    "Chargement du système dans la mémoire vive"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "L'ordinateur de Sam est complètement bloqué : plus rien ne bouge depuis 5 minutes. Que faire en dernier recours ?",
+   "choix": [
+    "Débrancher l'écran",
+    "Appuyer longtemps sur le bouton d'alimentation",
+    "Retirer la batterie en marchant",
+    "Attendre une semaine"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

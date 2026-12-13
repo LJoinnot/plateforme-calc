@@ -1,0 +1,88 @@
+{
+ "titre": "Formatif : l'ordinateur qui rame",
+ "enonce": "<p>L'ordinateur de la bibliothèque est très lent. Le bibliothécaire t'appelle à l'aide.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "processus",
+   "consigne": "Le lecteur vidéo est bloqué et un programme inconnu « TurboGain » (installé avec un logiciel gratuit) dévore la mémoire. Ferme ces deux-là, et seulement eux.",
+   "points": 4,
+   "processus": [
+    {
+     "id": "noyau",
+     "nom": "Noyau du système",
+     "systeme": true,
+     "cpu": 1.3,
+     "memoire": 320
+    },
+    {
+     "id": "securite",
+     "nom": "Protection contre les virus",
+     "systeme": true,
+     "cpu": 2.1,
+     "memoire": 250
+    },
+    {
+     "id": "catalogue",
+     "nom": "Catalogue de la bibliothèque (fiche en cours)",
+     "icone": "📚",
+     "cpu": 0.8,
+     "memoire": 380
+    },
+    {
+     "id": "video",
+     "nom": "Lecteur vidéo",
+     "icone": "🎬",
+     "cpu": 64,
+     "memoire": 900,
+     "etat": "Ne répond pas",
+     "bloque": true
+    },
+    {
+     "id": "turbo",
+     "nom": "TurboGain",
+     "icone": "❓",
+     "cpu": 28,
+     "memoire": 4200
+    },
+    {
+     "id": "navigateur",
+     "nom": "Navigateur web",
+     "icone": "🌐",
+     "cpu": 3,
+     "memoire": 700
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Comment éviter que « TurboGain » revienne ? (plusieurs réponses)",
+   "choix": [
+    "Le désinstaller par les paramètres du système",
+    "Lancer une analyse avec l'antivirus",
+    "Décocher les programmes en plus lors des prochaines installations",
+    "Éteindre l'écran"
+   ],
+   "points": 2,
+   "multiple": true
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Le bibliothécaire propose des mots de passe pour son compte. Solide ou faible ?",
+   "categories": [
+    "Solide",
+    "Faible"
+   ],
+   "elements": [
+    "bibliotheque",
+    "Livres!Rouges-Volent9Fois",
+    "01011980",
+    "Hibou_Lit#La-Nuit2Contes"
+   ],
+   "points": 2
+  }
+ ]
+}

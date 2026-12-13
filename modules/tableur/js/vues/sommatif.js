@@ -22,6 +22,28 @@ async function surfaceWeb(hote, epreuve, surChangement) {
   return s;
 }
 
+// Le matériel, Logiciels et systèmes (epreuve.moteur === "theorie") : activités (QCM, classer, explorateur simulé…).
+// L'ordre des activités change d'un élève à l'autre (deux voisins ne voient pas la même question au même endroit).
+async function surfaceTheorie(hote, epreuve, surChangement, graine) {
+  const [{ zoneActivites, chargerMoteur }, { melanger }] = await Promise.all([import("../../../theorie/js/vues/exercice.js"), import("../../../theorie/js/activites.js")]);
+  await Promise.all([chargerCss("modules/theorie/css/theorie.css"), chargerMoteur()]);
+  const journal = { collages: 0 };
+  hote.addEventListener("paste", () => { journal.collages++; }, true);
+  const s = { journal, detruit: false, zone: null };
+  s.monter = async () => {
+    s.zone = zoneActivites(melanger(epreuve.taches, graine), { base: epreuve.base || "", onChange: () => surChangement(), points: true });
+    window.__zoneTheorie = s.zone; // tests navigateur
+    hote.append(s.zone.noeud);
+    await s.zone.monter();
+  };
+  s.instantane = () => ({ reponses: s.zone.valeurs(), miseEnForme: null });
+  s.restaurer = (rep) => { if (s.zone) s.zone.restaurer(rep); };
+  s.appliquerMiseEnForme = () => {};
+  s.verrouiller = (oui) => { if (s.zone) s.zone.verrouiller(oui); };
+  s.detruire = () => { s.detruit = true; if (s.zone) s.zone.detruire(); };
+  return s;
+}
+
 const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
 
 export async function vueSommatif(ctx) {
@@ -80,24 +102,32 @@ export async function vueSommatif(ctx) {
     epreuve = await appeler("sommatif.ouvrir", { codeEpreuve: String(codeEpreuve || "").trim(), ...preuve });
     garde.epreuve = u.role === "eleve";
     const web = epreuve.moteur === "web";
-    const cellules = web ? [] : epreuve.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
+    const theorie = epreuve.moteur === "theorie";
+    const cellules = web || theorie ? [] : epreuve.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
     const aMiseEnForme = epreuve.taches.some((t) => t.type === "format");
     const cleBrouillon = "sommatif-" + epreuve.exId;
     noeud.innerHTML = "";
-    const hote = el("div", { className: web ? "exercice-editeur" : "exercice-tableur", id: "sommatifTableur" });
+    const hote = el("div", { className: web ? "exercice-editeur" : theorie ? "exercice-theorie" : "exercice-tableur", id: "sommatifTableur" });
     const liste = el("ol", { className: "liste-taches" });
-    if (web) epreuve.taches.forEach((t) => liste.append(el("li", {}, `${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
+    if (theorie) liste.append(el("li", {}, `${epreuve.taches.length} activités, à faire dans l'ordre que tu veux `, el("small", {}, `(${epreuve.taches.reduce((x, t) => x + (t.points || 1), 0)} pts)`)));
+    else if (web) epreuve.taches.forEach((t) => liste.append(el("li", {}, `${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
     else epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : t.type === "recopie" ? el("span", { className: "etiquette-format" }, "Recopie") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
     const rendre = el("button", { className: "bouton principal", type: "button", id: "boutonRendre" }, "Rendre ma copie");
     const etatSauvegarde = el("p", { className: "petit etat-sauvegarde", id: "etatSauvegarde", "aria-live": "polite" }, "");
     const compteur = el("div", { className: "compte-a-rebours", id: "compteARebours", role: "timer", "aria-live": "off" }, "");
     noeud.append(el("div", { className: "exercice-entete" }, el("span", { className: "pastille pastille-sommatif" }, "Évaluation sommative"), el("h1", {}, epreuve.titre), epreuve.fin ? compteur : null),
-      el("div", { className: web ? "exercice-web-corps" : "exercice-corps" },
-        el("aside", { className: "carte consigne" + (web ? " consigne-web" : "") }, el("h2", {}, "Consigne"), web ? el("div", { html: epreuve.consigne || "" }) : el("p", {}, epreuve.consigne), el("h3", {}, "À réaliser"), liste, el("div", { className: "actions" }, rendre), etatSauvegarde),
-        hote));
-    const instantane = () => web ? tableur.instantane() : ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
+      theorie
+        ? el("div", { className: "sommatif-theorie" },
+          el("section", { className: "carte consigne consigne-theorie" }, el("h2", {}, "Consigne"), el("div", { html: epreuve.consigne || "" }), liste),
+          hote,
+          el("section", { className: "carte barre-verifier" }, el("div", { className: "actions" }, rendre), etatSauvegarde))
+        : el("div", { className: web ? "exercice-web-corps" : "exercice-corps" },
+          el("aside", { className: "carte consigne" + (web ? " consigne-web" : "") }, el("h2", {}, "Consigne"), web ? el("div", { html: epreuve.consigne || "" }) : el("p", {}, epreuve.consigne), el("h3", {}, "À réaliser"), liste, el("div", { className: "actions" }, rendre), etatSauvegarde),
+          hote));
+    const instantane = () => web || theorie ? tableur.instantane() : ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
     const surChangement = () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(cleBrouillon, i.reponses, i.miseEnForme); modifie = true; } };
     if (web) { await chargerCss("modules/html-css/css/web.css"); tableur = await surfaceWeb(hote, epreuve, surChangement); }
+    else if (theorie) tableur = await surfaceTheorie(hote, epreuve, surChangement, (u.idLocal || "prof") + "|" + epreuve.exId);
     else tableur = new Tableur(hote, { titre: epreuve.titre, grille: epreuve.grille, origine: epreuve.origine, cibles: cellules, miseEnForme: epreuve.mise_en_forme, largeurs: epreuve.largeurs, outilsMiseEnForme: aMiseEnForme, surChangement });
     await tableur.monter();
     // Reprise : on garde la version la plus récente entre ce PC et le classeur

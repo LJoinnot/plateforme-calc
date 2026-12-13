@@ -1,0 +1,64 @@
+{
+ "titre": "Licences et installation",
+ "enonce": "<p>Les licences et les étapes de l'installation.</p>",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque licence à sa description.",
+   "gauche": [
+    "Libre",
+    "Gratuit (gratuiciel)",
+    "Payant",
+    "Essai"
+   ],
+   "droite": [
+    "code public : on peut l'étudier, le modifier et le partager",
+    "gratuit, mais code secret et non modifiable",
+    "il faut acheter une licence ou un abonnement",
+    "gratuit pendant un temps limité, puis payant"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les étapes d'une installation dans l'ordre.",
+   "elements": [
+    "Lire et accepter la licence",
+    "Attendre la fin de la copie des fichiers",
+    "Télécharger depuis une source sûre",
+    "Décocher les programmes en plus",
+    "Lancer le programme d'installation"
+   ],
+   "ordre": [
+    2,
+    4,
+    0,
+    3,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "À quoi servent surtout les mises à jour ?",
+   "choix": [
+    "À ralentir l'ordinateur",
+    "À corriger des erreurs et des failles de sécurité",
+    "À changer le fond d'écran"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

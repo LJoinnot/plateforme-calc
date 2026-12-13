@@ -1,0 +1,71 @@
+{
+ "titre": "L'escalier des unités",
+ "enonce": "<p>Range les unités et retrouve les ordres de grandeur.</p>",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Range les unités de la plus petite à la plus grande.",
+   "elements": [
+    "Mo",
+    "bit",
+    "To",
+    "Ko",
+    "octet",
+    "Go"
+   ],
+   "ordre": [
+    1,
+    4,
+    3,
+    0,
+    5,
+    2
+   ],
+   "points": 1,
+   "astuce": "Le bit est le plus petit ; ensuite viennent l'octet puis les « kilo », « méga », « giga », « téra »."
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque contenu à sa taille approximative.",
+   "gauche": [
+    "Une lettre de l'alphabet",
+    "Une page de texte",
+    "Une photo de téléphone",
+    "Un film en haute définition",
+    "Un disque dur externe"
+   ],
+   "droite": [
+    "1 octet",
+    "2 Ko",
+    "3 Mo",
+    "4 Go",
+    "2 To"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de bits y a-t-il dans un octet ?",
+   "choix": [
+    "2",
+    "8",
+    "10",
+    "1 000"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

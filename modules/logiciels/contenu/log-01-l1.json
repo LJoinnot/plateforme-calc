@@ -1,0 +1,66 @@
+{
+ "titre": "Le système d'exploitation, chef d'orchestre",
+ "sections": [
+  {
+   "titre": "Matériel et logiciel",
+   "html": "<p>Le <strong>matériel</strong> (<em>hardware</em>), c'est ce qu'on peut toucher : processeur, écran, clavier… Sans programme, il ne sait rien faire.</p><p>Un <strong>logiciel</strong> (<em>software</em>), c'est un <strong>programme</strong> : une suite d'instructions enregistrée dans le stockage, que le processeur exécute. On ne peut pas le toucher.</p><p class=\"encadre\">Une comparaison : le matériel, c'est le piano ; le logiciel, c'est la partition. Il faut les deux pour entendre de la musique.</p>"
+  },
+  {
+   "titre": "Deux grandes sortes de logiciels",
+   "html": "<table><tr><th>Sorte</th><th>Rôle</th><th>Exemples</th></tr><tr><td><strong>Système d'exploitation</strong></td><td>fait fonctionner l'ordinateur et sert d'intermédiaire entre le matériel et les autres programmes</td><td>le système de ton PC, de ton téléphone</td></tr><tr><td><strong>Applications</strong> (logiciels d'application)</td><td>servent à <em>faire quelque chose</em> pour l'utilisateur</td><td>traitement de texte, navigateur web, jeu, retouche photo</td></tr></table><p>Une application ne parle jamais directement au matériel : elle demande au système, qui s'en charge.</p>"
+  },
+  {
+   "titre": "Le rôle du système d'exploitation",
+   "html": "<ul><li><strong>Gérer les fichiers</strong> : il sait où chaque fichier est rangé sur le stockage.</li><li><strong>Partager le processeur et la mémoire vive</strong> entre les programmes ouverts en même temps.</li><li><strong>Piloter les périphériques</strong> (écran, imprimante, clavier) grâce à de petits programmes appelés <strong>pilotes</strong>.</li><li><strong>Afficher l'interface</strong> : bureau, fenêtres, menus.</li><li><strong>Protéger</strong> : comptes d'utilisateurs, mots de passe, droits sur les fichiers.</li></ul>"
+  },
+  {
+   "titre": "Le système, un chef d'orchestre",
+   "html": "<p>Imagine un orchestre : les musiciens (le matériel) jouent, les morceaux (les applications) changent, mais c'est le <strong>chef d'orchestre</strong> qui décide qui joue quand. C'est le système d'exploitation !</p><p>On parle aussi de <strong>couches</strong> : l'utilisateur parle aux applications, les applications au système, le système au matériel.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Les couches d'un ordinateur",
+  "fichier": "medias/couches.svg",
+  "etapes": [
+   {
+    "texte": "Un ordinateur, c'est un empilement de couches. Partons du bas.",
+    "pause": 2200
+   },
+   {
+    "texte": "En bas, le MATÉRIEL : processeur, mémoire, stockage, écran… Seul, il ne sait rien faire.",
+    "allumer": [
+     "#c-materiel"
+    ]
+   },
+   {
+    "texte": "Au-dessus, le SYSTÈME D'EXPLOITATION : il gère les fichiers, partage la mémoire, pilote les appareils et protège l'ordinateur.",
+    "allumer": [
+     "#c-systeme"
+    ]
+   },
+   {
+    "texte": "Puis les APPLICATIONS : traitement de texte, navigateur, jeux. Elles demandent tout au système.",
+    "allumer": [
+     "#c-applications"
+    ]
+   },
+   {
+    "texte": "Tout en haut, TOI : tu cliques, tu tapes, tu touches l'écran.",
+    "allumer": [
+     "#c-utilisateur"
+    ]
+   },
+   {
+    "texte": "Tu cliques sur « Imprimer » : l'application le demande au système, qui envoie le travail à l'imprimante grâce à son pilote.",
+    "allumer": [
+     "#c-fleches",
+     "#c-applications",
+     "#c-systeme",
+     "#c-materiel"
+    ],
+    "pause": 3800
+   }
+  ]
+ }
+}

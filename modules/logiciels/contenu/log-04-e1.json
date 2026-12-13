@@ -1,0 +1,66 @@
+{
+ "titre": "Les catégories de logiciels",
+ "enonce": "<p>Chaque logiciel a sa catégorie.</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces logiciels (noms inventés) dans la bonne catégorie.",
+   "categories": [
+    "Bureautique",
+    "Multimédia",
+    "Sécurité",
+    "Communication"
+   ],
+   "elements": [
+    "Tableur « Calculo »",
+    "Traitement de texte « Plume »",
+    "Lecteur vidéo « CinéBox »",
+    "Retouche photo « Pixelia »",
+    "Antivirus « Bouclier »",
+    "Gestionnaire de mots de passe « Coffre »",
+    "Messagerie « Hibou »",
+    "Appels vidéo « Visio+ »"
+   ],
+   "solution": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3
+   ],
+   "points": 2,
+   "astuce": "Le nom inventé donne un indice, mais lis surtout le type : tableur, lecteur vidéo, antivirus…"
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle est la source la plus sûre pour installer un logiciel ?",
+   "choix": [
+    "Un lien reçu d'un inconnu",
+    "Le site officiel de l'éditeur ou le magasin d'applications du système",
+    "Un site qui propose la version payante gratuitement"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Tu supprimes le raccourci d'un jeu sur le bureau. Le jeu est-il désinstallé ?",
+   "choix": [
+    "Oui",
+    "Non : il faut le désinstaller par les paramètres du système"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

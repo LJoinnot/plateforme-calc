@@ -1,0 +1,39 @@
+{
+ "titre": "Formatif : la clé USB en désordre",
+ "enonce": "<p>La clé USB de la classe (dossier <strong>Documents</strong> ci-dessous) est en désordre. À faire :</p><ol><li>crée deux dossiers dans Documents : <strong>Photos</strong> et <strong>Textes</strong> ;</li><li>range toutes les images (.jpg) dans Photos ;</li><li>range tous les documents de traitement de texte (.odt) dans Textes ;</li><li>supprime le programme suspect <strong>bonus.exe</strong> ;</li><li>renomme <strong>sans titre.odt</strong> en <strong>sortie-musee.odt</strong>.</li></ol>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Range la clé dans l'explorateur.",
+   "extensions": false,
+   "points": 6,
+   "depart": {
+    "Documents/": "",
+    "Documents/plage.jpg": "@2,8 Mo",
+    "Documents/classe.jpg": "@3,0 Mo",
+    "Documents/foret.jpg": "@2,2 Mo",
+    "Documents/poeme.odt": "Un poème",
+    "Documents/sans titre.odt": "Visite du musée",
+    "Documents/bonus.exe": "@1,2 Mo",
+    "Documents/liste.txt": "liste des élèves",
+    "Images/": "",
+    "Bureau/": ""
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans quel dossier se trouve le fichier « C:\\Clé\\Classe\\Sorties\\musée.pdf » ?",
+   "choix": [
+    "Clé",
+    "Classe",
+    "Sorties",
+    "musée"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

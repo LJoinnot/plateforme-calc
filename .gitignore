@@ -3,3 +3,4 @@ tools/.codes-dev.json
 apps-script/tableur/Exercices.gs
 tests/navigateur/captures-*
 apps-script/html-css/WebExercices.gs
+apps-script/theorie/TheorieExercices.gs

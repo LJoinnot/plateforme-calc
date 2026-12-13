@@ -1,0 +1,85 @@
+{
+ "titre": "Qu'est-ce qu'un ordinateur ?",
+ "sections": [
+  {
+   "titre": "Une machine qui traite de l'information",
+   "html": "<p>Un <strong>ordinateur</strong> est une machine qui <strong>reçoit</strong> des informations (des <em>données</em>), les <strong>traite</strong> en suivant les instructions d'un <strong>programme</strong>, puis <strong>rend</strong> un résultat.</p><p>Il ne réfléchit pas tout seul : il fait seulement ce que les programmes lui demandent. Mais il le fait très vite, des <strong>milliards d'opérations par seconde</strong>, et sans se fatiguer.</p>"
+  },
+  {
+   "titre": "Entrée, traitement, sortie… et stockage",
+   "html": "<p>On peut décrire tous les ordinateurs avec quatre fonctions :</p><table><tr><th>Fonction</th><th>Rôle</th><th>Exemples</th></tr><tr><td><strong>Entrée</strong></td><td>faire <em>entrer</em> l'information dans l'ordinateur</td><td>clavier, souris, micro, webcam, scanner</td></tr><tr><td><strong>Traitement</strong></td><td>calculer, transformer l'information</td><td>le processeur, aidé de la mémoire vive</td></tr><tr><td><strong>Sortie</strong></td><td>faire <em>sortir</em> le résultat vers nous</td><td>écran, imprimante, haut-parleurs</td></tr><tr><td><strong>Stockage</strong></td><td><em>garder</em> les informations, même ordinateur éteint</td><td>disque dur, SSD, clé USB</td></tr></table><p class=\"encadre\">Entrée → traitement → sortie : on dit aussi « schéma <strong>ETS</strong> ». Le stockage sert à retrouver son travail plus tard.</p>"
+  },
+  {
+   "titre": "Un exemple : la photo de vacances",
+   "html": "<ol><li><strong>Entrée</strong> : le capteur de l'appareil photo de ton téléphone capte l'image.</li><li><strong>Traitement</strong> : le processeur améliore les couleurs et compresse la photo.</li><li><strong>Stockage</strong> : la photo est enregistrée dans la mémoire de stockage du téléphone.</li><li><strong>Sortie</strong> : elle s'affiche sur l'écran, ou part vers l'imprimante.</li></ol>"
+  },
+  {
+   "titre": "Les familles d'ordinateurs",
+   "html": "<table><tr><th>Famille</th><th>Ce qui la caractérise</th></tr><tr><td>Ordinateur fixe (de bureau)</td><td>une tour (l'unité centrale) et un écran séparés, posés sur un bureau ; facile à réparer et à améliorer</td></tr><tr><td>Ordinateur portable</td><td>écran, clavier et batterie dans un seul boîtier qui se replie</td></tr><tr><td>Tablette et smartphone</td><td>écran tactile, toujours connectés, tiennent dans la main ou la poche</td></tr><tr><td>Console de jeu</td><td>un ordinateur spécialisé pour les jeux</td></tr><tr><td>Serveur</td><td>allumé jour et nuit dans un centre de données ; il <em>sert</em> d'autres ordinateurs (sites web, messageries, fichiers)</td></tr><tr><td>Ordinateur embarqué</td><td>caché dans un objet : voiture, lave-linge, montre connectée, ascenseur…</td></tr></table><p>Tous ont un <strong>processeur</strong>, de la <strong>mémoire vive</strong>, un <strong>stockage</strong>, des <strong>entrées</strong> et des <strong>sorties</strong>.</p>"
+  },
+  {
+   "titre": "Matériel et logiciel",
+   "html": "<p>Le <strong>matériel</strong> (en anglais <em>hardware</em>), c'est tout ce qu'on peut <strong>toucher</strong> : composants, câbles, écran, clavier.</p><p>Le <strong>logiciel</strong> (<em>software</em>), ce sont les <strong>programmes</strong> : le système d'exploitation, le navigateur, les jeux… On ne peut pas les toucher : ce sont des instructions enregistrées. Ce module parle du matériel ; le module « Logiciels et systèmes » parle des programmes.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Le voyage d'une information dans l'ordinateur",
+  "fichier": "medias/ipo.svg",
+  "etapes": [
+   {
+    "texte": "Un ordinateur, vu comme un système : quatre grandes fonctions.",
+    "pause": 2200
+   },
+   {
+    "texte": "1. ENTRÉE : tu tapes « Bonjour » au clavier.",
+    "allumer": [
+     "#entree",
+     "#clavier"
+    ]
+   },
+   {
+    "texte": "Chaque touche devient un signal électrique, une suite de 0 et de 1, qui entre dans l'ordinateur.",
+    "allumer": [
+     "#fleche-entree"
+    ]
+   },
+   {
+    "texte": "2. TRAITEMENT : le processeur exécute le programme de traitement de texte et ajoute la lettre au document.",
+    "allumer": [
+     "#processeur"
+    ]
+   },
+   {
+    "texte": "Pendant ce temps, le document ouvert est dans la mémoire vive : très rapide, mais elle s'efface quand on éteint.",
+    "allumer": [
+     "#memoire"
+    ]
+   },
+   {
+    "texte": "Tu cliques sur « Enregistrer » : le fichier est écrit dans le STOCKAGE (disque dur ou SSD). Il y reste, même éteint.",
+    "allumer": [
+     "#stockage",
+     "#fleche-stockage"
+    ]
+   },
+   {
+    "texte": "3. SORTIE : le texte s'affiche à l'écran, et tu peux l'imprimer ou l'entendre lu à voix haute.",
+    "allumer": [
+     "#fleche-sortie",
+     "#sortie"
+    ]
+   },
+   {
+    "texte": "Entrée → traitement → sortie, avec le stockage pour garder : c'est vrai pour un PC, un téléphone ou une console.",
+    "allumer": [
+     "#entree",
+     "#traitement",
+     "#sortie",
+     "#stockage"
+    ],
+    "pause": 3500
+   }
+  ]
+ }
+}

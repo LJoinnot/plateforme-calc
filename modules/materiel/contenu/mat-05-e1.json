@@ -1,0 +1,60 @@
+{
+ "titre": "Décoder une fiche technique",
+ "enonce": "<p>Lis la fiche de cet ordinateur fixe (marque inventée), puis réponds.</p><div class=\"fiche-technique\"><p class=\"fiche-titre\">Ordinateur fixe <strong>Nova Tour</strong> · 899 €</p><table class=\"tableau\"><tr><th>Processeur</th><td>6 cœurs, 3,8 GHz</td></tr><tr><th>Mémoire vive</th><td>16 Go</td></tr><tr><th>Stockage</th><td>disque dur de 2 To</td></tr><tr><th>Carte graphique</th><td>dédiée, 8 Go</td></tr><tr><th>Connectique</th><td>6 × USB, 2 × HDMI, réseau RJ45, audio</td></tr><tr><th>Sans fil</th><td>aucun</td></tr></table></div>",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien de Go de mémoire vive a cet ordinateur ?",
+   "attendu": 16,
+   "points": 1,
+   "unite": "Go",
+   "astuce": "Cherche la ligne « Mémoire vive »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel type de stockage a-t-il ?",
+   "choix": [
+    "Un SSD",
+    "Un disque dur (HDD)",
+    "Une clé USB",
+    "De la mémoire vive"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quel est son point faible si on le compare à l'Orion 15 de la leçon ?",
+   "choix": [
+    "Il n'a pas de carte graphique",
+    "Son stockage est plus lent (disque dur et pas SSD)",
+    "Il n'a pas de prise HDMI",
+    "Il a moins de mémoire vive"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Compare le type de stockage des deux fiches."
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Pour quel usage est-il le mieux adapté ?",
+   "choix": [
+    "Jouer à des jeux récents (il a une carte graphique dédiée)",
+    "Le transporter tous les jours à l'école",
+    "Se connecter en Wi-Fi au fond du jardin"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

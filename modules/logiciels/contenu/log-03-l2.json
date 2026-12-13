@@ -1,0 +1,57 @@
+{
+ "titre": "Extensions et chemins",
+ "sections": [
+  {
+   "titre": "L'extension, la fin du nom",
+   "html": "<p>Le nom d'un fichier se termine souvent par un point et quelques lettres : c'est l'<strong>extension</strong>. Elle indique le <strong>type</strong> du fichier et donc le programme qui l'ouvrira.</p><table><tr><th>Extension</th><th>Type</th></tr><tr><td>.txt</td><td>texte simple</td></tr><tr><td>.odt, .docx</td><td>document de traitement de texte</td></tr><tr><td>.ods, .xlsx</td><td>classeur de tableur</td></tr><tr><td>.odp, .pptx</td><td>présentation</td></tr><tr><td>.pdf</td><td>document à lire ou imprimer, tel quel</td></tr><tr><td>.jpg, .png</td><td>image</td></tr><tr><td>.mp3</td><td>son, musique</td></tr><tr><td>.mp4</td><td>vidéo</td></tr><tr><td>.html</td><td>page web</td></tr><tr><td>.zip</td><td>dossier compressé</td></tr><tr><td>.exe</td><td>programme (application) : prudence !</td></tr></table>"
+  },
+  {
+   "titre": "Extensions masquées",
+   "html": "<p>Souvent, le système <strong>cache les extensions</strong>. On peut les afficher dans les options de l'explorateur. C'est utile pour la sécurité : un fichier <code>photo.jpg.exe</code> qui s'affiche « photo.jpg » est en réalité un <strong>programme</strong>, peut-être un virus !</p><p class=\"encadre attention\">Changer l'extension ne transforme pas le fichier : renommer <code>chanson.mp3</code> en <code>chanson.mp4</code> n'en fait pas une vidéo, ça l'empêche seulement de s'ouvrir correctement.</p>"
+  },
+  {
+   "titre": "Le chemin d'un fichier",
+   "html": "<p>Le <strong>chemin</strong> (ou adresse) indique où se trouve un fichier, dossier après dossier, séparés par une barre oblique :</p><p><code>C:\\Utilisateurs\\Léa\\Documents\\Histoire\\exposé.odt</code></p><p>On lit : sur le disque C, dans Utilisateurs, puis Léa, puis Documents, puis Histoire, le fichier exposé.odt. Sur certains systèmes et sur le web, on utilise la barre <code>/</code> : <code>/home/lea/Documents/exposé.odt</code>.</p><p>C'est la même idée que l'adresse d'une page web : <code>site.be/cours/html/index.html</code>.</p>"
+  }
+ ],
+ "demo": {
+  "type": "explorateur",
+  "titre": "Afficher les extensions",
+  "depart": {
+   "Documents/": "",
+   "Documents/vacances.jpg": "@3,2 Mo",
+   "Documents/exposé.odt": "Mon exposé",
+   "Documents/notes.txt": "à faire",
+   "Documents/photo-drole.jpg.exe": "@0,4 Mo"
+  },
+  "etapes": [
+   {
+    "texte": "Dans Documents, les extensions sont masquées : on voit seulement les noms.",
+    "action": "ouvrir",
+    "chemin": "Documents/"
+   },
+   {
+    "texte": "« photo-drole.jpg » a l'air d'une image… Affichons les extensions.",
+    "action": "extensions",
+    "valeur": true
+   },
+   {
+    "texte": "Surprise : c'est « photo-drole.jpg.exe », un PROGRAMME déguisé en image. On ne l'ouvre surtout pas !",
+    "action": "selectionner",
+    "chemin": "Documents/photo-drole.jpg.exe",
+    "pause": 3500
+   },
+   {
+    "texte": "On le supprime.",
+    "action": "supprimer",
+    "chemin": "Documents/photo-drole.jpg.exe"
+   },
+   {
+    "texte": "Ouvrir notes.txt : le système choisit le programme grâce à l'extension .txt.",
+    "action": "ouvrir",
+    "chemin": "Documents/notes.txt",
+    "pause": 3500
+   }
+  ]
+ }
+}

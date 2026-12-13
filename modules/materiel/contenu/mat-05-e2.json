@@ -1,0 +1,164 @@
+{
+ "titre": "Configurer le PC de Léa",
+ "enonce": "<p>Léa veut un ordinateur fixe pour <strong>jouer à des jeux récents</strong> et faire ses devoirs. Son budget : <strong>950 €</strong>.</p><p>Ses exigences : une carte graphique <strong>dédiée</strong>, au moins <strong>16 Go</strong> de mémoire vive, et un <strong>SSD</strong> pour que tout démarre vite.</p>",
+ "taches": [
+  {
+   "id": "k1",
+   "type": "configurateur",
+   "consigne": "Choisis un élément dans chaque catégorie pour respecter TOUTES les exigences de Léa.",
+   "categories": [
+    {
+     "id": "cpu",
+     "nom": "Processeur",
+     "options": [
+      {
+       "id": "cpu4",
+       "nom": "4 cœurs, 3,0 GHz",
+       "prix": 120,
+       "coeurs": 4
+      },
+      {
+       "id": "cpu8",
+       "nom": "8 cœurs, 4,2 GHz",
+       "prix": 260,
+       "coeurs": 8
+      },
+      {
+       "id": "cpu16",
+       "nom": "16 cœurs, 5,0 GHz",
+       "prix": 520,
+       "coeurs": 16
+      }
+     ]
+    },
+    {
+     "id": "ram",
+     "nom": "Mémoire vive",
+     "options": [
+      {
+       "id": "ram8",
+       "nom": "8 Go",
+       "prix": 40,
+       "go": 8
+      },
+      {
+       "id": "ram16",
+       "nom": "16 Go",
+       "prix": 70,
+       "go": 16
+      },
+      {
+       "id": "ram32",
+       "nom": "32 Go",
+       "prix": 130,
+       "go": 32
+      }
+     ]
+    },
+    {
+     "id": "stockage",
+     "nom": "Stockage",
+     "options": [
+      {
+       "id": "hdd2",
+       "nom": "Disque dur 2 To",
+       "prix": 60,
+       "type": "HDD",
+       "go": 2000
+      },
+      {
+       "id": "ssd512",
+       "nom": "SSD 512 Go",
+       "prix": 55,
+       "type": "SSD",
+       "go": 512
+      },
+      {
+       "id": "ssd1",
+       "nom": "SSD 1 To",
+       "prix": 90,
+       "type": "SSD",
+       "go": 1000
+      }
+     ]
+    },
+    {
+     "id": "gpu",
+     "nom": "Carte graphique",
+     "options": [
+      {
+       "id": "gpu0",
+       "nom": "Intégrée au processeur",
+       "prix": 0,
+       "dediee": "non"
+      },
+      {
+       "id": "gpu1",
+       "nom": "Dédiée, milieu de gamme",
+       "prix": 320,
+       "dediee": "oui"
+      },
+      {
+       "id": "gpu2",
+       "nom": "Dédiée, haut de gamme",
+       "prix": 750,
+       "dediee": "oui"
+      }
+     ]
+    },
+    {
+     "id": "boitier",
+     "nom": "Boîtier et alimentation",
+     "options": [
+      {
+       "id": "boit1",
+       "nom": "Boîtier simple + alimentation 450 W",
+       "prix": 90
+      },
+      {
+       "id": "boit2",
+       "nom": "Boîtier ventilé + alimentation 650 W",
+       "prix": 140
+      }
+     ]
+    }
+   ],
+   "points": 4,
+   "budget": 950,
+   "astuce": "Commence par les exigences (carte dédiée, 16 Go, SSD), puis choisis le moins cher pour le reste afin de tenir le budget.",
+   "verifs": [
+    {
+     "type": "complet",
+     "message": "Il manque un choix dans une catégorie."
+    },
+    {
+     "type": "egal",
+     "categorie": "gpu",
+     "attr": "dediee",
+     "valeur": "oui",
+     "message": "Pour les jeux récents, Léa a besoin d'une carte graphique dédiée."
+    },
+    {
+     "type": "min",
+     "categorie": "ram",
+     "attr": "go",
+     "valeur": 16,
+     "message": "Léa veut au moins 16 Go de mémoire vive."
+    },
+    {
+     "type": "egal",
+     "categorie": "stockage",
+     "attr": "type",
+     "valeur": "SSD",
+     "message": "Le stockage doit être un SSD (démarrage rapide)."
+    },
+    {
+     "type": "max",
+     "attr": "prix",
+     "valeur": 950,
+     "message": "Le total dépasse le budget de 950 €."
+    }
+   ]
+  }
+ ]
+}

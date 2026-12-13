@@ -3,7 +3,7 @@
 import { el } from "../outils.js";
 import { session } from "../session.js";
 import { progression } from "../progression.js";
-import { album } from "../boosters.js";
+import { album, ALBUMS } from "../boosters.js";
 import { remediation, panneauRemediation } from "../remediation.js";
 import { boutonCentre } from "../navigation.js";
 
@@ -15,7 +15,8 @@ let desabonnerAlbum = null;
 function raccourciAlbum(u, app = "calc") {
   if (desabonnerAlbum) desabonnerAlbum();
   const texte = el("span", {}, u.role === "prof" ? "Toutes les cartes à collectionner" : "Tes cartes à collectionner");
-  const lien = el("a", { className: "carte raccourci raccourci-album", href: app === "web" ? "#/web/album" : "#/album", id: "raccourciAlbum" }, el("strong", {}, app === "web" ? "🎴 Mon album HTML et CSS" : "🎴 Mon album du tableur"), texte);
+  const a = ALBUMS[app] || ALBUMS.calc;
+  const lien = el("a", { className: "carte raccourci raccourci-album", href: a.route, id: "raccourciAlbum" }, el("strong", {}, app === "web" ? "🎴 Mon album HTML et CSS" : "🎴 Mon album " + a.titre), texte);
   const maj = (e) => {
     if (!e || u.role !== "eleve") return;
     lien.hidden = !e.actif && !Object.keys(e.collection).length;

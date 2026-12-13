@@ -44,6 +44,19 @@
   animation: lancement-ligne .25s ease-out forwards; animation-delay: calc(var(--i) * 220ms); }
 @keyframes lancement-ligne { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 
+/* Scène matériel : un processeur dont les broches s'allument une à une */
+.lancement-puce { position: relative; width: 96px; height: 96px; margin: .6rem 0; }
+.lancement-coeur { position: absolute; inset: 22px; display: grid; place-items: center; border-radius: 6px; background: #1e293b; border: 2px solid #fb923c;
+  color: #fed7aa; font-family: var(--police-code); font-weight: 700; font-size: .8rem; box-shadow: 0 0 14px rgba(251, 146, 60, .5); }
+.lancement-broche { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: rgba(255, 255, 255, .12);
+  animation: lancement-broche .25s ease-out forwards; animation-delay: calc(var(--i) * 60ms); }
+@keyframes lancement-broche { to { background: #fb923c; box-shadow: 0 0 6px #fb923c; } }
+.lancement-broche:nth-child(-n+4) { top: 4px; left: calc(24px + (var(--i)) * 14px); }
+.lancement-broche:nth-child(n+5):nth-child(-n+8) { right: 4px; top: calc(24px + (var(--i) - 4) * 14px); }
+.lancement-broche:nth-child(n+9):nth-child(-n+12) { bottom: 4px; left: calc(24px + (var(--i) - 8) * 14px); }
+.lancement-broche:nth-child(n+13):nth-child(-n+16) { left: 4px; top: calc(24px + (var(--i) - 12) * 14px); }
+.lancement-demarrage span { color: #c4b5fd; }
+
 /* Scène par défaut : un satellite en orbite */
 .lancement-orbite { position: relative; width: 120px; height: 30px; border: 1px dashed rgba(125, 211, 252, .4); border-radius: 50%; margin: .4rem 0; }
 .lancement-satellite { position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #facc15;

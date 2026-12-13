@@ -1,0 +1,106 @@
+{
+ "titre": "Le jeu bloqué",
+ "enonce": "<p>Le jeu « Galaxie 3 » (nom inventé) est figé et l'ordinateur rame. Ferme <strong>uniquement</strong> le programme qui ne répond plus.</p>",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "processus",
+   "consigne": "Utilise le gestionnaire des tâches.",
+   "points": 3,
+   "astuce": "Repère la colonne État et la ligne qui occupe presque tout le processeur. Les processus avec ⚙️ appartiennent au système.",
+   "processus": [
+    {
+     "id": "noyau",
+     "nom": "Noyau du système",
+     "systeme": true,
+     "cpu": 1.1,
+     "memoire": 300
+    },
+    {
+     "id": "impression",
+     "nom": "Service d'impression",
+     "systeme": true,
+     "cpu": 0.2,
+     "memoire": 40
+    },
+    {
+     "id": "fenetres",
+     "nom": "Gestionnaire de fenêtres",
+     "systeme": true,
+     "cpu": 0.9,
+     "memoire": 170
+    },
+    {
+     "id": "traitement",
+     "nom": "Traitement de texte",
+     "icone": "📝",
+     "cpu": 0.6,
+     "memoire": 260
+    },
+    {
+     "id": "jeu",
+     "nom": "Galaxie 3",
+     "icone": "🎮",
+     "cpu": 97,
+     "memoire": 3400,
+     "etat": "Ne répond pas",
+     "bloque": true
+    },
+    {
+     "id": "messagerie",
+     "nom": "Messagerie",
+     "icone": "💬",
+     "cpu": 0.4,
+     "memoire": 210
+    }
+   ],
+   "verifs": [
+    {
+     "type": "ferme",
+     "id": "jeu",
+     "message": "Le jeu bloqué tourne toujours."
+    },
+    {
+     "type": "garde",
+     "id": "traitement",
+     "message": "Tu as fermé le traitement de texte : ton travail non enregistré est perdu !"
+    },
+    {
+     "type": "garde",
+     "id": "messagerie",
+     "message": "La messagerie fonctionnait : il ne fallait pas la fermer."
+    },
+    {
+     "type": "garde",
+     "id": "noyau",
+     "message": "Tu as arrêté un processus du système !"
+    },
+    {
+     "type": "garde",
+     "id": "impression",
+     "message": "Tu as arrêté un processus du système !"
+    },
+    {
+     "type": "garde",
+     "id": "fenetres",
+     "message": "Tu as arrêté un processus du système !"
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel raccourci ouvre souvent le gestionnaire des tâches ?",
+   "choix": [
+    "Ctrl+C",
+    "Ctrl+Maj+Échap",
+    "Alt+F4",
+    "F2"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

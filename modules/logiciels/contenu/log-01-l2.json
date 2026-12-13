@@ -1,0 +1,69 @@
+{
+ "titre": "Du bouton au bureau : le démarrage",
+ "sections": [
+  {
+   "titre": "Que se passe-t-il quand on appuie sur le bouton ?",
+   "html": "<ol><li><strong>Allumage</strong> : le courant arrive dans les composants.</li><li><strong>Auto-test</strong> : un petit programme gravé dans la carte mère, le <strong>micrologiciel</strong> (on dit aussi BIOS ou UEFI), vérifie que le matériel fonctionne (mémoire, clavier, disque).</li><li><strong>Chargement du système</strong> : le micrologiciel trouve le système d'exploitation sur le stockage et le copie dans la mémoire vive.</li><li><strong>Connexion</strong> : tu choisis ton compte et tu tapes ton mot de passe.</li><li><strong>Bureau</strong> : le système est prêt, tu lances tes applications.</li></ol>"
+  },
+  {
+   "titre": "Pourquoi le système doit-il être chargé ?",
+   "html": "<p>Le système d'exploitation est <strong>rangé dans le stockage</strong> (il y reste quand l'ordinateur est éteint). Mais le processeur travaille avec la <strong>mémoire vive</strong>, beaucoup plus rapide. À chaque démarrage, il faut donc le recopier dans la mémoire vive. C'est pour ça qu'un SSD rend le démarrage bien plus rapide qu'un disque dur.</p>"
+  },
+  {
+   "titre": "Éteindre proprement",
+   "html": "<p>Pour éteindre, on passe par le menu du système (<strong>Arrêter</strong>), et non en appuyant longtemps sur le bouton. Le système ferme alors les programmes, termine d'écrire les fichiers et range tout.</p><p class=\"encadre attention\">Couper le courant brutalement peut abîmer des fichiers en cours d'écriture. L'appui long sur le bouton, c'est seulement quand l'ordinateur est complètement bloqué.</p><ul><li><strong>Mettre en veille</strong> : l'ordinateur s'endort en gardant tout en mémoire vive ; il se réveille en quelques secondes.</li><li><strong>Redémarrer</strong> : éteindre puis rallumer ; souvent demandé après une mise à jour.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Le démarrage, étape par étape",
+  "fichier": "medias/demarrage.svg",
+  "etapes": [
+   {
+    "texte": "Tu appuies sur le bouton de l'ordinateur. Que se passe-t-il pendant ces quelques secondes ?",
+    "pause": 2200
+   },
+   {
+    "texte": "1. Le courant arrive dans tous les composants.",
+    "allumer": [
+     "#d-allumage"
+    ]
+   },
+   {
+    "texte": "2. Le micrologiciel de la carte mère vérifie le matériel : mémoire, clavier, stockage.",
+    "allumer": [
+     "#d-test",
+     "#d-f1"
+    ]
+   },
+   {
+    "texte": "3. Il trouve le système d'exploitation sur le stockage et le copie dans la mémoire vive.",
+    "allumer": [
+     "#d-chargement",
+     "#d-f2"
+    ]
+   },
+   {
+    "texte": "4. L'écran de connexion s'affiche : chaque utilisateur a son compte et son mot de passe.",
+    "allumer": [
+     "#d-session",
+     "#d-f3"
+    ]
+   },
+   {
+    "texte": "5. Le bureau apparaît : le système est prêt, tu peux lancer tes applications.",
+    "allumer": [
+     "#d-bureau",
+     "#d-f4"
+    ]
+   },
+   {
+    "texte": "Avec un SSD, quelques secondes suffisent.",
+    "montrer": [
+     "#d-duree"
+    ],
+    "pause": 3500
+   }
+  ]
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "titre": "Protéger et entretenir son ordinateur",
+ "sections": [
+  {
+   "titre": "Les mises à jour",
+   "html": "<p>Les pirates cherchent des <strong>failles</strong> (des erreurs) dans les logiciels pour entrer dans les ordinateurs. Les <strong>mises à jour</strong> bouchent ces failles. Il faut les installer pour le <strong>système</strong> et pour les <strong>applications</strong>, même si elles demandent de redémarrer.</p>"
+  },
+  {
+   "titre": "Les mots de passe",
+   "html": "<ul><li>Un mot de passe <strong>long</strong> (au moins 12 caractères), avec minuscules, majuscules, chiffres et symboles. Une phrase facile à retenir marche très bien : <code>MonChat-Mange3Croquettes!</code></li><li>Un mot de passe <strong>différent</strong> pour chaque compte.</li><li>On ne le <strong>partage</strong> avec personne, même un ami.</li><li>Pas de date de naissance, de prénom, ni de « 123456 ».</li><li>Activer la <strong>double authentification</strong> (un code reçu sur le téléphone) quand c'est possible.</li></ul>"
+  },
+  {
+   "titre": "Virus et logiciels malveillants",
+   "html": "<p>Un <strong>logiciel malveillant</strong> est un programme fait pour nuire : <strong>virus</strong>, logiciel espion, <strong>rançongiciel</strong> (qui bloque tes fichiers et demande de l'argent)…</p><ul><li>Il arrive souvent par une <strong>pièce jointe</strong>, un lien piégé ou un programme téléchargé n'importe où.</li><li>Un <strong>antivirus</strong> à jour les détecte ; le <strong>pare-feu</strong> filtre ce qui entre et sort par le réseau.</li><li>Le meilleur antivirus reste la <strong>prudence</strong> : on n'ouvre pas ce qu'on n'attendait pas.</li></ul>"
+  },
+  {
+   "titre": "Les sauvegardes",
+   "html": "<p>Une panne, un vol ou un rançongiciel peuvent tout effacer. Une <strong>sauvegarde</strong> est une <strong>copie</strong> de tes fichiers ailleurs : disque externe, clé USB, stockage en ligne (le « nuage »).</p><p class=\"encadre\">Règle simple : garder <strong>3</strong> copies, sur <strong>2</strong> supports différents, dont <strong>1</strong> hors de la maison (en ligne par exemple).</p>"
+  },
+  {
+   "titre": "Un programme bloqué ?",
+   "html": "<p>Quand un programme <strong>ne répond plus</strong>, inutile d'éteindre tout l'ordinateur : on ouvre le <strong>gestionnaire des tâches</strong> (souvent avec <strong>Ctrl+Maj+Échap</strong>), on sélectionne le programme bloqué et on clique sur <strong>Fin de tâche</strong>.</p><p class=\"encadre attention\">On ne ferme jamais un <strong>processus du système</strong> : l'ordinateur pourrait planter et tu perdrais ton travail non enregistré.</p><p>L'onglet <strong>Performances</strong> montre l'occupation du processeur et de la mémoire vive : s'ils sont toujours au maximum, l'ordinateur rame.</p>"
+  }
+ ],
+ "demo": {
+  "type": "processus",
+  "titre": "Fermer un programme bloqué",
+  "processus": [
+   {
+    "id": "noyau",
+    "nom": "Noyau du système",
+    "systeme": true,
+    "cpu": 1.2,
+    "memoire": 310
+   },
+   {
+    "id": "fenetres",
+    "nom": "Gestionnaire de fenêtres",
+    "systeme": true,
+    "cpu": 0.8,
+    "memoire": 180
+   },
+   {
+    "id": "navigateur",
+    "nom": "Navigateur web",
+    "icone": "🌐",
+    "cpu": 4,
+    "memoire": 920
+   },
+   {
+    "id": "musique",
+    "nom": "Lecteur de musique",
+    "icone": "🎵",
+    "cpu": 1.5,
+    "memoire": 140
+   },
+   {
+    "id": "dessin",
+    "nom": "Logiciel de dessin",
+    "icone": "🎨",
+    "cpu": 92,
+    "memoire": 2100,
+    "etat": "Ne répond pas",
+    "bloque": true
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Le logiciel de dessin est figé. On ouvre le gestionnaire des tâches (Ctrl+Maj+Échap).",
+    "action": "onglet",
+    "onglet": "processus"
+   },
+   {
+    "texte": "Regarde : « Ne répond pas », et il occupe 92 % du processeur !",
+    "action": "selectionner",
+    "id": "dessin",
+    "pause": 3200
+   },
+   {
+    "texte": "Les lignes avec ⚙️ sont des processus du système : on n'y touche pas.",
+    "action": "selectionner",
+    "id": "noyau",
+    "pause": 3200
+   },
+   {
+    "texte": "On sélectionne le logiciel de dessin…",
+    "action": "selectionner",
+    "id": "dessin"
+   },
+   {
+    "texte": "… et on clique sur « Fin de tâche ». Le programme est fermé, le reste continue de fonctionner.",
+    "action": "terminer"
+   },
+   {
+    "texte": "L'onglet Performances montre que le processeur respire à nouveau.",
+    "action": "onglet",
+    "onglet": "performances",
+    "pause": 3500
+   }
+  ]
+ }
+}

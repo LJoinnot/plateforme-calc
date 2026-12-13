@@ -1,0 +1,67 @@
+{
+ "titre": "Un système pour chaque appareil",
+ "sections": [
+  {
+   "titre": "Chaque appareil a son système",
+   "html": "<p>Tous les ordinateurs ont un système d'exploitation, mais pas forcément le même. Voici les plus répandus :</p><table><tr><th>Appareils</th><th>Systèmes courants</th></tr><tr><td>Ordinateurs (fixes et portables)</td><td>Windows, macOS (ordinateurs Apple), Linux (de nombreuses versions, souvent gratuites), ChromeOS</td></tr><tr><td>Smartphones et tablettes</td><td>Android (la plupart des marques), iOS et iPadOS (Apple)</td></tr><tr><td>Serveurs et objets</td><td>surtout Linux : la majorité des serveurs du web, des box Internet et beaucoup d'objets connectés</td></tr></table><p class=\"encadre\">Une application est faite <strong>pour un système</strong> : un programme pour ordinateur ne s'installe pas sur un téléphone, et inversement.</p>"
+  },
+  {
+   "titre": "Systèmes libres et systèmes propriétaires",
+   "html": "<p>Un système <strong>propriétaire</strong> appartient à une entreprise, qui garde son code secret. Un système <strong>libre</strong> (comme Linux) publie son code : chacun peut l'étudier, le modifier et le partager. Les deux fonctionnent très bien ; le libre est souvent gratuit.</p>"
+  },
+  {
+   "titre": "L'interface graphique",
+   "html": "<p>Aujourd'hui, on utilise presque toujours une <strong>interface graphique</strong> : des <strong>fenêtres</strong>, des <strong>icônes</strong>, des <strong>menus</strong> et un <strong>pointeur</strong> qu'on déplace avec la souris (ou le doigt sur un écran tactile).</p><p>Sur un ordinateur, on retrouve partout : le <strong>bureau</strong>, la <strong>barre des tâches</strong> (ou le dock), le <strong>menu</strong> pour lancer les programmes, et des fenêtres qu'on peut réduire, agrandir ou fermer.</p>"
+  },
+  {
+   "titre": "La ligne de commande",
+   "html": "<p>Avant les fenêtres, on parlait à l'ordinateur en <strong>tapant des commandes</strong> au clavier : c'est la <strong>ligne de commande</strong> (ou terminal, ou console). Elle existe toujours !</p><ul><li>Avantage : très rapide pour répéter une tâche ou gérer un serveur à distance.</li><li>Inconvénient : il faut connaître les commandes par cœur, sans se tromper d'une lettre.</li></ul><p>Le module CMD de la plateforme te fait justement découvrir la ligne de commande.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Deux façons de parler à l'ordinateur",
+  "fichier": "medias/interfaces.svg",
+  "etapes": [
+   {
+    "texte": "On peut demander la même chose à l'ordinateur de deux façons : afficher le contenu du dossier Documents.",
+    "pause": 2400
+   },
+   {
+    "texte": "À gauche, l'INTERFACE GRAPHIQUE : des icônes sur le bureau…",
+    "allumer": [
+     "#i-graphique",
+     "#i-icones"
+    ]
+   },
+   {
+    "texte": "… on double-clique sur Documents : une fenêtre s'ouvre avec la liste des fichiers.",
+    "allumer": [
+     "#i-fenetre",
+     "#i-pointeur"
+    ]
+   },
+   {
+    "texte": "À droite, la LIGNE DE COMMANDE : on tape une commande au clavier, après l'invite.",
+    "allumer": [
+     "#i-commande",
+     "#i-invite"
+    ]
+   },
+   {
+    "texte": "On valide avec Entrée : l'ordinateur répond en texte, avec la même liste de fichiers.",
+    "allumer": [
+     "#i-resultat"
+    ]
+   },
+   {
+    "texte": "Même résultat, deux chemins : cliquer ou taper.",
+    "allumer": [
+     "#i-fenetre",
+     "#i-resultat"
+    ],
+    "pause": 3500
+   }
+  ]
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "titre": "Entrée, traitement, sortie ou stockage ?",
+ "enonce": "<p>Range chaque élément dans la bonne fonction, puis réponds à la question.</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range chaque élément dans la bonne fonction de l'ordinateur.",
+   "categories": [
+    "Entrée",
+    "Traitement",
+    "Sortie",
+    "Stockage"
+   ],
+   "elements": [
+    "Clavier",
+    "Souris",
+    "Micro",
+    "Webcam",
+    "Processeur",
+    "Écran",
+    "Imprimante",
+    "Haut-parleurs",
+    "Disque dur",
+    "SSD",
+    "Clé USB"
+   ],
+   "solution": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3
+   ],
+   "points": 2,
+   "astuce": "Demande-toi dans quel sens va l'information : vers l'ordinateur (entrée), vers toi (sortie), ou est-elle gardée pour plus tard (stockage) ?"
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu éteins l'ordinateur. Où se trouvent encore tes fichiers enregistrés ?",
+   "choix": [
+    "Dans la mémoire vive",
+    "Dans le stockage (disque dur ou SSD)",
+    "Dans le processeur",
+    "Dans l'écran"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Une seule de ces parties garde les informations sans courant électrique."
+  }
+ ]
+}

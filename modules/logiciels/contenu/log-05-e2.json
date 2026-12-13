@@ -1,0 +1,85 @@
+{
+ "titre": "Les bons réflexes",
+ "enonce": "<p>Mots de passe, sauvegardes, virus : les bons réflexes.</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Ce mot de passe est-il solide ou faible ?",
+   "categories": [
+    "Solide",
+    "Faible"
+   ],
+   "elements": [
+    "123456",
+    "lucas2011",
+    "motdepasse",
+    "Girafe!Bleue-Danse7Fois",
+    "Ma-Tante#Mange42Pommes",
+    "azerty"
+   ],
+   "solution": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "points": 2,
+   "astuce": "Longueur + mélange de caractères + rien qu'on puisse deviner sur toi."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu reçois un courriel inattendu avec une pièce jointe « facture.zip ». Que fais-tu ?",
+   "choix": [
+    "Je l'ouvre pour voir",
+    "Je ne l'ouvre pas et je préviens un adulte ou le service informatique",
+    "Je la transfère à mes amis"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle sauvegarde est la plus sûre ?",
+   "choix": [
+    "Une seule copie sur le même ordinateur",
+    "Trois copies, sur deux supports différents, dont une hors de la maison",
+    "Aucune : les ordinateurs ne tombent jamais en panne"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque protection à son rôle.",
+   "gauche": [
+    "Antivirus",
+    "Pare-feu",
+    "Mise à jour",
+    "Double authentification"
+   ],
+   "droite": [
+    "détecte et bloque les logiciels malveillants",
+    "filtre ce qui entre et sort par le réseau",
+    "bouche les failles de sécurité",
+    "demande un code en plus du mot de passe"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

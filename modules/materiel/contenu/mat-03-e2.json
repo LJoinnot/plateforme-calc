@@ -1,0 +1,52 @@
+{
+ "titre": "Qui fait quoi ?",
+ "enonce": "<p>Chaque composant a un rôle bien précis.</p>",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque composant à son rôle.",
+   "gauche": [
+    "Processeur",
+    "Mémoire vive",
+    "SSD",
+    "Carte mère",
+    "Alimentation",
+    "Carte graphique"
+   ],
+   "droite": [
+    "exécute les instructions et fait les calculs",
+    "garde temporairement les programmes ouverts et les documents en cours",
+    "conserve les fichiers et le système, même éteint",
+    "relie tous les composants entre eux",
+    "fournit un courant adapté aux composants",
+    "calcule les images envoyées à l'écran"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "points": 2,
+   "astuce": "Relis la leçon « Ouvrons la tour » : chaque section décrit un composant."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le PC de Noah chauffe et fait de plus en plus de bruit. Que faut-il vérifier en premier ?",
+   "choix": [
+    "Que l'écran est bien branché",
+    "Que les ventilateurs ne sont pas bouchés par la poussière",
+    "Qu'il y a assez de place sur le SSD",
+    "Que le clavier fonctionne"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

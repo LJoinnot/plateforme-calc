@@ -1,0 +1,60 @@
+{
+ "titre": "Entrée, sortie ou les deux ?",
+ "enonce": "<p>Dans quel sens voyage l'information ?</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range chaque périphérique.",
+   "categories": [
+    "Entrée",
+    "Sortie",
+    "Entrée-sortie"
+   ],
+   "elements": [
+    "Clavier",
+    "Webcam",
+    "Scanner",
+    "Manette de jeu",
+    "Écran",
+    "Imprimante",
+    "Vidéoprojecteur",
+    "Haut-parleurs",
+    "Clé USB",
+    "Écran tactile",
+    "Disque dur externe",
+    "Casque-micro"
+   ],
+   "solution": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2
+   ],
+   "points": 2,
+   "astuce": "Un périphérique d'entrée-sortie fait les deux à la fois : il reçoit ET envoie des informations."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Une imprimante multifonction peut imprimer et scanner. C'est donc un périphérique…",
+   "choix": [
+    "d'entrée",
+    "de sortie",
+    "d'entrée-sortie"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

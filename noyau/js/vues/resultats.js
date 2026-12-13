@@ -32,7 +32,7 @@ export async function vueResultats(ctx) {
   r.sommatif.forEach((s) => {
     som.append(el("h3", {}, `${s.titre} : ${nombre(s.score)} / ${s.max} (${nombre(s.note20)} / 20)`));
     if (s.competences && Object.keys(s.competences).length) som.append(bilanCompetences(s.competences));
-    if (s.moteur === "web") {
+    if (s.moteur === "web" || s.moteur === "theorie") {
       const tw = el("table", { className: "tableau" }, el("thead", {}, el("tr", {}, el("th", {}, "Consigne"), el("th", {}, "Résultat"), el("th", {}, "Conseil"))));
       const bw = el("tbody");
       s.details.forEach((d) => bw.append(el("tr", { className: d.ok ? "ligne-ok" : "ligne-faux" }, el("td", {}, d.consigne), el("td", {}, d.ok ? "✔" : "✘"), el("td", {}, d.conseil || ""))));

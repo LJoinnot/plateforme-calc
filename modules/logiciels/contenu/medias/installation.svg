@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui, sans-serif">
+  <title>Les étapes d'une installation de logiciel</title>
+  <rect width="800" height="450" rx="14" fill="#0b1324"/>
+  <g id="n-source">
+    <rect class="s-contour" x="16" y="24" width="372" height="190" rx="12" fill="#13253f" stroke="#38bdf8" stroke-width="2"/>
+    <text x="34" y="54" fill="#7dd3fc" font-size="17" font-weight="700">1. Télécharger à la bonne source</text>
+    <rect x="34" y="70" width="336" height="28" rx="6" fill="#0c2440" stroke="#38bdf8"/><text x="46" y="89" fill="#e2e8f0" font-size="13">🔒 site officiel de l'éditeur</text>
+    <rect x="34" y="106" width="336" height="28" rx="6" fill="#0c2440" stroke="#38bdf8"/><text x="46" y="125" fill="#e2e8f0" font-size="13">🛍️ magasin d'applications du système</text>
+    <rect id="n-piege" x="34" y="142" width="336" height="28" rx="6" fill="#450a0a" stroke="#f87171"/><text x="46" y="161" fill="#fecaca" font-size="13">⚠️ « version-gratuite-crack.exe » : danger !</text>
+    <text x="34" y="198" fill="#cbd5e1" font-size="13">Une fausse source peut cacher un virus.</text>
+  </g>
+  <g id="n-licence">
+    <rect class="s-contour" x="412" y="24" width="372" height="190" rx="12" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+    <text x="430" y="54" fill="#e9d5ff" font-size="17" font-weight="700">2. Lire la licence</text>
+    <rect x="430" y="70" width="336" height="78" rx="6" fill="#f8fafc"/>
+    <g fill="#94a3b8"><rect x="442" y="82" width="300" height="6"/><rect x="442" y="96" width="270" height="6"/><rect x="442" y="110" width="290" height="6"/><rect x="442" y="124" width="200" height="6"/></g>
+    <rect x="430" y="158" width="18" height="18" rx="3" fill="#ffffff" stroke="#c084fc"/><path d="M434 167 l4 4 l7 -9" fill="none" stroke="#7c3aed" stroke-width="3"/>
+    <text x="456" y="172" fill="#ede9fe" font-size="13">J'accepte les conditions</text>
+    <text x="430" y="200" fill="#cbd5e1" font-size="13">La licence dit ce qu'on a le droit de faire.</text>
+  </g>
+  <g id="n-options">
+    <rect class="s-contour" x="16" y="236" width="372" height="190" rx="12" fill="#3b1d0b" stroke="#fb923c" stroke-width="2"/>
+    <text x="34" y="266" fill="#fed7aa" font-size="17" font-weight="700">3. Vérifier les options</text>
+    <text x="34" y="296" fill="#ffedd5" font-size="13">Dossier : Programmes\Mon logiciel</text>
+    <rect x="34" y="312" width="18" height="18" rx="3" fill="#ffffff" stroke="#fb923c"/><path d="M38 321 l4 4 l7 -9" fill="none" stroke="#c2410c" stroke-width="3"/>
+    <text x="60" y="326" fill="#ffedd5" font-size="13">Créer un raccourci sur le bureau</text>
+    <g id="n-decocher"><rect x="34" y="342" width="18" height="18" rx="3" fill="#ffffff" stroke="#f87171"/>
+    <text x="60" y="356" fill="#fecaca" font-size="13">Installer aussi « Barre de recherche Super+ »</text></g>
+    <text x="34" y="404" fill="#cbd5e1" font-size="13">Décoche les programmes en plus non demandés.</text>
+  </g>
+  <g id="n-fin">
+    <rect class="s-contour" x="412" y="236" width="372" height="190" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+    <text x="430" y="266" fill="#bbf7d0" font-size="17" font-weight="700">4. Installer, puis tenir à jour</text>
+    <rect x="430" y="286" width="336" height="18" rx="9" fill="#052e16" stroke="#4ade80"/><rect id="n-barre" x="432" y="288" width="250" height="14" rx="7" fill="#4ade80"/>
+    <text x="430" y="330" fill="#dcfce7" font-size="13">Les fichiers sont copiés et le programme</text>
+    <text x="430" y="350" fill="#dcfce7" font-size="13">est enregistré dans le système.</text>
+    <text x="430" y="384" fill="#dcfce7" font-size="13">🔄 Mises à jour : corrigent les failles.</text>
+    <text x="430" y="406" fill="#dcfce7" font-size="13">🗑️ Désinstaller : par les paramètres du système.</text>
+  </g>
+</svg>

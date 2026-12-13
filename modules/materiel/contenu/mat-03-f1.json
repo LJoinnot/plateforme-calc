@@ -1,0 +1,107 @@
+{
+ "titre": "Formatif : le PC en panne",
+ "enonce": "<p>Le PC de la salle informatique est ouvert sur la table pour être réparé. Montre que tu connais ses composants.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Quel composant se trouve à chaque repère ?",
+   "schema": "medias/boitier.svg",
+   "zones": [
+    {
+     "id": "ram",
+     "x": 68.5,
+     "y": 11.6
+    },
+    {
+     "id": "alim",
+     "x": 8.5,
+     "y": 79.3
+    },
+    {
+     "id": "ssd",
+     "x": 11,
+     "y": 38.2
+    },
+    {
+     "id": "cartemere",
+     "x": 80,
+     "y": 71
+    },
+    {
+     "id": "ports",
+     "x": 89.9,
+     "y": 10
+    },
+    {
+     "id": "processeur",
+     "x": 49.7,
+     "y": 17.3
+    }
+   ],
+   "etiquettes": [
+    "Processeur",
+    "Mémoire vive (RAM)",
+    "Carte graphique",
+    "Carte mère",
+    "Disque dur (HDD)",
+    "SSD",
+    "Ventilateur",
+    "Alimentation",
+    "Ports arrière",
+    "Clé USB"
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Le technicien décrit les pannes. Quel composant faut-il regarder ?",
+   "gauche": [
+    "Plus aucune image à l'écran, alors que l'ordinateur tourne et que l'écran est branché",
+    "Rien ne s'allume du tout, aucun voyant, aucun ventilateur",
+    "Les fichiers enregistrés hier ont disparu",
+    "L'ordinateur devient très chaud et s'éteint tout seul"
+   ],
+   "droite": [
+    "Carte graphique",
+    "Alimentation",
+    "Stockage (disque dur ou SSD)",
+    "Ventilateurs (refroidissement)"
+   ],
+   "points": 3
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Mémoire vive ou stockage ?",
+   "categories": [
+    "Mémoire vive (RAM)",
+    "Stockage (disque dur, SSD)"
+   ],
+   "elements": [
+    "Le document que tu es en train de taper, pas encore enregistré",
+    "Le jeu installé sur l'ordinateur",
+    "Volatile : vide à chaque démarrage",
+    "Non volatile : garde tout sans courant",
+    "Un onglet ouvert dans le navigateur",
+    "Tes photos de l'an dernier"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pour que son vieil ordinateur démarre beaucoup plus vite, quel changement conseilles-tu à Inès ?",
+   "choix": [
+    "Remplacer le disque dur par un SSD",
+    "Acheter un écran plus grand",
+    "Changer la souris",
+    "Ajouter une imprimante"
+   ],
+   "points": 2,
+   "multiple": false
+  }
+ ]
+}

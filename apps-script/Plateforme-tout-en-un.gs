@@ -1,5 +1,5 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « Tableur - Corrigés » et « Web - Corrigés » du classeur (jamais ici) :
+// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels) (jamais ici) :
 // ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
@@ -3317,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-13.8";
+var VERSION_API = "2026-12-13.9";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -3344,6 +3344,19 @@ var ONGLETS = {
   WEB_SOMMATIF: "Web - Sommatif",
   WEB_BROUILLONS: "Web - Brouillons",
   WEB_CONNEXIONS: "Web - Connexions sommatif",
+  // Modules « Le matériel » et « Logiciels et systèmes d'exploitation » (apps-script/theorie/Theorie.gs) : mêmes colonnes
+  MAT_FORMATIF: "Matériel - Formatif",
+  MAT_PROGRESSION: "Matériel - Progression",
+  MAT_CORRIGES: "Matériel - Corrigés",
+  MAT_SOMMATIF: "Matériel - Sommatif",
+  MAT_BROUILLONS: "Matériel - Brouillons",
+  MAT_CONNEXIONS: "Matériel - Connexions sommatif",
+  LOG_FORMATIF: "Logiciels - Formatif",
+  LOG_PROGRESSION: "Logiciels - Progression",
+  LOG_CORRIGES: "Logiciels - Corrigés",
+  LOG_SOMMATIF: "Logiciels - Sommatif",
+  LOG_BROUILLONS: "Logiciels - Brouillons",
+  LOG_CONNEXIONS: "Logiciels - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -3365,10 +3378,28 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
+["MAT", "LOG"].forEach(function (p) {
+  ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
+  ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
+  ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
+  ENTETES[ONGLETS[p + "_SOMMATIF"]] = ENTETES[ONGLETS.SOMMATIF];
+  ENTETES[ONGLETS[p + "_BROUILLONS"]] = ENTETES[ONGLETS.BROUILLONS];
+  ENTETES[ONGLETS[p + "_CONNEXIONS"]] = ENTETES[ONGLETS.CONNEXIONS];
+});
+// Modules à onglets propres, d'après le préfixe de l'identifiant (web-…, mat-…, log-…) ; sans préfixe connu : tableur.
+var ONGLETS_MODULES = {
+  calc: { formatif: ONGLETS.FORMATIF, progression: ONGLETS.PROGRESSION, corriges: ONGLETS.CORRIGES, sommatif: ONGLETS.SOMMATIF, brouillons: ONGLETS.BROUILLONS, connexions: ONGLETS.CONNEXIONS },
+  web: { formatif: ONGLETS.WEB_FORMATIF, progression: ONGLETS.WEB_PROGRESSION, corriges: ONGLETS.WEB_CORRIGES, sommatif: ONGLETS.WEB_SOMMATIF, brouillons: ONGLETS.WEB_BROUILLONS, connexions: ONGLETS.WEB_CONNEXIONS },
+  mat: { formatif: ONGLETS.MAT_FORMATIF, progression: ONGLETS.MAT_PROGRESSION, corriges: ONGLETS.MAT_CORRIGES, sommatif: ONGLETS.MAT_SOMMATIF, brouillons: ONGLETS.MAT_BROUILLONS, connexions: ONGLETS.MAT_CONNEXIONS },
+  log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
+};
+function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
+/** Tous les onglets d'un genre (formatif, progression, sommatif…), tous modules confondus. */
+function ongletsTous(genre) { return Object.keys(ONGLETS_MODULES).map(function (k) { return ONGLETS_MODULES[k][genre]; }); }
 // Épreuves : chaque module a ses onglets (copies, brouillons, connexions), choisis d'après l'identifiant de l'épreuve.
-function ongletSommatif(exId) { return /^web-/.test(String(exId || "")) ? ONGLETS.WEB_SOMMATIF : ONGLETS.SOMMATIF; }
-function ongletBrouillons(exId) { return /^web-/.test(String(exId || "")) ? ONGLETS.WEB_BROUILLONS : ONGLETS.BROUILLONS; }
-function ongletConnexions(exId) { return /^web-/.test(String(exId || "")) ? ONGLETS.WEB_CONNEXIONS : ONGLETS.CONNEXIONS; }
+function ongletSommatif(exId) { return ONGLETS_MODULES[moduleDe(exId)].sommatif; }
+function ongletBrouillons(exId) { return ONGLETS_MODULES[moduleDe(exId)].brouillons; }
+function ongletConnexions(exId) { return ONGLETS_MODULES[moduleDe(exId)].connexions; }
 // Bulletin : formatifs qui comptent, choisis par le professeur pour une période et une classe (classe vide = toutes).
 ENTETES[ONGLETS.COMPTES] = ["Période", "Classe", "Formatifs comptés", "Mis à jour"];
 
@@ -3474,7 +3505,7 @@ var ACTIONS = {
   "admin.sommatif.sanscle": actionAdminSansCle,
   "admin.publication": actionAdminPublication,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
-  "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : actionEntrainementValider(r); },
+  "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : estExerciceTheorie(r.exId) ? actionTheorieEntrainementValider(r) : actionEntrainementValider(r); },
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
   "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
   "carte.defi": function (r) { return actionCarteDefi(r); },
@@ -3545,6 +3576,10 @@ ONGLETS_INDEXES[ONGLETS.BOOSTERS] = "b";
 ONGLETS_INDEXES[ONGLETS.CARTES] = "c";
 ONGLETS_INDEXES[ONGLETS.WEB_FORMATIF] = "wf";
 ONGLETS_INDEXES[ONGLETS.WEB_PROGRESSION] = "wp";
+ONGLETS_INDEXES[ONGLETS.MAT_FORMATIF] = "mf";
+ONGLETS_INDEXES[ONGLETS.MAT_PROGRESSION] = "mp";
+ONGLETS_INDEXES[ONGLETS.LOG_FORMATIF] = "lf";
+ONGLETS_INDEXES[ONGLETS.LOG_PROGRESSION] = "lp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -3698,6 +3733,7 @@ function chargerExercices() {
   }
   ajouterTestCharge();
   chargerExercicesWeb(); // Web.gs
+  chargerExercicesTheorie(); // Theorie.gs (Le matériel, Logiciels et systèmes)
 }
 
 // Épreuve fictive du test de charge (outils/test-charge.html) : même taille qu'un vrai sommatif (12 cellules),
@@ -3717,11 +3753,12 @@ function ajouterTestCharge() { SOMMATIFS[ID_TEST_CHARGE] = sommatifTestCharge();
 // Les exemples publics n'ont aucune réponse : sans onglet Corrigés rempli, rien n'est corrigé (ni noté au hasard).
 function exigerCorrige(ex) {
   if (ex.moteur === "web") return exigerCorrigeWeb(ex); // module HTML et CSS (Web.gs)
+  if (ex.moteur === "theorie") return exigerCorrigeTheorie(ex); // Theorie.gs
   var manque = (ex.taches || []).some(function (t) { return t.type === "format" ? !t.attendu : t.type === "recopie" ? !t.plage : !t.ref; });
   if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglet « Tableur - Corrigés »).");
 }
 
-function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); c.remove("corriges_web"); } catch (e) { /* ignore */ } }
+function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); c.remove("corriges_web"); c.remove("corriges_theorie"); } catch (e) { /* ignore */ } }
 
 /**
  * Écrit des exercices dans l'onglet Corrigés (remplace ceux qui ont le même identifiant).
@@ -4035,8 +4072,10 @@ function essaisPermis(cfg, code, exId, props) {
 
 function progressionFormatif(code) {
   var p = {};
-  // Tous les modules : les identifiants ne se recouvrent pas (calc-…, web-…)
-  lignesEleve(ONGLETS.FORMATIF, code).concat(lignesEleve(ONGLETS.WEB_FORMATIF, code)).forEach(function (l) {
+  // Tous les modules : les identifiants ne se recouvrent pas (calc-…, web-…, mat-…, log-…)
+  var toutes = [];
+  ongletsTous("formatif").forEach(function (o) { toutes = toutes.concat(lignesEleve(o, code)); });
+  toutes.forEach(function (l) {
     var ex = String(l[5]);
     var e = p[ex] || { score: 0, max: Number(l[8]) || 0, essais: 0, indice: false, valide: false };
     e.essais = Math.max(e.essais, Number(l[6]) || 0);
@@ -4054,7 +4093,9 @@ function progressionFormatif(code) {
 // Leçons vues et entraînements (sans enjeu) : meilleur état par activité
 function progressionActivites(code) {
   var p = {};
-  lignesEleve(ONGLETS.PROGRESSION, code).concat(lignesEleve(ONGLETS.WEB_PROGRESSION, code)).forEach(function (l) {
+  var toutes = [];
+  ongletsTous("progression").forEach(function (o) { toutes = toutes.concat(lignesEleve(o, code)); });
+  toutes.forEach(function (l) {
     var id = String(l[5]);
     var e = p[id] || { type: String(l[6]), etat: "", score: 0, max: 0 };
     var etat = String(l[7]);
@@ -4107,6 +4148,7 @@ function nettoyerReponses(reponses, taches) {
 
 function actionFormatifSoumettre(req) {
   if (estExerciceWeb(req.exId)) return actionWebFormatifSoumettre(req); // module HTML et CSS (Web.gs)
+  if (estExerciceTheorie(req.exId)) return actionTheorieFormatifSoumettre(req); // Theorie.gs
   var u = exigerEleve(req);
   var ex = FORMATIFS[req.exId];
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
@@ -4165,6 +4207,7 @@ function reponseFormatif(correction, score, valide, essai, penalite) {
 
 function actionFormatifIndice(req) {
   if (estExerciceWeb(req.exId)) return actionWebFormatifIndice(req); // module HTML et CSS (Web.gs)
+  if (estExerciceTheorie(req.exId)) return actionTheorieFormatifIndice(req); // Theorie.gs
   var u = exigerEleve(req);
   var ex = FORMATIFS[req.exId];
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
@@ -4444,6 +4487,7 @@ function actionSommatifOuvrir(req) {
   }
   // Module HTML et CSS : projet de départ et consignes, SANS les critères de correction (Web.gs)
   if (s.moteur === "web") return ouvrirSommatifWeb(u, exId, s, cfg);
+  if (s.moteur === "theorie") return ouvrirSommatifTheorie(u, exId, s, cfg); // Theorie.gs
   // L'énoncé est envoyé SANS les formules de référence.
   return {
     ok: true,
@@ -4501,8 +4545,8 @@ function actionSommatifSauver(req) {
   if (req.ping) return avec({ enregistre: false, ping: true });
   if (copieRendue(u.code, exId)) return avec({ enregistre: false, dejaRendu: true });
   var d = contenuEpreuve(req);
-  var reponses = s.moteur === "web" ? projetPourCellule(d.reponses) : JSON.stringify(nettoyerReponses(d.reponses, s.taches));
-  var mef = s.moteur === "web" ? "{}" : JSON.stringify(nettoyerMiseEnForme(d.miseEnForme));
+  var reponses = s.moteur === "web" ? projetPourCellule(d.reponses) : s.moteur === "theorie" ? reponsesTheoriePourCellule(s, d.reponses) : JSON.stringify(nettoyerReponses(d.reponses, s.taches));
+  var mef = s.moteur === "web" || s.moteur === "theorie" ? "{}" : JSON.stringify(nettoyerMiseEnForme(d.miseEnForme));
   // Ligne déjà créée : chaque élève n'écrit que sur sa ligne, sans verrou (les lignes de cet onglet ne sont jamais
   // supprimées pendant une épreuve). Le verrou ne sert qu'à créer la ligne la première fois.
   var sh = onglet(ongletBrouillons(exId));
@@ -4536,6 +4580,7 @@ function grilleVersion(s, version) {
 
 function corrigerCopie(s, exId, reponses, miseEnForme, version) {
   if (s.moteur === "web") return corrigerWeb(s.taches, reponses || {});
+  if (s.moteur === "theorie") return corrigerTheorie(s.taches, reponses || {}); // Theorie.gs
   var grille = CalcEngine.gridFromRows(grilleVersion(s, version || "A"), s.origine || "A1");
   return CalcEngine.gradeAll(s.taches, nettoyerReponses(reponses, s.taches), grille, { variants: 3, seed: graine(exId), format: nettoyerMiseEnForme(miseEnForme) });
 }
@@ -4653,7 +4698,7 @@ function onEdit(e) {
   try {
     var nom = e && e.range ? e.range.getSheet().getName() : "";
     if (nom === ONGLETS.CONFIG || nom === ONGLETS.ELEVES) oublierPartage(nom);
-    if (nom === ONGLETS.CORRIGES || nom === ONGLETS.WEB_CORRIGES) oublierCorriges();
+    if (ongletsTous("corriges").indexOf(nom) >= 0) oublierCorriges();
     if (ONGLETS_INDEXES[nom]) oublierIndex();
   } catch (err) { /* ignore */ }
 }
@@ -4670,7 +4715,9 @@ function actionResultats(req) {
   var publies = publications(cfg).some(function (x) { var p = x.split(":"); return p[1] === "*" || p[1] === String(u.classe).replace(/[,\s:]/g, ""); });
   var rep = { ok: true, publies: publies, formatif: progressionFormatif(u.code), activites: progressionActivites(u.code), sommatif: [], competences: competencesFormatifEleve(u.code), remediation: u.role === "eleve" ? remediationEleve(u.code) : [] };
   if (!publies) return rep;
-  lignes(ONGLETS.SOMMATIF).concat(lignes(ONGLETS.WEB_SOMMATIF)).forEach(function (l) {
+  var copiesEleve = [];
+  ongletsTous("sommatif").forEach(function (o) { copiesEleve = copiesEleve.concat(lignes(o)); });
+  copiesEleve.forEach(function (l) {
     if (normaliserCode(l[1]) !== u.code || !estPublie(cfg, String(l[5]), u.classe)) return;
     var s = SOMMATIFS[String(l[5])];
     var detail = [];
@@ -4678,9 +4725,9 @@ function actionResultats(req) {
     rep.sommatif.push({
       exId: String(l[5]), titre: s ? s.titre : String(l[5]), score: l[6], max: l[7], note20: l[8], note10: l[9],
       competences: competencesDeLigne(String(l[5]), l[15], {}),
-      moteur: s && s.moteur === "web" ? "web" : "tableur",
+      moteur: s && (s.moteur === "web" || s.moteur === "theorie") ? s.moteur : "tableur",
       details: detail.map(function (d) {
-        if (s && s.moteur === "web") { var tw = s.taches.filter(function (x) { return x.id === d.i; })[0]; return { consigne: tw ? tw.consigne : "", ok: d.ok, conseil: d.ok ? "" : d.f }; }
+        if (s && (s.moteur === "web" || s.moteur === "theorie")) { var tw = s.taches.filter(function (x) { return x.id === d.i; })[0]; return { consigne: tw ? tw.consigne : "", ok: d.ok, conseil: d.ok ? "" : d.f }; }
         var t = s ? s.taches.filter(function (x) { return x.cell === d.c; })[0] : null;
         return { cell: d.c, ok: d.ok, formule: d.f, valeur: d.v, corrige: t ? (t.ref || t.corrige || "") : "" };
       }),
@@ -4697,7 +4744,8 @@ function actionAdminEtat(req) {
   var ramassees = ramasserCopies();
   var cfg = lireConfig();
   var eleves = lignes(ONGLETS.ELEVES);
-  var toutesCopies = lignes(ONGLETS.SOMMATIF).concat(lignes(ONGLETS.WEB_SOMMATIF));
+  var toutesCopies = [];
+  ongletsTous("sommatif").forEach(function (o) { toutesCopies = toutesCopies.concat(lignes(o)); });
   var copies = toutesCopies.filter(function (l) { return String(l[5]) === String(cfg.SommatifActif); });
   var copiesParEpreuve = {};
   toutesCopies.forEach(function (l) {
@@ -4831,7 +4879,10 @@ function actionAdminRecommencer(req) {
 }
 
 // Compétences : pour chaque élève, part des tâches réussies par compétence (meilleur essai de chaque formatif + sommatifs).
-function tachesDe(exId) { return (FORMATIFS[exId] || SOMMATIFS[exId] || { taches: [] }).taches; }
+function tachesDe(exId) {
+  var autres = (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]);
+  return (FORMATIFS[exId] || autres || SOMMATIFS[exId] || { taches: [] }).taches;
+}
 
 function competencesDeLigne(exId, detailJson, cumul) {
   var detail;
@@ -4841,7 +4892,7 @@ function competencesDeLigne(exId, detailJson, cumul) {
   detail.forEach(function (d) {
     var t = taches.filter(function (x) { return (d.i && x.id === d.i) || (!d.i && (x.cell === d.c || x.plage === d.c)); })[0];
     if (!t) return;
-    var k = estExerciceWeb(exId) ? WebEngine.competence(t) : CalcEngine.competence(t);
+    var k = estExerciceWeb(exId) ? WebEngine.competence(t) : estExerciceTheorie(exId) ? TheorieEngine.competence(t) : CalcEngine.competence(t);
     var c = cumul[k] || (cumul[k] = { ok: 0, total: 0 });
     c.total++;
     if (d.ok) c.ok++;
@@ -4898,12 +4949,15 @@ function actionAdminTestNettoyer(req) {
   lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
   var props = PropertiesService.getScriptProperties();
   avecVerrou(function () {
-    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.WEB_FORMATIF, 1], [ONGLETS.WEB_PROGRESSION, 1], [ONGLETS.WEB_SOMMATIF, 1], [ONGLETS.WEB_BROUILLONS, 0], [ONGLETS.WEB_CONNEXIONS, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1], [ONGLETS.CONNEXIONS, 1]].forEach(function (x) {
+    var aNettoyer = [[ONGLETS.ELEVES, 0], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1]];
+    ["sommatif", "formatif", "progression", "connexions"].forEach(function (g) { ongletsTous(g).forEach(function (o) { aNettoyer.push([o, 1]); }); });
+    ongletsTous("brouillons").forEach(function (o) { aNettoyer.push([o, 0]); });
+    aNettoyer.forEach(function (x) {
       var data = lignes(x[0]), sh = onglet(x[0]);
       for (var i = data.length - 1; i >= 0; i--) {
         if (!codes[normaliserCode(data[i][x[1]])]) continue;
         // Brouillons : ligne vidée, jamais supprimée (les élèves y écrivent par numéro de ligne, même pendant une épreuve)
-        if (x[0] === ONGLETS.BROUILLONS || x[0] === ONGLETS.WEB_BROUILLONS) sh.getRange(i + 2, 1, 1, 6).setValues([["", "", "", "", "", ""]]); else sh.deleteRow(i + 2);
+        if (ongletsTous("brouillons").indexOf(x[0]) >= 0) sh.getRange(i + 2, 1, 1, 6).setValues([["", "", "", "", "", ""]]); else sh.deleteRow(i + 2);
         n++;
       }
       oublier(x[0]);
@@ -4942,7 +4996,7 @@ function purgerAnneeScolaire() {
 
 function purgerDonnees() {
   avecVerrou(function () {
-    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.WEB_FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_SOMMATIF, ONGLETS.WEB_BROUILLONS, ONGLETS.WEB_CONNEXIONS, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(function (nom) {
+    [ONGLETS.ELEVES, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.JOURNAL].concat(ongletsTous("formatif"), ongletsTous("sommatif"), ongletsTous("progression"), ongletsTous("brouillons"), ongletsTous("connexions")).forEach(function (nom) {
       var sh = classeur().getSheetByName(nom);
       if (!sh) return;
       var n = sh.getLastRow();
@@ -5248,7 +5302,7 @@ function actionAdminCopieAccepter(req) {
   var valeur = req.accepter === false ? "" : "OUI";
   var n = 0;
   avecVerrou(function () {
-    [ONGLETS.SOMMATIF, ONGLETS.WEB_SOMMATIF].forEach(function (nom) {
+    ongletsTous("sommatif").forEach(function (nom) {
       var sh = onglet(nom);
       lignes(nom).forEach(function (l, i) {
         if (normaliserCode(l[1]) === code && (!exId || String(l[5]) === exId)) { sh.getRange(i + 2, 20).setValue(valeur); n++; }
@@ -5318,13 +5372,12 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.COMPTES, ONGLETS.WEB_FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_SOMMATIF, ONGLETS.WEB_BROUILLONS, ONGLETS.WEB_CONNEXIONS, ONGLETS.JOURNAL].forEach(function (nom) {
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.COMPTES, ONGLETS.JOURNAL].concat(ongletsTous("formatif"), ongletsTous("sommatif"), ongletsTous("progression"), ongletsTous("brouillons"), ongletsTous("connexions")).forEach(function (nom) {
     // Onglet existant d'une version précédente : les nouvelles colonnes reçoivent leur titre (ex. « Acceptée »).
     var sh = onglet(nom), ent = ENTETES[nom];
     if (ent && sh.getLastColumn && sh.getLastColumn() < ent.length) sh.getRange(1, 1, 1, ent.length).setValues([ent]).setFontWeight("bold");
   });
-  proteger(onglet(ONGLETS.CORRIGES));
-  proteger(onglet(ONGLETS.WEB_CORRIGES));
+  ongletsTous("corriges").forEach(function (nom) { proteger(onglet(nom)); });
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {
@@ -5417,7 +5470,8 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  if (/^(web-|bonus3j:web:|cadeau:web:)/.test(source)) return "web";
+  var a = /^(web|mat|log)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log):/.exec(source);
+  if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
   return "calc";
@@ -5428,7 +5482,7 @@ function modulesOuverts(code) {
   var m = {};
   MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
   var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
-  [ONGLETS.PROGRESSION, ONGLETS.FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF].forEach(function (o) {
+  ongletsTous("progression").concat(ongletsTous("formatif")).forEach(function (o) {
     lignesEleve(o, code).forEach(function (l) { noter(l[5]); });
   });
   return m;
@@ -5572,13 +5626,14 @@ function bonusSerie(u, app) {
   app = app || "calc";
   var jours = {};
   var noter = function (d) { if (d) jours[jourDe(d)] = true; };
-  (app === "web" ? [ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF] : [ONGLETS.PROGRESSION, ONGLETS.FORMATIF]).forEach(function (o) {
+  var mo = ONGLETS_MODULES[app] || ONGLETS_MODULES.calc; // Code.gs
+  [mo.progression, mo.formatif].forEach(function (o) {
     lignesEleve(o, u.code).forEach(function (l) { noter(l[0]); });
   });
   if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
   var semaine = Date.now() - 7 * 864e5;
   var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && appDuBooster(l[COL_BOOSTERS.SOURCE]) === app && new Date(l[0]).getTime() > semaine; });
-  return recent ? null : gagnerBooster(u, "bonus3j:" + (app === "web" ? "web:" : "") + jourDecale(0), "serie");
+  return recent ? null : gagnerBooster(u, "bonus3j:" + (app !== "calc" ? app + ":" : "") + jourDecale(0), "serie");
 }
 
 /** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
@@ -5629,6 +5684,7 @@ function carteComplete(c) {
   if (c.exemple) r.exemple = c.exemple;
   if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
+  else if (c.defi && (c.app === "mat" || c.app === "log")) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
   else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
@@ -5725,6 +5781,7 @@ function actionCarteDefi(req) {
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
   var correction;
   if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
+  else if (c.app === "mat" || c.app === "log") correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
   else {
     var reponses = nettoyerReponses(req.reponses, c.defi.taches);
     var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
@@ -5741,7 +5798,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = c.app === "web" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" || c.app === "mat" || c.app === "log" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;
@@ -5876,6 +5933,7 @@ function indexRemediation() {
   Object.keys(ent).forEach(function (k) { ent[k].sort(function (a, b) { return b.part - a.part || a.rang - b.rang; }); });
   CARTES.forEach(function (c) {
     if (!c.defi || !c.defi.taches || !c.defi.taches.length || c.rarete === "legendaire") return;
+    if ((c.app || "calc") !== "calc") return; // remédiation du tableur : ses cartes seulement
     var k = c.competence || CalcEngine.competence(c.defi.taches[0]);
     (cartes[k] = cartes[k] || []).push(c.id);
   });
@@ -6514,7 +6572,10 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes" };
+// Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
+// À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
+var ALBUMS_HORS_PARCHEMIN = ["mat", "log"];
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -6533,6 +6594,7 @@ function cartesCmd(code, partie) {
 function albumsParchemin(code, partieCmd) {
   var col = collectionDe(code).cartes, parApp = {};
   CARTES.forEach(function (c) {
+    if (ALBUMS_HORS_PARCHEMIN.indexOf(c.app) >= 0) return;
     var a = parApp[c.app] || (parApp[c.app] = { id: c.app, nom: NOMS_ALBUMS[c.app] || c.app, shiny: 0, total: 0 });
     a.total++;
     if (col[c.id] && col[c.id].shiny) a.shiny++;
@@ -8072,7 +8134,7 @@ var SOURCE_WEB = { source: "vide", erreurs: [] };
 var TAILLE_MAX_PROJET = 200000; // caractères (tous les fichiers du projet de l'élève)
 
 function estExerciceWeb(exId) { return /^web-/.test(String(exId || "")); }
-function ongletProgression(exId) { return estExerciceWeb(exId) ? ONGLETS.WEB_PROGRESSION : ONGLETS.PROGRESSION; }
+function ongletProgression(exId) { return ONGLETS_MODULES[moduleDe(exId)].progression; } // Code.gs : un onglet par module
 
 function lireCorrigesWeb() {
   var sh = classeur().getSheetByName(ONGLETS.WEB_CORRIGES);
@@ -8257,5 +8319,2228 @@ function ouvrirSommatifWeb(u, exId, s, cfg) {
 function projetPourCellule(projet) {
   var t = JSON.stringify(nettoyerProjetWeb(projet || {}));
   if (t.length > TAILLE_MAX_CELLULE) throw new ErreurUtilisateur("Ton projet est trop gros pour être sauvegardé : retire du texte inutile.");
+  return t;
+}
+
+
+// ===== TheorieEngine.gs =====
+// TheorieEngine.gs — COPIE AUTOMATIQUE de modules/theorie/js/moteur/theorie-engine.js (ne pas modifier ici : lancer node tools/sync-engine.js)
+/*
+ * theorie-engine.js — Correction des activités des modules « théoriques » (Le matériel, Logiciels et systèmes).
+ *
+ * Ce fichier est PARTAGÉ entre :
+ *   - le site (chargé par <script src="modules/theorie/js/moteur/theorie-engine.js">) ;
+ *   - Google Apps Script (copie identique dans apps-script/theorie/TheorieEngine.gs, par tools/sync-engine.js).
+ * Il ne doit donc utiliser ni DOM, ni modules ES, ni API propre au navigateur.
+ *
+ * Une tâche : { id, type, consigne, points, competence?, partiel?, … } ; une réponse par tâche (objet reponses[id]).
+ *   qcm           choix[], bonnes[] (indices)                        réponse : [indices cochés]
+ *   associer      gauche[], droite[], paires[] (indice droite par gauche)  réponse : [indice droite ou null par gauche]
+ *   classer       categories[], elements[], solution[] (catégorie par élément)  réponse : [catégorie ou null par élément]
+ *   ordonner      elements[] (affichés mélangés), ordre[] (indices dans le bon ordre)  réponse : [indices dans l'ordre choisi]
+ *   etiqueter     schema, zones[{ id, x, y }], etiquettes[], solution[] (étiquette par zone)  réponse : [étiquette par zone]
+ *   nombre        attendu, tolerance?, unite?                         réponse : texte (« 2,5 »)
+ *   texte         acceptes[]                                          réponse : texte
+ *   configurateur categories[{ id, nom, options[{ id, nom, prix, … }] }], verifs[]   réponse : { idCategorie: idOption }
+ *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), verifs[]  réponse : { fichiers, corbeille[] }
+ *   processus     processus[{ id, nom, … }], verifs[]                 réponse : { fermes: [ids] }
+ *
+ * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
+ * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
+ * « Matériel - Corrigés » et « Logiciels - Corrigés » du classeur ; le navigateur reçoit l'énoncé sans eux (publique()).
+ */
+(function (root) {
+  "use strict";
+
+  var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1 };
+
+  function sansAccents(s) {
+    return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
+  }
+  function normaliser(s) { return sansAccents(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim(); }
+  function lireNombre(v) {
+    if (typeof v === "number") return v;
+    var t = String(v == null ? "" : v).replace(/\s|\u00a0|\u202f/g, "").replace(",", ".");
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+    return parseFloat(t);
+  }
+  function tableau(v) { return Object.prototype.toString.call(v) === "[object Array]" ? v : []; }
+  function entier(v) { var n = Number(v); return v === null || v === "" || v === undefined || !isFinite(n) ? null : Math.floor(n); }
+  function liste(noms) {
+    if (noms.length <= 1) return noms.join("");
+    return noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1];
+  }
+  function arrondiDemi(x) { return Math.round(x * 2) / 2; }
+
+  // ---------------------------------------------------------------------------
+  // Explorateur de fichiers : état { fichiers: { chemin: contenu }, corbeille: [{ nom, origine, dossier? }] }
+  // Un dossier se termine par « / » ; ses fichiers ont un chemin qui commence par le sien.
+  // ---------------------------------------------------------------------------
+  function nettoyerFichiers(etat) {
+    var src = etat && typeof etat === "object" && etat.fichiers && typeof etat.fichiers === "object" ? etat.fichiers : {};
+    var f = {}, n = 0;
+    Object.keys(src).forEach(function (c) {
+      if (++n > 300) return;
+      var ch = String(c).slice(0, 200);
+      if (!/^[^<>:"\\|?*\u0000-\u001f]+$/.test(ch) || /(^|\/)\.\.?(\/|$)/.test(ch) || /^\//.test(ch)) return;
+      var v = src[c];
+      f[ch] = /\/$/.test(ch) ? "" : String(v == null ? "" : v).slice(0, 500);
+    });
+    var corbeille = tableau(etat && etat.corbeille).slice(0, 100).map(function (x) {
+      return { nom: String(x && x.nom || "").slice(0, 120), origine: String(x && x.origine || "").slice(0, 200), dossier: !!(x && x.dossier) };
+    });
+    return { fichiers: f, corbeille: corbeille };
+  }
+  function cle(ch, casse) { return casse ? String(ch) : String(ch).toLowerCase(); }
+  function trouver(fichiers, chemin, casse) {
+    var k = cle(chemin, casse);
+    var noms = Object.keys(fichiers);
+    for (var i = 0; i < noms.length; i++) if (cle(noms[i], casse) === k) return noms[i];
+    if (/\/$/.test(chemin)) { // dossier implicite (un fichier dedans)
+      for (var j = 0; j < noms.length; j++) if (cle(noms[j], casse).indexOf(k) === 0) return chemin;
+    }
+    return null;
+  }
+  function verifierExplorateur(v, etat) {
+    var f = etat.fichiers, casse = !!v.casse;
+    switch (v.type) {
+      case "existe": return !!trouver(f, v.chemin, casse);
+      case "absent": return !trouver(f, v.chemin, casse);
+      case "corbeille": return etat.corbeille.some(function (x) { return cle(x.nom, casse) === cle(v.nom, casse); });
+      case "pasCorbeille": return !etat.corbeille.some(function (x) { return cle(x.nom, casse) === cle(v.nom, casse); });
+      case "contenu": { var c = trouver(f, v.chemin, casse); return !!c && normaliser(f[c]).indexOf(normaliser(v.contient)) >= 0; }
+      case "compte": {
+        // n fichiers d'extension donnée directement dans le dossier
+        var d = cle(v.dossier || "", casse), ext = String(v.extension || "").toLowerCase();
+        var n = Object.keys(f).filter(function (c) {
+          var k = cle(c, casse);
+          if (/\/$/.test(c) || k.indexOf(d) !== 0) return false;
+          var reste = k.slice(d.length);
+          return reste.indexOf("/") < 0 && (!ext || reste.toLowerCase().slice(-ext.length) === ext);
+        }).length;
+        return v.n != null ? n === v.n : n >= (v.min || 1);
+      }
+      case "aucunHors": {
+        // aucun fichier de cette extension en dehors du dossier
+        var dd = cle(v.dossier || "", casse), e2 = String(v.extension || "").toLowerCase();
+        return !Object.keys(f).some(function (c) { var k = cle(c, casse); return !/\/$/.test(c) && k.slice(-e2.length) === e2 && k.indexOf(dd) !== 0; });
+      }
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Configurateur : choix { idCategorie: idOption }
+  // ---------------------------------------------------------------------------
+  function optionChoisie(t, choix, idCat) {
+    var cat = tableau(t.categories).filter(function (c) { return c.id === idCat; })[0];
+    if (!cat) return null;
+    var id = choix && choix[idCat];
+    return tableau(cat.options).filter(function (o) { return o.id === id; })[0] || null;
+  }
+  function verifierConfig(v, t, choix) {
+    var cats = tableau(t.categories);
+    switch (v.type) {
+      case "complet": return cats.every(function (c) { return !!optionChoisie(t, choix, c.id); });
+      case "max": case "minTotal": {
+        var s = 0;
+        cats.forEach(function (c) { var o = optionChoisie(t, choix, c.id); if (o) s += Number(o[v.attr]) || 0; });
+        return v.type === "max" ? s <= v.valeur : s >= v.valeur;
+      }
+      case "min": { var o1 = optionChoisie(t, choix, v.categorie); return !!o1 && Number(o1[v.attr]) >= v.valeur; }
+      case "egal": { var o2 = optionChoisie(t, choix, v.categorie); return !!o2 && normaliser(o2[v.attr]) === normaliser(v.valeur); }
+      case "parmi": { var o3 = optionChoisie(t, choix, v.categorie); return !!o3 && tableau(v.options).indexOf(o3.id) >= 0; }
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Correction d'une tâche
+  // ---------------------------------------------------------------------------
+  function gradeTask(t, reponse, opts) {
+    opts = opts || {};
+    var detail = !!opts.detail; // entraînement : on nomme les éléments mal placés ; formatif : on les compte seulement
+    var r = { id: t.id, points: t.points || 1, ok: false, score: 0, message: "" };
+    var bons = 0, total = 0, rates = [];
+    var partiel = t.partiel !== undefined ? !!t.partiel : !!MULTI[t.type];
+    switch (t.type) {
+      case "qcm": {
+        var coches = tableau(reponse).map(entier).filter(function (x) { return x !== null; });
+        var attendu = tableau(t.bonnes).slice().sort();
+        var donne = coches.filter(function (x, i) { return coches.indexOf(x) === i; }).sort();
+        r.ok = attendu.length === donne.length && attendu.every(function (x, i) { return x === donne[i]; });
+        if (!r.ok) r.message = !donne.length ? "Tu n'as rien coché." : attendu.length > 1 ? "Ce n'est pas la bonne combinaison : il y a " + attendu.length + " bonnes réponses." : "Ce n'est pas la bonne réponse.";
+        partiel = false;
+        break;
+      }
+      case "associer": case "classer": case "etiqueter": {
+        var sol = tableau(t.type === "associer" ? t.paires : t.solution);
+        var rep = tableau(reponse);
+        var noms = t.type === "associer" ? tableau(t.gauche) : t.type === "classer" ? tableau(t.elements) : tableau(t.zones).map(function (z, k) { return z.nom || ("repère " + (k + 1)); });
+        var vides = 0;
+        total = sol.length;
+        sol.forEach(function (s, k) {
+          var v = entier(rep[k]);
+          if (v === null) vides++;
+          var ok = t.type === "classer" && Object.prototype.toString.call(s) === "[object Array]" ? s.indexOf(v) >= 0 : v === s;
+          if (ok) bons++; else rates.push(t.type === "etiqueter" ? "n° " + (k + 1) : "« " + noms[k] + " »");
+        });
+        r.ok = bons === total;
+        if (!r.ok) {
+          var quoi = t.type === "associer" ? "association" : t.type === "classer" ? "élément" : "étiquette";
+          r.message = vides === total ? "Tu n'as encore rien placé." :
+            (detail ? "À revoir : " + liste(rates) + "." : (total - bons) + " " + quoi + (total - bons > 1 ? "s" : "") + " sur " + total + " " + (total - bons > 1 ? "sont" : "est") + " à revoir.") +
+            (vides ? " (" + vides + " sans réponse)" : "");
+        }
+        break;
+      }
+      case "ordonner": {
+        var ordre = tableau(t.ordre), choisi = tableau(reponse).map(entier);
+        total = ordre.length;
+        ordre.forEach(function (x, k) { if (choisi[k] === x) bons++; });
+        r.ok = bons === total && choisi.length === total;
+        if (!r.ok) {
+          var premier = -1;
+          for (var k = 0; k < total; k++) if (choisi[k] !== ordre[k]) { premier = k; break; }
+          r.message = detail && premier >= 0 ? "L'ordre est juste jusqu'à l'étape " + premier + " ; la " + (premier + 1) + "e étape n'est pas la bonne." : (total - bons) + " étape(s) ne sont pas à leur place.";
+        }
+        partiel = !!t.partiel;
+        break;
+      }
+      case "nombre": {
+        var n = lireNombre(reponse);
+        var tol = Number(t.tolerance) || 0;
+        r.ok = isFinite(n) && Math.abs(n - Number(t.attendu)) <= tol + 1e-9;
+        if (!r.ok) r.message = String(reponse == null ? "" : reponse).trim() === "" ? "Écris un nombre." : !isFinite(n) ? "« " + reponse + " » n'est pas un nombre (utilise la virgule pour les décimales, sans unité)." : "Ce n'est pas le bon résultat." + (detail && t.unite ? " La réponse s'exprime en " + t.unite + "." : "");
+        break;
+      }
+      case "texte": {
+        var tx = normaliser(reponse);
+        r.ok = !!tx && tableau(t.acceptes).some(function (a) { return normaliser(a) === tx; });
+        if (!r.ok) r.message = tx ? "Ce n'est pas la réponse attendue." : "Écris ta réponse.";
+        break;
+      }
+      case "configurateur": case "explorateur": case "processus": {
+        var verifs = tableau(t.verifs);
+        total = verifs.length;
+        var verifier = function (v, rep) {
+          if (t.type === "configurateur") return verifierConfig(v, t, rep && typeof rep === "object" ? rep : {});
+          if (t.type === "explorateur") return verifierExplorateur(v, nettoyerFichiers(rep));
+          var fermes = tableau(rep && rep.fermes).map(String);
+          return v.type === "ferme" ? fermes.indexOf(String(v.id)) >= 0 : v.type === "garde" ? fermes.indexOf(String(v.id)) < 0 : false;
+        };
+        // État de départ (rien choisi, dossiers d'origine, rien fermé) : les conditions déjà remplies au départ
+        // (« ne ferme pas… », « reste dans le budget ») ne rapportent rien seules ; les enfreindre divise le score par deux.
+        var depart = t.type === "explorateur" ? { fichiers: t.depart || {}, corbeille: [] } : t.type === "processus" ? { fermes: [] } : {};
+        if (t.type === "explorateur" && !(reponse && reponse.fichiers)) reponse = depart; // rien envoyé = rien changé
+        var actions = 0, actionsOk = 0, gardeRate = false;
+        verifs.forEach(function (v) {
+          var ok = verifier(v, reponse), dejaVrai = verifier(v, depart);
+          if (ok) bons++; else rates.push(v.message || "Une condition n'est pas remplie.");
+          if (dejaVrai) { if (!ok) gardeRate = true; } else { actions++; if (ok) actionsOk++; }
+        });
+        r.ok = bons === total;
+        if (!r.ok) r.message = detail || rates.length === 1 ? rates[0] : rates[0] + " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)";
+        if (!r.ok && partiel) { // crédit partiel calculé ici
+          r.score = actions ? arrondiDemi(r.points * actionsOk / actions * (gardeRate ? 0.5 : 1)) : 0;
+          if (r.score >= r.points) r.score = r.points - 0.5;
+          if (r.score < 0) r.score = 0;
+          return r;
+        }
+        break;
+      }
+      default:
+        r.message = "Type d'activité inconnu.";
+    }
+    r.score = r.ok ? r.points : partiel && total ? arrondiDemi(r.points * bons / total) : 0;
+    if (r.score >= r.points && !r.ok) r.score = r.points - 0.5;
+    if (r.score < 0) r.score = 0;
+    return r;
+  }
+
+  function gradeAll(taches, reponses, opts) {
+    reponses = reponses && typeof reponses === "object" ? reponses : {};
+    var details = tableau(taches).map(function (t) { return gradeTask(t, reponses[t.id], opts); });
+    var score = 0, max = 0;
+    details.forEach(function (d) { score += d.score; max += d.points; });
+    return { score: Math.round(score * 100) / 100, max: max, details: details };
+  }
+
+  /** Énoncé sans les solutions (formatifs, sommatifs, défis de cartes). */
+  function publique(t) {
+    var p = {};
+    Object.keys(t).forEach(function (k) { if (CHAMPS_SOLUTION.indexOf(k) < 0) p[k] = t[k]; });
+    if (t.type === "qcm") p.multiple = tableau(t.bonnes).length > 1 || !!t.multiple;
+    if (t.type === "configurateur" && t.verifs) p.budget = tableau(t.verifs).filter(function (v) { return v.type === "max" && v.attr === "prix"; }).map(function (v) { return v.valeur; })[0];
+    return p;
+  }
+
+  /** Réponses propres (envoyées par le navigateur) : taille bornée, types attendus. */
+  function nettoyerReponses(taches, reponses) {
+    var propres = {};
+    reponses = reponses && typeof reponses === "object" ? reponses : {};
+    tableau(taches).forEach(function (t) {
+      var v = reponses[t.id];
+      if (v === undefined || v === null) return;
+      if (t.type === "explorateur") propres[t.id] = nettoyerFichiers(v);
+      else if (t.type === "processus") propres[t.id] = { fermes: tableau(v && v.fermes).slice(0, 50).map(function (x) { return String(x).slice(0, 40); }) };
+      else if (t.type === "configurateur") {
+        var c = {};
+        tableau(t.categories).forEach(function (cat) { if (v && typeof v === "object" && v[cat.id] != null) c[cat.id] = String(v[cat.id]).slice(0, 40); });
+        propres[t.id] = c;
+      } else if (t.type === "nombre" || t.type === "texte") propres[t.id] = String(v).slice(0, 200);
+      else propres[t.id] = tableau(v).slice(0, 60).map(entier);
+    });
+    return propres;
+  }
+
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur" };
+  function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
+
+  var TheorieEngine = {
+    gradeTask: gradeTask,
+    gradeAll: gradeAll,
+    publique: publique,
+    nettoyerReponses: nettoyerReponses,
+    nettoyerFichiers: nettoyerFichiers,
+    normaliser: normaliser,
+    lireNombre: lireNombre,
+    competence: competence,
+    champsSolution: function () { return CHAMPS_SOLUTION.slice(); },
+  };
+
+  root.TheorieEngine = TheorieEngine;
+  if (typeof module !== "undefined" && module.exports) module.exports = TheorieEngine;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
+// ===== TheorieEntrainements.gs =====
+// TheorieEntrainements.gs — COPIE AUTOMATIQUE des entraînements publics (modules/materiel et modules/logiciels). Ne pas modifier : lancer node tools/sync-engine.js
+var THEORIE_ENTRAINEMENTS = {
+ "mat-01-e1": {
+  "titre": "Entrée, traitement, sortie ou stockage ?",
+  "module": "mat-01",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Entrée",
+     "Traitement",
+     "Sortie",
+     "Stockage"
+    ],
+    "elements": [
+     "Clavier",
+     "Souris",
+     "Micro",
+     "Webcam",
+     "Processeur",
+     "Écran",
+     "Imprimante",
+     "Haut-parleurs",
+     "Disque dur",
+     "SSD",
+     "Clé USB"
+    ],
+    "solution": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Dans la mémoire vive",
+     "Dans le stockage (disque dur ou SSD)",
+     "Dans le processeur",
+     "Dans l'écran"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-01-e2": {
+  "titre": "Les familles d'appareils",
+  "module": "mat-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Serveur",
+     "Ordinateur portable",
+     "Smartphone",
+     "Ordinateur embarqué",
+     "Ordinateur fixe"
+    ],
+    "droite": [
+     "allumé jour et nuit, il fournit des pages web ou des fichiers à d'autres ordinateurs",
+     "écran, clavier et batterie dans un seul boîtier qui se replie",
+     "tient dans la poche, écran tactile, se connecte au réseau mobile",
+     "caché dans un objet : voiture, lave-linge, montre",
+     "une tour et un écran séparés, posés sur un bureau"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un processeur",
+     "De la mémoire vive",
+     "Un clavier physique",
+     "Un stockage",
+     "Une imprimante"
+    ],
+    "bonnes": [
+     0,
+     1,
+     3
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-02-e1": {
+  "titre": "L'escalier des unités",
+  "module": "mat-02",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Mo",
+     "bit",
+     "To",
+     "Ko",
+     "octet",
+     "Go"
+    ],
+    "ordre": [
+     1,
+     4,
+     3,
+     0,
+     5,
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Une lettre de l'alphabet",
+     "Une page de texte",
+     "Une photo de téléphone",
+     "Un film en haute définition",
+     "Un disque dur externe"
+    ],
+    "droite": [
+     "1 octet",
+     "2 Ko",
+     "3 Mo",
+     "4 Go",
+     "2 To"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "2",
+     "8",
+     "10",
+     "1 000"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-02-e2": {
+  "titre": "Convertir les unités",
+  "module": "mat-02",
+  "taches": [
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 2000,
+    "points": 1,
+    "unite": "Mo"
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 3.5,
+    "points": 1,
+    "unite": "Mo"
+   },
+   {
+    "id": "n3",
+    "type": "nombre",
+    "attendu": 500,
+    "points": 1,
+    "unite": "Go"
+   },
+   {
+    "id": "n4",
+    "type": "nombre",
+    "attendu": 8,
+    "points": 1,
+    "unite": "films"
+   },
+   {
+    "id": "n5",
+    "type": "nombre",
+    "attendu": 200,
+    "points": 1,
+    "unite": "photos"
+   }
+  ]
+ },
+ "mat-03-e1": {
+  "titre": "Légender l'intérieur de la tour",
+  "module": "mat-03",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/boitier.svg",
+    "zones": [
+     {
+      "id": "processeur",
+      "x": 49.7,
+      "y": 17.3
+     },
+     {
+      "id": "ram",
+      "x": 68.5,
+      "y": 11.6
+     },
+     {
+      "id": "gpu",
+      "x": 36.6,
+      "y": 51.6
+     },
+     {
+      "id": "cartemere",
+      "x": 80,
+      "y": 71
+     },
+     {
+      "id": "hdd",
+      "x": 9.8,
+      "y": 12.9
+     },
+     {
+      "id": "ssd",
+      "x": 11,
+      "y": 38.2
+     },
+     {
+      "id": "ventilateur",
+      "x": 18.8,
+      "y": 64.4
+     },
+     {
+      "id": "alim",
+      "x": 8.5,
+      "y": 79.3
+     }
+    ],
+    "etiquettes": [
+     "Processeur",
+     "Mémoire vive (RAM)",
+     "Carte graphique",
+     "Carte mère",
+     "Disque dur (HDD)",
+     "SSD",
+     "Ventilateur",
+     "Alimentation",
+     "Clé USB"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "mat-03-e2": {
+  "titre": "Qui fait quoi ?",
+  "module": "mat-03",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Processeur",
+     "Mémoire vive",
+     "SSD",
+     "Carte mère",
+     "Alimentation",
+     "Carte graphique"
+    ],
+    "droite": [
+     "exécute les instructions et fait les calculs",
+     "garde temporairement les programmes ouverts et les documents en cours",
+     "conserve les fichiers et le système, même éteint",
+     "relie tous les composants entre eux",
+     "fournit un courant adapté aux composants",
+     "calcule les images envoyées à l'écran"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Que l'écran est bien branché",
+     "Que les ventilateurs ne sont pas bouchés par la poussière",
+     "Qu'il y a assez de place sur le SSD",
+     "Que le clavier fonctionne"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-03-e3": {
+  "titre": "Mémoire vive ou stockage ?",
+  "module": "mat-03",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Mémoire vive (RAM)",
+     "Stockage (disque dur, SSD)"
+    ],
+    "elements": [
+     "S'efface quand on éteint",
+     "Garde les fichiers pendant des années",
+     "Plus elle est grande, plus on peut ouvrir de programmes en même temps",
+     "C'est là qu'est installé le système d'exploitation",
+     "Contient les programmes en cours d'utilisation",
+     "Capacité courante : de 512 Go à 2 To",
+     "Très rapide mais temporaire",
+     "On y enregistre ses photos"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Le disque dur (HDD)",
+     "Le SSD"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Parce que le SSD lit les données beaucoup plus vite",
+     "Parce que le SSD a plus de mémoire vive",
+     "Parce que le SSD a un meilleur processeur",
+     "Parce que le SSD consomme plus"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-04-e1": {
+  "titre": "Entrée, sortie ou les deux ?",
+  "module": "mat-04",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Entrée",
+     "Sortie",
+     "Entrée-sortie"
+    ],
+    "elements": [
+     "Clavier",
+     "Webcam",
+     "Scanner",
+     "Manette de jeu",
+     "Écran",
+     "Imprimante",
+     "Vidéoprojecteur",
+     "Haut-parleurs",
+     "Clé USB",
+     "Écran tactile",
+     "Disque dur externe",
+     "Casque-micro"
+    ],
+    "solution": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "d'entrée",
+     "de sortie",
+     "d'entrée-sortie"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-04-e2": {
+  "titre": "Légender les prises",
+  "module": "mat-04",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/connecteurs.svg",
+    "zones": [
+     {
+      "id": "usba",
+      "x": 11,
+      "y": 24
+     },
+     {
+      "id": "usbc",
+      "x": 31,
+      "y": 24
+     },
+     {
+      "id": "hdmi",
+      "x": 46,
+      "y": 24
+     },
+     {
+      "id": "rj45",
+      "x": 64.8,
+      "y": 24
+     },
+     {
+      "id": "jack",
+      "x": 81,
+      "y": 24
+     },
+     {
+      "id": "alim",
+      "x": 11,
+      "y": 62
+     }
+    ],
+    "etiquettes": [
+     "USB (type A)",
+     "USB-C",
+     "HDMI",
+     "Réseau (RJ45)",
+     "Jack audio",
+     "Alimentation",
+     "Bluetooth"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Réseau (RJ45)",
+     "HDMI",
+     "Jack audio",
+     "Alimentation"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Éteindre l'écran",
+     "L'éjecter depuis l'ordinateur",
+     "Débrancher la souris",
+     "Rien, on peut la retirer n'importe quand"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-05-e1": {
+  "titre": "Décoder une fiche technique",
+  "module": "mat-05",
+  "taches": [
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 16,
+    "points": 1,
+    "unite": "Go"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un SSD",
+     "Un disque dur (HDD)",
+     "Une clé USB",
+     "De la mémoire vive"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il n'a pas de carte graphique",
+     "Son stockage est plus lent (disque dur et pas SSD)",
+     "Il n'a pas de prise HDMI",
+     "Il a moins de mémoire vive"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Jouer à des jeux récents (il a une carte graphique dédiée)",
+     "Le transporter tous les jours à l'école",
+     "Se connecter en Wi-Fi au fond du jardin"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mat-05-e2": {
+  "titre": "Configurer le PC de Léa",
+  "module": "mat-05",
+  "taches": [
+   {
+    "id": "k1",
+    "type": "configurateur",
+    "categories": [
+     {
+      "id": "cpu",
+      "nom": "Processeur",
+      "options": [
+       {
+        "id": "cpu4",
+        "nom": "4 cœurs, 3,0 GHz",
+        "prix": 120,
+        "coeurs": 4
+       },
+       {
+        "id": "cpu8",
+        "nom": "8 cœurs, 4,2 GHz",
+        "prix": 260,
+        "coeurs": 8
+       },
+       {
+        "id": "cpu16",
+        "nom": "16 cœurs, 5,0 GHz",
+        "prix": 520,
+        "coeurs": 16
+       }
+      ]
+     },
+     {
+      "id": "ram",
+      "nom": "Mémoire vive",
+      "options": [
+       {
+        "id": "ram8",
+        "nom": "8 Go",
+        "prix": 40,
+        "go": 8
+       },
+       {
+        "id": "ram16",
+        "nom": "16 Go",
+        "prix": 70,
+        "go": 16
+       },
+       {
+        "id": "ram32",
+        "nom": "32 Go",
+        "prix": 130,
+        "go": 32
+       }
+      ]
+     },
+     {
+      "id": "stockage",
+      "nom": "Stockage",
+      "options": [
+       {
+        "id": "hdd2",
+        "nom": "Disque dur 2 To",
+        "prix": 60,
+        "type": "HDD",
+        "go": 2000
+       },
+       {
+        "id": "ssd512",
+        "nom": "SSD 512 Go",
+        "prix": 55,
+        "type": "SSD",
+        "go": 512
+       },
+       {
+        "id": "ssd1",
+        "nom": "SSD 1 To",
+        "prix": 90,
+        "type": "SSD",
+        "go": 1000
+       }
+      ]
+     },
+     {
+      "id": "gpu",
+      "nom": "Carte graphique",
+      "options": [
+       {
+        "id": "gpu0",
+        "nom": "Intégrée au processeur",
+        "prix": 0,
+        "dediee": "non"
+       },
+       {
+        "id": "gpu1",
+        "nom": "Dédiée, milieu de gamme",
+        "prix": 320,
+        "dediee": "oui"
+       },
+       {
+        "id": "gpu2",
+        "nom": "Dédiée, haut de gamme",
+        "prix": 750,
+        "dediee": "oui"
+       }
+      ]
+     },
+     {
+      "id": "boitier",
+      "nom": "Boîtier et alimentation",
+      "options": [
+       {
+        "id": "boit1",
+        "nom": "Boîtier simple + alimentation 450 W",
+        "prix": 90
+       },
+       {
+        "id": "boit2",
+        "nom": "Boîtier ventilé + alimentation 650 W",
+        "prix": 140
+       }
+      ]
+     }
+    ],
+    "points": 4,
+    "budget": 950,
+    "verifs": [
+     {
+      "type": "complet",
+      "message": "Il manque un choix dans une catégorie."
+     },
+     {
+      "type": "egal",
+      "categorie": "gpu",
+      "attr": "dediee",
+      "valeur": "oui",
+      "message": "Pour les jeux récents, Léa a besoin d'une carte graphique dédiée."
+     },
+     {
+      "type": "min",
+      "categorie": "ram",
+      "attr": "go",
+      "valeur": 16,
+      "message": "Léa veut au moins 16 Go de mémoire vive."
+     },
+     {
+      "type": "egal",
+      "categorie": "stockage",
+      "attr": "type",
+      "valeur": "SSD",
+      "message": "Le stockage doit être un SSD (démarrage rapide)."
+     },
+     {
+      "type": "max",
+      "attr": "prix",
+      "valeur": 950,
+      "message": "Le total dépasse le budget de 950 €."
+     }
+    ]
+   }
+  ]
+ },
+ "log-01-e1": {
+  "titre": "Matériel ou logiciel ?",
+  "module": "log-01",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Matériel",
+     "Logiciel"
+    ],
+    "elements": [
+     "Processeur",
+     "Clavier",
+     "Clé USB",
+     "Barrette de mémoire vive",
+     "Système d'exploitation",
+     "Navigateur web",
+     "Jeu vidéo",
+     "Pilote d'imprimante",
+     "Antivirus"
+    ],
+    "solution": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Système d'exploitation",
+     "Application"
+    ],
+    "elements": [
+     "Le programme qui affiche le bureau et gère les fichiers",
+     "Le programme qui partage la mémoire entre les logiciels ouverts",
+     "Un traitement de texte",
+     "Un logiciel de retouche photo",
+     "Un jeu de course"
+    ],
+    "solution": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "log-01-e2": {
+  "titre": "Le rôle du système et le démarrage",
+  "module": "log-01",
+  "taches": [
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Gérer les fichiers",
+     "Piloter les périphériques",
+     "Écrire tes exposés à ta place",
+     "Partager la mémoire vive entre les programmes",
+     "Fabriquer le processeur"
+    ],
+    "bonnes": [
+     0,
+     1,
+     3
+    ],
+    "points": 1
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Le système est copié du stockage vers la mémoire vive",
+     "Le courant arrive dans les composants",
+     "Le bureau apparaît",
+     "Le micrologiciel vérifie le matériel",
+     "L'écran de connexion s'affiche"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     4,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Un pilote",
+     "Un processeur",
+     "Un navigateur",
+     "Une barrette"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Débrancher la prise",
+     "Appuyer longtemps sur le bouton",
+     "Passer par le menu du système : Arrêter"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-02-e1": {
+  "titre": "Reconnaître les systèmes",
+  "module": "log-02",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Ordinateurs",
+     "Smartphones et tablettes"
+    ],
+    "elements": [
+     "Windows",
+     "macOS",
+     "ChromeOS",
+     "Android",
+     "iOS"
+    ],
+    "solution": [
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Linux",
+     "iOS",
+     "Android",
+     "Aucun : les serveurs n'ont pas de système"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il est vendu sans boîte",
+     "Son code est public : on peut l'étudier, le modifier et le partager",
+     "Il fonctionne sans électricité",
+     "Il n'a pas d'interface graphique"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Oui, toujours",
+     "Non : une application est faite pour un système précis"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-02-e2": {
+  "titre": "Graphique ou ligne de commande ?",
+  "module": "log-02",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Interface graphique",
+     "Ligne de commande"
+    ],
+    "elements": [
+     "Icônes",
+     "Fenêtres qu'on réduit ou agrandit",
+     "Pointeur de la souris",
+     "Invite qui attend une commande",
+     "Commande tapée au clavier",
+     "Réponse en texte seulement"
+    ],
+    "solution": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Bureau",
+     "Barre des tâches",
+     "Menu de démarrage",
+     "Fenêtre"
+    ],
+    "droite": [
+     "le fond d'écran avec des raccourcis, affiché après la connexion",
+     "la bande qui montre les programmes ouverts et l'heure",
+     "la liste pour lancer les programmes installés",
+     "le cadre dans lequel une application s'affiche"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Elle est plus jolie",
+     "Elle permet de répéter vite une tâche ou de gérer un serveur à distance",
+     "Il n'y a rien à retenir"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-03-e1": {
+  "titre": "Ranger le dossier Documents",
+  "module": "log-03",
+  "taches": [
+   {
+    "id": "x1",
+    "type": "explorateur",
+    "depart": {
+     "Bureau/": "",
+     "Documents/": "",
+     "Documents/photosynthese.odt": "La photosynthèse",
+     "Documents/IMG_2041.jpg": "@3,1 Mo",
+     "Documents/copie de copie.txt": "brouillon inutile",
+     "Documents/respiration.odt": "La respiration",
+     "Images/": "",
+     "Musique/": "",
+     "Téléchargements/": ""
+    },
+    "points": 4,
+    "verifs": [
+     {
+      "type": "existe",
+      "chemin": "Documents/Sciences/",
+      "message": "Le dossier Sciences n'existe pas dans Documents."
+     },
+     {
+      "type": "existe",
+      "chemin": "Documents/Sciences/photosynthese.odt",
+      "message": "photosynthese.odt n'est pas dans Sciences."
+     },
+     {
+      "type": "existe",
+      "chemin": "Documents/Sciences/respiration.odt",
+      "message": "respiration.odt n'est pas dans Sciences."
+     },
+     {
+      "type": "existe",
+      "chemin": "Documents/volcan.jpg",
+      "message": "La photo volcan.jpg n'est pas dans Documents."
+     },
+     {
+      "type": "absent",
+      "chemin": "Documents/IMG_2041.jpg",
+      "message": "IMG_2041.jpg porte encore son ancien nom."
+     },
+     {
+      "type": "corbeille",
+      "nom": "copie de copie.txt",
+      "message": "copie de copie.txt n'est pas dans la corbeille."
+     }
+    ]
+   }
+  ]
+ },
+ "log-03-e2": {
+  "titre": "Extensions et chemins",
+  "module": "log-03",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     ".jpg",
+     ".mp3",
+     ".mp4",
+     ".odt",
+     ".exe",
+     ".pdf"
+    ],
+    "droite": [
+     "image",
+     "musique, son",
+     "vidéo",
+     "document de traitement de texte",
+     "programme",
+     "document à lire ou imprimer tel quel"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Une image",
+     "Un programme, peut-être dangereux",
+     "Un dossier"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Utilisateurs",
+     "Noah",
+     "Documents",
+     "Sciences"
+    ],
+    "bonnes": [
+     3
+    ],
+    "points": 1
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Documents",
+     "Utilisateurs",
+     "exposé.odt",
+     "C:",
+     "Noah"
+    ],
+    "ordre": [
+     3,
+     1,
+     4,
+     0,
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Elle devient une vidéo",
+     "Le fichier ne change pas, mais il risque de ne plus s'ouvrir correctement",
+     "Elle est supprimée"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-04-e1": {
+  "titre": "Les catégories de logiciels",
+  "module": "log-04",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Bureautique",
+     "Multimédia",
+     "Sécurité",
+     "Communication"
+    ],
+    "elements": [
+     "Tableur « Calculo »",
+     "Traitement de texte « Plume »",
+     "Lecteur vidéo « CinéBox »",
+     "Retouche photo « Pixelia »",
+     "Antivirus « Bouclier »",
+     "Gestionnaire de mots de passe « Coffre »",
+     "Messagerie « Hibou »",
+     "Appels vidéo « Visio+ »"
+    ],
+    "solution": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     3,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un lien reçu d'un inconnu",
+     "Le site officiel de l'éditeur ou le magasin d'applications du système",
+     "Un site qui propose la version payante gratuitement"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Oui",
+     "Non : il faut le désinstaller par les paramètres du système"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-04-e2": {
+  "titre": "Licences et installation",
+  "module": "log-04",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Libre",
+     "Gratuit (gratuiciel)",
+     "Payant",
+     "Essai"
+    ],
+    "droite": [
+     "code public : on peut l'étudier, le modifier et le partager",
+     "gratuit, mais code secret et non modifiable",
+     "il faut acheter une licence ou un abonnement",
+     "gratuit pendant un temps limité, puis payant"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Lire et accepter la licence",
+     "Attendre la fin de la copie des fichiers",
+     "Télécharger depuis une source sûre",
+     "Décocher les programmes en plus",
+     "Lancer le programme d'installation"
+    ],
+    "ordre": [
+     2,
+     4,
+     0,
+     3,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "À ralentir l'ordinateur",
+     "À corriger des erreurs et des failles de sécurité",
+     "À changer le fond d'écran"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-05-e1": {
+  "titre": "Le jeu bloqué",
+  "module": "log-05",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "processus",
+    "points": 3,
+    "processus": [
+     {
+      "id": "noyau",
+      "nom": "Noyau du système",
+      "systeme": true,
+      "cpu": 1.1,
+      "memoire": 300
+     },
+     {
+      "id": "impression",
+      "nom": "Service d'impression",
+      "systeme": true,
+      "cpu": 0.2,
+      "memoire": 40
+     },
+     {
+      "id": "fenetres",
+      "nom": "Gestionnaire de fenêtres",
+      "systeme": true,
+      "cpu": 0.9,
+      "memoire": 170
+     },
+     {
+      "id": "traitement",
+      "nom": "Traitement de texte",
+      "icone": "📝",
+      "cpu": 0.6,
+      "memoire": 260
+     },
+     {
+      "id": "jeu",
+      "nom": "Galaxie 3",
+      "icone": "🎮",
+      "cpu": 97,
+      "memoire": 3400,
+      "etat": "Ne répond pas",
+      "bloque": true
+     },
+     {
+      "id": "messagerie",
+      "nom": "Messagerie",
+      "icone": "💬",
+      "cpu": 0.4,
+      "memoire": 210
+     }
+    ],
+    "verifs": [
+     {
+      "type": "ferme",
+      "id": "jeu",
+      "message": "Le jeu bloqué tourne toujours."
+     },
+     {
+      "type": "garde",
+      "id": "traitement",
+      "message": "Tu as fermé le traitement de texte : ton travail non enregistré est perdu !"
+     },
+     {
+      "type": "garde",
+      "id": "messagerie",
+      "message": "La messagerie fonctionnait : il ne fallait pas la fermer."
+     },
+     {
+      "type": "garde",
+      "id": "noyau",
+      "message": "Tu as arrêté un processus du système !"
+     },
+     {
+      "type": "garde",
+      "id": "impression",
+      "message": "Tu as arrêté un processus du système !"
+     },
+     {
+      "type": "garde",
+      "id": "fenetres",
+      "message": "Tu as arrêté un processus du système !"
+     }
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Ctrl+C",
+     "Ctrl+Maj+Échap",
+     "Alt+F4",
+     "F2"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-05-e2": {
+  "titre": "Les bons réflexes",
+  "module": "log-05",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Solide",
+     "Faible"
+    ],
+    "elements": [
+     "123456",
+     "lucas2011",
+     "motdepasse",
+     "Girafe!Bleue-Danse7Fois",
+     "Ma-Tante#Mange42Pommes",
+     "azerty"
+    ],
+    "solution": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Je l'ouvre pour voir",
+     "Je ne l'ouvre pas et je préviens un adulte ou le service informatique",
+     "Je la transfère à mes amis"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Une seule copie sur le même ordinateur",
+     "Trois copies, sur deux supports différents, dont une hors de la maison",
+     "Aucune : les ordinateurs ne tombent jamais en panne"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Antivirus",
+     "Pare-feu",
+     "Mise à jour",
+     "Double authentification"
+    ],
+    "droite": [
+     "détecte et bloque les logiciels malveillants",
+     "filtre ce qui entre et sort par le réseau",
+     "bouche les failles de sécurité",
+     "demande un code en plus du mot de passe"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ }
+};
+
+
+// ===== CartesTheorie.gs =====
+/**
+ * CartesTheorie.gs — Albums des modules « Le matériel » (app "mat") et « Logiciels et systèmes » (app "log").
+ *
+ * Même principe que Cartes.gs : une carte = un morceau de matière (recto, verso, exemple animé) et un défi
+ * corrigé par le serveur (TheorieEngine). Réussir le défi rend la carte SHINY.
+ * Exemple animé : { schema (chemin depuis la racine du site), allumer (sélecteur), etapes [textes], legende }.
+ * Défi : { consigne, taches } — mêmes activités que les exercices (qcm, classer, associer, ordonner, nombre, etiqueter),
+ * schémas relatifs au dossier contenu du module. Aucune réponse de formatif ou de sommatif ici (fichier public),
+ * aucun nom réel de marque, de logiciel ou de système.
+ * À charger APRÈS Cartes.gs (complète SERIES_CARTES, CARTES et MODULES_TOUJOURS_OUVERTS).
+ */
+MODULES_TOUJOURS_OUVERTS.push("mat-01", "log-01");
+
+function tQcm_(consigne, choix, bonnes) { return { type: "qcm", consigne: consigne, choix: choix, bonnes: bonnes }; }
+function tClasser_(consigne, categories, paires) {
+  return { type: "classer", consigne: consigne, categories: categories, elements: paires.map(function (p) { return p[0]; }), solution: paires.map(function (p) { return p[1]; }) };
+}
+function tAssocier_(consigne, paires) {
+  return { type: "associer", consigne: consigne, gauche: paires.map(function (p) { return p[0]; }), droite: paires.map(function (p) { return p[1]; }), paires: paires.map(function (p, i) { return i; }) };
+}
+function tOrdonner_(consigne, bonOrdre, affichage) {
+  var elements = affichage.map(function (i) { return bonOrdre[i]; });
+  return { type: "ordonner", consigne: consigne, elements: elements, ordre: bonOrdre.map(function (x) { return elements.indexOf(x); }) };
+}
+function tNombre_(consigne, attendu, unite) { return { type: "nombre", consigne: consigne, attendu: attendu, unite: unite || "" }; }
+function defiTheorie_(consigne, taches) {
+  return { consigne: consigne, taches: taches.map(function (t, i) { t.id = t.id || "d" + (i + 1); t.points = t.points || 1; return t; }) };
+}
+var MEDIAS_MAT_ = "modules/materiel/contenu/medias/";
+var MEDIAS_LOG_ = "modules/logiciels/contenu/medias/";
+
+// ============================================================================ Le matériel (app "mat")
+SERIES_CARTES.push(
+  { id: "mat-ordinateur", app: "mat", module: "mat-01", nom: "L'ordinateur", icone: "🖥️", legendaire: "mat-geant-1945" },
+  { id: "mat-unites", app: "mat", module: "mat-02", nom: "Les unités", icone: "📏", legendaire: "mat-disque-1956" },
+  { id: "mat-boitier", app: "mat", module: "mat-03", nom: "Dans le boîtier", icone: "🔧", legendaire: "mat-puce-1971" },
+  { id: "mat-peripheriques", app: "mat", module: "mat-04", nom: "Périphériques et prises", icone: "🔌", legendaire: "mat-souris-1968" }
+);
+CARTES.push(
+  // ---------------------------------------------------------------- L'ordinateur
+  { id: "mat-ets", app: "mat", serie: "mat-ordinateur", rarete: "commune", nom: "Entrée, traitement, sortie", icone: "🔁",
+    theorie: "Tout ordinateur reçoit des informations (entrée), les traite (processeur) et rend un résultat (sortie). Le stockage garde les fichiers pour plus tard.",
+    exemple: { schema: MEDIAS_MAT_ + "ipo.svg", allumer: "#entree, #traitement, #sortie", etapes: ["Entrée : tu tapes au clavier", "Traitement : le processeur calcule", "Sortie : le résultat s'affiche"] },
+    defi: defiTheorie_("Range ces éléments dans la bonne fonction.", [tClasser_("Entrée, traitement ou sortie ?", ["Entrée", "Traitement", "Sortie"], [["Micro", 0], ["Processeur", 1], ["Haut-parleurs", 2], ["Webcam", 0], ["Écran", 2]])]) },
+  { id: "mat-stockage-role", app: "mat", serie: "mat-ordinateur", rarete: "commune", nom: "Le stockage garde tout", icone: "💾",
+    theorie: "La mémoire vive s'efface quand on éteint ; le stockage (disque dur, SSD, clé USB) garde les fichiers sans courant. Il faut donc ENREGISTRER son travail.",
+    exemple: { schema: MEDIAS_MAT_ + "ipo.svg", allumer: "#stockage, #fleche-stockage", etapes: ["Tu cliques sur Enregistrer", "Le fichier est écrit dans le stockage", "Il y reste, même ordinateur éteint"] },
+    defi: defiTheorie_("Coupure de courant !", [tQcm_("Quel travail est conservé après une coupure de courant ?", ["Celui qui était seulement ouvert à l'écran", "Celui qui avait été enregistré dans le stockage", "Aucun"], [1])]) },
+  { id: "mat-familles", app: "mat", serie: "mat-ordinateur", rarete: "peu-commune", nom: "Les familles d'ordinateurs", icone: "📱",
+    theorie: "Fixe, portable, tablette, smartphone, console, serveur, ordinateur embarqué : tous ont un processeur, de la mémoire vive, un stockage, des entrées et des sorties.",
+    exemple: { etapes: ["Fixe : une tour et un écran", "Portable : tout-en-un qui se replie", "Smartphone : dans la poche", "Serveur : allumé jour et nuit", "Embarqué : caché dans une voiture ou une montre"] },
+    defi: defiTheorie_("Associe chaque appareil à sa famille.", [tAssocier_("Quelle famille ?", [["Le calculateur d'un lave-linge", "Ordinateur embarqué"], ["La machine qui héberge un site web", "Serveur"], ["L'ordinateur qui se replie avec sa batterie", "Ordinateur portable"]])]) },
+  { id: "mat-hardware", app: "mat", serie: "mat-ordinateur", rarete: "rare", nom: "Hardware et software", icone: "🧩",
+    theorie: "Le matériel (hardware) se touche : composants, câbles, écran. Le logiciel (software) est un programme : une suite d'instructions qu'on ne peut pas toucher.",
+    exemple: { etapes: ["Matériel : le piano", "Logiciel : la partition", "Il faut les deux pour la musique"] },
+    defi: defiTheorie_("Matériel ou logiciel ?", [tClasser_("Range chaque élément.", ["Matériel", "Logiciel"], [["Barrette de mémoire", 0], ["Jeu vidéo", 1], ["Câble HDMI", 0], ["Navigateur web", 1]])]) },
+  { id: "mat-milliards", app: "mat", serie: "mat-ordinateur", rarete: "epique", nom: "Des milliards par seconde", icone: "⚡",
+    theorie: "Un ordinateur ne réfléchit pas : il suit les instructions d'un programme. Mais il en exécute des milliards par seconde, sans jamais se fatiguer.",
+    exemple: { etapes: ["Un programme = des instructions", "Le processeur les exécute une à une", "Des milliards de fois par seconde"] },
+    defi: defiTheorie_("Vrai ou faux ?", [tQcm_("Quelle phrase est vraie ?", ["L'ordinateur décide seul de ce qu'il fait", "L'ordinateur suit les instructions des programmes, très vite", "L'ordinateur fonctionne sans programme"], [1])]) },
+  { id: "mat-geant-1945", app: "mat", serie: "mat-ordinateur", rarete: "legendaire", nom: "Le géant de 1945", icone: "🦕",
+    theorie: "Un des premiers ordinateurs électroniques, terminé en 1945, pesait environ 30 tonnes et occupait une salle entière. Ton smartphone est des millions de fois plus puissant.",
+    exemple: { etapes: ["1945 : 30 tonnes, une salle entière", "Aujourd'hui : quelques grammes dans ta poche", "Et des millions de fois plus rapide"] },
+    defi: defiTheorie_("Remonte le temps.", [tOrdonner_("Du plus ancien au plus récent.", ["L'ordinateur géant qui occupe une salle", "L'ordinateur de bureau à la maison", "Le smartphone dans la poche"], [2, 0, 1])]) },
+
+  // ---------------------------------------------------------------- Les unités
+  { id: "mat-bit", app: "mat", serie: "mat-unites", rarete: "commune", nom: "Le bit", icone: "0️⃣",
+    theorie: "Un bit est la plus petite information : 0 ou 1, courant ou pas de courant. Tout, dans l'ordinateur, est fait de bits.",
+    exemple: { schema: MEDIAS_MAT_ + "unites.svg", allumer: "#u-bit", etapes: ["0 = pas de courant", "1 = du courant", "Un chiffre binaire = un bit"] },
+    defi: defiTheorie_("Le bit.", [tQcm_("Quelles valeurs peut prendre un bit ?", ["0 ou 1", "de 0 à 9", "de A à Z"], [0])]) },
+  { id: "mat-octet", app: "mat", serie: "mat-unites", rarete: "commune", nom: "L'octet", icone: "🔢",
+    theorie: "8 bits forment un octet, assez pour coder une lettre. En anglais, octet se dit byte : MB = Mo.",
+    exemple: { schema: MEDIAS_MAT_ + "unites.svg", allumer: "#u-octet", etapes: ["8 bits = 1 octet", "La lettre A = 01000001", "byte = octet"] },
+    defi: defiTheorie_("Compte les bits.", [tNombre_("Combien de bits dans 3 octets ?", 24, "bits")]) },
+  { id: "mat-multiples", app: "mat", serie: "mat-unites", rarete: "peu-commune", nom: "Ko, Mo, Go, To", icone: "🪜",
+    theorie: "1 Ko = 1 000 octets, 1 Mo = 1 000 Ko, 1 Go = 1 000 Mo, 1 To = 1 000 Go. Vers une unité plus grande, on divise par 1 000.",
+    exemple: { schema: MEDIAS_MAT_ + "unites.svg", allumer: "#u-ko, #u-mo, #u-go, #u-to", etapes: ["une page de texte ≈ 2 Ko", "une photo ≈ 3 Mo", "un film ≈ 4 Go", "un disque dur : 2 To"] },
+    defi: defiTheorie_("Convertis.", [tNombre_("4,5 Go, combien de Mo ?", 4500, "Mo")]) },
+  { id: "mat-combien", app: "mat", serie: "mat-unites", rarete: "rare", nom: "Combien ça tient ?", icone: "🧮",
+    theorie: "Pour savoir combien de fichiers tiennent sur un support, on met tout dans la même unité puis on divise : 16 Go = 16 000 Mo ; 16 000 ÷ 4 = 4 000 photos de 4 Mo.",
+    exemple: { etapes: ["Même unité : 16 Go = 16 000 Mo", "Division : 16 000 ÷ 4", "Résultat : 4 000 photos"] },
+    defi: defiTheorie_("Remplis la clé.", [tNombre_("Combien de chansons de 5 Mo sur une clé de 2 Go ?", 400, "chansons")]) },
+  { id: "mat-debit", app: "mat", serie: "mat-unites", rarete: "epique", nom: "Mb/s : le petit b", icone: "🚀",
+    theorie: "Un débit Internet se mesure en mégabits par seconde (Mb/s, petit b = bit). Pour obtenir des Mo par seconde, on divise par 8 : 80 Mb/s = 10 Mo/s.",
+    exemple: { etapes: ["Mb/s : petit b = bit", "MB ou Mo : octet", "8 bits = 1 octet, donc ÷ 8"] },
+    defi: defiTheorie_("Calcule le débit.", [tNombre_("Une connexion de 200 Mb/s télécharge combien de Mo par seconde ?", 25, "Mo/s")]) },
+  { id: "mat-disque-1956", app: "mat", serie: "mat-unites", rarete: "legendaire", nom: "Le disque de 1956", icone: "🏋️",
+    theorie: "Le premier disque dur, en 1956, pesait près d'une tonne et contenait environ 5 Mo : à peine une chanson. Aujourd'hui, une carte mémoire grande comme un ongle contient 1 To.",
+    exemple: { etapes: ["1956 : une tonne pour 5 Mo", "Aujourd'hui : 1 To sur un ongle", "200 000 fois plus, en mille fois moins lourd"] },
+    defi: defiTheorie_("De 1956 à aujourd'hui.", [tNombre_("Combien de fois plus de place dans 1 To que dans 5 Mo ? (1 To = 1 000 000 Mo)", 200000, "fois")]) },
+
+  // ---------------------------------------------------------------- Dans le boîtier
+  { id: "mat-processeur", app: "mat", serie: "mat-boitier", rarete: "commune", nom: "Le processeur", icone: "🧠",
+    theorie: "Le processeur exécute les programmes et fait les calculs. Sa vitesse se mesure en GHz et il a plusieurs cœurs qui travaillent en même temps. Il chauffe : un ventilateur le refroidit.",
+    exemple: { schema: MEDIAS_MAT_ + "boitier.svg", allumer: "#b-processeur", etapes: ["Il calcule", "3,5 GHz = 3,5 milliards de cycles par seconde", "8 cœurs = 8 tâches en même temps"] },
+    defi: defiTheorie_("Le processeur.", [tQcm_("Quel est le rôle du processeur ?", ["Garder les fichiers", "Exécuter les programmes et calculer", "Afficher l'image"], [1])]) },
+  { id: "mat-ram", app: "mat", serie: "mat-boitier", rarete: "commune", nom: "La mémoire vive", icone: "🧾",
+    theorie: "La mémoire vive (RAM) contient ce qui est ouvert : programmes et documents en cours. Très rapide, elle s'efface quand on éteint. Plus elle est grande, plus on ouvre de programmes sans ralentir.",
+    exemple: { schema: MEDIAS_MAT_ + "boitier.svg", allumer: "#b-ram", etapes: ["Tu ouvres un document", "Il est copié en mémoire vive", "Éteint : la mémoire vive se vide"] },
+    defi: defiTheorie_("La mémoire vive.", [tQcm_("Que contient la mémoire vive ? ", ["Les programmes et documents ouverts", "Les fichiers enregistrés pour toujours", "Le courant électrique"], [0])]) },
+  { id: "mat-ssd", app: "mat", serie: "mat-boitier", rarete: "peu-commune", nom: "Disque dur ou SSD", icone: "💽",
+    theorie: "Le disque dur (HDD) a des plateaux qui tournent : grand et bon marché, mais lent et fragile. Le SSD n'a aucune pièce mobile : beaucoup plus rapide, silencieux et résistant.",
+    exemple: { schema: MEDIAS_MAT_ + "boitier.svg", allumer: "#b-hdd, #b-ssd", etapes: ["HDD : des plateaux qui tournent", "SSD : des puces, rien ne bouge", "Démarrage en quelques secondes avec un SSD"] },
+    defi: defiTheorie_("HDD ou SSD ?", [tClasser_("À quel stockage correspond chaque phrase ?", ["Disque dur (HDD)", "SSD"], [["Des plateaux qui tournent", 0], ["Aucune pièce mobile", 1], ["Le plus rapide", 1], ["Le moins cher pour beaucoup de place", 0]])]) },
+  { id: "mat-cartemere", app: "mat", serie: "mat-boitier", rarete: "rare", nom: "La carte mère", icone: "🗺️",
+    theorie: "La carte mère est la grande plaque où tout se branche : processeur, mémoire vive, stockage, carte graphique. Elle fait circuler les informations entre eux et porte les prises de l'arrière.",
+    exemple: { schema: MEDIAS_MAT_ + "boitier.svg", allumer: "#b-cartemere", etapes: ["Une grande plaque", "Tous les composants s'y branchent", "Elle les relie entre eux"] },
+    defi: defiTheorie_("Qui fait quoi ?", [tAssocier_("Associe chaque composant à son rôle.", [["Carte mère", "relie tous les composants"], ["Alimentation", "transforme le courant de la prise"], ["Carte graphique", "calcule les images envoyées à l'écran"]])]) },
+  { id: "mat-chaleur", app: "mat", serie: "mat-boitier", rarete: "epique", nom: "Garder la tête froide", icone: "🌬️",
+    theorie: "Les composants chauffent. Ventilateurs et radiateurs évacuent la chaleur ; un ordinateur plein de poussière chauffe, ralentit et s'use plus vite. On ne bouche jamais les aérations.",
+    exemple: { schema: MEDIAS_MAT_ + "boitier.svg", allumer: "#b-ventilateur", etapes: ["Le processeur chauffe", "Le ventilateur souffle l'air chaud dehors", "Poussière = surchauffe = lenteur"] },
+    defi: defiTheorie_("Un portable qui chauffe.", [tQcm_("Où poser un portable pour bien le refroidir ?", ["Sur une couette", "Sur une table dure, aérations dégagées", "Dans son sac fermé"], [1])]) },
+  { id: "mat-puce-1971", app: "mat", serie: "mat-boitier", rarete: "legendaire", nom: "La puce de 1971", icone: "🔬",
+    theorie: "En 1971 sort le premier microprocesseur : tout un processeur sur une seule puce, avec environ 2 300 transistors. Les processeurs d'aujourd'hui en ont des dizaines de milliards.",
+    exemple: { etapes: ["1971 : 2 300 transistors", "Aujourd'hui : des dizaines de milliards", "Sur une puce plus petite qu'un timbre"] },
+    defi: defiTheorie_("Le microprocesseur.", [tQcm_("Qu'est-ce qu'un microprocesseur ?", ["Un processeur entier sur une seule puce", "Un tout petit écran", "Une clé USB"], [0])]) },
+
+  // ---------------------------------------------------------------- Périphériques et prises
+  { id: "mat-entree-sortie", app: "mat", serie: "mat-peripheriques", rarete: "commune", nom: "Entrée ou sortie ?", icone: "↔️",
+    theorie: "Un périphérique d'entrée envoie des informations à l'ordinateur (clavier, micro), un périphérique de sortie en reçoit (écran, imprimante). Certains font les deux : écran tactile, clé USB.",
+    exemple: { schema: MEDIAS_MAT_ + "peripheriques.svg", allumer: ".p-entree, .p-sortie", etapes: ["Entrée : vers l'ordinateur", "Sortie : vers toi", "Entrée-sortie : dans les deux sens"] },
+    defi: defiTheorie_("Range les périphériques.", [tClasser_("Entrée, sortie ou les deux ?", ["Entrée", "Sortie", "Entrée-sortie"], [["Scanner", 0], ["Imprimante", 1], ["Écran tactile", 2], ["Casque sans micro", 1]])]) },
+  { id: "mat-usb", app: "mat", serie: "mat-peripheriques", rarete: "commune", nom: "USB et USB-C", icone: "🔌",
+    theorie: "L'USB branche presque tout : clavier, souris, clé, imprimante. La prise USB-C, petite et réversible, transporte aussi le courant pour recharger et même l'image. On éjecte une clé avant de la retirer.",
+    exemple: { schema: MEDIAS_MAT_ + "connecteurs.svg", allumer: "#c-usba, #c-usbc", etapes: ["USB type A : rectangulaire", "USB-C : petite et réversible", "Éjecter avant de retirer"] },
+    defi: defiTheorie_("La prise réversible.", [tQcm_("Quelle prise se branche dans les deux sens ?", ["USB type A", "USB-C", "RJ45"], [1])]) },
+  { id: "mat-hdmi", app: "mat", serie: "mat-peripheriques", rarete: "peu-commune", nom: "HDMI, image et son", icone: "📺",
+    theorie: "La prise HDMI transporte l'image ET le son vers un écran, une télévision ou un vidéoprojecteur.",
+    exemple: { schema: MEDIAS_MAT_ + "connecteurs.svg", allumer: "#c-hdmi", etapes: ["Ordinateur → câble HDMI", "→ vidéoprojecteur", "Image et son ensemble"] },
+    defi: defiTheorie_("Quel câble ?", [tAssocier_("Associe chaque besoin à son branchement.", [["Afficher sur la télévision avec le son", "HDMI"], ["Internet par câble", "Réseau (RJ45)"], ["Écouteurs sans fil", "Bluetooth"]])]) },
+  { id: "mat-fiche", app: "mat", serie: "mat-peripheriques", rarete: "rare", nom: "Lire une fiche technique", icone: "📋",
+    theorie: "Processeur (cœurs, GHz), mémoire vive (Go), stockage (SSD ou HDD, taille), écran (pouces, pixels), carte graphique, prises, autonomie : la fiche technique dit tout. On choisit selon le besoin et le budget.",
+    exemple: { etapes: ["16 Go de mémoire vive", "SSD 512 Go", "15,6 pouces", "Carte graphique intégrée"] },
+    defi: defiTheorie_("Le bon choix.", [tQcm_("Pour faire ses devoirs et regarder des vidéos, que faut-il surtout ?", ["Une carte graphique de jeu haut de gamme", "8 à 16 Go de mémoire vive et un SSD", "32 Go de mémoire vive et 3 disques durs"], [1])]) },
+  { id: "mat-recondi", app: "mat", serie: "mat-peripheriques", rarete: "epique", nom: "Penser durable", icone: "♻️",
+    theorie: "Un ordinateur reconditionné coûte moins cher et pollue moins. Un SSD et de la mémoire vive en plus redonnent vie à un vieux PC. En fin de vie, il va au point de collecte, jamais à la poubelle.",
+    exemple: { etapes: ["Réparer", "Améliorer : SSD + mémoire vive", "Réutiliser : reconditionné", "Recycler : point de collecte"] },
+    defi: defiTheorie_("Le geste responsable.", [tQcm_("Que faire d'un ordinateur qui ne fonctionne plus du tout ?", ["Le jeter à la poubelle", "Le déposer dans un point de collecte", "L'enterrer dans le jardin"], [1])]) },
+  { id: "mat-souris-1968", app: "mat", serie: "mat-peripheriques", rarete: "legendaire", nom: "La souris de 1968", icone: "🐭",
+    theorie: "La souris a été présentée au public en 1968 lors d'une démonstration restée célèbre. La première était un petit boîtier en bois avec deux roues… et un fil qui ressemblait à une queue.",
+    exemple: { etapes: ["Un boîtier en bois", "Deux roues dessous", "Un fil comme une queue : une souris !"] },
+    defi: defiTheorie_("La souris.", [tQcm_("La souris est un périphérique…", ["d'entrée", "de sortie", "de stockage"], [0])]) }
+);
+
+// ============================================================================ Logiciels et systèmes (app "log")
+SERIES_CARTES.push(
+  { id: "log-systeme", app: "log", module: "log-01", nom: "Le système d'exploitation", icone: "🎼", legendaire: "log-bug-1947" },
+  { id: "log-familles", app: "log", module: "log-02", nom: "Familles et interfaces", icone: "🪟", legendaire: "log-fenetres-1973" },
+  { id: "log-fichiers", app: "log", module: "log-03", nom: "Fichiers et dossiers", icone: "📁", legendaire: "log-disquette" },
+  { id: "log-securite", app: "log", module: "log-04", nom: "Logiciels et sécurité", icone: "🛡️", legendaire: "log-virus-1986" }
+);
+CARTES.push(
+  // ---------------------------------------------------------------- Le système d'exploitation
+  { id: "log-role", app: "log", serie: "log-systeme", rarete: "commune", nom: "Le chef d'orchestre", icone: "🎼",
+    theorie: "Le système d'exploitation fait fonctionner l'ordinateur : il gère les fichiers, partage la mémoire et le processeur, pilote les périphériques et protège les comptes.",
+    exemple: { schema: MEDIAS_LOG_ + "couches.svg", allumer: "#c-systeme", etapes: ["Il gère les fichiers", "Il partage la mémoire", "Il pilote les appareils", "Il protège les comptes"] },
+    defi: defiTheorie_("Le rôle du système.", [tQcm_("Quels sont des rôles du système d'exploitation ? (plusieurs réponses)", ["Gérer les fichiers", "Piloter les périphériques", "Inventer tes exposés", "Partager la mémoire vive"], [0, 1, 3])]) },
+  { id: "log-applications", app: "log", serie: "log-systeme", rarete: "commune", nom: "Les applications", icone: "🧰",
+    theorie: "Les applications servent à faire quelque chose pour toi : écrire, naviguer, jouer, dessiner. Elles ne parlent jamais directement au matériel : elles passent par le système.",
+    exemple: { schema: MEDIAS_LOG_ + "couches.svg", allumer: "#c-applications", etapes: ["Traitement de texte", "Navigateur web", "Jeu", "… toutes passent par le système"] },
+    defi: defiTheorie_("Système ou application ?", [tClasser_("Range ces logiciels.", ["Système d'exploitation", "Application"], [["Le programme qui gère les comptes", 0], ["Un jeu de cartes", 1], ["Un logiciel de dessin", 1], ["Le programme qui affiche le bureau", 0]])]) },
+  { id: "log-couches", app: "log", serie: "log-systeme", rarete: "peu-commune", nom: "Les quatre couches", icone: "🍰",
+    theorie: "Utilisateur → applications → système d'exploitation → matériel : chaque couche parle seulement à sa voisine.",
+    exemple: { schema: MEDIAS_LOG_ + "couches.svg", allumer: "#c-fleches", etapes: ["Tu cliques", "L'application demande", "Le système exécute", "Le matériel agit"] },
+    defi: defiTheorie_("Empile les couches.", [tOrdonner_("Du haut (toi) vers le bas.", ["Utilisateur", "Applications", "Système d'exploitation", "Matériel"], [2, 0, 3, 1])]) },
+  { id: "log-pilote", app: "log", serie: "log-systeme", rarete: "rare", nom: "Le pilote", icone: "🧑‍✈️",
+    theorie: "Un pilote est un petit programme qui apprend au système à parler à un appareil précis : imprimante, carte graphique, manette. Sans le bon pilote, l'appareil ne marche pas.",
+    exemple: { etapes: ["Tu branches une imprimante", "Le système installe son pilote", "Il sait maintenant lui parler"] },
+    defi: defiTheorie_("Le pilote.", [tQcm_("La nouvelle imprimante ne fonctionne pas. Que manque-t-il sans doute ?", ["Son pilote", "Un écran plus grand", "Une souris"], [0])]) },
+  { id: "log-demarrage", app: "log", serie: "log-systeme", rarete: "epique", nom: "Du bouton au bureau", icone: "🔛",
+    theorie: "Au démarrage : le courant arrive, le micrologiciel de la carte mère vérifie le matériel, le système est copié du stockage vers la mémoire vive, puis on se connecte et le bureau apparaît.",
+    exemple: { schema: MEDIAS_LOG_ + "demarrage.svg", allumer: "#d-test, #d-chargement", etapes: ["Allumage", "Auto-test", "Chargement du système", "Connexion", "Bureau"] },
+    defi: defiTheorie_("Remets le démarrage dans l'ordre.", [tOrdonner_("Dans l'ordre :", ["Vérification du matériel", "Chargement du système", "Connexion", "Bureau"], [1, 3, 0, 2])]) },
+  { id: "log-bug-1947", app: "log", serie: "log-systeme", rarete: "legendaire", nom: "Le premier bug", icone: "🦋",
+    theorie: "En 1947, une équipe trouve un papillon de nuit coincé dans un relais d'un ordinateur géant. Elle le colle dans son cahier : « premier cas réel de bug trouvé ». Bug veut dire insecte en anglais !",
+    exemple: { etapes: ["1947 : l'ordinateur se trompe", "On ouvre la machine", "Un papillon de nuit coincé !", "Depuis, une erreur s'appelle un bug"] },
+    defi: defiTheorie_("Le bug.", [tQcm_("Aujourd'hui, qu'appelle-t-on un bug ?", ["Une erreur dans un programme", "Un insecte dans le clavier", "Un virus"], [0])]) },
+
+  // ---------------------------------------------------------------- Familles et interfaces
+  { id: "log-un-systeme", app: "log", serie: "log-familles", rarete: "commune", nom: "Un système par appareil", icone: "📲",
+    theorie: "Ordinateurs, smartphones, tablettes, serveurs, box Internet : tous ont un système d'exploitation. Une application est faite pour un système précis.",
+    exemple: { etapes: ["Système d'ordinateur", "Système de téléphone", "Système de serveur", "Une application par système"] },
+    defi: defiTheorie_("Applications et systèmes.", [tQcm_("Un jeu pour ordinateur peut-il s'installer tel quel sur un téléphone ?", ["Oui", "Non : il est fait pour un autre système"], [1])]) },
+  { id: "log-graphique", app: "log", serie: "log-familles", rarete: "commune", nom: "L'interface graphique", icone: "🖱️",
+    theorie: "Fenêtres, icônes, menus et pointeur : l'interface graphique permet de tout faire en cliquant ou en touchant l'écran.",
+    exemple: { schema: MEDIAS_LOG_ + "interfaces.svg", allumer: "#i-graphique", etapes: ["Des icônes", "Des fenêtres", "Un pointeur"] },
+    defi: defiTheorie_("Les éléments de l'interface.", [tAssocier_("Associe chaque élément à sa description.", [["Barre des tâches", "montre les programmes ouverts et l'heure"], ["Icône", "petite image qui représente un fichier ou un programme"], ["Fenêtre", "cadre où s'affiche une application"]])]) },
+  { id: "log-commande", app: "log", serie: "log-familles", rarete: "peu-commune", nom: "La ligne de commande", icone: "⌨️",
+    theorie: "Dans la ligne de commande, on tape des commandes au clavier après l'invite ; l'ordinateur répond en texte. Rapide pour les experts, elle sert beaucoup sur les serveurs.",
+    exemple: { schema: MEDIAS_LOG_ + "interfaces.svg", allumer: "#i-commande", etapes: ["L'invite attend", "Tu tapes une commande", "Entrée", "Réponse en texte"] },
+    defi: defiTheorie_("Graphique ou commande ?", [tClasser_("Range ces actions.", ["Interface graphique", "Ligne de commande"], [["Double-cliquer sur un dossier", 0], ["Taper une commande puis Entrée", 1], ["Glisser un fichier vers la corbeille", 0]])]) },
+  { id: "log-libre", app: "log", serie: "log-familles", rarete: "rare", nom: "Libre ou propriétaire", icone: "🗝️",
+    theorie: "Un logiciel libre publie son code : chacun peut l'étudier, le modifier et le partager. Un logiciel propriétaire garde son code secret. Il existe des systèmes des deux sortes.",
+    exemple: { etapes: ["Libre : code public", "Propriétaire : code secret", "Les deux peuvent très bien fonctionner"] },
+    defi: defiTheorie_("Le logiciel libre.", [tQcm_("Avec un logiciel libre, on peut… (plusieurs réponses)", ["étudier son code", "le modifier", "le partager", "le revendre comme si on l'avait inventé seul"], [0, 1, 2])]) },
+  { id: "log-serveurs", app: "log", serie: "log-familles", rarete: "epique", nom: "Le système des serveurs", icone: "🏢",
+    theorie: "La majorité des serveurs du web tournent avec un système libre, souvent sans interface graphique : on les gère à distance avec la ligne de commande.",
+    exemple: { etapes: ["Un centre de données", "Des milliers de serveurs", "Pas d'écran : la ligne de commande à distance"] },
+    defi: defiTheorie_("Les serveurs.", [tQcm_("Comment gère-t-on souvent un serveur ?", ["Avec la ligne de commande, à distance", "Avec un écran tactile", "Avec une manette"], [0])]) },
+  { id: "log-fenetres-1973", app: "log", serie: "log-familles", rarete: "legendaire", nom: "Les premières fenêtres", icone: "🪟",
+    theorie: "En 1973, un laboratoire de recherche crée un ordinateur avec des fenêtres, des icônes et une souris. Dix ans plus tard, ces idées arrivent dans les ordinateurs vendus au public.",
+    exemple: { etapes: ["1973 : des fenêtres au laboratoire", "Années 1980 : dans les ordinateurs du public", "Aujourd'hui : partout, même sur les téléphones"] },
+    defi: defiTheorie_("Remonte le temps.", [tOrdonner_("Du plus ancien au plus récent.", ["Les commandes tapées au clavier", "Les fenêtres et la souris", "L'écran tactile du smartphone"], [1, 2, 0])]) },
+
+  // ---------------------------------------------------------------- Fichiers et dossiers
+  { id: "log-dossier", app: "log", serie: "log-fichiers", rarete: "commune", nom: "Ranger en dossiers", icone: "🗂️",
+    theorie: "Les fichiers se rangent dans des dossiers, qui peuvent contenir des sous-dossiers. Des noms clairs (exposé-volcans.odt) font gagner beaucoup de temps.",
+    exemple: { etapes: ["Documents", "└ Sciences", "   └ exposé-volcans.odt"] },
+    defi: defiTheorie_("Bien nommer.", [tQcm_("Quel nom est le plus clair ?", ["doc1.odt", "exposé-volcans.odt", "sans titre (3).odt"], [1])]) },
+  { id: "log-corbeille", app: "log", serie: "log-fichiers", rarete: "commune", nom: "La corbeille", icone: "🗑️",
+    theorie: "Supprimer envoie un fichier dans la corbeille : on peut encore le restaurer. Une fois la corbeille vidée, il est perdu.",
+    exemple: { etapes: ["Suppr : le fichier part à la corbeille", "Restaurer : il revient à sa place", "Vider : il disparaît"] },
+    defi: defiTheorie_("Oups !", [tQcm_("Tu as supprimé ton exposé par erreur. Que fais-tu ?", ["Je le restaure depuis la corbeille", "Je vide la corbeille", "Je réinstalle le système"], [0])]) },
+  { id: "log-raccourcis", app: "log", serie: "log-fichiers", rarete: "peu-commune", nom: "Copier, couper, coller", icone: "✂️",
+    theorie: "Ctrl+C copie (l'original reste), Ctrl+X coupe (l'original sera déplacé), Ctrl+V colle. F2 renomme, Suppr supprime.",
+    exemple: { etapes: ["Ctrl+C : copier", "Ctrl+X : couper", "Ctrl+V : coller", "F2 : renommer"] },
+    defi: defiTheorie_("Les raccourcis.", [tAssocier_("Associe chaque raccourci à son action.", [["Ctrl+C", "copier"], ["Ctrl+X", "couper"], ["Ctrl+V", "coller"], ["F2", "renommer"]])]) },
+  { id: "log-extension", app: "log", serie: "log-fichiers", rarete: "rare", nom: "L'extension", icone: "🏷️",
+    theorie: "L'extension (.jpg, .mp3, .odt, .pdf…) indique le type du fichier et le programme qui l'ouvre. Seule la dernière compte : « photo.jpg.exe » est un programme !",
+    exemple: { etapes: ["vacances.jpg → image", "chanson.mp3 → son", "photo.jpg.exe → PROGRAMME, danger"] },
+    defi: defiTheorie_("Reconnais le type.", [tAssocier_("Associe chaque fichier à son type.", [["film.mp4", "vidéo"], ["notes.txt", "texte simple"], ["budget.ods", "classeur de tableur"], ["jeu.exe", "programme"]])]) },
+  { id: "log-chemin", app: "log", serie: "log-fichiers", rarete: "epique", nom: "Le chemin", icone: "🧭",
+    theorie: "Le chemin indique où se trouve un fichier, dossier après dossier : C:\\Utilisateurs\\Léa\\Documents\\exposé.odt, ou /home/lea/Documents/exposé.odt.",
+    exemple: { etapes: ["C:", "\\Utilisateurs", "\\Léa", "\\Documents", "\\exposé.odt"] },
+    defi: defiTheorie_("Lis le chemin.", [tQcm_("Dans C:\\Élèves\\Tom\\Musique\\rap.mp3, quel est le dossier qui contient rap.mp3 ?", ["Élèves", "Tom", "Musique"], [2])]) },
+  { id: "log-disquette", app: "log", serie: "log-fichiers", rarete: "legendaire", nom: "La disquette", icone: "💾",
+    theorie: "Avant les clés USB, on transportait ses fichiers sur des disquettes de 1,44 Mo : à peine une demi-photo d'aujourd'hui. Son dessin est resté l'icône « Enregistrer » !",
+    exemple: { etapes: ["1,44 Mo par disquette", "Une photo actuelle ≈ 3 Mo", "Son dessin = l'icône Enregistrer"] },
+    defi: defiTheorie_("La disquette.", [tNombre_("Combien de disquettes de 1,44 Mo faut-il au minimum pour une photo de 3 Mo ?", 3, "disquettes")]) },
+
+  // ---------------------------------------------------------------- Logiciels et sécurité
+  { id: "log-categories", app: "log", serie: "log-securite", rarete: "commune", nom: "Les catégories", icone: "🗃️",
+    theorie: "Bureautique, navigateur, communication, multimédia, sécurité, jeux, utilitaires : chaque logiciel a sa catégorie.",
+    exemple: { etapes: ["Bureautique : écrire, calculer", "Multimédia : photo, vidéo, musique", "Sécurité : antivirus", "Communication : messagerie"] },
+    defi: defiTheorie_("Range ces logiciels (noms inventés).", [tClasser_("Quelle catégorie ?", ["Bureautique", "Multimédia", "Sécurité"], [["Tableur « Calculo »", 0], ["Montage vidéo « Clap »", 1], ["Antivirus « Bouclier »", 2], ["Présentation « Diapo »", 0]])]) },
+  { id: "log-installer", app: "log", serie: "log-securite", rarete: "commune", nom: "Installer sans piège", icone: "📦",
+    theorie: "On installe depuis le site officiel ou le magasin d'applications, on lit la licence et on décoche les programmes « en plus ». Pour désinstaller : les paramètres du système.",
+    exemple: { schema: MEDIAS_LOG_ + "installation.svg", allumer: "#n-source, #n-decocher", etapes: ["Source sûre", "Licence", "Décocher les extras", "Installer"] },
+    defi: defiTheorie_("Où télécharger ?", [tQcm_("Où télécharger un logiciel en sécurité ?", ["Sur le site officiel de l'éditeur", "Sur un site de versions « crackées »", "Via un lien reçu d'un inconnu"], [0])]) },
+  { id: "log-licences", app: "log", serie: "log-securite", rarete: "peu-commune", nom: "Les licences", icone: "📜",
+    theorie: "Libre (code public, modifiable), gratuit (sans payer, code secret), payant (achat ou abonnement), essai (gratuit un temps). La licence dit ce qu'on a le droit de faire.",
+    exemple: { etapes: ["Libre", "Gratuit", "Payant", "Essai"] },
+    defi: defiTheorie_("Quelle licence ?", [tAssocier_("Associe chaque situation à sa licence.", [["Gratuit 30 jours puis payant", "Essai"], ["Code public que tu peux modifier", "Libre"], ["Abonnement chaque mois", "Payant"]])]) },
+  { id: "log-motdepasse", app: "log", serie: "log-securite", rarete: "rare", nom: "Le mot de passe solide", icone: "🔐",
+    theorie: "Un bon mot de passe est long (12 caractères ou plus), mélange lettres, chiffres et symboles, est différent pour chaque compte et ne se partage jamais. Une phrase drôle est facile à retenir.",
+    exemple: { etapes: ["123456 : 1 seconde pour le deviner", "lucas2011 : quelques minutes", "Girafe!Bleue-Danse7Fois : des siècles"] },
+    defi: defiTheorie_("Solide ou faible ?", [tClasser_("Range ces mots de passe.", ["Solide", "Faible"], [["azerty", 1], ["Pingouin#Surf-Sur3Vagues", 0], ["julie2012", 1], ["Le-Chat!Lit42Romans", 0]])]) },
+  { id: "log-sauvegarde", app: "log", serie: "log-securite", rarete: "epique", nom: "La règle 3-2-1", icone: "🛟",
+    theorie: "Garde 3 copies de tes fichiers importants, sur 2 supports différents, dont 1 hors de la maison (en ligne, par exemple). Une panne ou un vol ne te fera plus rien perdre.",
+    exemple: { etapes: ["3 copies", "2 supports différents", "1 copie ailleurs"] },
+    defi: defiTheorie_("Sauvegarder.", [tNombre_("Selon la règle 3-2-1, combien de copies au total de tes fichiers importants ?", 3, "copies")]) },
+  { id: "log-virus-1986", app: "log", serie: "log-securite", rarete: "legendaire", nom: "Le premier virus de PC", icone: "🦠",
+    theorie: "En 1986 apparaît un des premiers virus pour ordinateurs personnels. Il voyageait de disquette en disquette. Aujourd'hui, les logiciels malveillants arrivent surtout par les pièces jointes et les liens piégés.",
+    exemple: { etapes: ["1986 : de disquette en disquette", "Aujourd'hui : pièces jointes et liens piégés", "Le meilleur antivirus : la prudence"] },
+    defi: defiTheorie_("Le bon réflexe.", [tQcm_("Un message inattendu contient une pièce jointe « cadeau.exe ». Que fais-tu ?", ["Je l'ouvre", "Je ne l'ouvre pas et je préviens un adulte", "Je l'envoie à mes amis"], [1])]) }
+);
+
+
+// ===== Theorie.gs =====
+// Theorie.gs — Modules « Le matériel » (mat-…) et « Logiciels et systèmes d'exploitation » (log-…) : correction côté serveur.
+// Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
+// fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
+// modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
+// Les vrais corrigés des formatifs et des sommatifs vivent dans les onglets cachés « Matériel - Corrigés » et
+// « Logiciels - Corrigés » (une ligne par exercice), remplis par le fichier privé Import-corriges-theorie.gs.
+// Le dépôt public ne contient que les énoncés, sans les solutions.
+// Onglets : « Matériel - Formatif », « Matériel - Progression »… mêmes colonnes que leurs équivalents du tableur (Code.gs).
+
+var THEORIE_FORMATIFS = {};
+var THEORIE_SOMMATIFS = {};
+var SOURCE_THEORIE = { source: "vide", erreurs: [] };
+
+function estExerciceTheorie(exId) { return /^(mat|log)-/.test(String(exId || "")); }
+function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
+
+function lireCorrigesTheorie() {
+  var toutes = [];
+  ["mat", "log"].forEach(function (m) {
+    var sh = classeur().getSheetByName(ONGLETS_MODULES[m].corriges);
+    if (!sh || sh.getLastRow() < 2) return;
+    sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (l) {
+      if (String(l[0]).trim()) toutes.push([String(l[0]).trim(), String(l[1]).trim().toLowerCase(), String(l[3])]);
+    });
+  });
+  return toutes;
+}
+
+function chargerExercicesTheorie() {
+  var c = cacheScript(), lignesC = null;
+  if (c) { var v = c.get("corriges_theorie"); if (v) try { lignesC = JSON.parse(v); } catch (e) { lignesC = null; } }
+  if (!lignesC) {
+    lignesC = lireCorrigesTheorie();
+    if (c) try { c.put("corriges_theorie", JSON.stringify(lignesC), 120); } catch (e) { /* trop gros : pas de cache */ }
+  }
+  var f = {}, so = {}, erreurs = [];
+  lignesC.forEach(function (l) {
+    var ex;
+    try { ex = JSON.parse(l[2]); } catch (e) { erreurs.push(l[0] + " : JSON illisible"); return; }
+    if (!ex || !ex.taches || !ex.taches.length) { erreurs.push(l[0] + " : tâches manquantes"); return; }
+    if (l[1] === "formatif") f[l[0]] = ex; else if (l[1] === "sommatif") so[l[0]] = ex; else erreurs.push(l[0] + " : type inconnu (formatif ou sommatif)");
+  });
+  // Tests et démonstration locale : corrigés privés générés par tools/corriges-theorie.js (jamais publiés)
+  if (!Object.keys(f).length && !Object.keys(so).length && typeof THEORIE_FORMATIFS_PRIVES !== "undefined") {
+    f = THEORIE_FORMATIFS_PRIVES; so = typeof THEORIE_SOMMATIFS_PRIVES !== "undefined" ? THEORIE_SOMMATIFS_PRIVES : {};
+    SOURCE_THEORIE = { source: "local", erreurs: erreurs };
+  } else SOURCE_THEORIE = { source: Object.keys(f).length || Object.keys(so).length ? "classeur" : "vide", erreurs: erreurs };
+  THEORIE_FORMATIFS = f; THEORIE_SOMMATIFS = so;
+  // Les épreuves rejoignent la liste commune des sommatifs (un seul sommatif actif à la fois, choisi par le professeur)
+  Object.keys(so).forEach(function (id) { var e = {}; Object.keys(so[id]).forEach(function (k) { e[k] = so[id][k]; }); e.moteur = "theorie"; SOMMATIFS[id] = e; });
+}
+
+/** Écrit des formatifs et sommatifs dans les onglets « Matériel - Corrigés » / « Logiciels - Corrigés » (fichier privé d'import). */
+function importerCorrigesTheorie(formatifs, sommatifs) {
+  var n = 0;
+  [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
+    Object.keys(x[1]).forEach(function (id) {
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-… ou log-… attendu) : " + id);
+      var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
+      lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
+      var ex = x[1][id];
+      var ligne = [id, x[0], ex.titre || "", JSON.stringify(ex), new Date()];
+      if (existant) sh.getRange(existant, 1, 1, 5).setValues([ligne]); else sh.appendRow(ligne);
+      oublier(nom);
+      proteger(sh);
+      n++;
+    });
+  });
+  oublierCorriges();
+  return n;
+}
+
+function corrigerTheorie(taches, reponses, opts) {
+  var propres = TheorieEngine.nettoyerReponses(taches, reponses);
+  var res = TheorieEngine.gradeAll(taches, propres, opts || {});
+  // Même forme que la correction du tableur et du web (detailCorrection, reponseWeb)
+  return {
+    total: res.score, max: res.max,
+    results: res.details.map(function (d) {
+      return { id: d.id, ok: d.ok, points: d.score, max: d.points, value: "", resume: d.ok ? "ok" : String(d.message || "").slice(0, 200), conseils: d.ok ? [] : [d.message || "À revoir."], message: d.message || "", type: "theorie" };
+    }),
+  };
+}
+
+function exigerCorrigeTheorie(ex) {
+  var champs = TheorieEngine.champsSolution();
+  var manque = ex.taches.some(function (t) { return !t.type || !champs.some(function (k) { return k !== "astuce" && t[k] !== undefined; }); });
+  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglets « Matériel - Corrigés » ou « Logiciels - Corrigés »).");
+}
+
+function actionTheorieFormatifSoumettre(req) {
+  var u = exigerEleve(req);
+  var ex = THEORIE_FORMATIFS[req.exId];
+  if (!ex) throw new ErreurUtilisateur("Exercice inconnu, ou corrigé pas encore dans le classeur.");
+  exigerCorrigeTheorie(ex);
+  var correction = corrigerTheorie(ex.taches, req.reponses);
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
+  var ongletF = ongletsTheorie(req.exId).formatif;
+  return avecEleve(u, function () {
+    var deja = u.role === "eleve" ? ligneEnvoi(ongletF, COL.FORMATIF_ID, idEnvoi) : null;
+    if (deja) return reponseWeb(correction, Number(deja[7]) || 0, String(deja[10]).toUpperCase() === "OUI", Number(deja[6]) || 1, 0);
+    var prog = progressionFormatif(u.code)[req.exId] || { essais: 0, indice: false, valide: false, score: 0 };
+    var cfg = lireConfig();
+    var essaisMax = essaisPermis(cfg, u.code, req.exId);
+    if (u.role === "eleve" && essaisMax && prog.essais >= essaisMax) {
+      throw new ErreurUtilisateur("Tu as utilisé tes " + essaisMax + " essais pour ce formatif. Ton meilleur score est gardé. Si tu veux réessayer, demande à ton professeur.");
+    }
+    var penalite = prog.indice ? Number(String(cfg.PenaliteIndice || "0.5").replace(",", ".")) : 0;
+    var valide = correction.total === correction.max;
+    var score = valide ? Math.max(0, correction.total - penalite) : correction.total;
+    var essai = prog.essais + 1;
+    if (u.role === "eleve") {
+      ajouterLigne(ongletF, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, essai, score, correction.max,
+        prog.indice ? "OUI" : "NON", valide ? "OUI" : "NON", detailCorrection(correction), idEnvoi]);
+    }
+    var r = reponseWeb(correction, score, valide, essai, valide ? penalite : 0); // Web.gs (même forme de réponse)
+    r.essaisMax = essaisMax;
+    // Album du module (Boosters.gs) : premier formatif réussi = booster (premium si du premier coup sans indice)
+    r.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
+    return r;
+  });
+}
+
+function actionTheorieFormatifIndice(req) {
+  var u = exigerEleve(req);
+  var ex = THEORIE_FORMATIFS[req.exId];
+  if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
+  if (u.role === "eleve") {
+    avecEleve(u, function () {
+      var prog = progressionFormatif(u.code)[req.exId];
+      if (!prog || !prog.indice) {
+        ajouterLigne(ongletsTheorie(req.exId).formatif, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, prog ? prog.essais : 0, prog ? prog.score : 0,
+          ex.taches.reduce(function (s, t) { return s + (t.points || 1); }, 0), "OUI", "NON", "Indice débloqué"]);
+      }
+    });
+  }
+  return { ok: true, indice: ex.indice || "Relis la leçon et la consigne attentivement." };
+}
+
+// Entraînements (publics, sans enjeu) : le serveur recorrige avant d'écrire « réussi ».
+function actionTheorieEntrainementValider(req) {
+  var u = exigerEleve(req);
+  var ex = typeof THEORIE_ENTRAINEMENTS !== "undefined" ? THEORIE_ENTRAINEMENTS[String(req.exId || "")] : null;
+  if (!ex) throw new ErreurUtilisateur("Entraînement inconnu.");
+  var correction = corrigerTheorie(ex.taches, req.reponses);
+  var reussi = correction.total === correction.max;
+  if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
+  var idEnvoi = idEnvoiPropre(req.idEnvoi);
+  var ongletP = ongletsTheorie(req.exId).progression;
+  return avecEleve(u, function () {
+    var gains = [];
+    if (!ligneEnvoi(ongletP, COL.PROGRESSION_ID, idEnvoi)) {
+      var avant = progressionActivites(u.code)[req.exId];
+      ajouterLigne(ongletP, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, "entrainement",
+        reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
+      // Album du module : première réussite = booster (parfait si aucun essai raté enregistré avant)
+      if (reussi && !(avant && avant.etat === "reussi")) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
+    }
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: [] };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Sommatif : mêmes règles que le tableur (ouverture par le professeur, code d'épreuve, PC lié, heure limite, sauvegardes,
+// ramassage). L'élève reçoit l'énoncé SANS les solutions.
+// ---------------------------------------------------------------------------
+function ouvrirSommatifTheorie(u, exId, s, cfg) {
+  return {
+    ok: true, moteur: "theorie", exId: exId, titre: s.titre, consigne: s.enonce || s.consigne || "", version: "A",
+    medias: s.medias || {}, base: s.base || "",
+    taches: s.taches.map(function (t) { var p = TheorieEngine.publique(t); p.points = t.points || 1; return p; }),
+    brouillon: u.role === "eleve" ? lireBrouillon(u.code, exId) : null,
+    fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
+    maintenant: new Date().toISOString(),
+  };
+}
+
+/** Réponses de l'élève pour la colonne « Réponses (JSON) » des brouillons (une cellule : 50 000 caractères au plus). */
+function reponsesTheoriePourCellule(s, reponses) {
+  var t = JSON.stringify(TheorieEngine.nettoyerReponses(s.taches, reponses || {}));
+  if (t.length > 45000) throw new ErreurUtilisateur("Tes réponses sont trop longues pour être sauvegardées.");
   return t;
 }

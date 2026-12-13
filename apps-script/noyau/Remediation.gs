@@ -32,6 +32,7 @@ function indexRemediation() {
   Object.keys(ent).forEach(function (k) { ent[k].sort(function (a, b) { return b.part - a.part || a.rang - b.rang; }); });
   CARTES.forEach(function (c) {
     if (!c.defi || !c.defi.taches || !c.defi.taches.length || c.rarete === "legendaire") return;
+    if ((c.app || "calc") !== "calc") return; // remédiation du tableur : ses cartes seulement
     var k = c.competence || CalcEngine.competence(c.defi.taches[0]);
     (cartes[k] = cartes[k] || []).push(c.id);
   });

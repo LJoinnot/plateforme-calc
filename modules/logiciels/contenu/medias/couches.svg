@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui, sans-serif">
+  <title>Les couches d'un ordinateur : utilisateur, applications, système d'exploitation, matériel</title>
+  <rect width="800" height="450" rx="14" fill="#0b1324"/>
+  <defs>
+    <marker id="co-pointe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/></marker>
+  </defs>
+  <g id="c-utilisateur">
+    <rect class="s-contour" x="150" y="16" width="620" height="70" rx="12" fill="#13253f" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="225" cy="40" r="11" fill="#7dd3fc"/><path d="M205 76 q20 -30 40 0 z" fill="#7dd3fc"/>
+    <text x="290" y="58" fill="#e2e8f0" font-size="15">toi : tu cliques, tu tapes, tu touches l'écran</text>
+  </g>
+  <g id="c-applications">
+    <rect class="s-contour" x="150" y="114" width="620" height="88" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+    <g font-size="14" fill="#ede9fe" text-anchor="middle">
+      <rect x="190" y="138" width="150" height="44" rx="8" fill="#312e81" stroke="#a78bfa"/><text x="265" y="165">📝 traitement de texte</text>
+      <rect x="385" y="138" width="150" height="44" rx="8" fill="#312e81" stroke="#a78bfa"/><text x="460" y="165">🌐 navigateur web</text>
+      <rect x="580" y="138" width="150" height="44" rx="8" fill="#312e81" stroke="#a78bfa"/><text x="655" y="165">🎮 jeu</text>
+    </g>
+  </g>
+  <g id="c-systeme">
+    <rect class="s-contour" x="150" y="230" width="620" height="88" rx="12" fill="#052e2b" stroke="#2dd4bf" stroke-width="2"/>
+    <g font-size="13" fill="#ccfbf1" text-anchor="middle">
+      <rect x="175" y="254" width="130" height="44" rx="8" fill="#0f3d39" stroke="#2dd4bf"/><text x="240" y="281">gère les fichiers</text>
+      <rect x="323" y="254" width="130" height="44" rx="8" fill="#0f3d39" stroke="#2dd4bf"/><text x="388" y="281">partage la mémoire</text>
+      <rect x="471" y="254" width="130" height="44" rx="8" fill="#0f3d39" stroke="#2dd4bf"/><text x="536" y="281">pilote les appareils</text>
+      <rect x="619" y="254" width="130" height="44" rx="8" fill="#0f3d39" stroke="#2dd4bf"/><text x="684" y="281">protège (comptes)</text>
+    </g>
+  </g>
+  <g id="c-materiel">
+    <rect class="s-contour" x="150" y="346" width="620" height="88" rx="12" fill="#3b1d0b" stroke="#fb923c" stroke-width="2"/>
+    <g font-size="14" fill="#ffedd5" text-anchor="middle">
+      <rect x="175" y="370" width="130" height="44" rx="8" fill="#4a2a12" stroke="#fb923c"/><text x="240" y="397">processeur</text>
+      <rect x="323" y="370" width="130" height="44" rx="8" fill="#4a2a12" stroke="#fb923c"/><text x="388" y="397">mémoire vive</text>
+      <rect x="471" y="370" width="130" height="44" rx="8" fill="#4a2a12" stroke="#fb923c"/><text x="536" y="397">stockage</text>
+      <rect x="619" y="370" width="130" height="44" rx="8" fill="#4a2a12" stroke="#fb923c"/><text x="684" y="397">écran, clavier…</text>
+    </g>
+  </g>
+  <g id="c-fleches" stroke="#7dd3fc" stroke-width="3" marker-end="url(#co-pointe)" marker-start="url(#co-pointe)">
+    <line x1="460" y1="90" x2="460" y2="110"/><line x1="460" y1="206" x2="460" y2="226"/><line x1="460" y1="322" x2="460" y2="342"/>
+  </g>
+  <g class="s-etiquettes" fill="#ffffff" font-size="15" font-weight="700" paint-order="stroke" stroke="#0b1324" stroke-width="4">
+    <text x="24" y="56" data-nom="c-utilisateur">Utilisateur</text>
+    <text x="24" y="163" data-nom="c-applications">Applications</text>
+    <text x="24" y="270" data-nom="c-systeme">Système</text>
+    <text x="24" y="290" data-nom="c-systeme">d'exploitation</text>
+    <text x="24" y="395" data-nom="c-materiel">Matériel</text>
+  </g>
+</svg>

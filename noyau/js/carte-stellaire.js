@@ -12,7 +12,6 @@ const PLANETES = {
   "traitement-texte": { nom: "Planète Plume", palette: ["#f8fafc", "#cbd5e1", "#64748b", "#1e293b"], motif: "lignes" },
   materiel: { nom: "Forge Matérielle", palette: ["#fed7aa", "#fb923c", "#c2410c", "#431407"], motif: "crateres" },
   logiciels: { nom: "Nébuleuse Logicielle", palette: ["#e9d5ff", "#c084fc", "#7e22ce", "#2e1065"], motif: "bandes", anneau: "#f0abfc" },
-  systemes: { nom: "Noyau Système", palette: ["#fecaca", "#f87171", "#b91c1c", "#450a0a"], motif: "crateres" },
   clavier: { nom: "Lune Clavier", palette: ["#f1f5f9", "#94a3b8", "#475569", "#0f172a"], motif: "touches" },
   "html-css": { nom: "Planète Web", palette: ["#fef9c3", "#2dd4bf", "#0f766e", "#042f2e"], motif: "continents" },
   blockly: { nom: "Astéroïde Blocs", palette: ["#fce7f3", "#f472b6", "#be185d", "#500724"], motif: "blocs" },

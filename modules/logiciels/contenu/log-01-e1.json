@@ -1,0 +1,63 @@
+{
+ "titre": "Matériel ou logiciel ?",
+ "enonce": "<p>Peut-on le toucher, ou est-ce un programme ?</p>",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range chaque élément.",
+   "categories": [
+    "Matériel",
+    "Logiciel"
+   ],
+   "elements": [
+    "Processeur",
+    "Clavier",
+    "Clé USB",
+    "Barrette de mémoire vive",
+    "Système d'exploitation",
+    "Navigateur web",
+    "Jeu vidéo",
+    "Pilote d'imprimante",
+    "Antivirus"
+   ],
+   "solution": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "points": 2,
+   "astuce": "Un pilote est un petit programme : on ne peut pas le toucher."
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Parmi les logiciels : système d'exploitation ou application ?",
+   "categories": [
+    "Système d'exploitation",
+    "Application"
+   ],
+   "elements": [
+    "Le programme qui affiche le bureau et gère les fichiers",
+    "Le programme qui partage la mémoire entre les logiciels ouverts",
+    "Un traitement de texte",
+    "Un logiciel de retouche photo",
+    "Un jeu de course"
+   ],
+   "solution": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "points": 2
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="system-ui, sans-serif">
+  <title>L'ordinateur et ses périphériques</title>
+  <rect width="800" height="450" rx="14" fill="#0b1324"/>
+  <!-- Unité centrale -->
+  <g id="p-uc"><rect x="335" y="140" width="130" height="190" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="400" cy="300" r="9" fill="#4ade80"/><rect x="355" y="165" width="90" height="10" rx="2" fill="#334155"/><rect x="355" y="185" width="90" height="10" rx="2" fill="#334155"/>
+    <text x="400" y="235" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="700">unité</text><text x="400" y="254" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="700">centrale</text></g>
+  <g stroke="#475569" stroke-width="3" fill="none" class="p-cables">
+    <path d="M335 180 L210 100"/><path d="M335 200 L210 190"/><path d="M335 230 L210 280"/><path d="M335 260 L210 370"/>
+    <path d="M465 180 L590 100"/><path d="M465 200 L590 190"/><path d="M465 230 L590 280"/><path d="M465 260 L590 370"/>
+    <path d="M400 140 L400 95"/>
+  </g>
+  <g font-size="14" fill="#e2e8f0" text-anchor="middle">
+    <!-- Entrée -->
+    <g id="p-clavier" class="p-entree"><rect class="s-contour" x="70" y="70" width="140" height="56" rx="8" fill="#0c2440" stroke="#38bdf8" stroke-width="2"/><rect x="85" y="82" width="110" height="20" rx="3" fill="#334155"/><text x="140" y="119">clavier</text></g>
+    <g id="p-souris" class="p-entree"><rect class="s-contour" x="70" y="162" width="140" height="56" rx="8" fill="#0c2440" stroke="#38bdf8" stroke-width="2"/><path d="M128 172 q12 -6 24 0 v18 q-12 10 -24 0 z" fill="#334155"/><text x="140" y="211">souris</text></g>
+    <g id="p-webcam" class="p-entree"><rect class="s-contour" x="70" y="252" width="140" height="56" rx="8" fill="#0c2440" stroke="#38bdf8" stroke-width="2"/><circle cx="140" cy="272" r="10" fill="#334155"/><circle cx="140" cy="272" r="4" fill="#38bdf8"/><text x="140" y="301">webcam</text></g>
+    <g id="p-micro" class="p-entree"><rect class="s-contour" x="70" y="342" width="140" height="56" rx="8" fill="#0c2440" stroke="#38bdf8" stroke-width="2"/><rect x="134" y="350" width="12" height="22" rx="6" fill="#334155"/><text x="140" y="391">micro</text></g>
+    <!-- Sortie -->
+    <g id="p-ecran" class="p-sortie"><rect class="s-contour" x="590" y="70" width="140" height="56" rx="8" fill="#0f2e1c" stroke="#4ade80" stroke-width="2"/><rect x="630" y="78" width="60" height="26" rx="2" fill="#334155"/><text x="660" y="119">écran</text></g>
+    <g id="p-imprimante" class="p-sortie"><rect class="s-contour" x="590" y="162" width="140" height="56" rx="8" fill="#0f2e1c" stroke="#4ade80" stroke-width="2"/><rect x="635" y="172" width="50" height="20" rx="2" fill="#334155"/><text x="660" y="211">imprimante</text></g>
+    <g id="p-hautparleurs" class="p-sortie"><rect class="s-contour" x="590" y="252" width="140" height="56" rx="8" fill="#0f2e1c" stroke="#4ade80" stroke-width="2"/><rect x="640" y="260" width="16" height="24" rx="3" fill="#334155"/><rect x="664" y="260" width="16" height="24" rx="3" fill="#334155"/><text x="660" y="301">haut-parleurs</text></g>
+    <!-- Entrée-sortie -->
+    <g id="p-tactile" class="p-es"><rect class="s-contour" x="590" y="342" width="140" height="56" rx="8" fill="#3a1d08" stroke="#fb923c" stroke-width="2"/><rect x="640" y="350" width="40" height="24" rx="3" fill="#334155"/><text x="660" y="391">écran tactile</text></g>
+    <g id="p-cle" class="p-es"><rect class="s-contour" x="330" y="40" width="140" height="56" rx="8" fill="#3a1d08" stroke="#fb923c" stroke-width="2"/><rect x="375" y="50" width="34" height="14" rx="3" fill="#334155"/><rect x="409" y="53" width="12" height="8" fill="#94a3b8"/><text x="400" y="88">clé USB</text></g>
+    <g id="p-casque" class="p-es"><rect class="s-contour" x="330" y="360" width="140" height="56" rx="8" fill="#3a1d08" stroke="#fb923c" stroke-width="2"/><path d="M385 388 q15 -22 30 0" fill="none" stroke="#94a3b8" stroke-width="3"/><text x="400" y="408">casque-micro</text></g>
+  </g>
+  <path d="M400 330 L400 360" stroke="#475569" stroke-width="3"/>
+  <g font-size="16" font-weight="700" text-anchor="middle">
+    <text id="l-entree" x="140" y="30" fill="#7dd3fc" data-demo-cache="">ENTRÉE →</text>
+    <text id="l-sortie" x="660" y="30" fill="#86efac" data-demo-cache="">→ SORTIE</text>
+    <text id="l-es" x="400" y="128" fill="#fdba74" data-demo-cache="">⇄ ENTRÉE-SORTIE</text>
+  </g>
+</svg>

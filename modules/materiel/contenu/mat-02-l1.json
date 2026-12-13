@@ -1,0 +1,82 @@
+{
+ "titre": "Bits, octets et compagnie",
+ "sections": [
+  {
+   "titre": "Tout est fait de 0 et de 1",
+   "html": "<p>À l'intérieur de l'ordinateur, il n'y a que des signaux électriques : <strong>du courant</strong> ou <strong>pas de courant</strong>. On les note <strong>1</strong> et <strong>0</strong>.</p><p>Un seul de ces chiffres s'appelle un <strong>bit</strong> (de l'anglais <em>binary digit</em>, « chiffre binaire »). C'est la plus petite information possible : oui ou non, allumé ou éteint.</p>"
+  },
+  {
+   "titre": "L'octet : 8 bits",
+   "html": "<p>Un bit seul ne dit pas grand-chose. On les groupe par <strong>8</strong> : <strong>8 bits = 1 octet</strong>.</p><p>Avec 8 bits, on peut écrire 256 combinaisons différentes (de 00000000 à 11111111) : assez pour coder une <strong>lettre</strong>. Par exemple, la lettre A s'écrit <code>01000001</code>.</p><p class=\"encadre\">En anglais, octet se dit <em>byte</em>. Sur un site en anglais, « MB » veut dire méga-octet, comme « Mo » en français.</p>"
+  },
+  {
+   "titre": "Les multiples de l'octet",
+   "html": "<table><tr><th>Unité</th><th>Vaut</th><th>Ordre de grandeur</th></tr><tr><td>1 kilo-octet (Ko)</td><td>1 000 octets</td><td>une page de texte ≈ 2 Ko</td></tr><tr><td>1 méga-octet (Mo)</td><td>1 000 Ko</td><td>une photo ≈ 3 Mo, une chanson ≈ 4 Mo</td></tr><tr><td>1 giga-octet (Go)</td><td>1 000 Mo</td><td>un film en haute définition ≈ 4 Go</td></tr><tr><td>1 téraoctet (To)</td><td>1 000 Go</td><td>un disque dur de 2 To</td></tr></table><p class=\"encadre attention\">Certains systèmes comptent par 1 024 au lieu de 1 000. C'est pour ça qu'une clé USB vendue « 64 Go » s'affiche parfois « 59,6 Go ». En classe, on retient <strong>1 000</strong>.</p>"
+  },
+  {
+   "titre": "Convertir",
+   "html": "<ul><li>Pour passer à une unité <strong>plus grande</strong> (Mo → Go), on <strong>divise par 1 000</strong> : 750 Mo = 0,75 Go.</li><li>Pour passer à une unité <strong>plus petite</strong> (Go → Mo), on <strong>multiplie par 1 000</strong> : 2,5 Go = 2 500 Mo.</li><li>Combien de photos de 4 Mo sur une clé de 16 Go ? On met tout dans la même unité : 16 Go = 16 000 Mo, puis 16 000 ÷ 4 = <strong>4 000 photos</strong>.</li></ul>"
+  },
+  {
+   "titre": "D'autres unités utiles",
+   "html": "<table><tr><th>Ce qu'on mesure</th><th>Unité</th><th>Exemple</th></tr><tr><td>Vitesse du processeur</td><td>gigahertz (GHz) = milliards de cycles par seconde</td><td>3,2 GHz</td></tr><tr><td>Débit d'une connexion Internet</td><td>mégabits par seconde (Mb/s), avec un petit <strong>b</strong> pour <strong>bit</strong></td><td>100 Mb/s ≈ 12,5 Mo par seconde (on divise par 8)</td></tr><tr><td>Taille d'un écran</td><td>pouces (1 pouce = 2,54 cm), mesurés en <strong>diagonale</strong></td><td>15,6 pouces ≈ 40 cm</td></tr><tr><td>Définition d'un écran</td><td>pixels (points de couleur)</td><td>1920 × 1080 pixels</td></tr></table>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "L'escalier des unités",
+  "fichier": "medias/unites.svg",
+  "etapes": [
+   {
+    "texte": "Tout en bas de l'escalier : le bit, un seul 0 ou 1.",
+    "allumer": [
+     "#u-bit"
+    ]
+   },
+   {
+    "texte": "8 bits forment un octet : de quoi écrire une lettre.",
+    "montrer": [
+     "#x8"
+    ],
+    "allumer": [
+     "#u-octet",
+     "#x8"
+    ]
+   },
+   {
+    "texte": "À partir d'ici, chaque marche multiplie par 1 000 : 1 Ko = 1 000 octets.",
+    "montrer": [
+     "#x1000"
+    ],
+    "allumer": [
+     "#u-ko"
+    ]
+   },
+   {
+    "texte": "1 Mo = 1 000 Ko : la taille d'une photo ou d'une chanson.",
+    "allumer": [
+     "#u-mo"
+    ]
+   },
+   {
+    "texte": "1 Go = 1 000 Mo : un film en haute définition fait environ 4 Go.",
+    "allumer": [
+     "#u-go"
+    ]
+   },
+   {
+    "texte": "1 To = 1 000 Go : la capacité d'un disque dur entier.",
+    "allumer": [
+     "#u-to"
+    ]
+   },
+   {
+    "texte": "Monter d'une marche : diviser par 1 000. Descendre d'une marche : multiplier par 1 000.",
+    "allumer": [
+     "#x1000"
+    ],
+    "pause": 3500
+   }
+  ]
+ }
+}

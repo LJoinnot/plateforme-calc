@@ -1,0 +1,75 @@
+{
+ "titre": "Le rôle du système et le démarrage",
+ "enonce": "<p>Révise le rôle du système et l'ordre du démarrage.</p>",
+ "taches": [
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quels sont des rôles du système d'exploitation ? (plusieurs réponses)",
+   "choix": [
+    "Gérer les fichiers",
+    "Piloter les périphériques",
+    "Écrire tes exposés à ta place",
+    "Partager la mémoire vive entre les programmes",
+    "Fabriquer le processeur"
+   ],
+   "bonnes": [
+    0,
+    1,
+    3
+   ],
+   "points": 1,
+   "astuce": "Le système organise et fait fonctionner ; il ne fabrique rien et n'écrit pas tes textes."
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les étapes du démarrage dans l'ordre.",
+   "elements": [
+    "Le système est copié du stockage vers la mémoire vive",
+    "Le courant arrive dans les composants",
+    "Le bureau apparaît",
+    "Le micrologiciel vérifie le matériel",
+    "L'écran de connexion s'affiche"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    4,
+    2
+   ],
+   "points": 2,
+   "astuce": "Le matériel doit être vérifié avant qu'on y charge le système."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Comment s'appelle le petit programme qui permet au système de piloter une imprimante ?",
+   "choix": [
+    "Un pilote",
+    "Un processeur",
+    "Un navigateur",
+    "Une barrette"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Quelle est la bonne façon d'éteindre l'ordinateur ?",
+   "choix": [
+    "Débrancher la prise",
+    "Appuyer longtemps sur le bouton",
+    "Passer par le menu du système : Arrêter"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

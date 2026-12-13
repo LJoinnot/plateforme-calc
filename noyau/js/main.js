@@ -20,6 +20,7 @@ import { album, lienAlbum } from "./boosters.js";
 import { vueLecon as vueLeconWeb } from "../../modules/html-css/js/vues/lecon.js";
 import { vueExercice as vueExerciceWeb } from "../../modules/html-css/js/vues/exercice.js";
 import { vueDefi as vueDefiWeb } from "../../modules/html-css/js/vues/defi.js";
+import { MODULES_THEORIE } from "../../modules/theorie/js/modules.js";
 import { afficherLancement } from "./lancement.js";
 import { musique, boutonMusique } from "./musique.js";
 import { academie, lienAcademie } from "./academie.js";
@@ -63,6 +64,30 @@ const contexteWeb = Object.assign({}, contexte, {
     return null;
   },
 });
+// Le matériel (#/materiel…) et Logiciels et systèmes (#/logiciels…) : même noyau, chacun son catalogue.
+// Les vues sont chargées à la demande (un élève qui n'ouvre pas ces modules ne les télécharge pas).
+const contextesTheorie = {};
+function contexteTheorie(mod) {
+  if (contextesTheorie[mod.id]) return contextesTheorie[mod.id];
+  let cat = null;
+  return (contextesTheorie[mod.id] = Object.assign({}, contexte, {
+    async catalogue() { return cat || (cat = await chargerJson(mod.contenu + "catalogue.json")); },
+    async etape(id) {
+      const c = await this.catalogue();
+      for (const m of c.modules) for (const e of m.etapes) if (e.id === id) return { module: m, etape: e };
+      return null;
+    },
+  }));
+}
+async function vueTheorie(mod, param, id) {
+  const ctx = contexteTheorie(mod);
+  if (param === "lecon") return (await import("../../modules/theorie/js/vues/lecon.js")).vueLecon(id, ctx, mod);
+  if (param === "exercice") return (await import("../../modules/theorie/js/vues/exercice.js")).vueExercice(id, ctx, mod);
+  if (param === "album") return vueAlbum(ctx, { app: mod.app });
+  if (param === "defi") return (await import("../../modules/theorie/js/vues/defi.js")).vueDefi(id, ctx, mod);
+  return vueAccueil(ctx, { titre: mod.titre, sansRaccourcis: true, album: mod.app, lien: (e) => e.type === "sommatif" ? "#/sommatif" : `${mod.route}/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
+}
+
 // Un module « masque » (modules/modules.json) n'est ouvert qu'au professeur, pour la préparation.
 async function moduleOuvert(id, u) {
   if (u.role === "prof") return true;
@@ -242,6 +267,16 @@ function vueConnexion() {
 
 // Musique douce dans le parcours tableur (leçons, entraînements, album…), jamais pendant un formatif ou un sommatif.
 async function choisirAmbiance(u, chemin, param, param2) {
+  // Le matériel, Logiciels et systèmes : musique douce, silence pendant un formatif
+  if (u && MODULES_THEORIE[chemin]) {
+    const mod = MODULES_THEORIE[chemin];
+    if (param !== "exercice") { musique.ambiance(mod.ambiance); return; }
+    musique.ambiance(null);
+    const info = await contexteTheorie(mod).etape(param2).catch(() => null);
+    if (!info || ["formatif", "sommatif"].includes(info.etape.type) || location.hash !== `${mod.route}/exercice/${param2}`) return;
+    musique.ambiance(mod.ambiance);
+    return;
+  }
   // Module HTML et CSS : même règle (musique douce, silence pendant un formatif)
   if (u && chemin === "web") {
     if (param !== "exercice") { musique.ambiance("web"); return; }
@@ -281,6 +316,7 @@ async function route() {
   // Écran de lancement quand on ENTRE dans le parcours tableur (depuis le menu ou au chargement), pas en y naviguant.
   if (u && chemin === "tableur" && !ROUTES_TABLEUR.has(cheminPrecedent)) afficherLancement("tableur");
   if (u && chemin === "web" && !param && cheminPrecedent !== "web" && await moduleOuvert("html-css", u)) afficherLancement("html-css");
+  if (u && MODULES_THEORIE[chemin] && !param && cheminPrecedent !== chemin && await moduleOuvert(chemin, u)) afficherLancement(chemin);
   cheminPrecedent = chemin;
   choisirAmbiance(u, chemin, param, param2);
   try {
@@ -299,6 +335,7 @@ async function route() {
     else if (chemin === "projection") vueCourante = await vueProjection(contexte);
     else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
     else if (chemin === "web" && await moduleOuvert("html-css", u)) vueCourante = await vueWeb(param, param2);
+    else if (MODULES_THEORIE[chemin] && await moduleOuvert(chemin, u)) vueCourante = await vueTheorie(MODULES_THEORIE[chemin], param, param2);
     else vueCourante = await vuePortail(contexte);
     if (monJeton !== jeton) { if (vueCourante.quitter) vueCourante.quitter(); return; }
     racine.innerHTML = "";

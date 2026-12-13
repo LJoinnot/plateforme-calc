@@ -1,0 +1,93 @@
+{
+ "titre": "Légender les prises",
+ "enonce": "<p>Voici l'arrière d'une unité centrale. Une étiquette est un piège : ce n'est pas une prise !</p>",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Quelle prise se trouve à chaque repère ?",
+   "schema": "medias/connecteurs.svg",
+   "zones": [
+    {
+     "id": "usba",
+     "x": 11,
+     "y": 24
+    },
+    {
+     "id": "usbc",
+     "x": 31,
+     "y": 24
+    },
+    {
+     "id": "hdmi",
+     "x": 46,
+     "y": 24
+    },
+    {
+     "id": "rj45",
+     "x": 64.8,
+     "y": 24
+    },
+    {
+     "id": "jack",
+     "x": 81,
+     "y": 24
+    },
+    {
+     "id": "alim",
+     "x": 11,
+     "y": 62
+    }
+   ],
+   "etiquettes": [
+    "USB (type A)",
+    "USB-C",
+    "HDMI",
+    "Réseau (RJ45)",
+    "Jack audio",
+    "Alimentation",
+    "Bluetooth"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "points": 3,
+   "astuce": "Le Bluetooth est une liaison sans fil : il n'a pas de prise."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pour afficher ta présentation sur le vidéoprojecteur de la classe, AVEC le son, quelle prise utilises-tu ?",
+   "choix": [
+    "Réseau (RJ45)",
+    "HDMI",
+    "Jack audio",
+    "Alimentation"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que faut-il faire avant de retirer une clé USB ?",
+   "choix": [
+    "Éteindre l'écran",
+    "L'éjecter depuis l'ordinateur",
+    "Débrancher la souris",
+    "Rien, on peut la retirer n'importe quand"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}
