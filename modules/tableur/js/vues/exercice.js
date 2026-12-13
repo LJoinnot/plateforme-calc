@@ -17,7 +17,7 @@ export async function vueExercice(id, ctx) {
   const formatif = info.etape.type === "formatif";
   const u = session.get();
   const prog = (u.progression || {})[id] || {};
-  const cellules = ex.taches.filter((t) => t.type !== "format").map((t) => t.cell);
+  const cellules = ex.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
   const aMiseEnForme = ex.taches.some((t) => t.type === "format");
   const cleTache = (t) => t.cell || t.plage;
   const essaisLocaux = {};
@@ -55,7 +55,7 @@ export async function vueExercice(id, ctx) {
   function rendreTextes() {
     zoneConsigne.innerHTML = texte(ex.consigne);
     listeTaches.innerHTML = "";
-    ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : null, " ", texte(t.consigne) || "Recopie de la formule.")));
+    ex.taches.forEach((t) => listeTaches.append(el("li", { dataset: { cell: cleTache(t), tache: t.id } }, el("code", {}, cleTache(t)), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : t.type === "recopie" ? el("span", { className: "etiquette-format" }, "Recopie") : null, " ", texte(t.consigne) || "Recopie de la formule.")));
   }
   rendreTextes();
 
@@ -89,12 +89,12 @@ export async function vueExercice(id, ctx) {
       opts.score !== undefined ? ` Score : ${nombre(opts.score)} / ${opts.max}` : ""));
     if (variable && ok === resultats.length) retour.append(el("p", { className: "petit", id: "conseilNouvellesDonnees" }, "🎲 Pour t'entraîner encore, clique sur « Nouvelles données » : mêmes calculs, autres nombres."));
     resultats.forEach((r) => {
-      if (r.type !== "format") tableur.marquer(r.cell, r.ok ? "ok" : "faux");
+      if (r.type !== "format" && r.type !== "recopie") tableur.marquer(r.cell, r.ok ? "ok" : "faux");
       const li = (r.id && listeTaches.querySelector(`[data-tache="${r.id}"]`)) || listeTaches.querySelector(`[data-cell="${r.cell}"]`);
       if (li) li.className = r.ok ? "tache-ok" : "tache-faux";
       if (r.ok) return;
       const bloc = el("div", { className: "conseil", dataset: { cell: r.cell } }, el("strong", {}, `${r.cell} `),
-        r.type === "format" ? el("span", {}, "mise en forme à revoir") : el("span", {}, `affiche « ${r.valeur ?? ""} »`));
+        r.type === "format" ? el("span", {}, "mise en forme à revoir") : r.type === "recopie" ? el("span", {}, "recopie à revoir") : el("span", {}, `affiche « ${r.valeur ?? ""} »`));
       (r.conseils || []).forEach((c) => bloc.append(el("p", {}, c)));
       if (r.astuce) bloc.append(el("p", { className: "astuce" }, "💡 " + r.astuce));
       retour.append(bloc);

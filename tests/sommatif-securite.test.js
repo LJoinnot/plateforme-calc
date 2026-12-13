@@ -9,7 +9,7 @@ gas.run("initialiserClasseur");
 const cfg = () => Object.fromEntries(gas.rows("Configuration").map(r => [r[0], r[1]]));
 const prof = cfg().CodeProfesseur;
 const imp = gas.post({ action: "admin.eleves.importer", code: prof, liste: "Dupont;Camille;3TID\nMartin;Léa;3TID\nPetit;Noé;3TID\nRenard;Zoé;4TQ" });
-const [camille, lea, noe] = imp.messages.map(m => m.code);
+const [camille, lea, noe, zoe] = imp.messages.map(m => m.code);
 
 // ---- Corrigés
 t("onglet Corrigés créé, vide : exemples utilisés et signalés", () => {
@@ -146,6 +146,21 @@ t("PC utilisé par un seul élève", () => {
   assert.strictEqual(n2.pc, "PC utilisé par lui seul");
 });
 
+// ---- Navigateur sans clé (audit P1-2) : refusé par défaut, le professeur peut l'autoriser
+t("sans clé : refusé, signalé, puis autorisé par le professeur", () => {
+  gas.post({ action: "admin.config", code: prof, changements: { CodeEpreuve: "NON" } });
+  const r = gas.post({ action: "sommatif.ouvrir", code: zoe, poste: "pc-vieux", signer: false });
+  assert.strictEqual(r.ok, false); assert.match(r.erreur, /ne peut pas protéger/);
+  let z = gas.post({ action: "admin.etat", code: prof }).connexions.eleves.find(e => e.prenom === "Zoé");
+  assert.strictEqual(z.refusSansCle, 1); assert.strictEqual(z.sansCleAutorise, false);
+  assert.strictEqual(gas.post({ action: "admin.sommatif.sanscle", code: zoe, cible: zoe }).ok, false, "réservé au prof");
+  assert.strictEqual(gas.post({ action: "admin.sommatif.sanscle", code: prof, cible: zoe }).ok, true);
+  assert.strictEqual(gas.post({ action: "sommatif.ouvrir", code: zoe, poste: "pc-vieux", signer: false }).ok, true);
+  z = gas.post({ action: "admin.etat", code: prof }).connexions.eleves.find(e => e.prenom === "Zoé");
+  assert.strictEqual(z.sansCle, true); assert.strictEqual(z.sansCleAutorise, true);
+  gas.post({ action: "admin.config", code: prof, changements: { CodeEpreuve: "OUI" } });
+});
+
 // ---- Heure limite transmise pendant l'épreuve
 t("chaque sauvegarde renvoie l'heure limite actuelle", () => {
   const r1 = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=B2*C2" } });
@@ -158,6 +173,14 @@ t("chaque sauvegarde renvoie l'heure limite actuelle", () => {
   const b = gas.rows("Tableur - Brouillons").find(l => l[0] === camille);
   assert.strictEqual(JSON.parse(b[2]).D2, "=B2*C2", "un ping n'écrase pas la sauvegarde");
 });
+t("sorties d'onglet : envoyées à chaque sauvegarde, visibles en direct, jamais en baisse", () => {
+  gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=B2*C2" }, journal: { sortiesOnglet: 4, collages: 1 } });
+  let x = gas.post({ action: "admin.etat", code: prof }).suivi.enCours.find(e => e.prenom === "Camille");
+  assert.strictEqual(x.sortiesOnglet, 4); assert.strictEqual(x.collages, 1);
+  gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", reponses: { D2: "=B2*C2" }, journal: { sortiesOnglet: 1, collages: 0 } });
+  x = gas.post({ action: "admin.etat", code: prof }).suivi.enCours.find(e => e.prenom === "Camille");
+  assert.strictEqual(x.sortiesOnglet, 4, "page rechargée : le compteur ne redescend pas");
+});
 t("fermeture anticipée : l'élève l'apprend à la sauvegarde suivante", () => {
   gas.post({ action: "admin.config", code: prof, changements: { EtatSommatif: "FERME" } });
   const r = gas.post({ action: "sommatif.sauver", code: camille, poste: "pc-maison", exId: "S9", ping: true });
@@ -167,6 +190,7 @@ t("fermeture anticipée : l'élève l'apprend à la sauvegarde suivante", () => 
   assert.strictEqual(rendu.enregistre, true);
   const l = gas.rows("Tableur - Sommatif").find(x => x[1] === camille);
   assert.strictEqual(l[6], 3); assert.match(l[17], /^Automatique/);
+  assert.strictEqual(l[13], 4, "la copie garde les sorties connues par les sauvegardes");
 });
 t("purge : le journal des connexions est vidé", () => {
   gas.run("purgerDonnees");

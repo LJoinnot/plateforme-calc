@@ -1,5 +1,5 @@
 {
-  "titre": "Concaténation et mise en forme conditionnelle",
+  "titre": "La concaténation",
   "sections": [
     {
       "titre": "Assembler des textes avec &",
@@ -10,42 +10,37 @@
       "html": "<p><code>=CONCATENER(A2;\" \";B2)</code> fait la même chose que <code>=A2&amp;\" \"&amp;B2</code> : chaque morceau est un argument, séparé par un point-virgule.</p>"
     },
     {
-      "titre": "La mise en forme conditionnelle",
-      "html": "<p>Elle change l'apparence d'une cellule <strong>selon sa valeur</strong>, et se met à jour toute seule quand la valeur change.</p><ol><li>Sélectionne la plage (par exemple C2:C10) ;</li><li><strong>Format › Conditionnel › Condition…</strong> (ou le bouton de la barre d'outils) ;</li><li>choisis la condition : « La valeur de la cellule est <em>inférieure à</em> 10 » ;</li><li>choisis le style : <strong>Bon</strong> (vert), <strong>Mauvais</strong> (rouge), <strong>Neutre</strong> (jaune)…</li></ol><p>Pour un texte : « contient » <code>Échec</code>. Pour supprimer ou vérifier une règle : <strong>Format › Conditionnel › Gérer…</strong></p><p class=\"piege\">« Supérieure à 10 » exclut 10. Pour « au moins 10 », choisis « supérieure ou égale à ».</p>"
+      "titre": "Recopier une concaténation",
+      "html": "<p>Une fois la formule écrite en haut de la colonne, <strong>recopie-la vers le bas</strong> avec la poignée (le petit carré en bas à droite de la cellule) : <code>=A2&amp;\" \"&amp;B2</code> devient <code>=A3&amp;\" \"&amp;B3</code>, puis <code>=A4&amp;\" \"&amp;B4</code>… Les textes entre guillemets ne changent pas.</p><p class=\"piege\">Retaper chaque formule à la main fait perdre du temps et multiplie les fautes de frappe : la recopie est notée dans certains exercices.</p>"
     }
   ],
   "demo": {
-    "titre": "Démonstration : nom complet et notes en couleur",
+    "titre": "Démonstration : nom complet",
     "grille": [
       [
         "Prénom",
         "Nom",
-        "Nom complet",
-        "Note"
+        "Nom complet"
       ],
       [
         "Alex",
         "Martin",
-        "",
-        14
+        ""
       ],
       [
         "Bilal",
         "Haddad",
-        "",
-        8
+        ""
       ],
       [
         "Chloé",
         "Lambert",
-        "",
-        11
+        ""
       ],
       [
         "Dylan",
         "Petit",
-        "",
-        9.5
+        ""
       ]
     ],
     "largeurs": {
@@ -71,26 +66,6 @@
         "depuis": "C2",
         "jusqua": "C5",
         "texte": "On recopie vers le bas."
-      },
-      {
-        "action": "mfc",
-        "plage": "D2:D5",
-        "condition": "inferieur",
-        "valeurs": [
-          10
-        ],
-        "style": "Mauvais",
-        "texte": "Sur D2:D5 : Format › Conditionnel › Condition…, valeur inférieure à 10, style « Mauvais »."
-      },
-      {
-        "action": "mfc",
-        "plage": "D2:D5",
-        "condition": "superieurEgal",
-        "valeurs": [
-          10
-        ],
-        "style": "Bon",
-        "texte": "Deuxième règle : supérieure ou égale à 10, style « Bon »."
       }
     ]
   }
