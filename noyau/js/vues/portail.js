@@ -4,9 +4,6 @@
 // masque  : invisible pour les élèves ; le professeur le voit « en préparation » s'il a une page d'aperçu
 import { el, chargerJson } from "../outils.js";
 import { session } from "../session.js";
-import { album } from "../boosters.js";
-
-let desabonnerAlbum = null;
 
 function tuile(m, sousTitre, classe = "") {
   const contenu = [
@@ -48,21 +45,8 @@ export async function vuePortail() {
     }
   }
 
-  // Raccourcis communs à tous les modules
-  if (desabonnerAlbum) { desabonnerAlbum(); desabonnerAlbum = null; }
-  const texteAlbum = el("span", {}, prof ? "Toutes les cartes à collectionner" : "Tes cartes à collectionner");
-  const lienAlbum = el("a", { className: "carte raccourci raccourci-album", href: "#/album", id: "raccourciAlbum" }, el("strong", {}, "🎴 Mon album"), texteAlbum);
-  desabonnerAlbum = album.abonner((e) => {
-    if (!e || prof) return;
-    lienAlbum.hidden = !e.actif && !Object.keys(e.collection).length;
-    const n = album.nbFermes();
-    texteAlbum.textContent = n ? `${n} booster(s) à ouvrir !` : `${Object.keys(e.collection).length} / ${e.cartes.length} cartes`;
-    lienAlbum.classList.toggle("a-ouvrir", n > 0);
-  });
-  noeud.append(el("div", { className: "raccourcis" },
-    el("a", { className: "carte raccourci", href: "#/resultats", id: "lienResultats" }, el("strong", {}, "📊 Mes résultats"), el("span", {}, "Formatifs et sommatifs publiés")),
-    lienAlbum,
-    prof ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
-  ));
-  return { noeud, quitter() { if (desabonnerAlbum) { desabonnerAlbum(); desabonnerAlbum = null; } } };
+  // L'album et les résultats appartiennent à chaque module (le CMD a les siens) : ils sont dans le module, pas ici.
+  if (prof) noeud.append(el("div", { className: "raccourcis" },
+    el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication"))));
+  return { noeud };
 }

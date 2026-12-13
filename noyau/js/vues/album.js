@@ -31,8 +31,8 @@ export async function vueAlbum(ctx) {
 
   function dessiner() {
     noeud.innerHTML = "";
-    noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Accueil"));
-    noeud.append(el("h1", {}, etat.apercuProf ? "Album (aperçu enseignant : toutes les cartes)" : "🎴 Mon album"));
+    noeud.append(el("a", { className: "retour", href: "#/tableur" }, "← Tableur"));
+    noeud.append(el("h1", {}, etat.apercuProf ? "Album du tableur (aperçu enseignant : toutes les cartes)" : "🎴 Mon album du tableur"));
     if (!etat.actif) noeud.append(el("p", { className: "carte message-info" }, "Les boosters sont désactivés par ton professeur pour le moment. Ton album reste visible."));
     if (etat.pause) { noeud.append(el("p", { className: "carte message-info", id: "albumPause" }, "Les boosters sont en pause pendant l'évaluation sommative. Ils reviennent dès que tu as rendu ta copie.")); return; }
 

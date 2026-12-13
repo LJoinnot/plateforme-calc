@@ -53,7 +53,7 @@ await p.waitForFunction(() => !document.querySelector("#badgeBoosters").hidden, 
 ok(await p.$eval("#badgeBoosters", (x) => !x.hidden && x.textContent === "1"), "badge de l'en-tête : 1 booster à ouvrir");
 
 // Accueil : raccourci album
-await p.goto(B + "#/accueil"); await wait(700);
+await p.goto(B + "#/tableur"); await wait(700);
 ok(await p.$eval("#raccourciAlbum", (x) => x.textContent.includes("1 booster")), "raccourci « 1 booster(s) à ouvrir » sur l'accueil");
 { const r = await p.evaluate(verif); if (r.length) rapport["1366 accueil"] = r; }
 

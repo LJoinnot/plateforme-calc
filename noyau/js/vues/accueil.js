@@ -13,7 +13,7 @@ let desabonnerAlbum = null;
 function raccourciAlbum(u) {
   if (desabonnerAlbum) desabonnerAlbum();
   const texte = el("span", {}, u.role === "prof" ? "Toutes les cartes à collectionner" : "Tes cartes à collectionner");
-  const lien = el("a", { className: "carte raccourci raccourci-album", href: "#/album", id: "raccourciAlbum" }, el("strong", {}, "🎴 Mon album"), texte);
+  const lien = el("a", { className: "carte raccourci raccourci-album", href: "#/album", id: "raccourciAlbum" }, el("strong", {}, "🎴 Mon album du tableur"), texte);
   const maj = (e) => {
     if (!e || u.role !== "eleve") return;
     lien.hidden = !e.actif && !Object.keys(e.collection).length;
