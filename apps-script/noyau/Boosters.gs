@@ -210,6 +210,8 @@ function bonusSerie(u) {
 /** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
 function gainsReussite(u, exId, type) {
   var gains = [];
+  // Académie (Academie.gs) : cristal + crédits pour la première réussite, bonus si parfait / du premier coup
+  academieGagner(u, [{ source: "reussite:" + exId, bareme: "reussite" }].concat(type === "premium" || type === "parfait" ? [{ source: "parfait:" + exId, bareme: "parfait" }] : []));
   var g = gagnerBooster(u, exId, type);
   if (g) gains.push(g);
   var b = g ? bonusSerie(u) : null;
@@ -232,14 +234,16 @@ function libererReserve(u, cb) {
 }
 
 function seriesCompletes(u) {
-  var col = collectionDe(u.code).cartes, gains = [];
+  var col = collectionDe(u.code).cartes, gains = [], academie = [];
   SERIES_CARTES.forEach(function (s) {
     var cartes = CARTES.filter(function (c) { return c.serie === s.id && c.rarete !== "legendaire"; });
     if (cartes.length && cartes.every(function (c) { return col[c.id]; })) {
+      academie.push({ source: "serie:" + s.id, bareme: "serie" });
       var g = gagnerBooster(u, "serie:" + s.id, "recompense", true);
       if (g) gains.push(g);
     }
   });
+  if (academie.length) academieGagner(u, academie);
   return gains;
 }
 
@@ -354,6 +358,7 @@ function actionCarteDefi(req) {
       return true;
     });
   }
+  if (shiny) academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]);
   var rep = reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;

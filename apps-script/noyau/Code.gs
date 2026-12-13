@@ -178,6 +178,13 @@ var ACTIONS = {
   "admin.boosters": function (r) { return actionAdminBoosters(r); },
   "admin.boosters.offrir": function (r) { return actionAdminBoostersOffrir(r); },
   "admin.boosters.activer": function (r) { return actionAdminBoostersActiver(r); },
+  // Module CMD (Cmd.gs) : sauvegarde automatique de la partie AstroCMD
+  "cmd.sauver": function (r) { return actionCmdSauver(r); },
+  "cmd.charger": function (r) { return actionCmdCharger(r); },
+  // Académie (Academie.gs) : cristaux, crédits, boutique de Bot-7, réglages (thème, musique)
+  "academie.etat": function (r) { return actionAcademieEtat(r); },
+  "academie.acheter": function (r) { return actionAcademieAcheter(r); },
+  "academie.reglages": function (r) { return actionAcademieReglages(r); },
 };
 
 // ============================================================================

@@ -13,6 +13,7 @@
 import { chargerScript, chargerCss, el } from "../../../noyau/js/outils.js";
 import { FONCTIONS, PAR_NOM, CATEGORIES } from "./fonctions-fr.js";
 import * as F from "./tableur-format.js";
+import { academie } from "../../../noyau/js/academie.js";
 
 const E = window.CalcEngine;
 let chargement = null;
@@ -176,8 +177,10 @@ export class Tableur {
     try { this.api.toggleDarkMode(sombre); } catch (e) { /* version d'Univer sans mode sombre */ }
   }
   basculerGrille() {
-    try { localStorage.setItem("plateforme-calc:grille", this.grilleSombre() ? "claire" : "sombre"); } catch (e) { /* ignore */ }
+    const grille = this.grilleSombre() ? "claire" : "sombre";
+    try { localStorage.setItem("plateforme-calc:grille", grille); } catch (e) { /* ignore */ }
     this.appliquerGrille();
+    academie.regler({ grille }).catch(() => {}); // retenu dans le classeur (autre PC)
   }
 
   // ------------------------------------------------------------------ construction de l'interface

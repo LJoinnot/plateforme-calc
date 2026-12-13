@@ -10,7 +10,7 @@ body.theme-astro {
   --bordure: #24406b;
   --ombre: 0 4px 18px rgba(0, 0, 0, .35);
   --lien: #7dd3fc;
-  --code-fond: #13223e;
+  --code-fond: var(--astro-onglet);
   --entete-fond: #091020;
   --entete-texte: #e2e8f0;
   --accent: #4ade80;
@@ -32,6 +32,7 @@ body.theme-astro {
   --tableur-bordure: #24406b;
   --tableur-barre: #0b1426;
   --tableur-chrome: #0c1830;
+  --astro-survol: #163056; --astro-bord: #2b4f85; --astro-onglet: #13223e; --astro-actif: #1d3d6b; --astro-menu: #0e1a31; --astro-champ: #050a14;
   color-scheme: dark;
   background-color: var(--fond);
   background-image:
@@ -49,6 +50,7 @@ body.theme-astro {
 .theme-astro .barre-haut { border-bottom: 2px solid #1f3358; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
 .theme-astro .logo { font-family: var(--police-code); letter-spacing: .08em; text-transform: uppercase; color: #7dd3fc; text-shadow: 0 0 10px rgba(56, 189, 248, .55); }
 .theme-astro .logo-carre { background: radial-gradient(circle at 35% 30%, #5eead4, #0ea5e9 55%, #1e3a8a); color: #fff; box-shadow: 0 0 10px rgba(56, 189, 248, .6); text-shadow: none; }
+.theme-astro .logo-icone { filter: drop-shadow(0 0 6px rgba(56, 189, 248, .55)); }
 .theme-astro h1, .theme-astro h2 { color: #f1f5f9; }
 .theme-astro h1 { text-shadow: 0 0 14px rgba(56, 189, 248, .25); }
 
@@ -56,12 +58,12 @@ body.theme-astro {
 .theme-astro .carte, .theme-astro .modale { border-color: #24406b; background: linear-gradient(180deg, #0f1a30 0%, #0b1426 100%); }
 .theme-astro .bouton.principal { color: #04130a; }
 .theme-astro .bouton.principal:hover { color: #04130a; }
-.theme-astro .bouton.secondaire { background: #13223e; }
+.theme-astro .bouton.secondaire { background: var(--astro-onglet); }
 .theme-astro .bouton.secondaire:hover { border-color: #7dd3fc; color: #7dd3fc; }
 .theme-astro .bouton.danger { color: #1b0507; }
-.theme-astro .champ, .theme-astro .champ-code { background: #050a14; color: #f1f5f9; border-color: #24406b; }
+.theme-astro .champ, .theme-astro .champ-code { background: var(--astro-champ); color: #f1f5f9; border-color: #24406b; }
 .theme-astro .champ:focus, .theme-astro .champ-code:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
-.theme-astro .notification { background: #13223e; border: 1px solid #38bdf8; }
+.theme-astro .notification { background: var(--astro-onglet); border: 1px solid #38bdf8; }
 .theme-astro .modale-fond { background: rgba(2, 4, 12, .7); }
 .theme-astro .etape a { background: #0e1628; }
 .theme-astro .etape a:hover { border-color: #7dd3fc; box-shadow: 0 0 0 1px #7dd3fc inset; }
@@ -71,39 +73,39 @@ body.theme-astro {
 .theme-astro .niveau.a-revoir { background: #3a1016; }
 .theme-astro .section-lecon h2 .lecon-num { color: #04101f; }
 .theme-astro .section-lecon .lecon-texte code { border-color: #24406b; }
-.theme-astro .lecon-texte kbd { background: #13223e; color: #f1f5f9; }
+.theme-astro .lecon-texte kbd { background: var(--astro-onglet); color: #f1f5f9; }
 .theme-astro .lecon-texte .tableau-lecon tr:nth-child(odd) td { background: #0b1426; }
 .theme-astro .lecon-texte .tableau-empilable tr { background: #0b1426; }
 .theme-astro .tableur-contextuel hr { border-top-color: #24406b; }
 
 /* ---- AstroTableur : le tableur devient une console de bord ---- */
-.theme-astro .tableur { border: 1px solid #2b4f85; border-radius: 8px; box-shadow: 0 0 0 1px rgba(56, 189, 248, .15), 0 8px 26px rgba(0, 0, 0, .45); }
+.theme-astro .tableur { border: 1px solid var(--astro-bord); border-radius: 8px; box-shadow: 0 0 0 1px rgba(56, 189, 248, .15), 0 8px 26px rgba(0, 0, 0, .45); }
 .theme-astro .tableur-titre { color: #7dd3fc; font-family: var(--police-code); letter-spacing: .04em; background: linear-gradient(90deg, #0a1328, #10203f 50%, #0a1328); }
 .theme-astro .tableur-titre-icone { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, .7); }
 .theme-astro .tableur-menu { color: #dbe7f5; }
-.theme-astro .tableur-menu:hover, .theme-astro .tableur-menu.actif { background: #163056; border-color: #2b4f85; color: #fff; }
-.theme-astro .tableur-sous-menu { background: #0e1a31; border-color: #2b4f85; box-shadow: 0 8px 22px rgba(0, 0, 0, .55); color: #e2e8f0; }
+.theme-astro .tableur-menu:hover, .theme-astro .tableur-menu.actif { background: var(--astro-survol); border-color: var(--astro-bord); color: #fff; }
+.theme-astro .tableur-sous-menu { background: var(--astro-menu); border-color: var(--astro-bord); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); color: #e2e8f0; }
 .theme-astro .tableur-sous-menu button { color: #e2e8f0; }
-.theme-astro .tableur-sous-menu button:hover:not(:disabled) { background: #163056; }
+.theme-astro .tableur-sous-menu button:hover:not(:disabled) { background: var(--astro-survol); }
 .theme-astro .tableur-sous-menu button:disabled { color: #5d6f88; }
 .theme-astro .tableur-sous-menu .raccourci { color: #8aa0bd; }
 .theme-astro .tableur-bouton, .theme-astro .tableur-outil { color: #dbe7f5; }
-.theme-astro .tableur-bouton:hover { background: #163056; }
-.theme-astro .tableur-outil:hover:not(:disabled) { background: #163056; border-color: #2b4f85; }
-.theme-astro .tableur-outil.actif { background: #1d3d6b; border-color: #38bdf8; }
-.theme-astro .tableur-outils select, .theme-astro .tableur-zone-nom, .theme-astro .tableur-saisie { background: #050a14; color: #f1f5f9; border-color: #2b4f85; }
-.theme-astro .tableur-outils-sep { background: #2b4f85; }
+.theme-astro .tableur-bouton:hover { background: var(--astro-survol); }
+.theme-astro .tableur-outil:hover:not(:disabled) { background: var(--astro-survol); border-color: var(--astro-bord); }
+.theme-astro .tableur-outil.actif { background: var(--astro-actif); border-color: #38bdf8; }
+.theme-astro .tableur-outils select, .theme-astro .tableur-zone-nom, .theme-astro .tableur-saisie { background: var(--astro-champ); color: #f1f5f9; border-color: var(--astro-bord); }
+.theme-astro .tableur-outils-sep { background: var(--astro-bord); }
 .theme-astro .tableur-saisie-demo { background: #2a2408; }
-.theme-astro .tableur-suggestions { background: #0e1a31; border-color: #2b4f85; color: #e2e8f0; }
+.theme-astro .tableur-suggestions { background: var(--astro-menu); border-color: var(--astro-bord); color: #e2e8f0; }
 .theme-astro .tableur-suggestions .suggestion span { color: #8aa0bd; }
-.theme-astro .tableur-suggestions .suggestion.choisi, .theme-astro .tableur-suggestions .suggestion:hover { background: #163056; }
+.theme-astro .tableur-suggestions .suggestion.choisi, .theme-astro .tableur-suggestions .suggestion:hover { background: var(--astro-survol); }
 .theme-astro .tableur-infobulle { background: #1d2b12; color: #ecfccb; border-color: #4d7c0f; }
 .theme-astro .tableur-statut { color: #9fb0c6; }
-.theme-astro .tableur-onglet { background: #13223e; color: #e2e8f0; }
-.theme-astro .tableur-onglet.actif { background: #1d3d6b; color: #fff; box-shadow: inset 0 -2px 0 #4ade80; }
-.theme-astro .tableur-avertissement { background: #13223e; border: 1px solid #fbbf24; }
+.theme-astro .tableur-onglet { background: var(--astro-onglet); color: #e2e8f0; }
+.theme-astro .tableur-onglet.actif { background: var(--astro-actif); color: #fff; box-shadow: inset 0 -2px 0 #4ade80; }
+.theme-astro .tableur-avertissement { background: var(--astro-onglet); border: 1px solid #fbbf24; }
 .theme-astro .palette-aucun { color: #e2e8f0; }
-.theme-astro .palette-aucun:hover, .theme-astro .assistant-item:hover, .theme-astro .assistant-item.choisi { background: #163056; }
+.theme-astro .palette-aucun:hover, .theme-astro .assistant-item:hover, .theme-astro .assistant-item.choisi { background: var(--astro-survol); }
 .theme-astro .palette-couleur { border-color: #5d6f88; }
 .theme-astro .tableur.grille-sombre .tableur-univer { background: #121418; }
 
@@ -115,4 +117,55 @@ body.theme-astro {
 .theme-astro .carte-collection * { --texte: #1f2328; --texte-doux: #5b6670; }
 .theme-astro .raccourci-album.a-ouvrir span { color: #fcd34d; }
 .theme-astro .lecon-texte strong { color: #fde68a; }
-.theme-astro .bouton:not(.principal):not(.danger):not(.indice):not(.lien):not(.secondaire) { background: #13223e; color: var(--texte); border-color: var(--bordure); }
+.theme-astro .bouton:not(.principal):not(.danger):not(.indice):not(.lien):not(.secondaire) { background: var(--astro-onglet); color: var(--texte); border-color: var(--bordure); }
+
+/* ---- Variantes du thème (boutique de Bot-7). Chacune change les accents, le fond et la console du tableur. ---- */
+body.theme-astro[data-variante="nebuleuse"] { --astro-survol: #3b1a5e; --astro-bord: #6b3fa0; --astro-onglet: #24113d; --astro-actif: #4c2a7a; --astro-menu: #1a0d2e; --astro-champ: #0a0412; --fond: #0d0618; --carte: #1a0d2e; --bordure: #4c2a7a; --lien: #f0abfc; --accent: #e879f9; --accent-fonce: #d946ef;
+  --entete-fond: #12071f; --tableur-chrome: #170b29; --tableur-barre: #12071f; --tableur-bordure: #4c2a7a; --code-fond: #24113d; }
+body.theme-astro[data-variante="aurore"] { --astro-survol: #0f3d35; --astro-bord: #2a7a6b; --astro-onglet: #0b2f29; --astro-actif: #145247; --astro-menu: #082520; --astro-champ: #020b09; --fond: #03110f; --carte: #082520; --bordure: #1f5e52; --lien: #5eead4; --accent: #34d399; --accent-fonce: #10b981;
+  --entete-fond: #041a16; --tableur-chrome: #06201b; --tableur-barre: #041a16; --tableur-bordure: #1f5e52; --code-fond: #0b2f29; }
+body.theme-astro[data-variante="soleil-rouge"] { --astro-survol: #4a1a12; --astro-bord: #9a3a26; --astro-onglet: #3a130d; --astro-actif: #6b2416; --astro-menu: #2a0d0a; --astro-champ: #0a0302; --fond: #140504; --carte: #2a0d0a; --bordure: #7a2a1d; --lien: #fdba74; --accent: #fb923c; --accent-fonce: #f97316;
+  --entete-fond: #1c0806; --tableur-chrome: #230b08; --tableur-barre: #1c0806; --tableur-bordure: #7a2a1d; --code-fond: #3a130d; }
+body.theme-astro[data-variante="ambre"] { --astro-survol: #3a2606; --astro-bord: #8a5a00; --astro-onglet: #2a1a05; --astro-actif: #5a3a04; --astro-menu: #1c1204; --astro-champ: #0a0600; --fond: #0d0800; --carte: #1c1204; --bordure: #664100; --texte: #ffd9a0; --texte-doux: #d9a55c; --lien: #ffb000; --accent: #ffb000; --accent-fonce: #e09b00;
+  --entete-fond: #140c02; --tableur-chrome: #1a1003; --tableur-barre: #140c02; --tableur-bordure: #664100; --code-fond: #2a1a05; }
+body.theme-astro[data-variante="hologramme"] { --astro-survol: #073a52; --astro-bord: #0e7490; --astro-onglet: #062338; --astro-actif: #0a4d6b; --astro-menu: #04182a; --astro-champ: #010609; --fond: #020b12; --carte: #04182a; --bordure: #0e7490; --lien: #67e8f9; --accent: #22d3ee; --accent-fonce: #06b6d4;
+  --entete-fond: #031220; --tableur-chrome: #041726; --tableur-barre: #031220; --tableur-bordure: #0e7490; --code-fond: #062338; }
+body.theme-astro[data-variante] .carte, body.theme-astro[data-variante] .modale { background: var(--carte); border-color: var(--bordure); }
+body.theme-astro[data-variante] .barre-haut { border-bottom-color: var(--bordure); }
+body.theme-astro[data-variante] .logo { color: var(--lien); }
+body.theme-astro[data-variante] .tableur { border-color: var(--bordure); }
+body.theme-astro[data-variante] .tableur-titre { color: var(--lien); background: var(--tableur-chrome); }
+body.theme-astro[data-variante] .etape a { background: var(--carte); }
+body.theme-astro[data-variante="hologramme"] h1 { text-shadow: 0 0 14px rgba(34, 211, 238, .6); }
+
+/* ---- En-tête : cristaux, crédits et grade ---- */
+.lien-academie { color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; padding: .1rem .55rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); }
+.lien-academie:hover { border-color: #7dd3fc; }
+
+/* ---- Boutique de Bot-7 ---- */
+.boutique-bilan { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+.boutique-chiffre { display: flex; flex-direction: column; min-width: 0; }
+.boutique-chiffre strong { font-size: 1.5rem; line-height: 1.1; }
+.boutique-chiffre span { color: var(--texte-doux); font-size: .85rem; overflow-wrap: anywhere; }
+.boutique-bareme { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.boutique-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .8rem; }
+.boutique-article { display: flex; flex-direction: column; gap: .35rem; padding: .7rem; border: 1px solid var(--bordure); border-radius: 10px; min-width: 0; overflow-wrap: anywhere; }
+.boutique-article.equipe { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.boutique-article.verrouille { opacity: .7; }
+.boutique-article .bouton { align-self: flex-start; white-space: normal; }
+.boutique-verrou { color: var(--avertissement); font-weight: 600; font-size: .85rem; }
+.boutique-equipe { color: var(--succes); font-weight: 700; font-size: .85rem; }
+.boutique-apercu { height: 54px; border-radius: 8px; display: grid; place-items: center; font-size: 1.6rem; color: #fff; border: 1px solid rgba(255, 255, 255, .15);
+  background: linear-gradient(135deg, #0e1628, #1e3a8a); }
+.apercu-theme-auralis { background: radial-gradient(circle at 70% 30%, #38bdf8 0 6%, transparent 7%), linear-gradient(135deg, #070b14, #13223e); }
+.apercu-theme-classique { background: linear-gradient(135deg, #f3f5f7 50%, #1f6f3f 50%); }
+.apercu-theme-nebuleuse { background: radial-gradient(circle at 30% 40%, #e879f9 0 10%, transparent 40%), linear-gradient(135deg, #0d0618, #4c1d95); }
+.apercu-theme-aurore { background: linear-gradient(170deg, #03110f 30%, #34d399 55%, #22d3ee 65%, #03110f 90%); }
+.apercu-theme-soleil-rouge { background: radial-gradient(circle at 50% 110%, #fb923c 0 35%, #7f1d1d 50%, #140504 75%); }
+.apercu-theme-ambre { background: repeating-linear-gradient(0deg, #1c1204 0 3px, #2a1a05 3px 4px); color: #ffb000; }
+.apercu-theme-ambre::after { content: "C:\\>_"; font-family: var(--police-code); font-size: 1rem; color: #ffb000; }
+.apercu-theme-hologramme { background: linear-gradient(135deg, #020b12, #0e7490 50%, #22d3ee 52%, #020b12 54%); }
+.apercu-musique-station-calme { background: linear-gradient(135deg, #0c4a6e, #13223e); }
+.apercu-musique-lofi-lunaire { background: radial-gradient(circle at 75% 35%, #e2e8f0 0 12%, transparent 13%), linear-gradient(135deg, #1e1b4b, #0f172a); }
+.apercu-musique-nebuleuse { background: radial-gradient(circle at 40% 50%, #a855f7 0 15%, transparent 45%), #0d0618; }
+.apercu-musique-retro-8bits { background: repeating-linear-gradient(90deg, #14532d 0 8px, #166534 8px 16px); }
