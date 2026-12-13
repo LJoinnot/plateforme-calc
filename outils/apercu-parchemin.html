@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu du parchemin final</title>
+<link rel="icon" type="image/svg+xml" href="../noyau/img/icone.svg">
+<link rel="stylesheet" href="../noyau/css/parchemin.css">
+<style>body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 30%, #1b2440, #070b14 70%); padding: 1rem; font-family: system-ui, sans-serif; color: #e2e8f0; } h1 { text-align: center; font-weight: 600; font-size: 1.1rem; color: #9fb0c6; }</style>
+</head>
+<body>
+<h1>Aperçu (professeur) : parchemin final, réservé à qui a toutes les cartes shiny de tous les modules</h1>
+<div id="zone"></div>
+<script type="module">
+import { parchemin } from "../noyau/js/parchemin.js";
+document.getElementById("zone").append(parchemin({ ferme: !new URLSearchParams(location.search).has("ouvert") }));
+</script>
+</body>
+</html>

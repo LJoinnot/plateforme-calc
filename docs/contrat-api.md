@@ -92,3 +92,12 @@ entraînement conseillé réussi après le dernier formatif raté sur la compét
 Champ `variables` des fichiers `modules/tableur/contenu/*-e*.json` (copié dans `Entrainements.gs`) : règles `{plage, min, max, pas}`,
 `{plage, liste, unique}`, `{cellule, egal}`. `CalcEngine.genererGrille(ex, graine)` tire les valeurs (même graine = même grille,
 côté navigateur et côté serveur) ; `{{B2}}` / `{{G1|%}}` dans la consigne et les astuces affichent les valeurs tirées.
+
+## Académie (Academie.gs) et équipage (Equipage.gs)
+
+- `academie.etat` → `{ prof, cristaux, credits, grade, gradeSuivant, reglages, boutique: [{id, type, nom, description, prix, cristaux, visible, possede}], bareme }`.
+- `academie.acheter` `{article}` : refusé sans les cristaux requis ou sans assez de crédits ; l'article acheté est équipé.
+- `academie.reglages` `{reglages: {theme?, musique?, volume?, grille?}}` : thème et musique seulement s'ils sont possédés.
+- `equipage.etat` (`{classe}` pour le prof) → `{ prof, classes?, energieGains, vaisseau: { classe, effectif, energie, etape, etapes, suivante, distance, mission: {titre, texte, objectif, valeur, reussie, fin, recompense}, equipage: {aides, objectif, recompense, moi}, meteores, journal, energieJour, energieJourMax } }`. Lire l'état donne à l'élève ses récompenses collectives (mission, 80 %) de la semaine et de la précédente s'il a aidé.
+- `admin.equipage.meteores` `{classe | "*", minutes 5…60}` : énergie et plafond du jour doublés jusqu'à la fin.
+- Les gains arrivent seuls avec les réussites (`gainsReussite`, défis shiny, séries, `cmd.sauver` qui renvoie `academie`).

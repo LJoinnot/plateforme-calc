@@ -1,0 +1,28 @@
+/* equipage.css — Pont de commandement (#/equipage) : vaisseau de la classe, mission, journal de bord. */
+.equipage { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.eq-zone { display: grid; gap: 1rem; }
+.eq-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.eq-grille > .carte, .eq-zone > .carte { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.eq-hublot { display: grid; gap: .6rem; }
+.eq-ecran { border-radius: 10px; overflow: hidden; border: 2px solid var(--bordure); background: #050914; line-height: 0; }
+.vaisseau-canvas { width: 100%; height: auto; aspect-ratio: 8 / 3; image-rendering: pixelated; display: block; }
+.eq-legende { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; }
+.eq-legende span { color: var(--texte-doux); }
+.eq-barre { height: .8rem; border-radius: 999px; background: rgba(127, 127, 127, .25); overflow: hidden; border: 1px solid var(--bordure); }
+.eq-barre-plein { height: 100%; background: linear-gradient(90deg, #0ea5e9, var(--accent)); transition: width .6s; }
+.eq-etapes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .9rem; color: var(--texte-doux); }
+.eq-etapes li.fait { color: var(--accent); font-weight: 600; }
+.eq-mission h2, .eq-complet h2, .eq-jour h2, .eq-journal h2, .eq-aide h2 { margin-top: 0; font-size: 1.15rem; }
+.eq-mission.reussie, .eq-complet.reussie { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74, 222, 128, .25); }
+.eq-moi { font-weight: 600; color: var(--texte-doux); }
+.eq-moi.ok { color: var(--accent); }
+.eq-meteores { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; border-color: #f59e0b; background: linear-gradient(90deg, rgba(245, 158, 11, .18), transparent); }
+.eq-meteores strong { color: #f59e0b; }
+.theme-astro .eq-meteores strong { color: #fcd34d; }
+.eq-journal ul, .eq-aide ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.eq-journal time { color: var(--texte-doux); font-family: var(--police-code); font-size: .85rem; margin-right: .3rem; }
+.eq-journal ul { max-height: 22rem; overflow-y: auto; }
+.eq-prof-ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .4rem 0; }
+.raccourci-equipage strong { font-size: 1.05rem; }
+.theme-astro .raccourci-equipage { border-color: #3b82f6; background: linear-gradient(135deg, rgba(14, 165, 233, .18), var(--carte)); }
+@media (prefers-reduced-motion: reduce) { .eq-barre-plein { transition: none; } }

@@ -94,3 +94,11 @@ Le panneau enseignant en tire : première et dernière connexion, nombre de PC, 
 ## `CMD - Sauvegardes` (module CMD, Cmd.gs : une ligne par élève)
 
 Créé à la première sauvegarde. Colonnes : `Code`, `Nom`, `Prénom`, `Classe`, `Mis à jour`, `Horodatage de la partie` (ms, sert à garder la plus récente), `Taille (caractères)`, puis `Partie 1` à `Partie 8` : la partie AstroCMD en JSON, découpée en morceaux de 45 000 caractères, chacun précédé de `§` (pour que le classeur ne le prenne pas pour une formule). Ne pas modifier à la main : une partie abîmée est ignorée et l'élève repart de celle de son PC.
+
+## `Académie - Profils` (Academie.gs : une ligne par élève)
+
+Créé au premier gain. `Code` · `Nom` · `Prénom` · `Classe` · `Cristaux` · `Crédits` · `Grade` · `Achats (JSON)` (identifiants `theme:…`, `musique:…`) · `Réglages (JSON)` (`theme`, `musique`, `volume` douce/normale/coupee, `grille` sombre/claire) · `Sources des gains (JSON)` (chaque source ne rapporte qu'une fois) · `Mis à jour`. Les réglages du professeur sont dans la propriété du script `academie_reglages_prof`.
+
+## `Équipage - Vaisseaux` (Equipage.gs : une ligne par classe)
+
+Créé à la première énergie gagnée. `Classe` · `Énergie` (total depuis le début) · `Étape` (nom, recalculé depuis l'énergie) · `Semaines (JSON)` (3 dernières semaines : énergie, réussites, shiny, cmd, codes des élèves qui ont aidé, mission finie) · `Journal de bord (JSON)` (30 derniers événements) · `Mis à jour`. Propriétés du script : `eq_j_<code>` (énergie du jour de l'élève, plafond 30) et `eq_meteores` (fin de la pluie de météores par classe, `*` = toutes).

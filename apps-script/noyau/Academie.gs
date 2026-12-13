@@ -88,10 +88,11 @@ function ecrireProfilAcademie(u, p) {
 function academieGagner(u, gains) {
   if (!u || u.role !== "eleve" || !gains || !gains.length) return { cristaux: 0, credits: 0 };
   try {
-    var p = profilAcademie(u), total = { cristaux: 0, credits: 0 };
+    var p = profilAcademie(u), total = { cristaux: 0, credits: 0 }, pourVaisseau = [];
     gains.forEach(function (g) {
       if (!g || !g.source || p.sources[g.source] || !GAINS_ACADEMIE[g.bareme]) return;
       p.sources[g.source] = true;
+      if (typeof ENERGIE_GAIN !== "undefined" && ENERGIE_GAIN[g.bareme]) pourVaisseau.push(g.bareme);
       total.cristaux += GAINS_ACADEMIE[g.bareme].cristaux;
       total.credits += GAINS_ACADEMIE[g.bareme].credits;
     });
@@ -99,6 +100,8 @@ function academieGagner(u, gains) {
     p.cristaux += total.cristaux;
     p.credits += total.credits;
     ecrireProfilAcademie(u, p);
+    // Chaque nouveau gain fait aussi avancer le vaisseau de la classe (Equipage.gs)
+    if (pourVaisseau.length) total.energie = equipageContribuer(u, pourVaisseau);
     return total;
   } catch (e) {
     journaliser("academie", u.code, String(e && e.stack || e));
