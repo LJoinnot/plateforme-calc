@@ -73,7 +73,7 @@
 .carte-stellaire-fond { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .carte-stellaire-calque { position: absolute; inset: 0; }
 .planete { position: absolute; transform: translate(-50%, 0); padding-top: calc(var(--rayon) * 0.55); display: flex; flex-direction: column; align-items: center;
-  width: max-content; max-width: 30%; text-align: center; text-decoration: none; color: #e2e8f0; }
+  width: max-content; max-width: 18%; text-align: center; text-decoration: none; color: #e2e8f0; }
 .planete::before { content: ""; position: absolute; left: 50%; top: 0; width: 2.6rem; height: 2.6rem; transform: translate(-50%, -50%); border-radius: 50%; }
 .planete-nom { margin-top: 1.6rem; padding: .1rem .45rem; border-radius: 6px; background: rgba(4, 8, 24, .78); font-weight: 700; font-size: .85rem;
   line-height: 1.25; overflow-wrap: anywhere; max-width: 100%; }
@@ -86,3 +86,16 @@ a.planete:focus-visible { outline: none; }
 .planete-verrouillee { opacity: .8; }
 a.planete-verrouillee .planete-sous { color: #fbbf24; }
 @media (max-width: 619px) { .planete { max-width: 46%; } .planete-nom { font-size: .78rem; margin-top: 1.3rem; } .planete::before { width: 2rem; height: 2rem; } }
+
+/* Scène clavier : la rangée de repos s'allume */
+.lancement-touches { display: flex; gap: 4px; margin: .6rem 0; }
+.lancement-touches span { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: #334155; color: #94a3b8;
+  font: 700 .75rem var(--police-code); animation: lancement-touche .2s ease-out forwards; animation-delay: calc(var(--i) * 120ms); }
+.lancement-touches .lancement-ergot::after { content: ""; position: absolute; bottom: 3px; width: 8px; height: 2px; background: currentColor; }
+@keyframes lancement-touche { to { background: #e2e8f0; color: #0f172a; box-shadow: 0 0 8px rgba(226, 232, 240, .6); } }
+/* Scène traitement de texte : une page qui s'écrit */
+.lancement-page { display: grid; gap: 7px; width: 88px; height: 112px; padding: 12px 10px; margin: .4rem 0; border-radius: 3px; background: #f8fafc; box-shadow: 0 0 16px rgba(203, 213, 225, .5); align-content: start; }
+.lancement-page span { display: block; height: 5px; width: 0; border-radius: 2px; background: #64748b; animation: lancement-ecrire .35s ease-out forwards; animation-delay: calc(var(--i) * 230ms); }
+.lancement-page .lancement-titre-page { height: 8px; background: #1e3a8a; --l: 60%; }
+@keyframes lancement-ecrire { to { width: var(--l); } }
+@media (prefers-reduced-motion: reduce) { .lancement-touches span, .lancement-page span { animation-duration: 1ms; animation-delay: 0s; } }

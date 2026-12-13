@@ -1,0 +1,66 @@
+{
+ "titre": "Listes et interligne",
+ "enonce": "<p>Organise la fiche : une liste à puces, une liste numérotée et un paragraphe aéré.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Matériel = liste à puces ; étapes = liste numérotée ; le paragraphe d'introduction en interligne 1,5.",
+   "depart": "<p>Cette semaine, nous construisons une maquette du système solaire. Chaque groupe apporte son matériel et suit les étapes ci-dessous.</p><p>Matériel :</p><p>des boules de polystyrène</p><p>de la peinture</p><p>des pics en bois</p><p>Étapes :</p><p>Peindre les planètes</p><p>Laisser sécher</p><p>Fixer les planètes sur le support</p>",
+   "verifs": [
+    {
+     "type": "paragraphe",
+     "message": "« des boules de polystyrène » n'est pas dans une liste à puces.",
+     "texte": "des boules de polystyrène",
+     "prop": "liste",
+     "valeur": "puces"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« de la peinture » n'est pas dans la liste à puces.",
+     "texte": "de la peinture",
+     "prop": "liste",
+     "valeur": "puces"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« des pics en bois » n'est pas dans la liste à puces.",
+     "texte": "des pics en bois",
+     "prop": "liste",
+     "valeur": "puces"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« Peindre les planètes » n'est pas dans une liste numérotée.",
+     "texte": "Peindre les planètes",
+     "prop": "liste",
+     "valeur": "numeros"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« Laisser sécher » n'est pas numéroté.",
+     "texte": "Laisser sécher",
+     "prop": "liste",
+     "valeur": "numeros"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« Fixer les planètes » n'est pas numéroté.",
+     "texte": "Fixer les planètes",
+     "prop": "liste",
+     "valeur": "numeros"
+    },
+    {
+     "type": "paragraphe",
+     "message": "Le paragraphe d'introduction n'est pas en interligne 1,5.",
+     "texte": "Cette semaine",
+     "prop": "il",
+     "valeur": 1.5
+    }
+   ],
+   "points": 7,
+   "astuce": "Sélectionne les trois lignes du matériel en même temps, puis clique sur Puces."
+  }
+ ]
+}

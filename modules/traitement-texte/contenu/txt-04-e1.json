@@ -1,0 +1,43 @@
+{
+ "titre": "Structurer avec les titres",
+ "enonce": "<p>Applique les styles : un Titre 1 pour le titre du travail, des Titre 2 pour les parties.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "« Les volcans » en Titre 1 ; « Comment naît un volcan ? » et « Les volcans célèbres » en Titre 2.",
+   "depart": "<p>Les volcans</p><p>Comment naît un volcan ?</p><p>Sous la croûte terrestre, la roche fondue (le magma) remonte par des fissures et sort à la surface.</p><p>Les volcans célèbres</p><p>Le Vésuve, en Italie, a enseveli la ville de Pompéi en l'an 79.</p>",
+   "verifs": [
+    {
+     "type": "paragraphe",
+     "message": "« Les volcans » n'a pas le style Titre 1.",
+     "texte": "Les volcans",
+     "prop": "t",
+     "valeur": "h1"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« Comment naît un volcan ? » n'a pas le style Titre 2.",
+     "texte": "Comment naît un volcan",
+     "prop": "t",
+     "valeur": "h2"
+    },
+    {
+     "type": "paragraphe",
+     "message": "« Les volcans célèbres » n'a pas le style Titre 2.",
+     "texte": "Les volcans célèbres",
+     "prop": "t",
+     "valeur": "h2"
+    },
+    {
+     "type": "compte",
+     "message": "Il doit y avoir un seul Titre 1.",
+     "bloc": "h1",
+     "n": 1
+    }
+   ],
+   "points": 4
+  }
+ ]
+}

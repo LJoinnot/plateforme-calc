@@ -1,0 +1,38 @@
+{
+ "titre": "La rangée du haut",
+ "enonce": "<p>Chaque doigt monte d'une rangée, puis revient au repos. Les voyelles A E I O U sont dans la rangée du haut !</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Monter et revenir.",
+   "modele": "qaq szs ded frf juj kik lol mpm",
+   "precision": 90,
+   "points": 2
+  },
+  {
+   "id": "f2",
+   "type": "frappe",
+   "consigne": "Premiers mots.",
+   "modele": "le sel du lac, la mer de sable, le roi a ri",
+   "precision": 92,
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Avec quel doigt tapes-tu la lettre E ?",
+   "choix": [
+    "L'index gauche",
+    "Le majeur gauche",
+    "L'annulaire droit"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "E est juste au-dessus de D."
+  }
+ ]
+}

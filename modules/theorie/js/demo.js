@@ -1,9 +1,13 @@
 // demo.js — Démonstrations animées des leçons des modules « Le matériel » et « Logiciels et systèmes ».
 //   schema      : un schéma (SVG ou fragment HTML du dépôt) dont les parties s'allument et apparaissent étape par étape ;
 //   explorateur : l'explorateur de fichiers simulé joue une suite d'actions (créer, renommer, déplacer, corbeille…) ;
-//   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué.
+//   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué ;
+//   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
+//   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban).
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
-import { el } from "../../../noyau/js/outils.js";
+import { el, chargerCss } from "../../../noyau/js/outils.js";
+import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
+import { AstroTexte } from "../../traitement-texte/js/astrotexte.js";
 import { insererSchema } from "./activites.js";
 import { Explorateur } from "./explorateur.js";
 import { Gestionnaire } from "./processus.js";
@@ -36,6 +40,19 @@ export class Demo {
     } else if (d.type === "processus") {
       this.sim = new Gestionnaire(this.scene, { processus: d.processus });
       this.sim.verrouiller(true);
+    } else if (d.type === "clavier") {
+      await chargerCss("modules/clavier/css/clavier.css");
+      this.ecran = el("div", { className: "demo-clavier-ecran", "aria-live": "off" }, el("span", { className: "curseur" }));
+      const hote = el("div", { className: "demo-clavier-hote" });
+      this.main = el("p", { className: "demo-main petit" });
+      this.scene.append(this.ecran, hote, this.main);
+      this.sim = new ClavierVirtuel(hote, { pave: d.pave !== false, nav: d.nav !== false, fonctions: d.fonctions !== false, doigts: !!d.doigts });
+      this.sim.verrouiller(true);
+      if (d.zones) this.sim.zones(true);
+    } else if (d.type === "document") {
+      await chargerCss("modules/traitement-texte/css/astrotexte.css");
+      this.sim = new AstroTexte(this.scene, { depart: d.depart || "", page: d.page || {}, nom: d.nom || "Démonstration", demo: true });
+      requestAnimationFrame(() => this.sim.ajuster());
     }
   }
 
@@ -54,6 +71,8 @@ export class Demo {
         if (pas.texteDans) Object.entries(pas.texteDans).forEach(([s, t]) => this.trouver(s).forEach((n) => { n.textContent = t; }));
       } else if (this.demo.type === "explorateur") await this.actionExplorateur(pas);
       else if (this.demo.type === "processus") this.actionProcessus(pas);
+      else if (this.demo.type === "clavier") await this.actionClavier(pas, signal);
+      else if (this.demo.type === "document") await this.actionDocument(pas, signal);
       await attendre(pas.pause || 2600);
     }
     if (!signal.annule) this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
@@ -80,6 +99,70 @@ export class Demo {
     if (p.action === "onglet") { g.onglet = p.onglet; g.dessiner(); }
     if (p.action === "selectionner") { g.selection = p.id; g.dessiner(); }
     if (p.action === "terminer") { g.verrou = false; g.terminer(); g.verrou = true; g.dessiner(); }
+  }
+
+  // Clavier : { allumer: [codes], zones, doigts, repos, taper: "texte", effacer, appuyer: [codes] }
+  async actionClavier(p, signal) {
+    const c = this.sim;
+    c.eteindre();
+    if (p.zones !== undefined) c.zones(!!p.zones);
+    if (p.doigts !== undefined) c.doigts(!!p.doigts);
+    if (p.repos) c.allumer(RANGEE_DE_REPOS, "cv-repere");
+    if (p.allumer) c.allumer(p.allumer);
+    if (p.effacer) this.ecran.replaceChildren(el("span", { className: "curseur" }));
+    if (p.appuyer) { c.allumer(p.appuyer, "cv-appui"); if (p.ecrire) this.ecrireEcran(p.ecrire); }
+    if (p.taper) {
+      for (const car of [...p.taper]) {
+        if (signal.annule) return;
+        const etapes = touchesPour(car) || [];
+        for (const combi of etapes) {
+          c.eteindre("cv-allume");
+          c.allumer(combi);
+          const d = doigtDe(combi[combi.length - 1]);
+          this.main.textContent = d ? `« ${car === " " ? "espace" : car} » : ${NOMS_DOIGTS[d]}` + (combi.length > 1 ? " + touche de modification" : "") : "";
+          await attendre(p.vitesse || 420);
+        }
+        this.ecrireEcran(car);
+      }
+      c.eteindre("cv-allume");
+    }
+  }
+  ecrireEcran(texte) { const cur = this.ecran.querySelector(".curseur"); cur.before(document.createTextNode(texte)); }
+
+  // Traitement de texte : { action: "taper" | "selectionner" | "bouton" | "onglet" | "entree" | "fin", valeur, commande }
+  async actionDocument(p, signal) {
+    const d = this.sim;
+    const pointer = async (bouton) => {
+      if (!bouton) return;
+      bouton.classList.add("demo-allume", "actif-demo");
+      await attendre(900);
+      bouton.classList.remove("demo-allume", "actif-demo");
+    };
+    switch (p.action) {
+      case "onglet": d.ongletActif(p.valeur); await pointer(d.onglets[p.valeur]); break;
+      case "fin": d.placerDans(d.corps.lastElementChild || d.corps, false); break;
+      case "selectionner": d.selectionner(p.valeur); break;
+      case "taper":
+        d.restaurerSelection();
+        for (const car of [...String(p.valeur || "")]) {
+          if (signal.annule) return;
+          if (car === "\n") document.execCommand("insertParagraph"); else document.execCommand("insertText", false, car);
+          d.normaliser();
+          await attendre(55);
+        }
+        d.plage = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : d.plage;
+        d.changement(true);
+        break;
+      case "entree": d.restaurerSelection(); document.execCommand("insertParagraph"); d.normaliser(); d.plage = getSelection().getRangeAt(0).cloneRange(); break;
+      case "bouton": {
+        if (p.onglet) d.ongletActif(p.onglet);
+        const b = d.noeud.querySelector(`[data-cmd="${p.valeur}"]`) || [...d.noeud.querySelectorAll(".at-btn")].find((x) => x.title.startsWith(p.valeur));
+        await pointer(b);
+        if (p.methode) d[p.methode](...(p.args || []));
+        else if (b) { d.restaurerSelection(); b.click(); }
+        break;
+      }
+    }
   }
 
   detruire() { if (this.sim && this.sim.detruire) this.sim.detruire(); }

@@ -1,0 +1,15 @@
+{
+ "titre": "Un vrai paragraphe",
+ "enonce": "<p>Un paragraphe complet, avec majuscules et ponctuation. Objectif : 95 % de justesse.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Recopie le paragraphe.",
+   "modele": "Dans notre école, chaque élève apprend à taper avec ses dix doigts. Au début, on va lentement ; ensuite, la vitesse arrive toute seule. Le plus important, c'est de regarder l'écran et pas le clavier.",
+   "precision": 95,
+   "points": 3
+  }
+ ]
+}

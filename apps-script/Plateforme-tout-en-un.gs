@@ -1,5 +1,5 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels) (jamais ici) :
+// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte) (jamais ici) :
 // ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
@@ -3317,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-13.9";
+var VERSION_API = "2026-12-14.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -3357,6 +3357,19 @@ var ONGLETS = {
   LOG_SOMMATIF: "Logiciels - Sommatif",
   LOG_BROUILLONS: "Logiciels - Brouillons",
   LOG_CONNEXIONS: "Logiciels - Connexions sommatif",
+  // Modules « Utiliser le clavier » (cla-…) et « Traitement de texte » (txt-…) : même serveur (Theorie.gs), mêmes colonnes
+  CLA_FORMATIF: "Clavier - Formatif",
+  CLA_PROGRESSION: "Clavier - Progression",
+  CLA_CORRIGES: "Clavier - Corrigés",
+  CLA_SOMMATIF: "Clavier - Sommatif",
+  CLA_BROUILLONS: "Clavier - Brouillons",
+  CLA_CONNEXIONS: "Clavier - Connexions sommatif",
+  TXT_FORMATIF: "Texte - Formatif",
+  TXT_PROGRESSION: "Texte - Progression",
+  TXT_CORRIGES: "Texte - Corrigés",
+  TXT_SOMMATIF: "Texte - Sommatif",
+  TXT_BROUILLONS: "Texte - Brouillons",
+  TXT_CONNEXIONS: "Texte - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -3378,7 +3391,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -3392,6 +3405,8 @@ var ONGLETS_MODULES = {
   web: { formatif: ONGLETS.WEB_FORMATIF, progression: ONGLETS.WEB_PROGRESSION, corriges: ONGLETS.WEB_CORRIGES, sommatif: ONGLETS.WEB_SOMMATIF, brouillons: ONGLETS.WEB_BROUILLONS, connexions: ONGLETS.WEB_CONNEXIONS },
   mat: { formatif: ONGLETS.MAT_FORMATIF, progression: ONGLETS.MAT_PROGRESSION, corriges: ONGLETS.MAT_CORRIGES, sommatif: ONGLETS.MAT_SOMMATIF, brouillons: ONGLETS.MAT_BROUILLONS, connexions: ONGLETS.MAT_CONNEXIONS },
   log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
+  cla: { formatif: ONGLETS.CLA_FORMATIF, progression: ONGLETS.CLA_PROGRESSION, corriges: ONGLETS.CLA_CORRIGES, sommatif: ONGLETS.CLA_SOMMATIF, brouillons: ONGLETS.CLA_BROUILLONS, connexions: ONGLETS.CLA_CONNEXIONS },
+  txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
 /** Tous les onglets d'un genre (formatif, progression, sommatif…), tous modules confondus. */
@@ -3580,6 +3595,10 @@ ONGLETS_INDEXES[ONGLETS.MAT_FORMATIF] = "mf";
 ONGLETS_INDEXES[ONGLETS.MAT_PROGRESSION] = "mp";
 ONGLETS_INDEXES[ONGLETS.LOG_FORMATIF] = "lf";
 ONGLETS_INDEXES[ONGLETS.LOG_PROGRESSION] = "lp";
+ONGLETS_INDEXES[ONGLETS.CLA_FORMATIF] = "kf";
+ONGLETS_INDEXES[ONGLETS.CLA_PROGRESSION] = "kp";
+ONGLETS_INDEXES[ONGLETS.TXT_FORMATIF] = "tf";
+ONGLETS_INDEXES[ONGLETS.TXT_PROGRESSION] = "tp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -5470,7 +5489,7 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  var a = /^(web|mat|log)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log):/.exec(source);
+  var a = /^(web|mat|log|cla|txt)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt):/.exec(source);
   if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
@@ -5684,7 +5703,7 @@ function carteComplete(c) {
   if (c.exemple) r.exemple = c.exemple;
   if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
-  else if (c.defi && (c.app === "mat" || c.app === "log")) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
+  else if (c.defi && estAppTheorie(c.app)) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
   else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
@@ -5781,7 +5800,7 @@ function actionCarteDefi(req) {
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
   var correction;
   if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
-  else if (c.app === "mat" || c.app === "log") correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
+  else if (estAppTheorie(c.app)) correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
   else {
     var reponses = nettoyerReponses(req.reponses, c.defi.taches);
     var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
@@ -5798,7 +5817,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = c.app === "web" || c.app === "mat" || c.app === "log" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" || estAppTheorie(c.app) ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;
@@ -6575,7 +6594,7 @@ var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "
 var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = ["mat", "log"];
+var ALBUMS_HORS_PARCHEMIN = ["mat", "log", "cla", "txt"];
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -8344,6 +8363,10 @@ function projetPourCellule(projet) {
  *   configurateur categories[{ id, nom, options[{ id, nom, prix, … }] }], verifs[]   réponse : { idCategorie: idOption }
  *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), verifs[]  réponse : { fichiers, corbeille[] }
  *   processus     processus[{ id, nom, … }], verifs[]                 réponse : { fermes: [ids] }
+ *   frappe        modele (texte à recopier), precision (% minimum), vitesse? (mots/min, entraînements)  réponse : { texte, duree (s) }
+ *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
+ *   touche        acceptes[] (codes de touches : « AltRight »…)       réponse : code de la touche cliquée
+ *   document      depart (HTML du document de départ), verifs[]       réponse : modèle du document (voir « Document » plus bas)
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -8353,7 +8376,7 @@ function projetPourCellule(projet) {
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, frappe: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -8455,6 +8478,220 @@ function projetPourCellule(projet) {
     return false;
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Frappe (module Clavier) : précision = 1 − distance d'édition / longueur du modèle
+  // ---------------------------------------------------------------------------
+  function distance(a, b) {
+    var m = a.length, n = b.length, prec = [], cour, i, j;
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j++) prec[j] = j;
+    for (i = 1; i <= m; i++) {
+      cour = [i];
+      for (j = 1; j <= n; j++) cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      prec = cour;
+    }
+    return prec[n];
+  }
+  function texteFrappe(s) { return String(s == null ? "" : s).replace(/\r\n?/g, "\n").replace(/[’]/g, "'").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").trim(); }
+  function mesurerFrappe(modele, rep) {
+    var m = texteFrappe(modele), t = texteFrappe(rep && typeof rep === "object" ? rep.texte : rep);
+    var erreurs = distance(t, m);
+    var precision = m.length ? Math.max(0, Math.round((1 - erreurs / m.length) * 1000) / 10) : 0;
+    var duree = Number(rep && rep.duree) || 0;
+    var mots = t ? t.length / 5 : 0; // un « mot » = 5 caractères (mesure habituelle)
+    var vitesse = duree > 0 ? Math.round(mots / (duree / 60)) : 0;
+    var premiere = -1;
+    for (var k = 0; k < Math.max(m.length, t.length); k++) if (m.charAt(k) !== t.charAt(k)) { premiere = k; break; }
+    return { erreurs: erreurs, precision: precision, vitesse: vitesse, longueur: t.length, attendu: m.length, premiere: premiere, modele: m, tape: t };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Raccourcis et touches (module Clavier)
+  // ---------------------------------------------------------------------------
+  var ALIAS_TOUCHES = { control: "Ctrl", ctrl: "Ctrl", ctl: "Ctrl", alt: "Alt", altgr: "AltGr", "alt gr": "AltGr", maj: "Maj", shift: "Maj", "majuscule": "Maj",
+    systeme: "Système", "système": "Système", meta: "Système", win: "Système", windows: "Système", os: "Système", tab: "Tab", tabulation: "Tab",
+    entree: "Entrée", "entrée": "Entrée", enter: "Entrée", echap: "Échap", "échap": "Échap", escape: "Échap", esc: "Échap", suppr: "Suppr", delete: "Suppr",
+    espace: "Espace", space: "Espace", " ": "Espace", debut: "Début", "début": "Début", home: "Début", fin: "Fin", end: "Fin",
+    gauche: "←", droite: "→", haut: "↑", bas: "↓", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", "retour arrière": "Retour arrière", backspace: "Retour arrière", "impr écran": "Impr écran", printscreen: "Impr écran" };
+  var ORDRE_MODIF = ["Ctrl", "Alt", "AltGr", "Maj", "Système"];
+  function normaliserRaccourci(v) {
+    var parts = String(v == null ? "" : v).split("+").map(function (p) { return p.trim(); }).filter(function (p) { return p !== ""; });
+    if (/\+\s*$/.test(String(v || "")) && String(v).length > 1) parts.push("+");
+    var mods = [], touche = "";
+    parts.forEach(function (p) {
+      var a = ALIAS_TOUCHES[p.toLowerCase()] || p;
+      if (ORDRE_MODIF.indexOf(a) >= 0) { if (mods.indexOf(a) < 0) mods.push(a); } else touche = a.length === 1 ? a.toUpperCase() : a.charAt(0).toUpperCase() + a.slice(1);
+    });
+    mods.sort(function (x, y) { return ORDRE_MODIF.indexOf(x) - ORDRE_MODIF.indexOf(y); });
+    return mods.concat(touche ? [touche] : []).join("+");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Document (module Traitement de texte). Le navigateur lit le document de l'élève et envoie son MODÈLE :
+  //   { blocs: [bloc], page: { orientation, marges { h, b, g, d } (cm), entete, pied, numeros } }
+  //   bloc texte : { t: "p" | "h1" | "h2" | "h3" | "li", al: "gauche" | "centre" | "droite" | "justifie", il: interligne,
+  //                  ret: retrait (cm), liste: "puces" | "numeros" (t = "li"), runs: [run] }
+  //   run : { x: texte, g, i, s, b (gras, italique, souligné, barré : 1 ou absent), p: police, z: taille (pt), c: couleur, f: surlignage }
+  //   bloc tableau : { t: "tableau", lignes: [[{ runs: [run], fond }]] } ; image : { t: "image", src, l (cm), al } ; saut de page : { t: "saut" }
+  // ---------------------------------------------------------------------------
+  var TYPES_BLOCS = { p: 1, h1: 1, h2: 1, h3: 1, li: 1, tableau: 1, image: 1, saut: 1 };
+  function couleur(v) { var c = String(v == null ? "" : v).toLowerCase().trim(); return /^#[0-9a-f]{6}$/.test(c) ? c : ""; }
+  function propreRuns(runs) {
+    return tableau(runs).slice(0, 200).map(function (r) {
+      r = r && typeof r === "object" ? r : {};
+      var o = { x: String(r.x == null ? "" : r.x).slice(0, 3000) };
+      ["g", "i", "s", "b"].forEach(function (k) { if (r[k]) o[k] = 1; });
+      if (r.p) o.p = String(r.p).slice(0, 40);
+      if (isFinite(Number(r.z)) && Number(r.z) > 0) o.z = Math.min(200, Math.round(Number(r.z) * 2) / 2);
+      if (couleur(r.c)) o.c = couleur(r.c);
+      if (couleur(r.f)) o.f = couleur(r.f);
+      return o;
+    }).filter(function (r) { return r.x !== ""; });
+  }
+  function nettoyerDocument(d) {
+    d = d && typeof d === "object" ? d : {};
+    var blocs = tableau(d.blocs).slice(0, 400).map(function (b) {
+      b = b && typeof b === "object" ? b : {};
+      var t = TYPES_BLOCS[b.t] ? b.t : "p";
+      if (t === "saut") return { t: t };
+      if (t === "image") return { t: t, src: String(b.src || "").slice(0, 120), l: Math.max(0, Math.min(30, Number(b.l) || 0)), al: ["gauche", "centre", "droite", "justifie"].indexOf(b.al) >= 0 ? b.al : "gauche" };
+      if (t === "tableau") return { t: t, lignes: tableau(b.lignes).slice(0, 40).map(function (l) { return tableau(l).slice(0, 12).map(function (c) { c = c && typeof c === "object" ? c : {}; var o = { runs: propreRuns(c.runs) }; if (couleur(c.fond)) o.fond = couleur(c.fond); if (["gauche", "centre", "droite", "justifie"].indexOf(c.al) >= 0) o.al = c.al; return o; }); }) };
+      var o = { t: t, al: ["gauche", "centre", "droite", "justifie"].indexOf(b.al) >= 0 ? b.al : "gauche", il: Math.max(0.5, Math.min(4, Number(b.il) || 1)), ret: Math.max(0, Math.min(20, Number(b.ret) || 0)), runs: propreRuns(b.runs) };
+      if (t === "li") o.liste = b.liste === "numeros" ? "numeros" : "puces";
+      return o;
+    });
+    var p = d.page && typeof d.page === "object" ? d.page : {};
+    var m = p.marges && typeof p.marges === "object" ? p.marges : {};
+    var marge = function (x) { var n = Number(x); return isFinite(n) ? Math.max(0, Math.min(10, n)) : 2.5; };
+    return { blocs: blocs, page: { orientation: p.orientation === "paysage" ? "paysage" : "portrait", marges: { h: marge(m.h), b: marge(m.b), g: marge(m.g), d: marge(m.d) },
+      entete: String(p.entete || "").slice(0, 300), pied: String(p.pied || "").slice(0, 300), numeros: !!p.numeros } };
+  }
+  function texteRuns(runs) { return tableau(runs).map(function (r) { return r.x; }).join(""); }
+  function texteDoc(s) { return String(s == null ? "" : s).replace(/[’]/g, "'").replace(/[\s ]+/g, " ").toLowerCase(); }
+  function blocsTexte(doc) { // blocs de texte, cellules de tableaux comprises (pour chercher un texte)
+    var r = [];
+    doc.blocs.forEach(function (b, i) {
+      if (b.runs) r.push({ bloc: b, runs: b.runs, index: i });
+      if (b.t === "tableau") b.lignes.forEach(function (l) { l.forEach(function (c) { r.push({ bloc: b, cellule: c, runs: c.runs, index: i }); }); });
+    });
+    return r;
+  }
+  function trouverBloc(doc, txt) {
+    var cible = texteDoc(txt), tous = blocsTexte(doc);
+    for (var i = 0; i < tous.length; i++) if (texteDoc(texteRuns(tous[i].runs)).indexOf(cible) >= 0) return tous[i];
+    return null;
+  }
+  // Caractères (avec leurs attributs) de toutes les occurrences d'un texte
+  function caracteresDe(doc, txt) {
+    var cible = texteDoc(txt), res = [];
+    if (!cible) return res;
+    blocsTexte(doc).forEach(function (bt) {
+      var chars = [];
+      bt.runs.forEach(function (r) { for (var k = 0; k < r.x.length; k++) chars.push({ ch: r.x.charAt(k), r: r }); });
+      var plat = texteDoc(chars.map(function (c) { return c.ch; }).join(""));
+      if (plat.length !== chars.length) { // espaces multiples : on compare caractère par caractère sans fusion
+        plat = chars.map(function (c) { return /[\s ]/.test(c.ch) ? " " : c.ch.replace("’", "'").toLowerCase(); }).join("");
+      }
+      var pos = plat.indexOf(cible);
+      while (pos >= 0) { for (var j = pos; j < pos + cible.length; j++) if (!/\s/.test(chars[j].ch)) res.push(chars[j]); pos = plat.indexOf(cible, pos + 1); }
+    });
+    return res;
+  }
+  function egalProp(prop, a, attendu) {
+    if (prop === "g" || prop === "i" || prop === "s" || prop === "b") return !!a === !!attendu;
+    if (prop === "z") return Math.abs((Number(a) || 0) - Number(attendu)) <= 0.5;
+    if (prop === "c" || prop === "f") return (couleur(a) || "aucune") === (attendu === "aucune" ? "aucune" : couleur(attendu));
+    if (prop === "p") return normaliser(a) === normaliser(attendu);
+    if (prop === "il") return Math.abs((Number(a) || 1) - Number(attendu)) <= 0.06;
+    if (prop === "ret") return Math.abs((Number(a) || 0) - Number(attendu)) <= 0.15;
+    return String(a == null ? "" : a) === String(attendu);
+  }
+  function verifierDocument(v, doc) {
+    var b, n;
+    switch (v.type) {
+      case "contient": return !!trouverBloc(doc, v.texte);
+      case "absent": return !trouverBloc(doc, v.texte);
+      case "format": {
+        var cs = caracteresDe(doc, v.texte);
+        return cs.length > 0 && cs.every(function (c) { return egalProp(v.prop, c.r[v.prop], v.valeur); });
+      }
+      case "paragraphe": {
+        b = trouverBloc(doc, v.texte);
+        if (!b || b.cellule) return !!b && b.cellule && v.prop === "al" && egalProp("al", b.cellule.al || "gauche", v.valeur);
+        if (v.prop === "liste") return b.bloc.t === "li" && b.bloc.liste === v.valeur;
+        return egalProp(v.prop, b.bloc[v.prop], v.valeur);
+      }
+      case "compte": {
+        n = doc.blocs.filter(function (x) { return x.t === v.bloc && (!v.liste || x.liste === v.liste) && (x.t === "saut" || x.t === "image" || x.t === "tableau" || texteRuns(x.runs).trim()); }).length;
+        return v.n != null ? n === v.n : n >= (v.min || 1);
+      }
+      case "tableau": {
+        var tabs = doc.blocs.filter(function (x) { return x.t === "tableau"; });
+        return tabs.some(function (t) { return t.lignes.length === v.lignes && t.lignes.every(function (l) { return l.length === v.colonnes; }); });
+      }
+      case "cellule": {
+        var tb = doc.blocs.filter(function (x) { return x.t === "tableau"; })[v.tableau || 0];
+        var c = tb && tb.lignes[v.ligne] && tb.lignes[v.ligne][v.colonne];
+        if (!c) return false;
+        if (v.texte !== undefined && texteDoc(texteRuns(c.runs)).trim() !== texteDoc(v.texte).trim()) return false;
+        if (v.prop === "fond") return egalProp("f", c.fond, v.valeur);
+        if (v.prop === "al") return (c.al || "gauche") === v.valeur;
+        if (v.prop) { var rs = c.runs.filter(function (r) { return r.x.trim(); }); return rs.length > 0 && rs.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); }); }
+        return true;
+      }
+      case "ligneTableau": { // toute une ligne d'un tableau a la propriété (ex. en-tête en gras)
+        var t2 = doc.blocs.filter(function (x) { return x.t === "tableau"; })[v.tableau || 0];
+        var l2 = t2 && t2.lignes[v.ligne || 0];
+        if (!l2) return false;
+        return l2.every(function (c) {
+          if (v.prop === "fond") return egalProp("f", c.fond, v.valeur);
+          if (v.prop === "al") return (c.al || "gauche") === v.valeur;
+          var rs = c.runs.filter(function (r) { return r.x.trim(); });
+          return rs.length > 0 && rs.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); });
+        });
+      }
+      case "image": {
+        var imgs = doc.blocs.filter(function (x) { return x.t === "image" && (!v.src || x.src.indexOf(v.src) >= 0); });
+        return imgs.length >= (v.min || 1) && imgs.every(function (x) { return (!v.al || x.al === v.al) && (!v.largeurMin || x.l >= v.largeurMin) && (!v.largeurMax || x.l <= v.largeurMax); });
+      }
+      case "saut": { // un saut de page juste avant le paragraphe qui contient « avant »
+        for (var i = 1; i < doc.blocs.length; i++) {
+          var x = doc.blocs[i];
+          if (x.runs && texteDoc(texteRuns(x.runs)).indexOf(texteDoc(v.avant)) >= 0) {
+            for (var k = i - 1; k >= 0; k--) { var y = doc.blocs[k]; if (y.t === "saut") return true; if (y.t === "tableau" || y.t === "image" || texteRuns(y.runs).trim()) return false; }
+            return false;
+          }
+        }
+        return false;
+      }
+      case "ordre": {
+        var a = trouverBloc(doc, v.premier), z = trouverBloc(doc, v.second);
+        return !!a && !!z && a.index < z.index;
+      }
+      case "page": {
+        var p = doc.page;
+        if (v.prop === "orientation") return p.orientation === v.valeur;
+        if (v.prop === "marges") return ["h", "b", "g", "d"].every(function (k) { return Math.abs(p.marges[k] - Number(v.valeur)) <= 0.15; });
+        if (v.prop === "entete" || v.prop === "pied") return texteDoc(p[v.prop]).indexOf(texteDoc(v.valeur)) >= 0;
+        if (v.prop === "numeros") return !!p.numeros === !!v.valeur;
+        return false;
+      }
+      case "partout": { // tout le texte des blocs choisis a la propriété (ex. tout le corps en police « Romaine »)
+        var rr = [];
+        doc.blocs.forEach(function (x) { if (x.runs && (!v.blocs || v.blocs.indexOf(x.t) >= 0)) rr = rr.concat(x.runs.filter(function (r) { return r.x.trim(); })); });
+        return rr.length > 0 && rr.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); });
+      }
+      case "videsMax": { // pas plus de « max » paragraphes vides à la suite (on ne fait pas la mise en page avec Entrée)
+        var suite = 0, pire = 0;
+        doc.blocs.forEach(function (x) { if (x.runs && !texteRuns(x.runs).trim() && x.t !== "li") { suite++; pire = Math.max(pire, suite); } else suite = 0; });
+        return pire <= (v.max || 0);
+      }
+    }
+    return false;
+  }
+
   // ---------------------------------------------------------------------------
   // Correction d'une tâche
   // ---------------------------------------------------------------------------
@@ -8550,6 +8787,41 @@ function projetPourCellule(projet) {
         }
         break;
       }
+      case "frappe": {
+        var f = mesurerFrappe(t.modele, reponse);
+        var seuil = Number(t.precision) || 95;
+        var vitOk = !t.vitesse || f.vitesse >= t.vitesse;
+        r.ok = f.longueur > 0 && f.precision >= seuil && vitOk;
+        r.mesure = { precision: f.precision, vitesse: f.vitesse, erreurs: f.erreurs };
+        if (!r.ok) {
+          if (!f.longueur) r.message = "Tu n'as encore rien tapé.";
+          else if (f.precision < seuil) {
+            r.message = "Précision : " + String(f.precision).replace(".", ",") + " % (il faut au moins " + seuil + " %), " + f.erreurs + " erreur(s)." +
+              (detail && f.premiere >= 0 ? " Première différence après « " + f.modele.slice(Math.max(0, f.premiere - 12), f.premiere) + " »." : "");
+          } else r.message = "C'est juste, mais trop lent : " + f.vitesse + " mots/min (objectif : " + t.vitesse + ").";
+          r.score = f.longueur ? arrondiDemi(r.points * Math.max(0, (f.precision - 50) / (seuil - 50))) : 0;
+          if (r.score >= r.points) r.score = r.points - 0.5;
+          if (r.score < 0) r.score = 0;
+          return r;
+        }
+        break;
+      }
+      case "raccourci": case "touche": {
+        var donne2 = t.type === "raccourci" ? normaliserRaccourci(reponse) : String(reponse == null ? "" : reponse).trim();
+        r.ok = !!donne2 && tableau(t.acceptes).some(function (a) { return t.type === "raccourci" ? normaliserRaccourci(a) === donne2 : String(a).toLowerCase() === donne2.toLowerCase(); });
+        if (!r.ok) r.message = !donne2 ? (t.type === "raccourci" ? "Tu n'as encore appuyé sur aucune combinaison." : "Tu n'as encore choisi aucune touche.") : (t.type === "raccourci" ? "« " + donne2 + " » n'est pas le bon raccourci." : "Ce n'est pas la bonne touche.");
+        partiel = false;
+        break;
+      }
+      case "document": {
+        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse);
+        total = dv.length;
+        var vide = !reponse || !tableau(reponse.blocs).length;
+        dv.forEach(function (v) { if (!vide && verifierDocument(v, docu)) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté."); });
+        r.ok = total > 0 && bons === total;
+        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : (total - bons) + " point(s) sur " + total + " à revoir, dont : " + rates[0];
+        break;
+      }
       default:
         r.message = "Type d'activité inconnu.";
     }
@@ -8589,13 +8861,15 @@ function projetPourCellule(projet) {
         var c = {};
         tableau(t.categories).forEach(function (cat) { if (v && typeof v === "object" && v[cat.id] != null) c[cat.id] = String(v[cat.id]).slice(0, 40); });
         propres[t.id] = c;
-      } else if (t.type === "nombre" || t.type === "texte") propres[t.id] = String(v).slice(0, 200);
+      } else if (t.type === "nombre" || t.type === "texte" || t.type === "raccourci" || t.type === "touche") propres[t.id] = String(v).slice(0, 200);
+      else if (t.type === "frappe") propres[t.id] = { texte: String(v && typeof v === "object" ? v.texte || "" : v).slice(0, 5000), duree: Math.max(0, Math.min(36000, Number(v && v.duree) || 0)) };
+      else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -8604,6 +8878,10 @@ function projetPourCellule(projet) {
     publique: publique,
     nettoyerReponses: nettoyerReponses,
     nettoyerFichiers: nettoyerFichiers,
+    nettoyerDocument: nettoyerDocument,
+    verifierDocument: verifierDocument,
+    mesurerFrappe: mesurerFrappe,
+    normaliserRaccourci: normaliserRaccourci,
     normaliser: normaliser,
     lireNombre: lireNombre,
     competence: competence,
@@ -10097,6 +10375,967 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 2
    }
   ]
+ },
+ "cla-01-e1": {
+  "titre": "Trouve la touche",
+  "module": "cla-01",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "Enter",
+     "NumpadEnter"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "Backspace"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "touche",
+    "acceptes": [
+     "Delete"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t4",
+    "type": "touche",
+    "acceptes": [
+     "CapsLock"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t5",
+    "type": "touche",
+    "acceptes": [
+     "Escape"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Les touches de fonction",
+     "Le pavé numérique",
+     "Les touches de déplacement"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-01-e2": {
+  "titre": "À quoi sert cette touche ?",
+  "module": "cla-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Tab",
+     "Échap",
+     "Suppr",
+     "Retour arrière",
+     "Entrée"
+    ],
+    "droite": [
+     "Passer au champ suivant d'un formulaire",
+     "Fermer un menu ou annuler",
+     "Effacer à droite du curseur",
+     "Effacer à gauche du curseur",
+     "Valider ou changer de paragraphe"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Lettres et signes",
+     "Fonction",
+     "Contrôle",
+     "Déplacement",
+     "Pavé numérique"
+    ],
+    "elements": [
+     "W",
+     "F5",
+     "Ctrl",
+     "Flèche gauche",
+     "Verr Num",
+     "Alt Gr",
+     "Fin",
+     "ù"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     2,
+     3,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "AltRight"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "Comma"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-02-e1": {
+  "titre": "La rangée de repos",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "ff jj ff jj dd kk dd kk fd jk fd jk",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "qsdf jklm qsdf jklm sdf lkj qsd mlk",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f3",
+    "type": "frappe",
+    "modele": "fgf jhj fgf jhj gh hg ghj fgh",
+    "precision": 90,
+    "points": 2
+   }
+  ]
+ },
+ "cla-02-e2": {
+  "titre": "La rangée du haut",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "qaq szs ded frf juj kik lol mpm",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "le sel du lac, la mer de sable, le roi a ri",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "L'index gauche",
+     "Le majeur gauche",
+     "L'annulaire droit"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-02-e3": {
+  "titre": "Tout l'alphabet",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "fvf jnj dcd sxs qwq fbf jnj",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "voix ambigue d un coeur qui au zephyr prefere les jattes de kiwis",
+    "precision": 92,
+    "points": 2
+   }
+  ]
+ },
+ "cla-03-e1": {
+  "titre": "Où sont les signes ?",
+  "module": "cla-03",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "Digit2"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "KeyE"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "touche",
+    "acceptes": [
+     "KeyM"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t4",
+    "type": "touche",
+    "acceptes": [
+     "Equal"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Alt Gr + e",
+     "^ puis e",
+     "Maj + e"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Que Verr. Maj n'est pas allumé",
+     "Que la souris est branchée",
+     "Que l'écran est allumé"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-03-e2": {
+  "titre": "Phrases avec majuscules et chiffres",
+  "module": "cla-03",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Léa et Théo vont à Liège en été.",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "Le cours commence à 8h25 ; il dure 50 minutes.",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "f3",
+    "type": "frappe",
+    "modele": "Envoie ton devoir à secretariat@ecole.be avant le 15/03 !",
+    "precision": 92,
+    "points": 2
+   }
+  ]
+ },
+ "cla-04-e1": {
+  "titre": "Les raccourcis de base",
+  "module": "cla-04",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+C"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r2",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+V"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r3",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+Z"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r4",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+A"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r5",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+S"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-04-e2": {
+  "titre": "Raccourcis des fenêtres et du texte",
+  "module": "cla-04",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "raccourci",
+    "acceptes": [
+     "Alt+Tab"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r2",
+    "type": "raccourci",
+    "acceptes": [
+     "Système+L"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r3",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+F"
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Ctrl+X",
+     "Ctrl+P",
+     "F2",
+     "Alt+F4",
+     "Ctrl+Y"
+    ],
+    "droite": [
+     "Couper",
+     "Imprimer",
+     "Renommer un fichier",
+     "Fermer la fenêtre",
+     "Rétablir"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Ctrl+Maj+→",
+     "Alt+→",
+     "Fin"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-05-e1": {
+  "titre": "Défi : 15 mots par minute",
+  "module": "cla-05",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Le vaisseau quitte la station et file vers la Lune.",
+    "precision": 92,
+    "points": 2,
+    "vitesse": 15
+   }
+  ]
+ },
+ "cla-05-e2": {
+  "titre": "Un vrai paragraphe",
+  "module": "cla-05",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Dans notre école, chaque élève apprend à taper avec ses dix doigts. Au début, on va lentement ; ensuite, la vitesse arrive toute seule. Le plus important, c'est de regarder l'écran et pas le clavier.",
+    "precision": 95,
+    "points": 3
+   }
+  ]
+ },
+ "txt-01-e1": {
+  "titre": "Les parties de l'écran",
+  "module": "txt-01",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/interface.svg",
+    "zones": [
+     {
+      "id": "titre",
+      "x": 70,
+      "y": 3
+     },
+     {
+      "id": "onglets",
+      "x": 31,
+      "y": 8.6
+     },
+     {
+      "id": "ruban",
+      "x": 63,
+      "y": 16
+     },
+     {
+      "id": "regle",
+      "x": 50,
+      "y": 26.5
+     },
+     {
+      "id": "page",
+      "x": 60,
+      "y": 72
+     },
+     {
+      "id": "etat",
+      "x": 20,
+      "y": 97.6
+     },
+     {
+      "id": "zoom",
+      "x": 90,
+      "y": 97.6
+     }
+    ],
+    "etiquettes": [
+     "Barre de titre",
+     "Onglets",
+     "Ruban",
+     "Règle",
+     "Page",
+     "Barre d'état",
+     "Zoom",
+     "Barre des tâches"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "À la fin de chaque ligne",
+     "Seulement pour commencer un nouveau paragraphe",
+     "Jamais"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le document est important",
+     "Il y a des changements pas encore enregistrés",
+     "Le document est en PDF"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "txt-01-e2": {
+  "titre": "Taper et corriger un texte",
+  "module": "txt-01",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Bonjoure la classe !</p>",
+    "verifs": [
+     {
+      "type": "absent",
+      "message": "Il reste la faute « Bonjoure ».",
+      "texte": "Bonjoure"
+     },
+     {
+      "type": "contient",
+      "message": "Le mot « Bonjour » doit rester au début.",
+      "texte": "Bonjour la classe"
+     },
+     {
+      "type": "contient",
+      "message": "Il manque « Chère Madame, ».",
+      "texte": "Chère Madame,"
+     },
+     {
+      "type": "contient",
+      "message": "Il manque la phrase sur l'absence de jeudi.",
+      "texte": "Je serai absent jeudi pour un rendez-vous chez le dentiste."
+     },
+     {
+      "type": "contient",
+      "message": "Il manque « Merci de votre compréhension. ».",
+      "texte": "Merci de votre compréhension."
+     },
+     {
+      "type": "ordre",
+      "message": "« Chère Madame, » doit venir avant la phrase sur l'absence.",
+      "premier": "Chère Madame",
+      "second": "Je serai absent"
+     }
+    ],
+    "points": 6
+   }
+  ]
+ },
+ "txt-02-e1": {
+  "titre": "Gras, italique, souligné",
+  "module": "txt-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>La fusée décolle demain matin. Ne sois pas en retard et prends ton casque.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "« fusée » n'est pas en gras.",
+      "texte": "fusée",
+      "prop": "g",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "« demain matin » n'est pas souligné en entier.",
+      "texte": "demain matin",
+      "prop": "s",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "« casque » n'est pas en italique.",
+      "texte": "casque",
+      "prop": "i",
+      "valeur": true
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "d2",
+    "type": "document",
+    "depart": "<p>Consignes de sécurité</p><p>On ne court pas dans le couloir.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "Le premier paragraphe n'est pas entièrement en gras.",
+      "texte": "Consignes de sécurité",
+      "prop": "g",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "Le deuxième paragraphe ne doit pas être en gras.",
+      "texte": "On ne court pas",
+      "prop": "g",
+      "valeur": false
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "txt-02-e2": {
+  "titre": "Police, taille et couleurs",
+  "module": "txt-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Club d'astronomie</p><p>Rendez-vous au local 12 mercredi après les cours.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en police « Affiche ».",
+      "texte": "Club d'astronomie",
+      "prop": "p",
+      "valeur": "Affiche"
+     },
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en taille 28.",
+      "texte": "Club d'astronomie",
+      "prop": "z",
+      "valeur": 28
+     },
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en Rouge foncé (nuancier de la couleur de police).",
+      "texte": "Club d'astronomie",
+      "prop": "c",
+      "valeur": "#c00000"
+     },
+     {
+      "type": "format",
+      "message": "« mercredi » n'est pas surligné en jaune.",
+      "texte": "mercredi",
+      "prop": "f",
+      "valeur": "#ffff00"
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Helvète",
+     "Romaine",
+     "Moderne"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "txt-03-e1": {
+  "titre": "Aligner les paragraphes",
+  "module": "txt-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Arlon, le 14 décembre</p><p>Invitation</p><p>Chers parents, nous avons le plaisir de vous inviter au marché de Noël de l'école, le vendredi 19 décembre à partir de 17 heures. Les élèves de 3e y vendront les objets qu'ils ont fabriqués pendant le cours d'éducation plastique, au profit de leur voyage de fin d'année.</p><p>La direction</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "La date n'est pas alignée à droite.",
+      "texte": "Arlon, le 14 décembre",
+      "prop": "al",
+      "valeur": "droite"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le titre « Invitation » n'est pas centré.",
+      "texte": "Invitation",
+      "prop": "al",
+      "valeur": "centre"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le texte n'est pas justifié.",
+      "texte": "Chers parents",
+      "prop": "al",
+      "valeur": "justifie"
+     },
+     {
+      "type": "paragraphe",
+      "message": "La signature n'est pas alignée à droite.",
+      "texte": "La direction",
+      "prop": "al",
+      "valeur": "droite"
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "txt-03-e2": {
+  "titre": "Listes et interligne",
+  "module": "txt-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Cette semaine, nous construisons une maquette du système solaire. Chaque groupe apporte son matériel et suit les étapes ci-dessous.</p><p>Matériel :</p><p>des boules de polystyrène</p><p>de la peinture</p><p>des pics en bois</p><p>Étapes :</p><p>Peindre les planètes</p><p>Laisser sécher</p><p>Fixer les planètes sur le support</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "« des boules de polystyrène » n'est pas dans une liste à puces.",
+      "texte": "des boules de polystyrène",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« de la peinture » n'est pas dans la liste à puces.",
+      "texte": "de la peinture",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« des pics en bois » n'est pas dans la liste à puces.",
+      "texte": "des pics en bois",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Peindre les planètes » n'est pas dans une liste numérotée.",
+      "texte": "Peindre les planètes",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Laisser sécher » n'est pas numéroté.",
+      "texte": "Laisser sécher",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Fixer les planètes » n'est pas numéroté.",
+      "texte": "Fixer les planètes",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le paragraphe d'introduction n'est pas en interligne 1,5.",
+      "texte": "Cette semaine",
+      "prop": "il",
+      "valeur": 1.5
+     }
+    ],
+    "points": 7
+   }
+  ]
+ },
+ "txt-04-e1": {
+  "titre": "Structurer avec les titres",
+  "module": "txt-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Les volcans</p><p>Comment naît un volcan ?</p><p>Sous la croûte terrestre, la roche fondue (le magma) remonte par des fissures et sort à la surface.</p><p>Les volcans célèbres</p><p>Le Vésuve, en Italie, a enseveli la ville de Pompéi en l'an 79.</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "« Les volcans » n'a pas le style Titre 1.",
+      "texte": "Les volcans",
+      "prop": "t",
+      "valeur": "h1"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Comment naît un volcan ? » n'a pas le style Titre 2.",
+      "texte": "Comment naît un volcan",
+      "prop": "t",
+      "valeur": "h2"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Les volcans célèbres » n'a pas le style Titre 2.",
+      "texte": "Les volcans célèbres",
+      "prop": "t",
+      "valeur": "h2"
+     },
+     {
+      "type": "compte",
+      "message": "Il doit y avoir un seul Titre 1.",
+      "bloc": "h1",
+      "n": 1
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "txt-04-e2": {
+  "titre": "Le saut de page",
+  "module": "txt-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Mon exposé sur la Lune</p><p>La Lune tourne autour de la Terre en 27 jours environ. Elle est éclairée par le Soleil.</p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p>Annexe : les sources</p><p>Encyclopédie de la classe, page 112.</p>",
+    "verifs": [
+     {
+      "type": "saut",
+      "message": "Il n'y a pas de saut de page juste avant « Annexe : les sources ».",
+      "avant": "Annexe : les sources"
+     },
+     {
+      "type": "videsMax",
+      "message": "Il reste plusieurs paragraphes vides à la suite.",
+      "max": 1
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "txt-05-e1": {
+  "titre": "Insérer un tableau",
+  "module": "txt-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Programme de la semaine</p>",
+    "verifs": [
+     {
+      "type": "tableau",
+      "message": "Il n'y a pas de tableau de 2 colonnes et 3 lignes.",
+      "lignes": 3,
+      "colonnes": 2
+     },
+     {
+      "type": "cellule",
+      "message": "La première cellule doit contenir « Jour ».",
+      "ligne": 0,
+      "colonne": 0,
+      "texte": "Jour"
+     },
+     {
+      "type": "cellule",
+      "message": "La cellule en haut à droite doit contenir « Activité ».",
+      "ligne": 0,
+      "colonne": 1,
+      "texte": "Activité"
+     },
+     {
+      "type": "cellule",
+      "message": "La deuxième ligne doit être « Lundi » | « Piscine ».",
+      "ligne": 1,
+      "colonne": 1,
+      "texte": "Piscine"
+     },
+     {
+      "type": "cellule",
+      "message": "La troisième ligne doit être « Mardi » | « Musée ».",
+      "ligne": 2,
+      "colonne": 1,
+      "texte": "Musée"
+     },
+     {
+      "type": "ligneTableau",
+      "message": "La première ligne du tableau n'est pas en gras.",
+      "ligne": 0,
+      "prop": "g",
+      "valeur": true
+     }
+    ],
+    "points": 6
+   }
+  ]
+ },
+ "txt-05-e2": {
+  "titre": "Image et mise en page",
+  "module": "txt-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Exposé : les planètes</p><p>Par Léa et Théo</p>",
+    "verifs": [
+     {
+      "type": "image",
+      "message": "Il n'y a pas d'image de planète centrée.",
+      "src": "planete",
+      "al": "centre"
+     },
+     {
+      "type": "page",
+      "message": "La page n'est pas en orientation paysage.",
+      "prop": "orientation",
+      "valeur": "paysage"
+     },
+     {
+      "type": "page",
+      "message": "Le pied de page ne contient pas « 3e B ».",
+      "prop": "pied",
+      "valeur": "3e B"
+     }
+    ],
+    "points": 3
+   }
+  ]
  }
 };
 
@@ -10360,8 +11599,251 @@ CARTES.push(
 );
 
 
+// ===== CartesClavierTexte.gs =====
+/**
+ * CartesClavierTexte.gs — Albums des modules « Utiliser le clavier » (app "cla") et « Traitement de texte » (app "txt").
+ * Même principe que CartesTheorie.gs : une carte = un morceau de matière et un défi corrigé par le serveur (TheorieEngine) ;
+ * réussir le défi rend la carte SHINY. Les défis peuvent utiliser les activités propres à ces modules : touche du clavier
+ * dessiné, raccourci, frappe, petit document dans AstroTexte. Aucun nom réel de marque, de logiciel ou de police ici.
+ * À charger APRÈS CartesTheorie.gs (réutilise ses fonctions tQcm_, tClasser_, tAssocier_, tOrdonner_, tNombre_, defiTheorie_).
+ */
+MODULES_TOUJOURS_OUVERTS.push("cla-01", "txt-01");
+
+function tTouche_(consigne, codes) { return { type: "touche", consigne: consigne, acceptes: codes }; }
+function tRacc_(consigne, combis) { return { type: "raccourci", consigne: consigne, acceptes: combis }; }
+function tFrappe_(consigne, modele, precision) { return { type: "frappe", consigne: consigne, modele: modele, precision: precision || 95 }; }
+function tDoc_(consigne, depart, verifs) { return { type: "document", consigne: consigne, depart: depart, verifs: verifs }; }
+
+// ============================================================================ Utiliser le clavier (app "cla")
+SERIES_CARTES.push(
+  { id: "cla-zones", app: "cla", module: "cla-01", nom: "Les zones du clavier", icone: "🗺️", legendaire: "cla-machine-1870" },
+  { id: "cla-doigts", app: "cla", module: "cla-02", nom: "Les dix doigts", icone: "🖐️", legendaire: "cla-record" },
+  { id: "cla-signes", app: "cla", module: "cla-03", nom: "Majuscules et signes", icone: "@", legendaire: "cla-arobase" },
+  { id: "cla-raccourcis", app: "cla", module: "cla-04", nom: "Les raccourcis", icone: "⚡", legendaire: "cla-copier-coller" }
+);
+CARTES.push(
+  // ---------------------------------------------------------------- Les zones
+  { id: "cla-entree", app: "cla", serie: "cla-zones", rarete: "commune", nom: "La touche Entrée", icone: "↵",
+    theorie: "Entrée valide un choix, envoie un formulaire, et dans un texte commence un nouveau paragraphe. Sur le pavé numérique, il y en a une deuxième.",
+    exemple: { etapes: ["Je tape ma réponse", "J'appuie sur Entrée", "La réponse est envoyée"] },
+    defi: defiTheorie_("Trouve-la sans hésiter.", [tTouche_("Clique sur une touche Entrée.", ["Enter", "NumpadEnter"])]) },
+  { id: "cla-effacer", app: "cla", serie: "cla-zones", rarete: "commune", nom: "Effacer à gauche, à droite", icone: "⌫",
+    theorie: "Retour arrière efface le caractère à GAUCHE du curseur ; Suppr efface celui de DROITE (ou l'élément sélectionné, comme un fichier).",
+    exemple: { etapes: ["cha|t + Retour arrière → ch|t", "cha|t + Suppr → cha|"] },
+    defi: defiTheorie_("Le bon effaceur.", [tQcm_("Le curseur est juste après « b » dans « abc ». Tu appuies sur Retour arrière. Que reste-t-il ?", ["ac", "ab", "bc"], [0])]) },
+  { id: "cla-fonction", app: "cla", serie: "cla-zones", rarete: "peu-commune", nom: "Les touches F1 à F12", icone: "🎛️",
+    theorie: "Les touches de fonction font des actions spéciales : F1 ouvre l'aide, F2 renomme un fichier, F5 actualise une page, F11 passe en plein écran.",
+    exemple: { etapes: ["F1 : aide", "F2 : renommer", "F5 : actualiser", "F11 : plein écran"] },
+    defi: defiTheorie_("Quelle touche ?", [tAssocier_("Associe chaque touche à son action.", [["F2", "Renommer"], ["F5", "Actualiser"], ["F1", "Aide"]])]) },
+  { id: "cla-pave", app: "cla", serie: "cla-zones", rarete: "rare", nom: "Le pavé numérique", icone: "🔢",
+    theorie: "Le pavé numérique, à droite, permet de taper des nombres très vite d'une seule main. Il ne marche que si Verr Num est allumé ; sinon, ses touches servent de flèches.",
+    exemple: { etapes: ["Verr Num allumé : 7 8 9", "Verr Num éteint : Début ↑ Pg préc"] },
+    defi: defiTheorie_("Allume le pavé.", [tTouche_("Clique sur la touche qui active le pavé numérique.", ["NumLock"])]) },
+  { id: "cla-echap", app: "cla", serie: "cla-zones", rarete: "epique", nom: "Échap, la sortie de secours", icone: "🚪",
+    theorie: "Échap (en haut à gauche) annule ou referme : un menu ouvert, une fenêtre de dialogue, le plein écran d'une vidéo, une sélection. En cas de doute : Échap !",
+    exemple: { etapes: ["Un menu s'ouvre par erreur", "Échap", "Le menu se referme"] },
+    defi: defiTheorie_("Sors de là !", [tTouche_("Une vidéo est en plein écran : clique sur la touche qui en sort.", ["Escape"])]) },
+  { id: "cla-machine-1870", app: "cla", serie: "cla-zones", rarete: "legendaire", nom: "La machine à écrire", icone: "🗜️",
+    theorie: "Les dispositions QWERTY puis AZERTY viennent des machines à écrire du XIXe siècle : les lettres fréquentes étaient écartées pour que les tiges de métal ne se bloquent pas. Nos claviers ont gardé cet ordre.",
+    exemple: { etapes: ["Années 1870 : machines à écrire à tiges", "Les lettres fréquentes sont écartées", "Ordinateurs : on garde la même disposition"] },
+    defi: defiTheorie_("D'où vient le nom ?", [tQcm_("D'où vient le nom « AZERTY » ?", ["Des six premières lettres de la rangée du haut", "Du nom de son inventeur", "D'un mot belge"], [0])]) },
+
+  // ---------------------------------------------------------------- Les dix doigts
+  { id: "cla-repos", app: "cla", serie: "cla-doigts", rarete: "commune", nom: "La rangée de repos", icone: "🏠",
+    theorie: "Au repos, la main gauche est sur Q S D F et la main droite sur J K L M. Les doigts y reviennent après chaque touche.",
+    exemple: { etapes: ["Gauche : Q S D F", "Droite : J K L M", "Pouces : la barre d'espace"] },
+    defi: defiTheorie_("À dix doigts !", [tFrappe_("Tape la rangée de repos.", "qsdf jklm qsdf jklm", 90)]) },
+  { id: "cla-reliefs", app: "cla", serie: "cla-doigts", rarete: "commune", nom: "Les reliefs F et J", icone: "👆",
+    theorie: "Les touches F et J portent un petit relief : les index les retrouvent sans regarder. Le 5 du pavé numérique en a un aussi.",
+    exemple: { etapes: ["Index gauche sur F", "Index droit sur J", "Les yeux restent sur l'écran"] },
+    defi: defiTheorie_("Sans regarder.", [tTouche_("Clique sur la touche où se pose l'index droit.", ["KeyJ"])]) },
+  { id: "cla-colonnes", app: "cla", serie: "cla-doigts", rarete: "peu-commune", nom: "Un doigt par colonne", icone: "🎹",
+    theorie: "Chaque doigt s'occupe d'une colonne de touches en biais ; les index en ont deux. Par exemple, le majeur gauche tape E, D et C.",
+    exemple: { etapes: ["Majeur gauche : E D C", "Index droit : U J N et Y H", "Auriculaire droit : P M et les signes"] },
+    defi: defiTheorie_("Quel doigt ?", [tAssocier_("Associe la touche au doigt.", [["C", "Majeur gauche"], ["U", "Index droit"], ["O", "Annulaire droit"]])]) },
+  { id: "cla-posture", app: "cla", serie: "cla-doigts", rarete: "rare", nom: "La bonne posture", icone: "🪑",
+    theorie: "Dos droit, pieds à plat, haut de l'écran à hauteur des yeux, avant-bras à l'horizontale, poignets détendus : moins de douleurs, plus d'endurance.",
+    exemple: { etapes: ["Dos contre le dossier", "Écran à hauteur des yeux", "Poignets en l'air, détendus"] },
+    defi: defiTheorie_("Bonne ou mauvaise ?", [tClasser_("Range ces habitudes.", ["Bonne posture", "Mauvaise posture"], [["Le dos rond, le nez sur l'écran", 1], ["Les pieds à plat sur le sol", 0], ["Les poignets écrasés sur la table", 1], ["L'écran à une longueur de bras", 0]])]) },
+  { id: "cla-majopp", app: "cla", serie: "cla-doigts", rarete: "epique", nom: "La Maj opposée", icone: "🔀",
+    theorie: "Pour une majuscule, on enfonce la touche Maj avec l'auriculaire de l'AUTRE main que celle qui tape la lettre : Maj droite pour un A, Maj gauche pour un J.",
+    exemple: { etapes: ["Lettre à gauche (A) → Maj droite", "Lettre à droite (J) → Maj gauche"] },
+    defi: defiTheorie_("Quelle Maj ?", [tTouche_("Tu tapes un « S » majuscule : sur quelle touche Maj appuies-tu ?", ["ShiftRight"])]) },
+  { id: "cla-record", app: "cla", serie: "cla-doigts", rarete: "legendaire", nom: "Les champions de vitesse", icone: "🏆",
+    theorie: "Les meilleurs dactylographes dépassent 150 mots par minute, sans regarder le clavier. Leur secret : des années d'entraînement régulier et une précision presque parfaite.",
+    exemple: { etapes: ["Débutant : 15 mots/min", "Bon élève : 30 mots/min", "Champion : plus de 150 mots/min"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Tu tapes 200 caractères en 2 minutes. Combien de mots par minute ? (1 mot = 5 caractères)", 20, "mots/min")]) },
+
+  // ---------------------------------------------------------------- Majuscules et signes
+  { id: "cla-trois", app: "cla", serie: "cla-signes", rarete: "commune", nom: "Trois signes par touche", icone: "3️⃣",
+    theorie: "En bas à gauche : la touche seule. En haut : avec Maj. En bas à droite : avec Alt Gr. La touche é 2 @ donne donc é, 2 ou @.",
+    exemple: { etapes: ["é : la touche seule", "2 : Maj + la touche", "@ : Alt Gr + la touche"] },
+    defi: defiTheorie_("Quel caractère ?", [tQcm_("Que donne Maj + la touche « è 7 » ?", ["è", "7", "rien"], [1])]) },
+  { id: "cla-point", app: "cla", serie: "cla-signes", rarete: "commune", nom: "Le point belge", icone: "⏺️",
+    theorie: "Sur le clavier AZERTY belge, le point se tape avec Maj + la touche « ; . », dans la rangée du bas. Le point d'interrogation : Maj + « , ? ».",
+    exemple: { etapes: ["; : la touche seule", ". : Maj + la touche"] },
+    defi: defiTheorie_("Le point !", [tTouche_("Sur quelle touche est le point « . » ?", ["Comma", "NumpadDecimal"])]) },
+  { id: "cla-verrmaj", app: "cla", serie: "cla-signes", rarete: "peu-commune", nom: "Verr. Maj, le piège", icone: "🔒",
+    theorie: "Verr. Maj bloque les majuscules jusqu'au prochain appui. Un mot de passe refusé ? Regarde d'abord si le voyant Verr. Maj est allumé.",
+    exemple: { etapes: ["Verr. Maj allumé : MOTDEPASSE", "Le mot de passe est refusé", "On éteint Verr. Maj et on recommence"] },
+    defi: defiTheorie_("Le piège.", [tTouche_("Clique sur la touche qui bloque les majuscules.", ["CapsLock"])]) },
+  { id: "cla-mortes", app: "cla", serie: "cla-signes", rarete: "rare", nom: "Les touches mortes", icone: "👻",
+    theorie: "La touche ^ n'écrit rien tout de suite : elle attend la voyelle suivante pour faire ê, â, î, ô, û. Avec Maj, elle donne ¨ pour ë, ï, ü.",
+    exemple: { etapes: ["^ (rien ne s'affiche)", "puis e", "→ ê"] },
+    defi: defiTheorie_("Accents circonflexes.", [tFrappe_("Tape la phrase.", "La fête de la forêt a lieu en août.", 95)]) },
+  { id: "cla-euro", app: "cla", serie: "cla-signes", rarete: "epique", nom: "Le signe euro", icone: "€",
+    theorie: "Le signe € s'obtient avec Alt Gr + E. En français, on écrit le montant, une espace, puis le symbole : 12,50 €.",
+    exemple: { etapes: ["Alt Gr + E", "→ €", "12,50 € (espace avant)"] },
+    defi: defiTheorie_("Un prix.", [tTouche_("Sur quelle touche est le € ?", ["KeyE"])]) },
+  { id: "cla-arobase", app: "cla", serie: "cla-signes", rarete: "legendaire", nom: "L'arobase de 1971", icone: "📧",
+    theorie: "En 1971, un ingénieur choisit le signe @ pour séparer le nom d'une personne et celui de son ordinateur : le premier courrier électronique était né. On lit « arobase ».",
+    exemple: { etapes: ["prenom.nom", "@ (Alt Gr + é)", "ecole.be"] },
+    defi: defiTheorie_("Une adresse.", [tFrappe_("Tape cette adresse.", "lea.martin@ecole.be", 95)]) },
+
+  // ---------------------------------------------------------------- Les raccourcis
+  { id: "cla-copier", app: "cla", serie: "cla-raccourcis", rarete: "commune", nom: "Copier, coller", icone: "📋",
+    theorie: "Ctrl+C copie la sélection, Ctrl+V la colle où se trouve le curseur. Ctrl+X coupe (le texte disparaît puis se colle ailleurs).",
+    exemple: { etapes: ["Sélectionner", "Ctrl+C", "Placer le curseur", "Ctrl+V"] },
+    defi: defiTheorie_("Colle-le !", [tRacc_("Coller", ["Ctrl+V"])]) },
+  { id: "cla-annuler", app: "cla", serie: "cla-raccourcis", rarete: "commune", nom: "Le raccourci « Zut ! »", icone: "↶",
+    theorie: "Ctrl+Z annule la dernière action (on peut l'utiliser plusieurs fois). Ctrl+Y la rétablit si on a annulé par erreur.",
+    exemple: { etapes: ["Oups, j'ai tout effacé", "Ctrl+Z", "Tout est revenu"] },
+    defi: defiTheorie_("Annule !", [tRacc_("Annuler", ["Ctrl+Z"])]) },
+  { id: "cla-enregistrer", app: "cla", serie: "cla-raccourcis", rarete: "peu-commune", nom: "Ctrl+S, le réflexe", icone: "💾",
+    theorie: "Ctrl+S enregistre le document. Prends le réflexe de l'utiliser toutes les quelques minutes : une panne ne te fera plus rien perdre.",
+    exemple: { etapes: ["J'écris un paragraphe", "Ctrl+S", "C'est enregistré"] },
+    defi: defiTheorie_("Le réflexe.", [tRacc_("Enregistrer", ["Ctrl+S"])]) },
+  { id: "cla-alttab", app: "cla", serie: "cla-raccourcis", rarete: "rare", nom: "Alt+Tab", icone: "🔁",
+    theorie: "Alt+Tab passe d'une fenêtre ouverte à l'autre : on garde Alt enfoncée et on appuie plusieurs fois sur Tab pour choisir.",
+    exemple: { etapes: ["Alt enfoncée", "Tab, Tab…", "On relâche sur la bonne fenêtre"] },
+    defi: defiTheorie_("Change de fenêtre.", [tRacc_("Passer à une autre fenêtre (clique sur le clavier dessiné)", ["Alt+Tab"])]) },
+  { id: "cla-verrouiller", app: "cla", serie: "cla-raccourcis", rarete: "epique", nom: "Verrouiller sa session", icone: "🔐",
+    theorie: "Système+L verrouille la session en une seconde : personne ne peut utiliser ton compte pendant que tu t'éloignes de l'ordinateur.",
+    exemple: { etapes: ["Je dois aller au tableau", "Système + L", "Mon compte est protégé"] },
+    defi: defiTheorie_("Protège ton compte.", [tRacc_("Verrouiller la session (clique sur le clavier dessiné)", ["Système+L"])]) },
+  { id: "cla-copier-coller", app: "cla", serie: "cla-raccourcis", rarete: "legendaire", nom: "L'invention du copier-coller", icone: "✂️",
+    theorie: "Couper, copier et coller viennent du travail sur papier : on découpait vraiment les paragraphes aux ciseaux pour les recoller ailleurs. Les informaticiens ont repris l'idée dans les années 1970.",
+    exemple: { etapes: ["Avant : ciseaux et colle", "Années 1970 : couper-coller à l'écran", "Aujourd'hui : Ctrl+X, Ctrl+C, Ctrl+V"] },
+    defi: defiTheorie_("Retrouve l'ordre.", [tOrdonner_("Dans quel ordre pour déplacer un texte ?", ["Sélectionner le texte", "Ctrl+X", "Placer le curseur à la nouvelle place", "Ctrl+V"], [2, 0, 3, 1])]) }
+);
+
+// ============================================================================ Traitement de texte (app "txt")
+SERIES_CARTES.push(
+  { id: "txt-ecran", app: "txt", module: "txt-01", nom: "L'écran", icone: "🖥️", legendaire: "txt-gutenberg" },
+  { id: "txt-caracteres", app: "txt", module: "txt-02", nom: "Les caractères", icone: "🔤", legendaire: "txt-point" },
+  { id: "txt-paragraphes", app: "txt", module: "txt-03", nom: "Les paragraphes", icone: "¶", legendaire: "txt-justifie" },
+  { id: "txt-pages", app: "txt", module: "txt-05", nom: "Pages et objets", icone: "📄", legendaire: "txt-wysiwyg" }
+);
+CARTES.push(
+  // ---------------------------------------------------------------- L'écran
+  { id: "txt-ruban", app: "txt", serie: "txt-ecran", rarete: "commune", nom: "Le ruban", icone: "🎀",
+    theorie: "Le ruban regroupe les boutons par onglets (Accueil, Insertion, Mise en page…) et par groupes (Police, Paragraphe, Styles).",
+    exemple: { schema: "modules/traitement-texte/contenu/medias/interface.svg", allumer: "#ruban, #onglets", etapes: ["Un onglet", "Son ruban", "Des groupes de boutons"] },
+    defi: defiTheorie_("Quel onglet ?", [tAssocier_("Dans quel onglet trouve-t-on…", [["le gras et les alignements", "Accueil"], ["le tableau et l'image", "Insertion"], ["les marges et l'orientation", "Mise en page"]])]) },
+  { id: "txt-paragraphe-entree", app: "txt", serie: "txt-ecran", rarete: "commune", nom: "Entrée = paragraphe", icone: "↵",
+    theorie: "On n'appuie jamais sur Entrée en fin de ligne : le texte revient tout seul à la ligne. Entrée sert à commencer un nouveau paragraphe.",
+    exemple: { etapes: ["Je tape, je tape…", "Le texte revient à la ligne tout seul", "Entrée : nouveau paragraphe"] },
+    defi: defiTheorie_("Vrai ou faux ?", [tQcm_("Quand appuie-t-on sur Entrée ?", ["À la fin de chaque ligne", "Pour commencer un nouveau paragraphe", "Pour mettre en gras"], [1])]) },
+  { id: "txt-zoom", app: "txt", serie: "txt-ecran", rarete: "peu-commune", nom: "Le zoom", icone: "🔍",
+    theorie: "Le zoom (en bas à droite) agrandit l'affichage pour travailler confortablement. Il ne change PAS la taille du texte imprimé.",
+    exemple: { schema: "modules/traitement-texte/contenu/medias/interface.svg", allumer: "#zoom", etapes: ["Zoom 150 % : tout paraît plus grand", "L'impression ne change pas"] },
+    defi: defiTheorie_("Zoom ou taille ?", [tQcm_("Tu mets le zoom à 200 %. Le texte imprimé sera…", ["deux fois plus grand", "exactement pareil", "deux fois plus petit"], [1])]) },
+  { id: "txt-marques", app: "txt", serie: "txt-ecran", rarete: "rare", nom: "Les marques ¶", icone: "¶",
+    theorie: "Le bouton ¶ (Afficher tout) montre les caractères invisibles : fins de paragraphe, sauts de page… Idéal pour repérer les Entrée en trop. Ils ne s'impriment jamais.",
+    exemple: { etapes: ["Clic sur ¶", "Chaque fin de paragraphe montre ¶", "On repère les paragraphes vides"] },
+    defi: defiTheorie_("Invisible ?", [tQcm_("Les marques ¶ s'impriment-elles ?", ["Oui, toujours", "Non, jamais", "Seulement en couleur"], [1])]) },
+  { id: "txt-formats", app: "txt", serie: "txt-ecran", rarete: "epique", nom: "Docx, odt ou pdf ?", icone: "🗂️",
+    theorie: "Un document se modifie dans son format de traitement de texte (.docx, .odt) ; on l'envoie ou on l'imprime en .pdf, lisible partout et dont la mise en page ne bouge plus.",
+    exemple: { etapes: [".odt / .docx : pour continuer à travailler", ".pdf : pour envoyer ou imprimer"] },
+    defi: defiTheorie_("Le bon format.", [tClasser_("Quel format ?", ["Pour le modifier encore", "Pour l'envoyer tel quel"], [["Mon travail pas fini", 0], ["Le travail rendu au professeur, qui ne doit plus bouger", 1], ["Le brouillon de mon exposé", 0]])]) },
+  { id: "txt-gutenberg", app: "txt", serie: "txt-ecran", rarete: "legendaire", nom: "Les caractères mobiles", icone: "🖨️",
+    theorie: "Vers 1450, l'imprimerie à caractères mobiles permet de composer une page avec des lettres en métal réutilisables. Les mots « police », « caractère » et « casse » (majuscule, minuscule) viennent de là.",
+    exemple: { etapes: ["Des lettres en métal", "Rangées dans une casse", "Haut de casse = majuscules, bas de casse = minuscules"] },
+    defi: defiTheorie_("Haut ou bas ?", [tQcm_("Les lettres « bas de casse », ce sont…", ["les minuscules", "les majuscules", "les chiffres"], [0])]) },
+
+  // ---------------------------------------------------------------- Les caractères
+  { id: "txt-selection", app: "txt", serie: "txt-caracteres", rarete: "commune", nom: "Sélectionner vite", icone: "🖱️",
+    theorie: "Double-clic : un mot. Triple-clic : un paragraphe. Ctrl+A : tout le document. Maj + flèches : au clavier.",
+    exemple: { etapes: ["Double-clic → un mot", "Triple-clic → un paragraphe", "Ctrl+A → tout"] },
+    defi: defiTheorie_("Combien de clics ?", [tAssocier_("Associe.", [["Un mot", "Double-clic"], ["Un paragraphe", "Triple-clic"], ["Tout le document", "Ctrl+A"]])]) },
+  { id: "txt-gras", app: "txt", serie: "txt-caracteres", rarete: "commune", nom: "G, I, S", icone: "🅶",
+    theorie: "Gras (Ctrl+G ou Ctrl+B) pour les mots importants, italique (Ctrl+I) pour les titres d'œuvres et les mots étrangers, souligné (Ctrl+U) avec modération.",
+    exemple: { etapes: ["Gras : important", "Italique : titre d'un livre", "Souligné : rarement"] },
+    defi: defiTheorie_("Mets en gras.", [tDoc_("Mets le mot « danger » en gras.", "<p>Attention, danger : sol glissant.</p>", [{ type: "format", texte: "danger", prop: "g", valeur: true, message: "« danger » n'est pas en gras." }])]) },
+  { id: "txt-taille", app: "txt", serie: "txt-caracteres", rarete: "peu-commune", nom: "La taille en points", icone: "🔠",
+    theorie: "La taille des caractères se mesure en points (pt) : 11 ou 12 pt pour le texte, 14 à 20 pt pour les titres, beaucoup plus pour une affiche.",
+    exemple: { etapes: ["Texte : 11 pt", "Titre : 16 pt", "Affiche : 48 pt"] },
+    defi: defiTheorie_("Agrandis.", [tDoc_("Mets « SOLDES » en taille 48.", "<p>SOLDES</p>", [{ type: "format", texte: "SOLDES", prop: "z", valeur: 48, message: "« SOLDES » n'est pas en taille 48." }])]) },
+  { id: "txt-empattement", app: "txt", serie: "txt-caracteres", rarete: "rare", nom: "Avec ou sans empattement", icone: "🦶",
+    theorie: "Les polices avec empattement ont de petits pieds au bout des lettres (comme dans les livres) ; les polices sans empattement sont plus simples, très lisibles à l'écran.",
+    exemple: { etapes: ["Avec : Romaine, Garamonde", "Sans : Helvète, Moderne", "Machine : comme une machine à écrire"] },
+    defi: defiTheorie_("Quelle famille ?", [tClasser_("Range ces polices d'AstroTexte.", ["Avec empattement", "Sans empattement"], [["Romaine", 0], ["Helvète", 1], ["Garamonde", 0], ["Moderne", 1]])]) },
+  { id: "txt-pinceau", app: "txt", serie: "txt-caracteres", rarete: "epique", nom: "Le pinceau magique", icone: "🖌️",
+    theorie: "« Reproduire la mise en forme » copie la police, la taille, la couleur, le gras… d'un texte, puis les colle sur le texte que tu sélectionnes ensuite.",
+    exemple: { etapes: ["Curseur dans le texte modèle", "Clic sur le pinceau", "Sélectionner le texte à transformer"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets les étapes dans l'ordre.", ["Placer le curseur dans le texte modèle", "Cliquer sur Reproduire la mise en forme", "Sélectionner le texte à mettre en forme"], [1, 2, 0])]) },
+  { id: "txt-point", app: "txt", serie: "txt-caracteres", rarete: "legendaire", nom: "Le point typographique", icone: "📏",
+    theorie: "Le point est une très vieille unité d'imprimeur : environ 0,35 mm aujourd'hui. Un texte en 12 pt a donc des lignes d'à peu près 4 mm de haut.",
+    exemple: { etapes: ["1 pt ≈ 0,35 mm", "12 pt ≈ 4 mm", "72 pt ≈ 2,5 cm"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Environ combien de points dans 1 pouce (2,54 cm) ? (indice : 1 pt ≈ 0,35 mm)", 72, "pt")]) },
+
+  // ---------------------------------------------------------------- Les paragraphes
+  { id: "txt-centrer", app: "txt", serie: "txt-paragraphes", rarete: "commune", nom: "Centrer sans espaces", icone: "⏺️",
+    theorie: "On ne centre jamais avec des espaces : le bouton Centrer (Ctrl+E) place le paragraphe exactement au milieu, même si on change le texte ensuite.",
+    exemple: { etapes: ["Curseur dans le titre", "Ctrl+E", "Centré au millimètre"] },
+    defi: defiTheorie_("Centre le titre.", [tDoc_("Centre le titre « Menu de la cantine ».", "<p>Menu de la cantine</p><p>Lundi : pâtes.</p>", [{ type: "paragraphe", texte: "Menu de la cantine", prop: "al", valeur: "centre", message: "Le titre n'est pas centré." }])]) },
+  { id: "txt-listes", app: "txt", serie: "txt-paragraphes", rarete: "commune", nom: "Puces ou numéros ?", icone: "📝",
+    theorie: "Liste à puces : des éléments sans ordre (le matériel). Liste numérotée : des étapes dans l'ordre (une recette).",
+    exemple: { etapes: ["• une trousse • un cahier", "1. Allumer 2. Ouvrir 3. Écrire"] },
+    defi: defiTheorie_("Quelle liste ?", [tClasser_("Puces ou numéros ?", ["Liste à puces", "Liste numérotée"], [["Les ingrédients d'un gâteau", 0], ["Les étapes de la recette", 1], ["Les membres du club", 0], ["Le mode d'emploi d'une imprimante", 1]])]) },
+  { id: "txt-interligne", app: "txt", serie: "txt-paragraphes", rarete: "peu-commune", nom: "L'interligne", icone: "↕️",
+    theorie: "L'interligne règle l'espace entre les lignes d'un paragraphe : 1 (serré), 1,15 (normal), 1,5 (aéré), 2 (double, pour un brouillon à corriger).",
+    exemple: { etapes: ["1 : serré", "1,5 : aéré", "2 : double"] },
+    defi: defiTheorie_("Aère le texte.", [tDoc_("Mets ce paragraphe en interligne 2.", "<p>Ce brouillon sera corrigé par le professeur, qui écrira ses remarques entre les lignes.</p>", [{ type: "paragraphe", texte: "Ce brouillon", prop: "il", valeur: 2, message: "Le paragraphe n'est pas en interligne 2." }])]) },
+  { id: "txt-retrait", app: "txt", serie: "txt-paragraphes", rarete: "rare", nom: "Le retrait", icone: "⇥",
+    theorie: "Le retrait décale tout un paragraphe vers la droite (une citation, un sous-point), sans toucher aux marges de la page. On le voit sur la règle.",
+    exemple: { etapes: ["Curseur dans le paragraphe", "Augmenter le retrait", "Le repère bouge sur la règle"] },
+    defi: defiTheorie_("Retrait ou marge ?", [tQcm_("Pour décaler UN paragraphe vers la droite, tu changes…", ["les marges de la page", "le retrait du paragraphe", "l'orientation"], [1])]) },
+  { id: "txt-vides", app: "txt", serie: "txt-paragraphes", rarete: "epique", nom: "Jamais deux Entrée", icone: "🚫",
+    theorie: "Pour aérer, on n'empile pas les paragraphes vides : on règle l'interligne ou l'espacement, et pour une nouvelle page, on insère un saut de page (Ctrl+Entrée).",
+    exemple: { etapes: ["Entrée Entrée Entrée…", "Tout se décale dès qu'on écrit au-dessus", "Ctrl+Entrée : un vrai saut de page"] },
+    defi: defiTheorie_("Le bon geste.", [tRacc_("Quel raccourci insère un saut de page ?", ["Ctrl+Entrée"])]) },
+  { id: "txt-justifie", app: "txt", serie: "txt-paragraphes", rarete: "legendaire", nom: "Le texte justifié", icone: "📰",
+    theorie: "Dans les journaux et les livres, le texte est justifié : aligné des deux côtés, en élargissant un peu les espaces entre les mots. Les imprimeurs le faisaient déjà à la main avec des petits morceaux de métal.",
+    exemple: { etapes: ["Aligné à gauche : bord droit irrégulier", "Justifié : deux bords bien droits"] },
+    defi: defiTheorie_("Justifie.", [tDoc_("Justifie le paragraphe de l'article.", "<p>Hier soir, une étoile filante a traversé le ciel de la Gaume. De nombreux habitants ont pu l'observer pendant quelques secondes.</p>", [{ type: "paragraphe", texte: "Hier soir", prop: "al", valeur: "justifie", message: "Le paragraphe n'est pas justifié." }])]) },
+
+  // ---------------------------------------------------------------- Pages et objets
+  { id: "txt-tableau", app: "txt", serie: "txt-pages", rarete: "commune", nom: "Le tableau", icone: "▦",
+    theorie: "Insertion › Tableau : on choisit colonnes et lignes. Tab passe à la cellule suivante ; dans la dernière cellule, Tab ajoute une ligne.",
+    exemple: { etapes: ["Insertion › Tableau", "3 colonnes × 2 lignes", "Tab pour avancer"] },
+    defi: defiTheorie_("Un petit tableau.", [tDoc_("Insère un tableau de 2 colonnes et 2 lignes.", "<p>Mes notes</p>", [{ type: "tableau", lignes: 2, colonnes: 2, message: "Il n'y a pas de tableau de 2 colonnes et 2 lignes." }])]) },
+  { id: "txt-image", app: "txt", serie: "txt-pages", rarete: "commune", nom: "L'image", icone: "🖼️",
+    theorie: "Insertion › Image. Un clic sur l'image fait apparaître l'onglet Image : taille et position. Attention aux droits d'auteur des images trouvées en ligne.",
+    exemple: { etapes: ["Insertion › Image", "Clic sur l'image", "Onglet Image : taille, position"] },
+    defi: defiTheorie_("Illustre.", [tDoc_("Insère l'image du soleil.", "<p>La météo du jour</p>", [{ type: "image", src: "soleil", message: "Il n'y a pas d'image du soleil." }])]) },
+  { id: "txt-marges", app: "txt", serie: "txt-pages", rarete: "peu-commune", nom: "Les marges", icone: "⊡",
+    theorie: "Les marges sont les bords blancs de la page (2,5 cm par défaut). On les règle dans Mise en page › Marges ; elles apparaissent en gris sur la règle.",
+    exemple: { etapes: ["Normales : 2,5 cm", "Étroites : 1,27 cm", "Larges : 5 cm à gauche et à droite"] },
+    defi: defiTheorie_("Où ?", [tQcm_("Dans quel onglet règle-t-on les marges ?", ["Accueil", "Insertion", "Mise en page"], [2])]) },
+  { id: "txt-paysage", app: "txt", serie: "txt-pages", rarete: "rare", nom: "Portrait ou paysage", icone: "🔄",
+    theorie: "Portrait : la page est debout (lettres, travaux). Paysage : la page est couchée (affiches, grands tableaux, frises du temps).",
+    exemple: { etapes: ["Portrait : debout", "Paysage : couché"] },
+    defi: defiTheorie_("Couche la page.", [tDoc_("Mets la page en orientation paysage.", "<p>Frise du temps</p>", [{ type: "page", prop: "orientation", valeur: "paysage", message: "La page n'est pas en paysage." }])]) },
+  { id: "txt-pied", app: "txt", serie: "txt-pages", rarete: "epique", nom: "En-tête et pied de page", icone: "🦶",
+    theorie: "L'en-tête et le pied de page se répètent sur chaque page : on y met son nom, sa classe, le titre du travail et les numéros de page.",
+    exemple: { etapes: ["En-tête : Nom, classe", "Pied de page : Page 1, Page 2…"] },
+    defi: defiTheorie_("Signe ta page.", [tDoc_("Écris « Classe 3B » dans l'en-tête.", "<p>Mon travail</p>", [{ type: "page", prop: "entete", valeur: "Classe 3B", message: "L'en-tête ne contient pas « Classe 3B »." }])]) },
+  { id: "txt-wysiwyg", app: "txt", serie: "txt-pages", rarete: "legendaire", nom: "Ce que tu vois…", icone: "👀",
+    theorie: "Dans les années 1970, des chercheurs créent les premiers traitements de texte « WYSIWYG » : « ce que tu vois est ce que tu obtiens ». L'écran montre enfin la page telle qu'elle sera imprimée.",
+    exemple: { etapes: ["Avant : des codes à l'écran", "WYSIWYG : la vraie page à l'écran", "Aperçu avant impression pour vérifier"] },
+    defi: defiTheorie_("Avant d'imprimer.", [tQcm_("Que fais-tu avant d'imprimer un travail ?", ["Je vérifie l'aperçu avant impression", "J'augmente le zoom", "J'appuie sur Échap"], [0])]) }
+);
+
+
 // ===== Theorie.gs =====
-// Theorie.gs — Modules « Le matériel » (mat-…) et « Logiciels et systèmes d'exploitation » (log-…) : correction côté serveur.
+// Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
+// et « Traitement de texte » (txt-…) : correction côté serveur.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -10374,12 +11856,14 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-function estExerciceTheorie(exId) { return /^(mat|log)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt)-/.test(String(exId || "")); }
+function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
 function lireCorrigesTheorie() {
   var toutes = [];
-  ["mat", "log"].forEach(function (m) {
+  APPS_THEORIE.forEach(function (m) {
     var sh = classeur().getSheetByName(ONGLETS_MODULES[m].corriges);
     if (!sh || sh.getLastRow() < 2) return;
     sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (l) {
@@ -10418,7 +11902,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-… ou log-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-… ou txt-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];
@@ -10447,8 +11931,9 @@ function corrigerTheorie(taches, reponses, opts) {
 
 function exigerCorrigeTheorie(ex) {
   var champs = TheorieEngine.champsSolution();
-  var manque = ex.taches.some(function (t) { return !t.type || !champs.some(function (k) { return k !== "astuce" && t[k] !== undefined; }); });
-  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglets « Matériel - Corrigés » ou « Logiciels - Corrigés »).");
+  // La frappe n'a rien de secret : le texte modèle est affiché à l'élève (critère = précision et vitesse).
+  var manque = ex.taches.some(function (t) { return !t.type || (t.type !== "frappe" && !champs.some(function (k) { return k !== "astuce" && t[k] !== undefined; })); });
+  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglet « … - Corrigés » du module).");
 }
 
 function actionTheorieFormatifSoumettre(req) {

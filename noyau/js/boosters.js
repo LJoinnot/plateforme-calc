@@ -70,11 +70,13 @@ export const ALBUMS = {
   web: { route: "#/web/album", parcours: "#/web", titre: "HTML et CSS", nom: "HTML et CSS" },
   mat: { route: "#/materiel/album", parcours: "#/materiel", titre: "du matériel", nom: "Le matériel" },
   log: { route: "#/logiciels/album", parcours: "#/logiciels", titre: "des logiciels et systèmes", nom: "Logiciels et systèmes" },
+  cla: { route: "#/clavier/album", parcours: "#/clavier", titre: "du clavier", nom: "Utiliser le clavier" },
+  txt: { route: "#/traitement-texte/album", parcours: "#/traitement-texte", titre: "du traitement de texte", nom: "Traitement de texte" },
 };
 /** Album du module affiché, d'après l'adresse (#/web…, #/materiel…, #/logiciels…), tableur ailleurs. */
 export function appCourante() {
   const h = location.hash || "";
-  return h.startsWith("#/web") ? "web" : h.startsWith("#/materiel") ? "mat" : h.startsWith("#/logiciels") ? "log" : "calc";
+  return h.startsWith("#/web") ? "web" : h.startsWith("#/materiel") ? "mat" : h.startsWith("#/logiciels") ? "log" : h.startsWith("#/clavier") ? "cla" : h.startsWith("#/traitement-texte") ? "txt" : "calc";
 }
 
 /** Lien de l'en-tête « Album » (album du module en cours) avec le nombre de boosters à ouvrir. */

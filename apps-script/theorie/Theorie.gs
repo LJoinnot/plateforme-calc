@@ -1,4 +1,5 @@
-// Theorie.gs — Modules « Le matériel » (mat-…) et « Logiciels et systèmes d'exploitation » (log-…) : correction côté serveur.
+// Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
+// et « Traitement de texte » (txt-…) : correction côté serveur.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -11,12 +12,14 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-function estExerciceTheorie(exId) { return /^(mat|log)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt)-/.test(String(exId || "")); }
+function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
 function lireCorrigesTheorie() {
   var toutes = [];
-  ["mat", "log"].forEach(function (m) {
+  APPS_THEORIE.forEach(function (m) {
     var sh = classeur().getSheetByName(ONGLETS_MODULES[m].corriges);
     if (!sh || sh.getLastRow() < 2) return;
     sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (l) {
@@ -55,7 +58,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-… ou log-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-… ou txt-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];
@@ -84,8 +87,9 @@ function corrigerTheorie(taches, reponses, opts) {
 
 function exigerCorrigeTheorie(ex) {
   var champs = TheorieEngine.champsSolution();
-  var manque = ex.taches.some(function (t) { return !t.type || !champs.some(function (k) { return k !== "astuce" && t[k] !== undefined; }); });
-  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglets « Matériel - Corrigés » ou « Logiciels - Corrigés »).");
+  // La frappe n'a rien de secret : le texte modèle est affiché à l'élève (critère = précision et vitesse).
+  var manque = ex.taches.some(function (t) { return !t.type || (t.type !== "frappe" && !champs.some(function (k) { return k !== "astuce" && t[k] !== undefined; })); });
+  if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglet « … - Corrigés » du module).");
 }
 
 function actionTheorieFormatifSoumettre(req) {

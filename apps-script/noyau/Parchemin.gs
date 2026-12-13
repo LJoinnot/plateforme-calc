@@ -20,7 +20,7 @@ var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "
 var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = ["mat", "log"];
+var ALBUMS_HORS_PARCHEMIN = ["mat", "log", "cla", "txt"];
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {

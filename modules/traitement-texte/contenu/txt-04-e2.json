@@ -1,0 +1,27 @@
+{
+ "titre": "Le saut de page",
+ "enonce": "<p>Ce document utilise des Entrée en série pour passer à la page suivante : c'est une mauvaise habitude. Remplace-les par un vrai saut de page.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Supprime les paragraphes vides et place un saut de page juste avant « Annexe : les sources ».",
+   "depart": "<p>Mon exposé sur la Lune</p><p>La Lune tourne autour de la Terre en 27 jours environ. Elle est éclairée par le Soleil.</p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p>Annexe : les sources</p><p>Encyclopédie de la classe, page 112.</p>",
+   "verifs": [
+    {
+     "type": "saut",
+     "message": "Il n'y a pas de saut de page juste avant « Annexe : les sources ».",
+     "avant": "Annexe : les sources"
+    },
+    {
+     "type": "videsMax",
+     "message": "Il reste plusieurs paragraphes vides à la suite.",
+     "max": 1
+    }
+   ],
+   "points": 2,
+   "astuce": "Le bouton ¶ montre les paragraphes vides. Saut de page : Ctrl+Entrée, le curseur au début de « Annexe »."
+  }
+ ]
+}

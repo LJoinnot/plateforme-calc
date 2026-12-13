@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu : clavier dessiné et AstroTexte</title>
+<link rel="stylesheet" href="../noyau/css/base.css">
+<link rel="stylesheet" href="../noyau/css/theme.css">
+<link rel="stylesheet" href="../modules/clavier/css/clavier.css">
+<link rel="stylesheet" href="../modules/traitement-texte/css/astrotexte.css">
+<base href="../">
+<style>body { padding: 1rem; } section { margin: 0 0 2rem; } h1, h2 { color: var(--texte, #e2e8f0); }</style>
+</head>
+<body>
+<h1>Aperçu (professeur) : outils des modules « Utiliser le clavier » et « Traitement de texte »</h1>
+<p class="petit">Page d'essai, sans enregistrement : rien n'est envoyé au classeur.</p>
+<section><h2>Clavier AZERTY belge</h2><div id="clavier" class="tc-clavier"></div></section>
+<section><h2>AstroTexte</h2><div id="texte"></div></section>
+<script type="module">
+import { ClavierVirtuel } from "./modules/clavier/js/clavier-virtuel.js";
+import { AstroTexte } from "./modules/traitement-texte/js/astrotexte.js";
+const c = new ClavierVirtuel(document.getElementById("clavier"), { doigts: true });
+c.onTouche = (code) => { c.choisir(code); };
+window.__clavier = c;
+window.__astrotexte = new AstroTexte(document.getElementById("texte"), { nom: "Essai", depart: "<h1>Mon voyage</h1><p>Écris ici ton texte. Essaie le ruban : gras, couleurs, puces, tableau, image, marges…</p>" });
+</script>
+</body>
+</html>

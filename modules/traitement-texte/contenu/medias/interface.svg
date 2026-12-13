@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="800" height="500" fill="#e7e9ee"/>
+  <g id="barre-titre"><rect width="800" height="30" fill="#1e3a8a"/><text x="400" y="20" fill="#fff" font-size="13" text-anchor="middle">Rapport.docx — AstroTexte</text><text x="12" y="20" fill="#fff" font-size="13">💾 ↶ ↷</text></g>
+  <g id="onglets"><rect y="30" width="800" height="24" fill="#1e3a8a"/><rect x="10" y="32" width="52" height="22" fill="#172554"/><text x="18" y="48" fill="#fff" font-size="12">Fichier</text><rect x="66" y="32" width="66" height="22" fill="#f5f6f8"/><text x="74" y="48" fill="#1e3a8a" font-size="12" font-weight="bold">Accueil</text><text x="142" y="48" fill="#e0e7ff" font-size="12">Insertion</text><text x="212" y="48" fill="#e0e7ff" font-size="12">Mise en page</text><text x="305" y="48" fill="#e0e7ff" font-size="12">Affichage</text></g>
+  <g id="ruban"><rect y="54" width="800" height="70" fill="#f5f6f8" stroke="#d4d7dd"/>
+    <rect x="12" y="62" width="110" height="20" fill="#fff" stroke="#b9c0ca"/><text x="18" y="76" font-size="11">Helvète</text><rect x="126" y="62" width="32" height="20" fill="#fff" stroke="#b9c0ca"/><text x="132" y="76" font-size="11">11</text>
+    <text x="14" y="104" font-size="15" font-weight="bold">G</text><text x="36" y="104" font-size="15" font-style="italic">I</text><text x="56" y="104" font-size="15" text-decoration="underline">S</text><text x="80" y="104" font-size="14" fill="#ff0000">A</text>
+    <line x1="175" y1="58" x2="175" y2="120" stroke="#d4d7dd"/><text x="190" y="80" font-size="14">≡ ≡ ≡ ☰</text><text x="190" y="104" font-size="13">• ≡   1. ≡   ¶</text>
+    <line x1="320" y1="58" x2="320" y2="120" stroke="#d4d7dd"/><rect x="332" y="62" width="70" height="40" fill="#fff" stroke="#d4d7dd"/><text x="345" y="86" font-size="11">Normal</text><rect x="406" y="62" width="70" height="40" fill="#fff" stroke="#d4d7dd"/><text x="414" y="86" font-size="12" font-weight="bold" fill="#1f3864">Titre 1</text>
+    <text x="40" y="119" font-size="9" fill="#5f6670">Police</text><text x="225" y="119" font-size="9" fill="#5f6670">Paragraphe</text><text x="390" y="119" font-size="9" fill="#5f6670">Styles</text></g>
+  <g id="regle"><rect y="124" width="800" height="16" fill="#f0f1f4"/><rect x="200" y="126" width="400" height="12" fill="#fff"/><rect x="200" y="126" width="40" height="12" fill="#c8ccd3"/><rect x="560" y="126" width="40" height="12" fill="#c8ccd3"/><text x="260" y="136" font-size="8">1    2    3    4    5    6    7    8    9    10</text></g>
+  <g id="page"><rect x="200" y="148" width="400" height="320" fill="#fff" stroke="#c3c8d0"/>
+    <text x="240" y="185" font-size="16" font-weight="bold" fill="#1f3864">Notre voyage</text>
+    <rect x="240" y="200" width="320" height="6" fill="#94a3b8"/><rect x="240" y="214" width="300" height="6" fill="#94a3b8"/><rect x="240" y="228" width="320" height="6" fill="#94a3b8"/><rect x="240" y="242" width="180" height="6" fill="#94a3b8"/>
+    <rect x="240" y="262" width="320" height="6" fill="#94a3b8"/><rect x="240" y="276" width="260" height="6" fill="#94a3b8"/><rect x="240" y="300" width="2" height="16" fill="#000"/></g>
+  <g id="etat"><rect y="476" width="800" height="24" fill="#1e3a8a"/><text x="12" y="492" fill="#e0e7ff" font-size="11">Page 1 sur 1     84 mots     Français (Belgique)</text><g id="zoom"><text x="640" y="492" fill="#e0e7ff" font-size="11">−  ━━━●━━━  +  100 %</text></g></g>
+</svg>

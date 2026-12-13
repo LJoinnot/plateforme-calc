@@ -33,7 +33,7 @@ export function zoneActivites(taches, { base, onChange, points = false } = {}) {
           d.astuce ? el("p", { className: "astuce" }, "💡 " + d.astuce) : "");
       });
     },
-    detruire: () => blocs.forEach((b) => { const s = b.activite; if (s.explorateur) s.explorateur.detruire(); if (s.gestionnaire) s.gestionnaire.detruire(); }),
+    detruire: () => blocs.forEach((b) => { const s = b.activite; if (s.explorateur) s.explorateur.detruire(); if (s.gestionnaire) s.gestionnaire.detruire(); if (s.detruire) s.detruire(); }),
   };
 }
 

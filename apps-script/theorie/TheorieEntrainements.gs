@@ -1479,5 +1479,966 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 2
    }
   ]
+ },
+ "cla-01-e1": {
+  "titre": "Trouve la touche",
+  "module": "cla-01",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "Enter",
+     "NumpadEnter"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "Backspace"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "touche",
+    "acceptes": [
+     "Delete"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t4",
+    "type": "touche",
+    "acceptes": [
+     "CapsLock"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t5",
+    "type": "touche",
+    "acceptes": [
+     "Escape"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Les touches de fonction",
+     "Le pavé numérique",
+     "Les touches de déplacement"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-01-e2": {
+  "titre": "À quoi sert cette touche ?",
+  "module": "cla-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Tab",
+     "Échap",
+     "Suppr",
+     "Retour arrière",
+     "Entrée"
+    ],
+    "droite": [
+     "Passer au champ suivant d'un formulaire",
+     "Fermer un menu ou annuler",
+     "Effacer à droite du curseur",
+     "Effacer à gauche du curseur",
+     "Valider ou changer de paragraphe"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Lettres et signes",
+     "Fonction",
+     "Contrôle",
+     "Déplacement",
+     "Pavé numérique"
+    ],
+    "elements": [
+     "W",
+     "F5",
+     "Ctrl",
+     "Flèche gauche",
+     "Verr Num",
+     "Alt Gr",
+     "Fin",
+     "ù"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     2,
+     3,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "AltRight"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "Comma"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-02-e1": {
+  "titre": "La rangée de repos",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "ff jj ff jj dd kk dd kk fd jk fd jk",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "qsdf jklm qsdf jklm sdf lkj qsd mlk",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f3",
+    "type": "frappe",
+    "modele": "fgf jhj fgf jhj gh hg ghj fgh",
+    "precision": 90,
+    "points": 2
+   }
+  ]
+ },
+ "cla-02-e2": {
+  "titre": "La rangée du haut",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "qaq szs ded frf juj kik lol mpm",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "le sel du lac, la mer de sable, le roi a ri",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "L'index gauche",
+     "Le majeur gauche",
+     "L'annulaire droit"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-02-e3": {
+  "titre": "Tout l'alphabet",
+  "module": "cla-02",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "fvf jnj dcd sxs qwq fbf jnj",
+    "precision": 90,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "voix ambigue d un coeur qui au zephyr prefere les jattes de kiwis",
+    "precision": 92,
+    "points": 2
+   }
+  ]
+ },
+ "cla-03-e1": {
+  "titre": "Où sont les signes ?",
+  "module": "cla-03",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "touche",
+    "acceptes": [
+     "Digit2"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "touche",
+    "acceptes": [
+     "KeyE"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "touche",
+    "acceptes": [
+     "KeyM"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t4",
+    "type": "touche",
+    "acceptes": [
+     "Equal"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Alt Gr + e",
+     "^ puis e",
+     "Maj + e"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Que Verr. Maj n'est pas allumé",
+     "Que la souris est branchée",
+     "Que l'écran est allumé"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-03-e2": {
+  "titre": "Phrases avec majuscules et chiffres",
+  "module": "cla-03",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Léa et Théo vont à Liège en été.",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "f2",
+    "type": "frappe",
+    "modele": "Le cours commence à 8h25 ; il dure 50 minutes.",
+    "precision": 92,
+    "points": 2
+   },
+   {
+    "id": "f3",
+    "type": "frappe",
+    "modele": "Envoie ton devoir à secretariat@ecole.be avant le 15/03 !",
+    "precision": 92,
+    "points": 2
+   }
+  ]
+ },
+ "cla-04-e1": {
+  "titre": "Les raccourcis de base",
+  "module": "cla-04",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+C"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r2",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+V"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r3",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+Z"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r4",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+A"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r5",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+S"
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-04-e2": {
+  "titre": "Raccourcis des fenêtres et du texte",
+  "module": "cla-04",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "raccourci",
+    "acceptes": [
+     "Alt+Tab"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r2",
+    "type": "raccourci",
+    "acceptes": [
+     "Système+L"
+    ],
+    "points": 1
+   },
+   {
+    "id": "r3",
+    "type": "raccourci",
+    "acceptes": [
+     "Ctrl+F"
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Ctrl+X",
+     "Ctrl+P",
+     "F2",
+     "Alt+F4",
+     "Ctrl+Y"
+    ],
+    "droite": [
+     "Couper",
+     "Imprimer",
+     "Renommer un fichier",
+     "Fermer la fenêtre",
+     "Rétablir"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Ctrl+Maj+→",
+     "Alt+→",
+     "Fin"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "cla-05-e1": {
+  "titre": "Défi : 15 mots par minute",
+  "module": "cla-05",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Le vaisseau quitte la station et file vers la Lune.",
+    "precision": 92,
+    "points": 2,
+    "vitesse": 15
+   }
+  ]
+ },
+ "cla-05-e2": {
+  "titre": "Un vrai paragraphe",
+  "module": "cla-05",
+  "taches": [
+   {
+    "id": "f1",
+    "type": "frappe",
+    "modele": "Dans notre école, chaque élève apprend à taper avec ses dix doigts. Au début, on va lentement ; ensuite, la vitesse arrive toute seule. Le plus important, c'est de regarder l'écran et pas le clavier.",
+    "precision": 95,
+    "points": 3
+   }
+  ]
+ },
+ "txt-01-e1": {
+  "titre": "Les parties de l'écran",
+  "module": "txt-01",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/interface.svg",
+    "zones": [
+     {
+      "id": "titre",
+      "x": 70,
+      "y": 3
+     },
+     {
+      "id": "onglets",
+      "x": 31,
+      "y": 8.6
+     },
+     {
+      "id": "ruban",
+      "x": 63,
+      "y": 16
+     },
+     {
+      "id": "regle",
+      "x": 50,
+      "y": 26.5
+     },
+     {
+      "id": "page",
+      "x": 60,
+      "y": 72
+     },
+     {
+      "id": "etat",
+      "x": 20,
+      "y": 97.6
+     },
+     {
+      "id": "zoom",
+      "x": 90,
+      "y": 97.6
+     }
+    ],
+    "etiquettes": [
+     "Barre de titre",
+     "Onglets",
+     "Ruban",
+     "Règle",
+     "Page",
+     "Barre d'état",
+     "Zoom",
+     "Barre des tâches"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "À la fin de chaque ligne",
+     "Seulement pour commencer un nouveau paragraphe",
+     "Jamais"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le document est important",
+     "Il y a des changements pas encore enregistrés",
+     "Le document est en PDF"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "txt-01-e2": {
+  "titre": "Taper et corriger un texte",
+  "module": "txt-01",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Bonjoure la classe !</p>",
+    "verifs": [
+     {
+      "type": "absent",
+      "message": "Il reste la faute « Bonjoure ».",
+      "texte": "Bonjoure"
+     },
+     {
+      "type": "contient",
+      "message": "Le mot « Bonjour » doit rester au début.",
+      "texte": "Bonjour la classe"
+     },
+     {
+      "type": "contient",
+      "message": "Il manque « Chère Madame, ».",
+      "texte": "Chère Madame,"
+     },
+     {
+      "type": "contient",
+      "message": "Il manque la phrase sur l'absence de jeudi.",
+      "texte": "Je serai absent jeudi pour un rendez-vous chez le dentiste."
+     },
+     {
+      "type": "contient",
+      "message": "Il manque « Merci de votre compréhension. ».",
+      "texte": "Merci de votre compréhension."
+     },
+     {
+      "type": "ordre",
+      "message": "« Chère Madame, » doit venir avant la phrase sur l'absence.",
+      "premier": "Chère Madame",
+      "second": "Je serai absent"
+     }
+    ],
+    "points": 6
+   }
+  ]
+ },
+ "txt-02-e1": {
+  "titre": "Gras, italique, souligné",
+  "module": "txt-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>La fusée décolle demain matin. Ne sois pas en retard et prends ton casque.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "« fusée » n'est pas en gras.",
+      "texte": "fusée",
+      "prop": "g",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "« demain matin » n'est pas souligné en entier.",
+      "texte": "demain matin",
+      "prop": "s",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "« casque » n'est pas en italique.",
+      "texte": "casque",
+      "prop": "i",
+      "valeur": true
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "d2",
+    "type": "document",
+    "depart": "<p>Consignes de sécurité</p><p>On ne court pas dans le couloir.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "Le premier paragraphe n'est pas entièrement en gras.",
+      "texte": "Consignes de sécurité",
+      "prop": "g",
+      "valeur": true
+     },
+     {
+      "type": "format",
+      "message": "Le deuxième paragraphe ne doit pas être en gras.",
+      "texte": "On ne court pas",
+      "prop": "g",
+      "valeur": false
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "txt-02-e2": {
+  "titre": "Police, taille et couleurs",
+  "module": "txt-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Club d'astronomie</p><p>Rendez-vous au local 12 mercredi après les cours.</p>",
+    "verifs": [
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en police « Affiche ».",
+      "texte": "Club d'astronomie",
+      "prop": "p",
+      "valeur": "Affiche"
+     },
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en taille 28.",
+      "texte": "Club d'astronomie",
+      "prop": "z",
+      "valeur": 28
+     },
+     {
+      "type": "format",
+      "message": "Le titre n'est pas en Rouge foncé (nuancier de la couleur de police).",
+      "texte": "Club d'astronomie",
+      "prop": "c",
+      "valeur": "#c00000"
+     },
+     {
+      "type": "format",
+      "message": "« mercredi » n'est pas surligné en jaune.",
+      "texte": "mercredi",
+      "prop": "f",
+      "valeur": "#ffff00"
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Helvète",
+     "Romaine",
+     "Moderne"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "txt-03-e1": {
+  "titre": "Aligner les paragraphes",
+  "module": "txt-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Arlon, le 14 décembre</p><p>Invitation</p><p>Chers parents, nous avons le plaisir de vous inviter au marché de Noël de l'école, le vendredi 19 décembre à partir de 17 heures. Les élèves de 3e y vendront les objets qu'ils ont fabriqués pendant le cours d'éducation plastique, au profit de leur voyage de fin d'année.</p><p>La direction</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "La date n'est pas alignée à droite.",
+      "texte": "Arlon, le 14 décembre",
+      "prop": "al",
+      "valeur": "droite"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le titre « Invitation » n'est pas centré.",
+      "texte": "Invitation",
+      "prop": "al",
+      "valeur": "centre"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le texte n'est pas justifié.",
+      "texte": "Chers parents",
+      "prop": "al",
+      "valeur": "justifie"
+     },
+     {
+      "type": "paragraphe",
+      "message": "La signature n'est pas alignée à droite.",
+      "texte": "La direction",
+      "prop": "al",
+      "valeur": "droite"
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "txt-03-e2": {
+  "titre": "Listes et interligne",
+  "module": "txt-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Cette semaine, nous construisons une maquette du système solaire. Chaque groupe apporte son matériel et suit les étapes ci-dessous.</p><p>Matériel :</p><p>des boules de polystyrène</p><p>de la peinture</p><p>des pics en bois</p><p>Étapes :</p><p>Peindre les planètes</p><p>Laisser sécher</p><p>Fixer les planètes sur le support</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "« des boules de polystyrène » n'est pas dans une liste à puces.",
+      "texte": "des boules de polystyrène",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« de la peinture » n'est pas dans la liste à puces.",
+      "texte": "de la peinture",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« des pics en bois » n'est pas dans la liste à puces.",
+      "texte": "des pics en bois",
+      "prop": "liste",
+      "valeur": "puces"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Peindre les planètes » n'est pas dans une liste numérotée.",
+      "texte": "Peindre les planètes",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Laisser sécher » n'est pas numéroté.",
+      "texte": "Laisser sécher",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Fixer les planètes » n'est pas numéroté.",
+      "texte": "Fixer les planètes",
+      "prop": "liste",
+      "valeur": "numeros"
+     },
+     {
+      "type": "paragraphe",
+      "message": "Le paragraphe d'introduction n'est pas en interligne 1,5.",
+      "texte": "Cette semaine",
+      "prop": "il",
+      "valeur": 1.5
+     }
+    ],
+    "points": 7
+   }
+  ]
+ },
+ "txt-04-e1": {
+  "titre": "Structurer avec les titres",
+  "module": "txt-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Les volcans</p><p>Comment naît un volcan ?</p><p>Sous la croûte terrestre, la roche fondue (le magma) remonte par des fissures et sort à la surface.</p><p>Les volcans célèbres</p><p>Le Vésuve, en Italie, a enseveli la ville de Pompéi en l'an 79.</p>",
+    "verifs": [
+     {
+      "type": "paragraphe",
+      "message": "« Les volcans » n'a pas le style Titre 1.",
+      "texte": "Les volcans",
+      "prop": "t",
+      "valeur": "h1"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Comment naît un volcan ? » n'a pas le style Titre 2.",
+      "texte": "Comment naît un volcan",
+      "prop": "t",
+      "valeur": "h2"
+     },
+     {
+      "type": "paragraphe",
+      "message": "« Les volcans célèbres » n'a pas le style Titre 2.",
+      "texte": "Les volcans célèbres",
+      "prop": "t",
+      "valeur": "h2"
+     },
+     {
+      "type": "compte",
+      "message": "Il doit y avoir un seul Titre 1.",
+      "bloc": "h1",
+      "n": 1
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "txt-04-e2": {
+  "titre": "Le saut de page",
+  "module": "txt-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Mon exposé sur la Lune</p><p>La Lune tourne autour de la Terre en 27 jours environ. Elle est éclairée par le Soleil.</p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p>Annexe : les sources</p><p>Encyclopédie de la classe, page 112.</p>",
+    "verifs": [
+     {
+      "type": "saut",
+      "message": "Il n'y a pas de saut de page juste avant « Annexe : les sources ».",
+      "avant": "Annexe : les sources"
+     },
+     {
+      "type": "videsMax",
+      "message": "Il reste plusieurs paragraphes vides à la suite.",
+      "max": 1
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "txt-05-e1": {
+  "titre": "Insérer un tableau",
+  "module": "txt-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Programme de la semaine</p>",
+    "verifs": [
+     {
+      "type": "tableau",
+      "message": "Il n'y a pas de tableau de 2 colonnes et 3 lignes.",
+      "lignes": 3,
+      "colonnes": 2
+     },
+     {
+      "type": "cellule",
+      "message": "La première cellule doit contenir « Jour ».",
+      "ligne": 0,
+      "colonne": 0,
+      "texte": "Jour"
+     },
+     {
+      "type": "cellule",
+      "message": "La cellule en haut à droite doit contenir « Activité ».",
+      "ligne": 0,
+      "colonne": 1,
+      "texte": "Activité"
+     },
+     {
+      "type": "cellule",
+      "message": "La deuxième ligne doit être « Lundi » | « Piscine ».",
+      "ligne": 1,
+      "colonne": 1,
+      "texte": "Piscine"
+     },
+     {
+      "type": "cellule",
+      "message": "La troisième ligne doit être « Mardi » | « Musée ».",
+      "ligne": 2,
+      "colonne": 1,
+      "texte": "Musée"
+     },
+     {
+      "type": "ligneTableau",
+      "message": "La première ligne du tableau n'est pas en gras.",
+      "ligne": 0,
+      "prop": "g",
+      "valeur": true
+     }
+    ],
+    "points": 6
+   }
+  ]
+ },
+ "txt-05-e2": {
+  "titre": "Image et mise en page",
+  "module": "txt-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "document",
+    "depart": "<p>Exposé : les planètes</p><p>Par Léa et Théo</p>",
+    "verifs": [
+     {
+      "type": "image",
+      "message": "Il n'y a pas d'image de planète centrée.",
+      "src": "planete",
+      "al": "centre"
+     },
+     {
+      "type": "page",
+      "message": "La page n'est pas en orientation paysage.",
+      "prop": "orientation",
+      "valeur": "paysage"
+     },
+     {
+      "type": "page",
+      "message": "Le pied de page ne contient pas « 3e B ».",
+      "prop": "pied",
+      "valeur": "3e B"
+     }
+    ],
+    "points": 3
+   }
+  ]
  }
 };

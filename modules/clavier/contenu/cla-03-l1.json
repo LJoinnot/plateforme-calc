@@ -1,0 +1,50 @@
+{
+ "titre": "Trois caractères sur une touche",
+ "sections": [
+  {
+   "titre": "Bas, haut, bas à droite",
+   "html": "<p>Sur beaucoup de touches, il y a <strong>deux ou trois caractères</strong> :</p><ul><li>en <strong>bas à gauche</strong> : on l'obtient en appuyant <strong>seulement</strong> sur la touche ;</li><li>en <strong>haut à gauche</strong> : avec <strong>Maj</strong> enfoncée ;</li><li>en <strong>bas à droite</strong> (souvent en couleur) : avec <strong>Alt Gr</strong> enfoncée.</li></ul><p>Exemple : la touche <strong>é 2 @</strong> donne <strong>é</strong> seule, <strong>2</strong> avec Maj et <strong>@</strong> avec Alt Gr.</p>"
+  },
+  {
+   "titre": "Majuscules : Maj ou Verr. Maj ?",
+   "html": "<p><strong>Maj</strong> : une seule majuscule (au début d'une phrase, d'un nom). On garde Maj enfoncée avec l'auriculaire de la main <strong>opposée</strong>, et on tape la lettre.</p><p><strong>Verr. Maj</strong> : tout en majuscules, jusqu'à ce qu'on appuie de nouveau dessus. Attention aux mots de passe : si Verr. Maj est allumé, le mot de passe sera faux !</p>"
+  },
+  {
+   "titre": "Chiffres et ponctuation du clavier belge",
+   "html": "<table><tr><th>Je veux…</th><th>Je tape…</th></tr><tr><td>un chiffre (1, 2, 3…)</td><td><strong>Maj</strong> + la touche de la rangée du haut, ou le <strong>pavé numérique</strong></td></tr><tr><td>un point <strong>.</strong></td><td><strong>Maj</strong> + la touche <strong>; .</strong></td></tr><tr><td>un point d'interrogation <strong>?</strong></td><td><strong>Maj</strong> + la touche <strong>, ?</strong></td></tr><tr><td>un point d'exclamation <strong>!</strong></td><td>la touche <strong>! 8</strong>, sans Maj</td></tr><tr><td>une virgule <strong>,</strong></td><td>la touche <strong>, ?</strong>, sans Maj</td></tr><tr><td>un tiret <strong>-</strong> ou un tiret bas <strong>_</strong></td><td>la touche à gauche de Retour arrière (avec Maj pour _ )</td></tr><tr><td>une parenthèse <strong>(</strong></td><td>la touche <strong>( 5</strong></td></tr></table>"
+  },
+  {
+   "titre": "Les signes avec Alt Gr et les accents",
+   "html": "<ul><li><strong>@</strong> : Alt Gr + <strong>é</strong> ; <strong>#</strong> : Alt Gr + <strong>\"</strong> ; <strong>€</strong> : Alt Gr + <strong>E</strong> ; <strong>|</strong> : Alt Gr + <strong>&amp;</strong>.</li><li><strong>é è à ç ù</strong> ont leur propre touche.</li><li><strong>ê â î ô û</strong> : la touche <strong>^</strong> (touche « morte » : rien ne s'affiche), puis la voyelle.</li><li><strong>ë ï ü</strong> : Maj + <strong>^</strong> (qui donne ¨), puis la voyelle.</li></ul><p class=\"encadre\">En français, on met une espace <strong>avant</strong> les signes doubles ( : ; ! ? ) et après la virgule et le point.</p>"
+  }
+ ],
+ "demo": {
+  "type": "clavier",
+  "titre": "Une adresse e-mail et un horaire",
+  "pave": false,
+  "nav": false,
+  "etapes": [
+   {
+    "texte": "Majuscule : Maj (main opposée) + la lettre.",
+    "taper": "Rendez-vous",
+    "pause": 800
+   },
+   {
+    "texte": "Les chiffres : Maj + la touche de la rangée du haut.",
+    "taper": " à 14h30",
+    "pause": 800
+   },
+   {
+    "texte": "Le point : Maj + ; (clavier belge).",
+    "taper": ".",
+    "pause": 1200
+   },
+   {
+    "texte": "Le @ : Alt Gr + é.",
+    "effacer": true,
+    "taper": "lea@ecole.be",
+    "pause": 1500
+   }
+  ]
+ }
+}

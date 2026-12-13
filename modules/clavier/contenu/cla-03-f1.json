@@ -1,0 +1,57 @@
+{
+ "titre": "Formatif : le message au secrétariat",
+ "enonce": "<p>Tu dois envoyer un message au secrétariat. Montre que tu trouves tous les signes du clavier belge.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "touche",
+   "consigne": "Sur quelle touche se trouve le # (avec Alt Gr) ?",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "type": "touche",
+   "consigne": "Quelle touche donne le « ! » sans Maj ?",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "type": "touche",
+   "consigne": "Sur quelle touche se trouve le « _ » (tiret bas) ?",
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Comment taper un « 7 » avec la rangée du haut ?",
+   "choix": [
+    "Maj + la touche è 7",
+    "Alt Gr + la touche è 7",
+    "La touche è 7 seule"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Comment écrire « ï » ?",
+   "choix": [
+    "^ puis i",
+    "Maj + ^ (¨), puis i",
+    "Alt Gr + i"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Recopie le message exactement.",
+   "modele": "Bonjour, je serai absent le 12/04 à 10h15. Merci ! Tom (tom.dupont@ecole.be)",
+   "precision": 95,
+   "points": 5
+  }
+ ]
+}

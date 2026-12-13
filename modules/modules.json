@@ -1,86 +1,119 @@
 {
-  "version": 1,
-  "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ». Le matériel et Logiciels et systèmes partagent le noyau modules/theorie/ (serveur : apps-script/theorie/).",
-  "modules": [
-    {
-      "id": "cmd",
-      "titre": "Ligne de commande (CMD)",
-      "icone": "⌨️",
-      "dossier": "cmd",
-      "onglets": "CMD",
-      "etat": "actif",
-      "entree": "modules/cmd/index.html",
-      "description": "L'invite de commande en mission spatiale."
-    },
-    {
-      "id": "tableur",
-      "titre": "Tableur",
-      "icone": "▦",
-      "dossier": "tableur",
-      "onglets": "Tableur",
-      "etat": "actif",
-      "catalogue": "modules/tableur/contenu/catalogue.json",
-      "entree": "#/tableur",
-      "description": "Formules, mise en forme et mise en page."
-    },
-    {
-      "id": "traitement-texte",
-      "titre": "Traitement de texte",
-      "icone": "📄",
-      "dossier": "traitement-texte",
-      "onglets": "Texte",
-      "etat": "masque"
-    },
-    {
-      "id": "materiel",
-      "titre": "Le matériel (hardware)",
-      "icone": "🖥️",
-      "dossier": "materiel",
-      "onglets": "Matériel",
-      "etat": "masque",
-      "catalogue": "modules/materiel/contenu/catalogue.json",
-      "entree": "#/materiel",
-      "apercu": "#/materiel",
-      "description": "Ce qu'il y a dans l'ordinateur et autour."
-    },
-    {
-      "id": "logiciels",
-      "titre": "Logiciels et systèmes (software)",
-      "icone": "💿",
-      "dossier": "logiciels",
-      "onglets": "Logiciels",
-      "etat": "masque",
-      "catalogue": "modules/logiciels/contenu/catalogue.json",
-      "entree": "#/logiciels",
-      "apercu": "#/logiciels",
-      "description": "Le système, les fichiers et les logiciels."
-    },
-    {
-      "id": "clavier",
-      "titre": "Utiliser le clavier",
-      "icone": "🔤",
-      "dossier": "clavier",
-      "onglets": "Clavier",
-      "etat": "masque"
-    },
-    {
-      "id": "html-css",
-      "titre": "HTML et CSS",
-      "icone": "🌐",
-      "dossier": "html-css",
-      "onglets": "Web",
-      "etat": "actif",
-      "catalogue": "modules/html-css/contenu/catalogue.json",
-      "entree": "#/web",
-      "description": "Créer ses premières pages web."
-    },
-    {
-      "id": "blockly",
-      "titre": "Programmer avec Blockly",
-      "icone": "🧩",
-      "dossier": "blockly",
-      "onglets": "Blockly",
-      "etat": "masque"
-    }
-  ]
+ "version": 1,
+ "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ». Le matériel et Logiciels et systèmes partagent le noyau modules/theorie/ (serveur : apps-script/theorie/). Carte stellaire des 3e : un arbre qui part du Clavier (champ parent) ; deux branches : Matériel → Logiciels → CMD → Programmation et Traitement de texte → Tableur → Présentations → Web. Champ annee : année d'études du parcours (3e pour l'instant ; 4e, 5e et 6e viendront).",
+ "modules": [
+  {
+   "id": "clavier",
+   "titre": "Utiliser le clavier",
+   "icone": "⌨️",
+   "dossier": "clavier",
+   "onglets": "Clavier",
+   "etat": "masque",
+   "catalogue": "modules/clavier/contenu/catalogue.json",
+   "entree": "#/clavier",
+   "apercu": "#/clavier",
+   "description": "Les touches, les dix doigts et les raccourcis.",
+   "annee": "3e"
+  },
+  {
+   "id": "materiel",
+   "titre": "Le matériel (hardware)",
+   "icone": "🖥️",
+   "dossier": "materiel",
+   "onglets": "Matériel",
+   "etat": "masque",
+   "catalogue": "modules/materiel/contenu/catalogue.json",
+   "entree": "#/materiel",
+   "apercu": "#/materiel",
+   "description": "Ce qu'il y a dans l'ordinateur et autour.",
+   "annee": "3e",
+   "parent": "clavier"
+  },
+  {
+   "id": "logiciels",
+   "titre": "Logiciels et systèmes (software)",
+   "icone": "💿",
+   "dossier": "logiciels",
+   "onglets": "Logiciels",
+   "etat": "masque",
+   "catalogue": "modules/logiciels/contenu/catalogue.json",
+   "entree": "#/logiciels",
+   "apercu": "#/logiciels",
+   "description": "Le système, les fichiers et les logiciels.",
+   "annee": "3e",
+   "parent": "materiel"
+  },
+  {
+   "id": "cmd",
+   "titre": "Ligne de commande (CMD)",
+   "icone": "⌨️",
+   "dossier": "cmd",
+   "onglets": "CMD",
+   "etat": "actif",
+   "entree": "modules/cmd/index.html",
+   "description": "L'invite de commande en mission spatiale.",
+   "annee": "3e",
+   "parent": "logiciels"
+  },
+  {
+   "id": "blockly",
+   "titre": "Programmation",
+   "icone": "🧩",
+   "dossier": "blockly",
+   "onglets": "Blockly",
+   "etat": "masque",
+   "annee": "3e",
+   "parent": "cmd"
+  },
+  {
+   "id": "traitement-texte",
+   "titre": "Traitement de texte",
+   "icone": "📄",
+   "dossier": "traitement-texte",
+   "onglets": "Texte",
+   "etat": "masque",
+   "catalogue": "modules/traitement-texte/contenu/catalogue.json",
+   "entree": "#/traitement-texte",
+   "apercu": "#/traitement-texte",
+   "description": "Écrire, mettre en forme et mettre en page un document.",
+   "annee": "3e",
+   "parent": "clavier"
+  },
+  {
+   "id": "tableur",
+   "titre": "Tableur",
+   "icone": "▦",
+   "dossier": "tableur",
+   "onglets": "Tableur",
+   "etat": "actif",
+   "catalogue": "modules/tableur/contenu/catalogue.json",
+   "entree": "#/tableur",
+   "description": "Formules, mise en forme et mise en page.",
+   "annee": "3e",
+   "parent": "traitement-texte"
+  },
+  {
+   "id": "presentations",
+   "titre": "Présentations",
+   "icone": "📽️",
+   "dossier": "presentations",
+   "onglets": "Diapo",
+   "etat": "masque",
+   "annee": "3e",
+   "parent": "tableur"
+  },
+  {
+   "id": "html-css",
+   "titre": "HTML et CSS",
+   "icone": "🌐",
+   "dossier": "html-css",
+   "onglets": "Web",
+   "etat": "actif",
+   "catalogue": "modules/html-css/contenu/catalogue.json",
+   "entree": "#/web",
+   "description": "Créer ses premières pages web.",
+   "annee": "3e",
+   "parent": "presentations"
+  }
+ ]
 }

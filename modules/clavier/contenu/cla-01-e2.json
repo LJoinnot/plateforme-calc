@@ -1,0 +1,87 @@
+{
+ "titre": "À quoi sert cette touche ?",
+ "enonce": "<p>Associe et classe : les touches de tous les jours.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque touche à son rôle.",
+   "gauche": [
+    "Tab",
+    "Échap",
+    "Suppr",
+    "Retour arrière",
+    "Entrée"
+   ],
+   "droite": [
+    "Passer au champ suivant d'un formulaire",
+    "Fermer un menu ou annuler",
+    "Effacer à droite du curseur",
+    "Effacer à gauche du curseur",
+    "Valider ou changer de paragraphe"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 2
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces touches dans leur zone.",
+   "categories": [
+    "Lettres et signes",
+    "Fonction",
+    "Contrôle",
+    "Déplacement",
+    "Pavé numérique"
+   ],
+   "elements": [
+    "W",
+    "F5",
+    "Ctrl",
+    "Flèche gauche",
+    "Verr Num",
+    "Alt Gr",
+    "Fin",
+    "ù"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    2,
+    3,
+    0
+   ],
+   "points": 2
+  },
+  {
+   "id": "t1",
+   "type": "touche",
+   "consigne": "Clique sur la touche Alt Gr.",
+   "acceptes": [
+    "AltRight"
+   ],
+   "points": 1,
+   "astuce": "À droite de la barre d'espace."
+  },
+  {
+   "id": "t2",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui donne le point « . » (avec Maj).",
+   "acceptes": [
+    "Comma"
+   ],
+   "points": 1,
+   "astuce": "Sur le clavier belge, c'est la touche ; . (dans la rangée du bas)."
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "titre": "Les styles de titres",
+ "sections": [
+  {
+   "titre": "Pourquoi des styles ?",
+   "html": "<p>Un <strong>style</strong> est une mise en forme toute prête, avec un nom : <strong>Normal</strong> pour le texte, <strong>Titre 1</strong> pour les grands titres, <strong>Titre 2</strong> pour les sous-titres…</p><ul><li>Tous les titres de même niveau ont <strong>la même apparence</strong>, sans effort.</li><li>Le logiciel <strong>comprend la structure</strong> du document : il peut en faire une table des matières automatique et un plan de navigation.</li><li>Changer l'apparence de tous les titres d'un coup devient facile.</li></ul>"
+  },
+  {
+   "titre": "Appliquer un style",
+   "html": "<p>Place le curseur dans le titre (pas besoin de le sélectionner), puis clique sur le style dans le groupe <strong>Styles</strong> de l'onglet Accueil. Le style s'applique à tout le paragraphe.</p><table><tr><th>Style</th><th>Pour quoi ?</th></tr><tr><td>Titre 1</td><td>les grandes parties (chapitres)</td></tr><tr><td>Titre 2</td><td>les sous-parties d'un Titre 1</td></tr><tr><td>Titre 3</td><td>les sous-parties d'un Titre 2</td></tr><tr><td>Normal</td><td>le texte courant</td></tr></table>"
+  },
+  {
+   "titre": "Le saut de page",
+   "html": "<p>Pour commencer une nouvelle page (une annexe, un nouveau chapitre), on n'appuie <strong>pas</strong> sur Entrée jusqu'au bas de la page : dès qu'on ajoute une ligne plus haut, tout se décale ! On insère un <strong>saut de page</strong> : Insertion › Saut de page, ou <strong>Ctrl+Entrée</strong>.</p><p class=\"encadre\">Règle d'or : jamais deux Entrée de suite pour faire de la place. On utilise l'espacement, le saut de page ou les styles.</p>"
+  }
+ ],
+ "demo": {
+  "type": "document",
+  "titre": "Appliquer les styles de titres",
+  "depart": "<p>Les planètes</p><p>Les planètes rocheuses</p><p>Mercure, Vénus, la Terre et Mars ont un sol solide.</p><p>Les planètes géantes</p><p>Jupiter, Saturne, Uranus et Neptune sont faites surtout de gaz ou de glace.</p>",
+  "etapes": [
+   {
+    "texte": "Le curseur dans « Les planètes » : style Titre 1.",
+    "action": "selectionner",
+    "valeur": "Les planètes",
+    "pause": 900
+   },
+   {
+    "texte": "Titre 1.",
+    "action": "bouton",
+    "valeur": "style-h1"
+   },
+   {
+    "texte": "Les sous-parties : style Titre 2.",
+    "action": "selectionner",
+    "valeur": "Les planètes rocheuses",
+    "pause": 900
+   },
+   {
+    "texte": "Titre 2.",
+    "action": "bouton",
+    "valeur": "style-h2"
+   },
+   {
+    "texte": "Même chose pour « Les planètes géantes ».",
+    "action": "selectionner",
+    "valeur": "Les planètes géantes",
+    "pause": 900
+   },
+   {
+    "texte": "Titre 2 : les deux sous-titres ont exactement la même apparence.",
+    "action": "bouton",
+    "valeur": "style-h2",
+    "pause": 2600
+   }
+  ]
+ }
+}

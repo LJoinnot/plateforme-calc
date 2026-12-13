@@ -1,0 +1,17 @@
+{
+ "titre": "Défi : 15 mots par minute",
+ "enonce": "<p>Recopie la phrase avec au moins 92 % de justesse et 15 mots par minute. Le chronomètre démarre à la première touche.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "La phrase du jour.",
+   "modele": "Le vaisseau quitte la station et file vers la Lune.",
+   "precision": 92,
+   "points": 2,
+   "vitesse": 15,
+   "astuce": "Garde un rythme régulier, sans t'arrêter à chaque lettre."
+  }
+ ]
+}

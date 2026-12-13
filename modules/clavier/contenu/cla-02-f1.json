@@ -1,0 +1,61 @@
+{
+ "titre": "Formatif : premiers mots à dix doigts",
+ "enonce": "<p>Montre que tu connais la bonne position… et tape tes premiers mots à dix doigts.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Sur quelles touches se posent les index au repos ?",
+   "choix": [
+    "D et K",
+    "F et J",
+    "G et H",
+    "R et U"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Quel doigt tape chaque touche ?",
+   "gauche": [
+    "Q",
+    "K",
+    "G",
+    "L",
+    "Espace"
+   ],
+   "droite": [
+    "Auriculaire gauche",
+    "Majeur droit",
+    "Index gauche",
+    "Annulaire droit",
+    "Pouce"
+   ],
+   "points": 3
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelles phrases décrivent une bonne position ? (plusieurs réponses)",
+   "choix": [
+    "Le dos droit, appuyé au dossier",
+    "Les poignets écrasés sur la table",
+    "Le haut de l'écran à la hauteur des yeux",
+    "Les yeux sur les doigts"
+   ],
+   "points": 2,
+   "multiple": true
+  },
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Recopie cette ligne à dix doigts.",
+   "modele": "le lama sage de la salle dessine un dahlia",
+   "precision": 92,
+   "points": 4
+  }
+ ]
+}
