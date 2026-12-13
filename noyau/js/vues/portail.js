@@ -12,7 +12,7 @@ export async function vuePortail() {
   const prof = u.role === "prof";
   const registre = await chargerJson("modules/modules.json");
   const noeud = el("div", { className: "portail", id: "vuePortail" });
-  noeud.append(el("h1", {}, prof ? "Accueil (espace enseignant)" : `Bonjour ${u.prenom} !`));
+  noeud.append(el("h1", {}, prof ? "🛰️ Centre de contrôle (espace enseignant)" : `🛰️ Centre de contrôle · Bonjour ${u.prenom} !`));
   noeud.append(el("p", { className: "sous-titre" }, "Choisis la planète où tu veux t'entraîner. Les planètes grises arrivent bientôt."));
 
   const carte = carteStellaire(registre, { prof });

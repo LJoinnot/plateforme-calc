@@ -44,7 +44,7 @@ export function ouvrirBooster(booster, { surFin, surSuivant } = {}) {
     const nouvelles = reponse.ouvert.cartes.filter((c) => c.nouvelle).length;
     aide.textContent = nouvelles ? `${nouvelles} nouvelle(s) carte(s) dans ton album !` : "Que des doubles : ils te donnent des éclats pour choisir une carte manquante.";
     actions.innerHTML = "";
-    const restants = album.nbFermes();
+    const restants = album.nbFermes(booster.app);
     if (restants && surSuivant) actions.append(el("button", { className: "bouton principal", type: "button", id: "boosterSuivant", onclick: () => { fond.remove(); surSuivant(); } }, `Ouvrir le suivant (${restants})`));
     actions.append(el("button", { className: "bouton " + (restants ? "secondaire" : "principal"), type: "button", id: "fermerOuverture", onclick: fermer }, "Voir mon album"));
     passer.hidden = true;

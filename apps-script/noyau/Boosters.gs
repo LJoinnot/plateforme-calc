@@ -11,7 +11,8 @@
  *   - doubles → éclats ; EclatsParCarte éclats = une carte manquante au choix (hors légendaire) ;
  *   - série complète → booster « Récompense » avec sa légendaire shiny ;
  *   - remédiation terminée (Remediation.gs) → booster de révision, avec des cartes de la compétence travaillée ;
- *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose.
+ *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose ;
+ *   - un album par module : un booster gagné sur un exercice web-… ne contient que des cartes « web » (appDuBooster).
  *
  * Onglets : Boosters (un booster par ligne) et Cartes (événements : shiny gagnée au défi, échange d'éclats).
  */
@@ -53,13 +54,23 @@ function hasard(n) { return Math.floor(Math.random() * n); }
 function contenuDe(l) { try { return JSON.parse(String(l[COL_BOOSTERS.CONTENU] || "[]")); } catch (e) { return []; } }
 function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL_BOOSTERS.CODE = 1 (index par élève, Code.gs)
 
+// Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
+function appDuBooster(source) {
+  source = String(source || "");
+  if (/^(web-|bonus3j:web:|cadeau:web:)/.test(source)) return "web";
+  var m = /^serie:(.+)$/.exec(source);
+  if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
+  return "calc";
+}
+
 // Modules où l'élève a déjà une activité (leçon vue, entraînement, formatif) : leurs séries de cartes sont ouvertes.
 function modulesOuverts(code) {
   var m = {};
   MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
   var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
-  lignesEleve(ONGLETS.PROGRESSION, code).forEach(function (l) { noter(l[5]); });
-  lignesEleve(ONGLETS.FORMATIF, code).forEach(function (l) { noter(l[5]); });
+  [ONGLETS.PROGRESSION, ONGLETS.FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF].forEach(function (o) {
+    lignesEleve(o, code).forEach(function (l) { noter(l[5]); });
+  });
   return m;
 }
 function seriesOuvertes(code) { var m = modulesOuverts(code); return SERIES_CARTES.filter(function (s) { return m[s.module]; }); }
@@ -112,13 +123,14 @@ function piocher(pool, rarete, deja) {
 
 /** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier).
  * cibles (facultatif) : cartes à mettre en avant (booster de révision) ; les manquantes passent d'abord. */
-function tirerBooster(code, type, cb, cibles) {
+function tirerBooster(code, type, cb, cibles, app) {
   var def = TYPES_BOOSTER[type] || TYPES_BOOSTER.entrainement;
-  var ouvertes = seriesOuvertes(code);
+  app = app || "calc";
+  var ouvertes = seriesOuvertes(code).filter(function (x) { return x.app === app; });
   var idsOuverts = {}; ouvertes.forEach(function (s) { idsOuverts[s.id] = true; });
   var pool = CARTES.filter(function (c) { return idsOuverts[c.serie]; });
   // Pitié : boosters consécutifs (les plus récents) sans carte épique ou mieux
-  var sansEpique = 0, lignesB = boostersDe(code);
+  var sansEpique = 0, lignesB = boostersDe(code).filter(function (l) { return appDuBooster(l[COL_BOOSTERS.SOURCE]) === app; });
   for (var i = lignesB.length - 1; i >= 0; i--) {
     var haut = contenuDe(lignesB[i]).some(function (c) { var x = carteParId(c.id); return x && RARETES.indexOf(x.rarete) >= 3; });
     if (haut) break;
@@ -139,7 +151,7 @@ function tirerBooster(code, type, cb, cibles) {
     tirage.push({ id: carte.id, shiny: Math.random() < cb.tauxShiny });
   }
   // Aperçu : une fois sur cinq, la première carte vient de la prochaine série encore fermée (elle dévoile la suite).
-  var fermees = SERIES_CARTES.filter(function (x) { return !idsOuverts[x.id]; });
+  var fermees = SERIES_CARTES.filter(function (x) { return x.app === app && !idsOuverts[x.id]; });
   if (fermees.length && Math.random() < 0.2) {
     var suivante = fermees[0];
     var communes = CARTES.filter(function (c) { return c.serie === suivante.id && c.rarete === "commune" && !deja[c.id]; });
@@ -186,7 +198,7 @@ function gagnerBooster(u, source, type, horsPlafond, cibles) {
     var serie = SERIES_CARTES.filter(function (x) { return "serie:" + x.id === source; })[0];
     if (!serie) return null;
     contenu = [{ id: serie.legendaire, shiny: true }];
-  } else contenu = tirerBooster(u.code, type, cb, cibles);
+  } else contenu = tirerBooster(u.code, type, cb, cibles, appDuBooster(source));
   var enReserve = !horsPlafond && livresAujourdhui(u.code) >= cb.parJour;
   var id = "B" + Date.now().toString(36).toUpperCase() + hasard(1296).toString(36).toUpperCase();
   var maintenant = new Date();
@@ -196,15 +208,17 @@ function gagnerBooster(u, source, type, horsPlafond, cibles) {
 }
 
 // Série de 3 jours d'activité d'affilée (hier, avant-hier et aujourd'hui) : un booster bonus, au plus une fois par semaine.
-function bonusSerie(u) {
+function bonusSerie(u, app) {
+  app = app || "calc";
   var jours = {};
   var noter = function (d) { if (d) jours[jourDe(d)] = true; };
-  lignesEleve(ONGLETS.PROGRESSION, u.code).forEach(function (l) { noter(l[0]); });
-  lignesEleve(ONGLETS.FORMATIF, u.code).forEach(function (l) { noter(l[0]); });
+  (app === "web" ? [ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF] : [ONGLETS.PROGRESSION, ONGLETS.FORMATIF]).forEach(function (o) {
+    lignesEleve(o, u.code).forEach(function (l) { noter(l[0]); });
+  });
   if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
   var semaine = Date.now() - 7 * 864e5;
-  var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && new Date(l[0]).getTime() > semaine; });
-  return recent ? null : gagnerBooster(u, "bonus3j:" + jourDecale(0), "serie");
+  var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && appDuBooster(l[COL_BOOSTERS.SOURCE]) === app && new Date(l[0]).getTime() > semaine; });
+  return recent ? null : gagnerBooster(u, "bonus3j:" + (app === "web" ? "web:" : "") + jourDecale(0), "serie");
 }
 
 /** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
@@ -214,7 +228,7 @@ function gainsReussite(u, exId, type) {
   academieGagner(u, [{ source: "reussite:" + exId, bareme: "reussite" }].concat(type === "premium" || type === "parfait" ? [{ source: "parfait:" + exId, bareme: "parfait" }] : []));
   var g = gagnerBooster(u, exId, type);
   if (g) gains.push(g);
-  var b = g ? bonusSerie(u) : null;
+  var b = g ? bonusSerie(u, appDuBooster(exId)) : null;
   if (b) gains.push(b);
   return gains;
 }
@@ -253,7 +267,9 @@ function carteComplete(c) {
   var r = carteResume(c);
   r.theorie = c.theorie;
   if (c.exemple) r.exemple = c.exemple;
-  if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
+  if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
+    taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
+  else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
 }
@@ -269,11 +285,11 @@ function etatAlbum(u) {
   var col = prof ? { cartes: {}, eclats: 0 } : collectionDe(u.code);
   var ouvertes = {};
   (prof ? SERIES_CARTES : seriesOuvertes(u.code)).forEach(function (s) { ouvertes[s.id] = true; });
-  var fermes = [], reserve = 0;
+  var fermes = [], reserve = 0, reserveParApp = {};
   if (!prof) boostersDe(u.code).forEach(function (l) {
     var e = String(l[COL_BOOSTERS.ETAT]);
-    if (e === "FERME") { var t = String(l[COL_BOOSTERS.TYPE]); fermes.push({ id: String(l[COL_BOOSTERS.ID]), type: t, nom: (TYPES_BOOSTER[t] || TYPES_BOOSTER.entrainement).nom, source: String(l[COL_BOOSTERS.SOURCE]) }); }
-    if (e === "RESERVE") reserve++;
+    if (e === "FERME") { var t = String(l[COL_BOOSTERS.TYPE]); fermes.push({ id: String(l[COL_BOOSTERS.ID]), type: t, app: appDuBooster(l[COL_BOOSTERS.SOURCE]), nom: (TYPES_BOOSTER[t] || TYPES_BOOSTER.entrainement).nom, source: String(l[COL_BOOSTERS.SOURCE]) }); }
+    if (e === "RESERVE") { reserve++; reserveParApp[appDuBooster(l[COL_BOOSTERS.SOURCE])] = (reserveParApp[appDuBooster(l[COL_BOOSTERS.SOURCE])] || 0) + 1; }
   });
   return {
     ok: true,
@@ -282,6 +298,7 @@ function etatAlbum(u) {
     pause: pauseSommatif(u),
     boosters: fermes,
     reserve: reserve,
+    reserveParApp: reserveParApp,
     parJour: cb.parJour,
     eclats: col.eclats,
     eclatsParCarte: cb.eclatsParCarte,
@@ -346,9 +363,13 @@ function actionCarteDefi(req) {
   if (!c || !c.defi) throw new ErreurUtilisateur("Carte inconnue.");
   var col = u.role === "eleve" ? collectionDe(u.code).cartes : null;
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
-  var reponses = nettoyerReponses(req.reponses, c.defi.taches);
-  var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
-  var correction = CalcEngine.gradeAll(c.defi.taches, reponses, grille, { variants: 3, seed: graine(c.id), format: nettoyerMiseEnForme(req.miseEnForme) });
+  var correction;
+  if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
+  else {
+    var reponses = nettoyerReponses(req.reponses, c.defi.taches);
+    var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
+    correction = CalcEngine.gradeAll(c.defi.taches, reponses, grille, { variants: 3, seed: graine(c.id), format: nettoyerMiseEnForme(req.miseEnForme) });
+  }
   var reussi = correction.total === correction.max;
   var shiny = false;
   if (reussi && col) {
@@ -360,7 +381,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;

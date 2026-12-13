@@ -5,33 +5,36 @@ import { session } from "../session.js";
 import { progression } from "../progression.js";
 import { album } from "../boosters.js";
 import { remediation, panneauRemediation } from "../remediation.js";
+import { boutonCentre } from "../navigation.js";
 
 const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
 const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
 
 let desabonnerAlbum = null;
-function raccourciAlbum(u) {
+// app : album du module (calc = tableur, web = HTML et CSS)
+function raccourciAlbum(u, app = "calc") {
   if (desabonnerAlbum) desabonnerAlbum();
   const texte = el("span", {}, u.role === "prof" ? "Toutes les cartes à collectionner" : "Tes cartes à collectionner");
-  const lien = el("a", { className: "carte raccourci raccourci-album", href: "#/album", id: "raccourciAlbum" }, el("strong", {}, "🎴 Mon album du tableur"), texte);
+  const lien = el("a", { className: "carte raccourci raccourci-album", href: app === "web" ? "#/web/album" : "#/album", id: "raccourciAlbum" }, el("strong", {}, app === "web" ? "🎴 Mon album HTML et CSS" : "🎴 Mon album du tableur"), texte);
   const maj = (e) => {
     if (!e || u.role !== "eleve") return;
     lien.hidden = !e.actif && !Object.keys(e.collection).length;
-    const n = album.nbFermes();
-    texte.textContent = n ? `${n} booster(s) à ouvrir !` : `${Object.keys(e.collection).length} / ${e.cartes.length} cartes`;
+    const n = album.nbFermes(app);
+    const cartes = e.cartes.filter((c) => (c.app || "calc") === app);
+    texte.textContent = n ? `${n} booster(s) à ouvrir !` : `${cartes.filter((c) => e.collection[c.id]).length} / ${cartes.length} cartes`;
     lien.classList.toggle("a-ouvrir", n > 0);
   };
   desabonnerAlbum = album.abonner(maj);
   return lien;
 }
 
-// opts (autres modules, ex. HTML et CSS) : { titre, lien(etape) → href, sansRaccourcis }
+// opts (autres modules, ex. HTML et CSS) : { titre, lien(etape) → href, sansRaccourcis, album (app de l'album à proposer) }
 export async function vueAccueil(ctx, opts = {}) {
   const u = session.get();
   const cat = await ctx.catalogue();
   const prog = u.progression || {};
   const noeud = el("div", { className: "accueil", id: "vueAccueil" });
-  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Accueil"));
+  noeud.append(boutonCentre());
   const titre = opts.titre || "Tableur";
   noeud.append(el("h1", {}, u.role === "prof" ? `${titre} · parcours (aperçu enseignant)` : `${titre} · ton parcours`));
   if (!opts.sansRaccourcis) noeud.append(el("div", { className: "raccourcis" },
@@ -40,6 +43,7 @@ export async function vueAccueil(ctx, opts = {}) {
     raccourciAlbum(u),
     u.role === "prof" ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
   ));
+  if (opts.album) noeud.append(el("div", { className: "raccourcis" }, raccourciAlbum(u, opts.album)));
   if (u.role === "eleve" && !opts.sansRaccourcis) {
     const panneau = panneauRemediation(remediation.liste(), { naviguer: ctx.naviguer });
     if (panneau) noeud.append(panneau);

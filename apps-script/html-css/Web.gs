@@ -133,7 +133,8 @@ function actionWebFormatifSoumettre(req) {
     }
     var r = reponseWeb(correction, score, valide, essai, valide ? penalite : 0);
     r.essaisMax = essaisMax;
-    r.gains = []; // cartes à collectionner du module HTML/CSS : plus tard
+    // Album du module HTML/CSS (Boosters.gs) : premier formatif réussi = booster (premium si du premier coup sans indice)
+    r.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
     return r;
   });
 }
@@ -164,11 +165,15 @@ function actionWebEntrainementValider(req) {
   if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecEleve(u, function () {
+    var gains = [];
     if (!ligneEnvoi(ONGLETS.WEB_PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
+      var avant = progressionActivites(u.code)[req.exId];
       ajouterLigne(ONGLETS.WEB_PROGRESSION, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, "entrainement",
         reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
+      // Album du module HTML/CSS : première réussite = booster (parfait si aucun essai raté enregistré avant)
+      if (reussi && !(avant && avant.etat === "reussi")) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
     }
-    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: [], remediation: [] };
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: [] };
   });
 }
 

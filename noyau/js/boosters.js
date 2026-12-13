@@ -38,7 +38,8 @@ export const album = {
     if (r.gains && r.gains.length) annoncerGains(r.gains);
     return r;
   },
-  nbFermes() { return etat && etat.actif && !etat.pause ? etat.boosters.length : 0; },
+  /** Boosters à ouvrir ; app : album d'un module (calc, web), sinon tous. */
+  nbFermes(app) { return etat && etat.actif && !etat.pause ? etat.boosters.filter((b) => !app || (b.app || "calc") === app).length : 0; },
   carte(id) { return etat && etat.cartes.find((c) => c.id === id); },
 };
 
@@ -63,18 +64,24 @@ window.addEventListener("envoi-confirme", (e) => {
   if (rep && rep.gains) annoncerGains(rep.gains);
 });
 
-/** Lien de l'en-tête « Album » avec le nombre de boosters à ouvrir. */
+/** Album du module affiché : HTML/CSS sur les pages #/web…, tableur ailleurs. */
+export function appCourante() { return (location.hash || "").startsWith("#/web") ? "web" : "calc"; }
+
+/** Lien de l'en-tête « Album » (album du module en cours) avec le nombre de boosters à ouvrir. */
 export function lienAlbum() {
   const badge = el("span", { className: "badge-boosters", id: "badgeBoosters", hidden: true });
   const lien = el("a", { className: "lien-album", href: "#/album", id: "lienAlbum", title: "Mon album de cartes" }, "🎴 Album ", badge);
   const maj = () => {
-    const n = album.nbFermes();
+    const app = appCourante();
+    lien.href = app === "web" ? "#/web/album" : "#/album";
+    const n = album.nbFermes(app);
     badge.hidden = !n;
     badge.textContent = String(n);
     lien.title = n ? `${n} booster(s) à ouvrir` : "Mon album de cartes";
     lien.hidden = !!(etat && (!etat.actif || etat.pause));
   };
-  const desabonner = album.abonner(maj);
+  const desabonnerAlbum = album.abonner(maj);
+  window.addEventListener("hashchange", maj);
   maj();
-  return { noeud: lien, desabonner };
+  return { noeud: lien, desabonner: () => { desabonnerAlbum(); window.removeEventListener("hashchange", maj); } };
 }

@@ -323,6 +323,14 @@
   .side-tab.active { background: var(--panel); color: var(--accent); border-bottom: 2px solid var(--accent); }
   .side-content { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; font-size: 0.82rem; }
   .hidden { display: none !important; }
+  /* Bouton « Centre de contrôle » : même apparence que noyau/css/base.css (.bouton-centre) */
+  .bouton-centre { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem .35rem .45rem; border-radius: 999px; cursor: pointer;
+    font: inherit; font-weight: 700; letter-spacing: .02em; color: #e0f2fe; white-space: nowrap;
+    background: linear-gradient(#0b1530, #0b1530) padding-box, linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6) border-box; border: 2px solid transparent;
+    box-shadow: 0 0 12px rgba(56, 189, 248, .25); transition: transform .15s, box-shadow .2s; }
+  .bouton-centre-icone { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1e3a8a, #0b1530 70%); box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .5); transition: transform .4s; }
+  .bouton-centre:hover, .bouton-centre:focus-visible { transform: translateY(-1px); box-shadow: 0 0 22px rgba(167, 139, 250, .55); color: #fff; }
+  .bouton-centre:hover .bouton-centre-icone { transform: rotate(-25deg) scale(1.1); }
 
   /* Map nodes */
   .map-grid { display: flex; flex-direction: column; gap: 7px; }
@@ -478,10 +486,6 @@
     <div class="launch-bar" aria-hidden="true"><div class="launch-bar-fill" id="launch-bar-fill"></div></div>
     <p class="launch-pilot" id="launch-pilot"></p>
     <button class="btn-primary hidden" id="auth-submit" onclick="decoller()">🚀 DÉCOLLER</button>
-    <div class="launch-actions">
-      <button class="btn-sec hidden" id="btn-import-auth" onclick="document.getElementById('import-file-auth').click()">Importer une ancienne sauvegarde (.json)</button>
-      <input type="file" id="import-file-auth" accept=".json" class="hidden" onchange="importSaveFile(event, true)">
-    </div>
     <div class="auth-error" id="auth-error"></div>
   </div>
 </div>
@@ -502,10 +506,7 @@
       <button class="btn-sec hidden" id="btn-diploma" style="border-color:#facc15;color:#facc15;" onclick="openDiploma()">🎓 Diplôme</button>
       <button class="btn-sec hidden" id="btn-jukebox" onclick="cycleJukebox()">🎛️ Piste</button>
       <button class="btn-sec" id="btn-music" onclick="toggleMusic()">Musique : DOUX</button>
-      <button class="btn-sec" onclick="exportSaveFile()">Sauvegarder (.json)</button>
-      <button class="btn-sec" onclick="document.getElementById('import-file-game').click()">Importer</button>
-      <input type="file" id="import-file-game" accept=".json" class="hidden" onchange="importSaveFile(event, false)">
-      <button class="btn-sec" onclick="logout()">⬅ Retour à la plateforme</button>
+      <button class="bouton-centre" type="button" onclick="logout()" title="Revenir au centre de contrôle (carte stellaire)"><span class="bouton-centre-icone" aria-hidden="true">🛰️</span><span>Centre de contrôle</span></button>
     </div>
   </div>
 
@@ -3230,7 +3231,7 @@ function safeGetStorage(key) {
 }
 function safeSetStorage(key, val) {
   try { localStorage.setItem(key, val); return true; }
-  catch (e) { toast("⚠️ Stockage local plein ou bloqué : utilise 'Sauvegarder (.json)' !"); return false; }
+  catch (e) { toast("⚠️ Stockage local plein ou bloqué : ta mission reste sauvegardée dans le classeur de l'école."); return false; }
 }
 function validateImportedSave(data) {
   if (!data || typeof data !== 'object') return false;
@@ -3362,7 +3363,6 @@ function demarrerLancement() {
     lancementPret = partie;
     document.getElementById('launch-pilot').textContent = 'Cadet ' + partie.fname + ', ton vaisseau est prêt.';
     bouton.classList.remove('hidden');
-    document.getElementById('btn-import-auth').classList.remove('hidden');
     bouton.focus();
   })();
   err.textContent = '';
@@ -3428,51 +3428,6 @@ function saveState() {
   aSynchroniser = true;
   const key = state.idLocal ? cleSauvegardePlateforme(state.idLocal) : getStorageKey(state.fname, state.lname);
   safeSetStorage(key, JSON.stringify(state));
-}
-
-function exportSaveFile() {
-  saveState();
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `AstroCMD_${state.fname}_${state.lname}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  toast("Sauvegarde téléchargée !");
-}
-
-function importSaveFile(ev, fromAuth) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    let data;
-    try {
-      data = JSON.parse(reader.result);
-      if (!validateImportedSave(data)) throw new Error("Invalide");
-    } catch (e) {
-      toast("Fichier de sauvegarde invalide ou abîmé.");
-      return;
-    }
-    const u = lireSessionPlateforme();
-    if (!u) { toast("Connecte-toi d'abord sur la plateforme."); return; }
-    const joueur = joueurPlateforme(u);
-    if (!memeNom(data.fname, joueur.fname) || !memeNom(data.lname, joueur.lname)) {
-      toast("Cette sauvegarde n'est pas à ton nom : impossible de l'importer.");
-      return;
-    }
-    if (!confirm("Remplacer ta mission actuelle sur ce PC par celle du fichier ?")) return;
-    data.idLocal = u.idLocal;
-    if (state) { stopperPartie(); }
-    state = data;
-    saveState();
-    lancementPret = null;
-    launchGame();
-    toast("Sauvegarde importée !");
-  };
-  reader.readAsText(file);
-  ev.target.value = '';
 }
 
 function stopperPartie() {
