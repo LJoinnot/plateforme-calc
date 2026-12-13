@@ -109,4 +109,42 @@ t("diagnostics : point oublié devant une classe, couleur en français, class av
 t("compétences", () => { assert.strictEqual(W.competence({ type: "style", propriete: "margin-top" }), "Boîtes (marges, bordures)"); assert.strictEqual(W.competence({ type: "attribut", nom: "href" }), "Liens"); });
 t("entrée vide ou absurde sans planter", () => { W.gradeAll([{ id: "x", type: "element", selecteur: "p" }, { id: "y", type: "style", selecteur: "!!", propriete: "color" }], { html: "<<<>>><p", css: "}}{{ ;;:" }); });
 
+// --- Projets à plusieurs fichiers et dossiers (arborescence) ---
+const PROJET = {
+  "index.html": '<!DOCTYPE html><html><head><title>A</title><link rel="stylesheet" href="css/style.css"></head><body><a href="pages/contact.html">Contact</a> <img src="images/chat.png" alt="chat"> <a href="https://exemple.org">Externe</a></body></html>',
+  "pages/contact.html": '<!DOCTYPE html><html><head><title>C</title><link rel="stylesheet" href="../css/style.css"></head><body><a href="index.html">Retour</a> <img src="../images/Chat.png" alt="x"><p class="info">Infos</p></body></html>',
+  "css/style.css": "a { color: red; }\n.info { color: blue; }",
+  "images/chat.png": "",
+};
+t("chemins relatifs", () => {
+  assert.strictEqual(W.resoudre("pages/contact.html", "../css/style.css"), "css/style.css");
+  assert.strictEqual(W.resoudre("index.html", "./pages/contact.html"), "pages/contact.html");
+  assert.strictEqual(W.resoudre("index.html", "../x.html"), null);
+  assert.strictEqual(W.relatif("pages/contact.html", "index.html"), "../index.html");
+  assert.strictEqual(W.relatif("index.html", "images/chat.png"), "images/chat.png");
+});
+t("CSS relié depuis un sous-dossier", () => {
+  const p = W.analyser({ projet: PROJET, page: "pages/contact.html" });
+  assert.ok(p.lienCss);
+  assert.strictEqual(W.style(p, W.selectionner(p, "a")[0], "color").valeur, "#ff0000");
+});
+t("diagnostic : lien cassé avec le bon chemin proposé, majuscules", () => {
+  const d = W.diagnose({ projet: PROJET });
+  assert.ok(d.some((x) => x.fichier === "pages/contact.html" && /« index.html » ne mène à aucun fichier : depuis pages\/, écris « \.\.\/index.html »/.test(x.message)), JSON.stringify(d, null, 1));
+  assert.ok(d.some((x) => /attention aux majuscules/.test(x.message)));
+  assert.ok(!d.some((x) => /exemple.org/.test(x.message)));
+  assert.ok(!d.some((x) => /\.info/.test(x.message) || /« \.info »/.test(x.message)), "la classe .info existe dans une autre page");
+});
+t("tâches chemin et fichier", () => {
+  const r = W.gradeAll([
+    { id: "a", type: "chemin", selecteur: "a", vers: "pages/contact.html" },
+    { id: "b", type: "chemin", page: "pages/contact.html", selecteur: "a", vers: "index.html" },
+    { id: "c", type: "fichier", chemin: "images/" },
+    { id: "d", type: "fichier", chemin: "pages/apropos.html" },
+    { id: "e", type: "lienCss", page: "pages/contact.html" },
+    { id: "f", type: "chemin", selecteur: "img", attribut: "src", vers: "images/chat.png" },
+  ], { projet: PROJET });
+  assert.deepStrictEqual(r.details.map((d) => d.ok), [true, false, true, false, true, true], JSON.stringify(r.details));
+});
+
 console.log(n + " tests moteur HTML/CSS réussis");

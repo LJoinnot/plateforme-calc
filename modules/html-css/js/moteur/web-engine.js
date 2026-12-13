@@ -451,28 +451,81 @@
   // ---------------------------------------------------------------------------
   // 6. Page analysée et cascade
   // ---------------------------------------------------------------------------
-  function analyser(fichiers) {
+  // ---------------------------------------------------------------------------
+  // 6. Projet (arborescence de fichiers), chemins et page analysée
+  // ---------------------------------------------------------------------------
+  // Un projet = { "index.html": "…", "css/style.css": "…", "images/chat.png": "" , "pages/": "" (dossier vide) }.
+  // Ancienne forme acceptée : { html, css } (index.html + style.css à la racine).
+  function normaliserProjet(fichiers) {
     fichiers = fichiers || {};
-    var h = parseHTML(fichiers.html || "");
-    var feuilles = [], erreursCss = [], lienCss = false;
+    if (fichiers.projet) return { projet: fichiers.projet, page: fichiers.page || "index.html" };
+    if ("html" in fichiers || "css" in fichiers) {
+      var p = { "index.html": fichiers.html || "" };
+      if (fichiers.css != null) p["style.css"] = fichiers.css;
+      return { projet: p, page: "index.html" };
+    }
+    return { projet: fichiers, page: "index.html" };
+  }
+  function dossierDe(chemin) { var k = chemin.lastIndexOf("/"); return k < 0 ? "" : chemin.slice(0, k + 1); }
+  function estExterne(href) { return /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href); }
+  // Chemin d'un lien vu depuis la page `depuis` → chemin dans le projet (ou null s'il sort du site)
+  function resoudre(depuis, href) {
+    href = String(href || "").trim().split("#")[0].split("?")[0];
+    if (!href) return depuis;
+    if (estExterne(href)) return null;
+    var parts = (href.charAt(0) === "/" ? "" : dossierDe(depuis)).concat(href.replace(/^\//, "")).split("/"), out = [];
+    for (var k = 0; k < parts.length; k++) {
+      var x = parts[k];
+      if (x === "." || (x === "" && k < parts.length - 1)) continue;
+      if (x === "..") { if (!out.length) return null; out.pop(); continue; }
+      out.push(x);
+    }
+    return out.join("/");
+  }
+  function existe(projet, chemin) {
+    if (chemin == null) return false;
+    if (Object.prototype.hasOwnProperty.call(projet, chemin)) return true;
+    // Un lien vers un dossier ouvre son index.html
+    return Object.prototype.hasOwnProperty.call(projet, chemin.replace(/\/?$/, "/") + "index.html");
+  }
+  // Chemin relatif correct de `depuis` vers `cible` (pour les conseils)
+  function relatif(depuis, cible) {
+    var a = dossierDe(depuis).split("/").filter(Boolean), b = cible.split("/"), nom = b.pop();
+    var k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
+    return new Array(a.length - k + 1).join("../") + b.slice(k).concat(nom).join("/");
+  }
+
+  function analyser(fichiers) {
+    var np = normaliserProjet(fichiers), projet = np.projet, chemin = np.page;
+    var h = parseHTML(projet[chemin] || "");
+    var feuilles = [], erreursCss = [], lienCss = false, liens = [];
     var elements = tousElements(h.document);
     elements.forEach(function (e) {
       if (e.tag === "link" && /(^|\s)stylesheet(\s|$)/i.test(e.attrs.rel || "")) {
-        var href = String(e.attrs.href || "").trim();
-        if (/^(\.\/)?style\.css$/i.test(href) && fichiers.css != null) { lienCss = true; var pc = parseCSS(fichiers.css); feuilles.push({ origine: "style.css", regles: pc.regles }); pc.erreurs.forEach(function (x) { x.fichier = "style.css"; erreursCss.push(x); }); }
+        var cible = resoudre(chemin, e.attrs.href);
+        if (cible && /\.css$/i.test(cible) && existe(projet, cible)) {
+          lienCss = true;
+          var pc = parseCSS(projet[cible]);
+          feuilles.push({ origine: cible, regles: pc.regles });
+          pc.erreurs.forEach(function (x) { x.fichier = cible; erreursCss.push(x); });
+        }
       }
       if (e.tag === "style") {
         var txt = e.enfants.map(function (c) { return c.texte || ""; }).join("");
         var pi = parseCSS(txt, e.ligneContenu || e.ligne);
-        feuilles.push({ origine: "index.html", regles: pi.regles });
-        pi.erreurs.forEach(function (x) { x.fichier = "index.html"; erreursCss.push(x); });
+        feuilles.push({ origine: chemin, regles: pi.regles });
+        pi.erreurs.forEach(function (x) { x.fichier = chemin; erreursCss.push(x); });
+      }
+      var attr = e.tag === "a" || e.tag === "link" ? "href" : e.tag === "img" || e.tag === "script" || e.tag === "source" ? "src" : null;
+      if (attr && e.attrs[attr] != null) {
+        var v = String(e.attrs[attr]).trim();
+        liens.push({ element: e, attribut: attr, valeur: v, externe: estExterne(v) || /^#/.test(v), cible: resoudre(chemin, v) });
       }
     });
-    // Toutes les règles, dans l'ordre du document (une règle plus loin gagne à spécificité égale)
     var regles = [], rang = 0;
     feuilles.forEach(function (f) { f.regles.forEach(function (r) { r.rang = rang++; r.origine = f.origine; regles.push(r); }); });
-    h.erreurs.forEach(function (x) { x.fichier = "index.html"; });
-    return { document: h.document, elements: elements, regles: regles, erreurs: h.erreurs.concat(erreursCss), lienCss: lienCss, fichiers: fichiers, cache: {} };
+    h.erreurs.forEach(function (x) { x.fichier = chemin; });
+    return { document: h.document, elements: elements, regles: regles, erreurs: h.erreurs.concat(erreursCss), lienCss: lienCss, liens: liens, projet: projet, chemin: chemin, cache: {} };
   }
 
   function selectionner(page, sel, opts) {
@@ -554,8 +607,32 @@
         var errs = page.erreurs.filter(function (x) { return x.gravite === "erreur" && (!t.fichier || x.fichier === t.fichier); });
         r.ok = errs.length === 0; r.message = r.ok ? "" : errs.length + " erreur(s) de syntaxe, par exemple ligne " + errs[0].ligne + " : " + errs[0].message; break;
       }
-      case "lienCss":
-        r.ok = page.lienCss; r.message = r.ok ? "" : "La page n'est pas reliée à style.css : ajoute <link rel=\"stylesheet\" href=\"style.css\"> dans <head>."; break;
+      case "lienCss": {
+        var css = Object.keys(page.projet).filter(function (c) { return /\.css$/i.test(c); });
+        r.ok = page.lienCss;
+        r.message = r.ok ? "" : "La page n'est pas reliée à sa feuille de style : ajoute <link rel=\"stylesheet\" href=\"" + (css.length ? relatif(page.chemin, css[0]) : "style.css") + "\"> dans <head>.";
+        break;
+      }
+      case "chemin": {
+        // Les éléments `selecteur` doivent pointer (href ou src) vers le fichier `vers` du projet, par un chemin qui fonctionne
+        if (!els.length) { r.message = "Je ne trouve pas d'élément « " + nom + " »."; break; }
+        var att = t.attribut || (els[0].tag === "img" ? "src" : "href");
+        var bons = els.filter(function (e) { var c = resoudre(page.chemin, e.attrs[att]); return e.attrs[att] != null && c != null && existe(page.projet, c) && (!t.vers || c === t.vers || c.replace(/\/?$/, "/") + "index.html" === t.vers); });
+        r.ok = t.tous ? bons.length === els.length : bons.length > 0;
+        if (!r.ok) {
+          var e0 = els.filter(function (e) { return bons.indexOf(e) < 0; })[0], v0 = e0 && e0.attrs[att];
+          r.message = v0 == null ? "« " + nom + " » n'a pas d'attribut " + att + "." : "Le chemin « " + v0 + " » ne mène pas au bon fichier" + (t.vers ? " (depuis " + page.chemin + ", il faut écrire « " + relatif(page.chemin, t.vers) + " »)" : "") + ".";
+          if (t.vers && !t.indice) r.message = "Le chemin « " + (v0 || "") + " » ne mène pas au fichier demandé.";
+        }
+        break;
+      }
+      case "fichier": {
+        // Arborescence : le fichier ou le dossier (se termine par « / ») doit exister dans le projet
+        var cibleF = String(t.chemin);
+        r.ok = /\/$/.test(cibleF) ? Object.keys(page.projet).some(function (c) { return c.indexOf(cibleF) === 0; }) : existe(page.projet, cibleF);
+        r.message = r.ok ? "" : "Je ne trouve pas " + (/\/$/.test(cibleF) ? "le dossier « " + cibleF.slice(0, -1) + " »" : "le fichier « " + cibleF + " »") + " dans l'explorateur.";
+        break;
+      }
       case "element": {
         var min = t.min != null ? t.min : 1, max = t.max != null ? t.max : Infinity;
         r.ok = els.length >= min && els.length <= max;
@@ -649,8 +726,11 @@
   }
 
   function gradeAll(taches, fichiers) {
-    var page = analyser(fichiers);
-    var details = (taches || []).map(function (t) { return gradeTask(t, page); });
+    var pages = {};
+    var np = normaliserProjet(fichiers);
+    var pagePour = function (c) { c = c || np.page; return pages[c] || (pages[c] = analyser({ projet: np.projet, page: c })); };
+    var details = (taches || []).map(function (t) { return gradeTask(t, pagePour(t.page)); });
+    var page = pagePour();
     var score = 0, max = 0;
     details.forEach(function (d) { score += d.score; max += d.points; });
     return { score: score, max: max, details: details, erreurs: page.erreurs };
@@ -659,25 +739,54 @@
   // ---------------------------------------------------------------------------
   // 8. Conseils pédagogiques (erreurs fréquentes, au-delà de la syntaxe)
   // ---------------------------------------------------------------------------
+  // Conseils pour TOUTES les pages HTML du projet (une feuille de style partagée est jugée sur l'ensemble des pages)
   function diagnose(fichiers) {
-    var page = analyser(fichiers), conseils = [];
+    var np = normaliserProjet(fichiers);
+    var chemins = Object.keys(np.projet).filter(function (c) { return /\.html?$/i.test(c); });
+    if (!chemins.length) chemins = [np.page];
+    var pages = chemins.map(function (c) { return analyser({ projet: np.projet, page: c }); });
+    var tous = [], vus = {};
+    pages.forEach(function (p) {
+      diagnosePage(p, pages).forEach(function (c) { var k = c.fichier + "|" + c.ligne + "|" + c.message; if (!vus[k]) { vus[k] = 1; tous.push(c); } });
+    });
+    // Feuilles de style que personne ne relie : leurs erreurs ne sont pas vues par analyser()
+    Object.keys(np.projet).filter(function (c) { return /\.css$/i.test(c); }).forEach(function (c) {
+      if (pages.some(function (p) { return p.regles.some(function (r) { return r.origine === c; }); })) return;
+      parseCSS(np.projet[c]).erreurs.forEach(function (x) { tous.push({ fichier: c, ligne: x.ligne, message: x.message, gravite: x.gravite }); });
+    });
+    return tous;
+  }
+
+  function diagnosePage(page, pages) {
+    var conseils = [];
     page.erreurs.forEach(function (e) { conseils.push({ fichier: e.fichier, ligne: e.ligne, message: e.message, gravite: e.gravite }); });
-    var html = String((fichiers && fichiers.html) || "");
-    if (html.trim() && !page.document.doctype) conseils.push({ fichier: "index.html", ligne: 1, message: "Commence ta page par <!DOCTYPE html> : le navigateur saura que c'est du HTML moderne.", gravite: "conseil" });
+    var html = String(page.projet[page.chemin] || "");
+    if (html.trim() && !page.document.doctype) conseils.push({ fichier: page.chemin, ligne: 1, message: "Commence ta page par <!DOCTYPE html> : le navigateur saura que c'est du HTML moderne.", gravite: "conseil" });
     page.elements.forEach(function (e) {
-      if (e.tag === "img" && e.attrs.alt == null) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "<img> sans attribut alt : décris l'image pour les personnes qui ne la voient pas.", gravite: "avertissement" });
-      if (e.tag === "img" && e.attrs.src == null) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "<img> sans attribut src : le navigateur ne sait pas quelle image afficher.", gravite: "erreur" });
-      if (e.tag === "a" && e.attrs.href == null) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "<a> sans attribut href : ce n'est pas encore un lien cliquable.", gravite: "avertissement" });
-      if (e.tag === "link" && e.attrs.href && !/^(\.\/)?style\.css$/i.test(e.attrs.href) && !/^https?:/.test(e.attrs.href)) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "Le fichier « " + e.attrs.href + " » n'existe pas ici : la feuille de style s'appelle style.css.", gravite: "erreur" });
-      if (e.tag === "li" && e.parent && e.parent.tag !== "ul" && e.parent.tag !== "ol") conseils.push({ fichier: "index.html", ligne: e.ligne, message: "<li> doit être placé dans une liste <ul> ou <ol>.", gravite: "avertissement" });
-      if (e.attrs["class"] && /^\./.test(e.attrs["class"])) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "Dans class=\"…\", on écrit le nom sans le point : class=\"" + e.attrs["class"].slice(1) + "\". Le point ne sert que dans le CSS.", gravite: "erreur" });
-      if (e.attrs.id && /^#/.test(e.attrs.id)) conseils.push({ fichier: "index.html", ligne: e.ligne, message: "Dans id=\"…\", on écrit le nom sans # : id=\"" + e.attrs.id.slice(1) + "\". Le # ne sert que dans le CSS.", gravite: "erreur" });
+      if (e.tag === "img" && e.attrs.alt == null) conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "<img> sans attribut alt : décris l'image pour les personnes qui ne la voient pas.", gravite: "avertissement" });
+      if (e.tag === "img" && e.attrs.src == null) conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "<img> sans attribut src : le navigateur ne sait pas quelle image afficher.", gravite: "erreur" });
+      if (e.tag === "a" && e.attrs.href == null) conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "<a> sans attribut href : ce n'est pas encore un lien cliquable.", gravite: "avertissement" });
+      /* liens et images : voir plus bas */
+      if (e.tag === "li" && e.parent && e.parent.tag !== "ul" && e.parent.tag !== "ol") conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "<li> doit être placé dans une liste <ul> ou <ol>.", gravite: "avertissement" });
+      if (e.attrs["class"] && /^\./.test(e.attrs["class"])) conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "Dans class=\"…\", on écrit le nom sans le point : class=\"" + e.attrs["class"].slice(1) + "\". Le point ne sert que dans le CSS.", gravite: "erreur" });
+      if (e.attrs.id && /^#/.test(e.attrs.id)) conseils.push({ fichier: page.chemin, ligne: e.ligne, message: "Dans id=\"…\", on écrit le nom sans # : id=\"" + e.attrs.id.slice(1) + "\". Le # ne sert que dans le CSS.", gravite: "erreur" });
+    });
+    // Liens, images et feuilles de style qui ne mènent à aucun fichier du projet
+    page.liens.forEach(function (l) {
+      if (l.externe || existe(page.projet, l.cible)) return;
+      var quoi = l.element.tag === "img" ? "L'image" : l.element.tag === "link" ? "La feuille de style" : "Le lien";
+      var nomF = String(l.valeur).split("#")[0].split("/").pop();
+      var candidats = Object.keys(page.projet).filter(function (c) { return c.split("/").pop().toLowerCase() === nomF.toLowerCase(); });
+      var msg = l.cible == null && /\.\./.test(l.valeur) ? quoi + " « " + l.valeur + " » remonte plus haut que le dossier du site."
+        : quoi + " « " + l.valeur + " » ne mène à aucun fichier" + (candidats.length ? " : depuis " + (dossierDe(page.chemin) || "la racine du site") + ", écris « " + relatif(page.chemin, candidats[0]) + " »." : ".");
+      if (candidats.length && candidats[0].split("/").pop() !== nomF) msg = quoi + " « " + l.valeur + " » : attention aux majuscules, le fichier s'appelle « " + candidats[0].split("/").pop() + " » (sur un serveur web, Chat.png et chat.png sont deux fichiers différents).";
+      conseils.push({ fichier: page.chemin, ligne: l.element.ligne, message: msg, gravite: "erreur" });
     });
     // Sélecteurs CSS qui ne trouvent aucun élément (souvent : point oublié devant une classe)
     page.regles.forEach(function (r) {
       r.selecteurs.forEach(function (sel) {
         if (/:/.test(sel)) return;
-        var trouve; try { trouve = page.elements.some(function (e) { return correspond(e, sel); }); } catch (err) { return; }
+        var trouve; try { trouve = pages.some(function (p) { return p.elements.some(function (e) { return correspond(e, sel); }); }); } catch (err) { return; }
         if (trouve) return;
         var nom = /^[a-zA-Z][\w-]*$/.test(sel) ? sel : null;
         var classe = nom && page.elements.some(function (e) { return (e.attrs["class"] || "").split(/\s+/).indexOf(nom) >= 0; });
@@ -724,6 +833,8 @@
     selectionner: selectionner,
     style: style,
     texte: texteNet,
+    resoudre: resoudre,
+    relatif: relatif,
     couleur: couleur,
     normaliser: normaliser,
     gradeTask: gradeTask,

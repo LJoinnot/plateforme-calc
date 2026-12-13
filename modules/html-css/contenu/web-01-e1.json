@@ -3,7 +3,7 @@
   "type": "entrainement",
   "titre": "Ma première page",
   "enonce": "Tu crées la page d'accueil du club de lecture de l'école.",
-  "fichiers": {
+  "projet": {
     "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>\n"
   },
   "taches": [
