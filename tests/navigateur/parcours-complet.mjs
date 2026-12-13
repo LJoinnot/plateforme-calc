@@ -6,7 +6,7 @@ const codes = { prof: 'DEMO-PROF-2026', eleves: ['DEMO-ELV1', 'DEMO-ELV2'] };
 const B = process.env.BASE || 'http://localhost:8080/?demo';
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 120000 });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
-async function page() { const p = await b.newPage(); await p.setViewport({ width: 1366, height: 820 }); p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); }); return p; }
+async function page() { const p = await b.newPage(); await p.setViewport({ width: 1366, height: 820 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); }); return p; }
 async function login(p, code) { await p.goto(B); await p.waitForSelector('#champCode'); await p.type('#champCode', code); await p.click('#boutonConnexion'); await p.waitForFunction(() => !document.querySelector('#champCode'), { timeout: 10000 }); await wait(300); }
 async function shot(p, n) { await p.screenshot({ path: `./captures-${n}.png` }); }
 async function aller(p, cell) { await p.evaluate(c => window.__tableurCourant.selectionner(c), cell); }
@@ -15,7 +15,7 @@ async function tableurPret(p) { await p.waitForFunction(() => window.__tableurCo
 const el = await page();
 await login(el, codes.eleves[0]);
 await shot(el, '01-accueil');
-await el.goto(B + '#/tableur'); await wait(500);
+await el.goto(B + '#/tableur'); await wait(1000); // écran de lancement (0,5 s en mouvement réduit)
 console.log('accueil:', await el.$$eval('.etape', x => x.length), 'étapes');
 // Leçon + démo
 await el.goto(B + '#/lecon/calc-01-l1'); await el.waitForSelector('#boutonDemo'); await el.click('#boutonDemo');

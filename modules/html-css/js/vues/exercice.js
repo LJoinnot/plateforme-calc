@@ -41,7 +41,7 @@ export async function vueExercice(id, ctx) {
 
   noeud.append(
     el("div", { className: "exercice-entete" },
-      el("a", { className: "retour", href: "#/accueil" }, "← Parcours"),
+      el("a", { className: "retour", href: "#/web" }, "← Parcours"),
       el("span", { className: "pastille " + (formatif ? "pastille-formatif" : "pastille-entrainement") }, formatif ? "Formatif · compte pour la période" : "Entraînement · droit à l'erreur"),
       el("h1", {}, ex.titre)),
     el("div", { className: "exercice-web-corps" },
@@ -148,7 +148,7 @@ export async function vueExercice(id, ctx) {
 
   async function monter() {
     const b = brouillons.lire(id);
-    editeur = await EditeurWeb.creer(hote, { projet: (b && b.reponses && typeof b.reponses === "object" && !Array.isArray(b.reponses)) ? b.reponses : ex.projet, medias: ex.medias || {}, arborescence: !!ex.arborescence, onChange: sauver, lectureSeule: formatif && !!prog.valide });
+    editeur = window.__editeurWeb = await EditeurWeb.creer(hote, { projet: (b && b.reponses && typeof b.reponses === "object" && !Array.isArray(b.reponses)) ? b.reponses : ex.projet, medias: ex.medias || {}, arborescence: !!ex.arborescence, onChange: sauver, lectureSeule: formatif && !!prog.valide });
     if (formatif && prog.valide) { boutonVerifier.disabled = true; boutonVerifier.textContent = `Déjà réussi : ${nombre(prog.score)} / ${prog.max}`; }
     if (formatif) majEssais(prog.essais || 0, prog.essaisMax !== undefined ? prog.essaisMax : (u.essaisMax || 0), !!prog.valide);
   }

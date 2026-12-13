@@ -17,6 +17,8 @@ import { vueDonnees } from "./vues/donnees.js";
 import { vueAlbum } from "./vues/album.js";
 import { vueDefi } from "../../modules/tableur/js/vues/defi.js";
 import { album, lienAlbum } from "./boosters.js";
+import { vueLecon as vueLeconWeb } from "../../modules/html-css/js/vues/lecon.js";
+import { vueExercice as vueExerciceWeb } from "../../modules/html-css/js/vues/exercice.js";
 import { afficherLancement } from "./lancement.js";
 import { musique, boutonMusique } from "./musique.js";
 import { academie, lienAcademie } from "./academie.js";
@@ -45,6 +47,29 @@ export const contexte = {
   },
   naviguer(hash) { location.hash = hash; },
 };
+
+// Module HTML et CSS : même contexte, avec son propre catalogue (#/web, #/web/lecon/<id>, #/web/exercice/<id>)
+let catalogueWeb = null;
+const contexteWeb = Object.assign({}, contexte, {
+  async catalogue() { return catalogueWeb || (catalogueWeb = await chargerJson("modules/html-css/contenu/catalogue.json")); },
+  async etape(id) {
+    const cat = await this.catalogue();
+    for (const m of cat.modules) for (const e of m.etapes) if (e.id === id) return { module: m, etape: e };
+    return null;
+  },
+});
+// Un module « masque » (modules/modules.json) n'est ouvert qu'au professeur, pour la préparation.
+async function moduleOuvert(id, u) {
+  if (u.role === "prof") return true;
+  const reg = await chargerJson("modules/modules.json").catch(() => null);
+  const m = reg && reg.modules.find((x) => x.id === id);
+  return !!m && m.etat === "actif";
+}
+async function vueWeb(param, id) {
+  if (param === "lecon") return vueLeconWeb(id, contexteWeb);
+  if (param === "exercice") return vueExerciceWeb(id, contexteWeb);
+  return vueAccueil(contexteWeb, { titre: "HTML et CSS", sansRaccourcis: true, lien: (e) => `#/web/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
+}
 
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
 const indicateur = el("button", { className: "etat-enregistrement", type: "button", id: "etatEnregistrement", title: "État de l'enregistrement dans le classeur" });
@@ -234,11 +259,12 @@ async function route() {
   afficherEntete(u);
   racine.innerHTML = "";
   racine.className = "";
-  const [, chemin = "", param] = (location.hash || "").split("/");
+  const [, chemin = "", param, param2] = (location.hash || "").split("/");
   // L'album (lien de l'en-tête) appartient au module Tableur : pas sur le menu de départ.
   document.body.dataset.vue = chemin || "accueil";
   // Écran de lancement quand on ENTRE dans le parcours tableur (depuis le menu ou au chargement), pas en y naviguant.
   if (u && chemin === "tableur" && !ROUTES_TABLEUR.has(cheminPrecedent)) afficherLancement("tableur");
+  if (u && chemin === "web" && !param && cheminPrecedent !== "web" && await moduleOuvert("html-css", u)) afficherLancement("html-css");
   cheminPrecedent = chemin;
   choisirAmbiance(u, chemin, param);
   try {
@@ -253,6 +279,7 @@ async function route() {
     else if (chemin === "prof" && u.role === "prof") vueCourante = await vueProf(contexte);
     else if (chemin === "boutique") vueCourante = await vueBoutique(contexte);
     else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
+    else if (chemin === "web" && await moduleOuvert("html-css", u)) vueCourante = await vueWeb(param, param2);
     else vueCourante = await vuePortail(contexte);
     if (monJeton !== jeton) { if (vueCourante.quitter) vueCourante.quitter(); return; }
     racine.innerHTML = "";

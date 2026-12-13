@@ -45,7 +45,7 @@ const verifUniver = () => {
 };
 const rapport = {};
 for (const largeur of [1366, 1024, 800, 390]) {
-  const p = await b.newPage(); await p.setViewport({ width: largeur, height: 860 });
+  const p = await b.newPage(); await p.setViewport({ width: largeur, height: 860 }); await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); // écran de lancement court
   const noter = async (etat) => { const r = await p.evaluate(verif); if (r.length) rapport[`${largeur}px ${etat}`] = r.slice(0, 6); };
   await p.goto(B); await p.waitForSelector('#champCode'); await noter('connexion');
   await p.type('#champCode', codes.eleves[1]); await p.click('#boutonConnexion'); await wait(1000); await noter('accueil');
@@ -101,7 +101,7 @@ for (const largeur of [1366, 1024, 800, 390]) {
   await p.evaluate(() => [...document.querySelectorAll('.tableur-sous-menu button')].find((x) => x.textContent.startsWith('Aperçu')).click()); await wait(300); await noter('aperçu');
   await p.evaluate(() => document.querySelector('#apercuFermer').click()); await wait(100);
   await p.goto(B + '#/donnees'); await wait(500); await noter('données personnelles');
-  const pp = await b.newPage(); await pp.setViewport({ width: largeur, height: 860 });
+  const pp = await b.newPage(); await pp.setViewport({ width: largeur, height: 860 }); await pp.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await pp.goto(B); await pp.waitForSelector('#champCode'); await pp.type('#champCode', codes.prof); await pp.click('#boutonConnexion'); await wait(1000);
   await pp.goto(B + '#/accueil'); await wait(700); { const r = await pp.evaluate(verif); if (r.length) rapport[`${largeur}px accueil prof`] = r.slice(0, 6); }
   await pp.goto(B + '#/prof'); await pp.waitForSelector('#profEtatEpreuve'); await wait(300);
@@ -113,7 +113,7 @@ for (const largeur of [1366, 1024, 800, 390]) {
   if (largeur === 1366) { await p.goto(B + '#/sommatif'); await wait(800); await p.screenshot({ path: 'captures-attente-sommatif.png' }); }
   await p.close();
 }
-const pr = await b.newPage(); await pr.setViewport({ width: 800, height: 860 });
+const pr = await b.newPage(); await pr.setViewport({ width: 800, height: 860 }); await pr.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await pr.goto(B); await pr.waitForSelector('#champCode'); await pr.type('#champCode', codes.prof); await pr.click('#boutonConnexion'); await wait(1200);
 await pr.click('#boutonMessages'); await wait(800);
 const r = await pr.evaluate(verif); if (r.length) rapport['800px prof'] = r;

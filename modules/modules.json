@@ -70,7 +70,8 @@
       "dossier": "html-css",
       "onglets": "Web",
       "etat": "masque",
-      "apercu": "modules/html-css/atelier.html",
+      "entree": "#/web",
+      "apercu": "#/web",
       "description": "Créer ses premières pages web."
     },
     {

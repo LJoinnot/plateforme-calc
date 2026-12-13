@@ -13,7 +13,7 @@ const ok = (cond, msg) => { if (!cond) { echecs++; console.error("ÉCHEC : " + m
 const tableurPret = (p) => p.waitForFunction(() => window.__tableurCourant && document.querySelector("#zoneTableur canvas"), { timeout: 30000 });
 const valeurs = (p, refs) => p.evaluate((refs) => refs.map((r) => window.__tableurCourant.contenuFr(r)), refs);
 
-const p = await b.newPage(); await p.setViewport({ width: 1366, height: 860 });
+const p = await b.newPage(); await p.setViewport({ width: 1366, height: 860 }); await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 const erreurs = [];
 p.on("pageerror", (e) => erreurs.push(e.message));
 p.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); });
@@ -78,7 +78,7 @@ await p.goto(B + "#/album"); await wait(900);
 ok(await p.evaluate(() => document.body.textContent.includes("Booster de révision")), "album : booster de révision à ouvrir");
 
 // Panneau prof
-const pp = await b.newPage(); await pp.setViewport({ width: 1366, height: 860 });
+const pp = await b.newPage(); await pp.setViewport({ width: 1366, height: 860 }); await pp.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await pp.goto(B); await pp.waitForSelector("#champCode"); await pp.type("#champCode", "DEMO-PROF-2026"); await pp.click("#boutonConnexion"); await wait(1000);
 await pp.goto(B + "#/prof"); await pp.waitForSelector("#boutonCompetences"); await pp.click("#boutonCompetences"); await wait(900);
 ok(await pp.$eval("#profRemediation", (x) => x.textContent.includes("SOMME") && x.textContent.includes("Camille Dupont (✔)")).catch(() => false), "prof : remédiation SOMME de Camille terminée");

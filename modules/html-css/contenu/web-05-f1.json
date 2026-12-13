@@ -1,0 +1,46 @@
+{
+ "titre": "Organiser la page d'accueil",
+ "enonce": "<p>Tout le contenu de l'accueil est là, mais rien n'est organisé. Découpe la page en zones, comme sur la plupart des sites : un en-tête, un menu, le contenu principal et un pied de page.</p>",
+ "type": "formatif",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Refuge Les Moustaches</title>\n</head>\n<body>\n  <h1>Refuge Les Moustaches</h1>\n  <ul>\n    <li><a href=\"index.html\">Accueil</a></li>\n    <li><a href=\"contact.html\">Contact</a></li>\n  </ul>\n  <h2>Caramel</h2>\n  <p>Deux ans, très câlin.</p>\n  <h2>Mistigri</h2>\n  <p>Cinq ans, aime le calme.</p>\n  <p>Refuge Les Moustaches · 063 00 00 00</p>\n</body>\n</html>\n",
+  "contact.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Contact</title>\n</head>\n<body>\n  <h1>Contact</h1>\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "consigne": "Le grand titre est dans un <header>.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "consigne": "La liste du menu est dans un <nav>.",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "consigne": "Dans un <main>, chaque chat (son h2 et son paragraphe) est dans une <div class=\"chat\">.",
+   "points": 2
+  },
+  {
+   "id": "t4",
+   "consigne": "Aucun sous-titre h2 ne reste en dehors d'une carte chat.",
+   "points": 1
+  },
+  {
+   "id": "t5",
+   "consigne": "La dernière ligne va dans un <footer> qui a l'identifiant contact.",
+   "points": 1
+  },
+  {
+   "id": "t6",
+   "consigne": "Les zones sont dans l'ordre : header, nav, main, footer.",
+   "points": 1
+  },
+  {
+   "id": "t7",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES.",
+   "points": 1
+  }
+ ]
+}

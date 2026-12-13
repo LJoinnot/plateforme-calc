@@ -1,0 +1,50 @@
+{
+ "titre": "La page des adoptions",
+ "enonce": "<p>Écris la page qui présente les chats à adopter. Le refuge veut une page propre et complète : un vrai titre d'onglet, un grand titre, une photo, la liste des chats et un lien vers la page de contact.</p>",
+ "type": "formatif",
+ "medias": {
+  "images/chat.svg": "modules/html-css/contenu/medias/chat.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>\n",
+  "contact.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Contact</title>\n</head>\n<body>\n  <h1>Contact</h1>\n  <p>Téléphone : 063 00 00 00</p>\n</body>\n</html>\n",
+  "images/chat.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "consigne": "Le titre de l'onglet contient le mot « Adoptions ».",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "consigne": "La page a un seul grand titre h1.",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "consigne": "Sous le titre, affiche l'image chat.svg du dossier images.",
+   "points": 2
+  },
+  {
+   "id": "t4",
+   "consigne": "L'image a un texte de remplacement (attribut alt) qui la décrit.",
+   "points": 1
+  },
+  {
+   "id": "t5",
+   "consigne": "Une liste à puces donne au moins trois noms de chats.",
+   "points": 2
+  },
+  {
+   "id": "t6",
+   "consigne": "Un lien « Nous contacter » mène à la page contact.html.",
+   "points": 2
+  },
+  {
+   "id": "t7",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES.",
+   "points": 1
+  }
+ ]
+}
