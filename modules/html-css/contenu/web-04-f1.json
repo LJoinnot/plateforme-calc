@@ -1,0 +1,45 @@
+{
+ "titre": "Les horaires du refuge",
+ "enonce": "<p>Le refuge affiche ses heures de visite. Transforme les informations ci-dessous en un vrai tableau HTML, avec un titre et une ligne d'en-têtes.</p><p>Lundi : 14 h - 17 h · Mercredi : 10 h - 17 h · Samedi : 10 h - 12 h</p>",
+ "type": "formatif",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Horaires</title>\n</head>\n<body>\n  <h1>Horaires de visite</h1>\n\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "consigne": "La page contient un tableau.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "consigne": "Le tableau a un titre (caption) qui contient le mot « Horaires ».",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "consigne": "La première ligne contient deux en-têtes : Jour et Heures.",
+   "points": 2
+  },
+  {
+   "id": "t4",
+   "consigne": "Le tableau a 4 lignes : les en-têtes puis un jour par ligne.",
+   "points": 2
+  },
+  {
+   "id": "t5",
+   "consigne": "Chaque jour occupe deux cellules (le jour et ses heures).",
+   "points": 2
+  },
+  {
+   "id": "t6",
+   "consigne": "Les trois jours sont recopiés (Lundi, Mercredi, Samedi).",
+   "points": 1
+  },
+  {
+   "id": "t7",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES.",
+   "points": 1
+  }
+ ]
+}

@@ -11,7 +11,7 @@ export async function vueLecon(id, ctx) {
   await chargerCss("modules/html-css/css/web.css");
   const lecon = await chargerJson(`modules/html-css/contenu/${id}.json`);
   const noeud = el("div", { className: "lecon lecon-web", id: "vueLecon" });
-  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Parcours"));
+  noeud.append(el("a", { className: "retour", href: "#/web" }, "← Parcours"));
   const n = lecon.sections.length;
   noeud.append(el("header", { className: "lecon-entete" },
     el("span", { className: "lecon-surtitre" }, "Leçon"),
@@ -77,7 +77,7 @@ export async function vueLecon(id, ctx) {
   bouton.addEventListener("click", jouer);
   const demo = el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + d.titre), el("div", { className: "actions" }, bouton), legende, hote);
   noeud.append(demo);
-  noeud.append(el("div", { className: "actions fin-lecon" }, el("a", { className: "bouton secondaire", href: "#/accueil" }, "Retour au parcours")));
+  noeud.append(el("div", { className: "actions fin-lecon" }, el("a", { className: "bouton secondaire", href: "#/web" }, "Retour au parcours")));
   if (info) progression.marquer(id, "lecon", "vue").catch(() => {});
   return { noeud, quitter() { signal.annule = true; if (editeur) editeur.detruire(); if (reseau) reseau.detruire(); } };
 }
