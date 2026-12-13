@@ -3,44 +3,49 @@
   "modules": [
     { "id": "web-01", "titre": "HTML et CSS 1 — Le web et l'arborescence", "description": "Comment une page arrive sur ton écran (client, serveur, requêtes), puis les dossiers, les fichiers et les chemins d'un site.",
       "etapes": [
-        { "id": "web-01-l1", "type": "lecon", "titre": "Le web : comment une page arrive sur ton écran" },
-        { "id": "web-01-l2", "type": "lecon", "titre": "L'arborescence d'un site : dossiers, fichiers et chemins" },
-        { "id": "web-01-e1", "type": "entrainement", "titre": "Ranger le site du club" },
-        { "id": "web-01-e2", "type": "entrainement", "titre": "Réparer les chemins" }
+        {"id": "web-01-l1", "type": "lecon", "titre": "Le web : comment une page arrive sur ton écran"},
+        {"id": "web-01-l2", "type": "lecon", "titre": "L'arborescence d'un site : dossiers, fichiers et chemins"},
+        {"id": "web-01-e1", "type": "entrainement", "titre": "Ranger le site du club"},
+        {"id": "web-01-e2", "type": "entrainement", "titre": "Réparer les chemins"},
+        {"id": "web-01-f1", "type": "formatif", "titre": "Formatif : ranger le site du refuge"}
       ] },
     { "id": "web-02", "titre": "HTML et CSS 2 — La structure d'une page", "description": "Balises, attributs, squelette d'une page, titres et paragraphes, bonne imbrication.",
       "etapes": [
-        { "id": "web-02-l1", "type": "lecon", "titre": "La structure d'une page HTML" },
-        { "id": "web-02-e1", "type": "entrainement", "titre": "Ma première page" },
-        { "id": "web-02-e2", "type": "entrainement", "titre": "Chasse aux erreurs" }
+        {"id": "web-02-l1", "type": "lecon", "titre": "La structure d'une page HTML"},
+        {"id": "web-02-e1", "type": "entrainement", "titre": "Ma première page"},
+        {"id": "web-02-e2", "type": "entrainement", "titre": "Chasse aux erreurs"}
       ] },
     { "id": "web-03", "titre": "HTML et CSS 3 — Listes, liens et images", "description": "Listes à puces et numérotées, liens entre les pages du site et vers l'extérieur, images.",
       "etapes": [
-        { "id": "web-03-l1", "type": "lecon", "titre": "Listes, liens et images" },
-        { "id": "web-03-e1", "type": "entrainement", "titre": "Le menu du club" },
-        { "id": "web-03-e2", "type": "entrainement", "titre": "La page du chat mascotte" }
+        {"id": "web-03-l1", "type": "lecon", "titre": "Listes, liens et images"},
+        {"id": "web-03-e1", "type": "entrainement", "titre": "Le menu du club"},
+        {"id": "web-03-e2", "type": "entrainement", "titre": "La page du chat mascotte"},
+        {"id": "web-03-f1", "type": "formatif", "titre": "Formatif : la page des adoptions"}
       ] },
     { "id": "web-04", "titre": "HTML et CSS 4 — Les tableaux", "description": "Lignes, cellules, en-têtes, titre du tableau et cellules fusionnées.",
       "etapes": [
-        { "id": "web-04-l1", "type": "lecon", "titre": "Les tableaux" },
-        { "id": "web-04-e1", "type": "entrainement", "titre": "Le palmarès du concours de lecture" }
+        {"id": "web-04-l1", "type": "lecon", "titre": "Les tableaux"},
+        {"id": "web-04-e1", "type": "entrainement", "titre": "Le palmarès du concours de lecture"},
+        {"id": "web-04-f1", "type": "formatif", "titre": "Formatif : les horaires du refuge"}
       ] },
     { "id": "web-05", "titre": "HTML et CSS 5 — div, span, classes et identifiants", "description": "Découper la page en zones (header, nav, main, footer), boîtes div et span, attributs class et id.",
       "etapes": [
-        { "id": "web-05-l1", "type": "lecon", "titre": "Organiser la page : div, span, classes et identifiants" },
-        { "id": "web-05-e1", "type": "entrainement", "titre": "Structurer la page d'accueil" }
+        {"id": "web-05-l1", "type": "lecon", "titre": "Organiser la page : div, span, classes et identifiants"},
+        {"id": "web-05-e1", "type": "entrainement", "titre": "Structurer la page d'accueil"},
+        {"id": "web-05-f1", "type": "formatif", "titre": "Formatif : organiser la page d'accueil"}
       ] },
     { "id": "web-06", "titre": "HTML et CSS 6 — Le CSS : couleurs et texte", "description": "Relier une feuille de style, écrire des règles, sélecteurs (balise, classe, id), couleurs et mise en forme du texte.",
       "etapes": [
-        { "id": "web-06-l1", "type": "lecon", "titre": "Le CSS : relier une feuille de style, couleurs et texte" },
-        { "id": "web-06-e1", "type": "entrainement", "titre": "Les couleurs du club" },
-        { "id": "web-06-e2", "type": "entrainement", "titre": "Classes et identifiants en CSS" }
+        {"id": "web-06-l1", "type": "lecon", "titre": "Le CSS : relier une feuille de style, couleurs et texte"},
+        {"id": "web-06-e1", "type": "entrainement", "titre": "Les couleurs du club"},
+        {"id": "web-06-e2", "type": "entrainement", "titre": "Classes et identifiants en CSS"}
       ] },
     { "id": "web-07", "titre": "HTML et CSS 7 — Bordures, marges et largeurs", "description": "Le modèle de boîte : width, padding, border, margin ; quadriller un tableau.",
       "etapes": [
-        { "id": "web-07-l1", "type": "lecon", "titre": "Les boîtes : bordures, marges et largeurs" },
-        { "id": "web-07-e1", "type": "entrainement", "titre": "Quadriller l'horaire" },
-        { "id": "web-07-e2", "type": "entrainement", "titre": "Des cartes bien espacées" }
+        {"id": "web-07-l1", "type": "lecon", "titre": "Les boîtes : bordures, marges et largeurs"},
+        {"id": "web-07-e1", "type": "entrainement", "titre": "Quadriller l'horaire"},
+        {"id": "web-07-e2", "type": "entrainement", "titre": "Des cartes bien espacées"},
+        {"id": "web-07-f1", "type": "formatif", "titre": "Formatif : habiller la page des chats"}
       ] }
   ]
 }

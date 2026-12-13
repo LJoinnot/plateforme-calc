@@ -25,20 +25,22 @@ function raccourciAlbum(u) {
   return lien;
 }
 
-export async function vueAccueil(ctx) {
+// opts (autres modules, ex. HTML et CSS) : { titre, lien(etape) → href, sansRaccourcis }
+export async function vueAccueil(ctx, opts = {}) {
   const u = session.get();
   const cat = await ctx.catalogue();
   const prog = u.progression || {};
   const noeud = el("div", { className: "accueil", id: "vueAccueil" });
   noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Accueil"));
-  noeud.append(el("h1", {}, u.role === "prof" ? "Tableur · parcours (aperçu enseignant)" : "Tableur · ton parcours"));
-  noeud.append(el("div", { className: "raccourcis" },
+  const titre = opts.titre || "Tableur";
+  noeud.append(el("h1", {}, u.role === "prof" ? `${titre} · parcours (aperçu enseignant)` : `${titre} · ton parcours`));
+  if (!opts.sansRaccourcis) noeud.append(el("div", { className: "raccourcis" },
     el("a", { className: "carte raccourci", href: "#/sommatif", id: "lienSommatif" }, el("strong", {}, "🎯 Évaluation sommative"), el("span", {}, "Accessible quand ton professeur l'ouvre")),
     el("a", { className: "carte raccourci", href: "#/resultats", id: "lienResultats" }, el("strong", {}, "📊 Mes résultats"), el("span", {}, "Formatif et sommatif publiés")),
     raccourciAlbum(u),
     u.role === "prof" ? el("a", { className: "carte raccourci", href: "#/prof" }, el("strong", {}, "⚙️ Panneau enseignant"), el("span", {}, "Élèves, épreuves, publication")) : null,
   ));
-  if (u.role === "eleve") {
+  if (u.role === "eleve" && !opts.sansRaccourcis) {
     const panneau = panneauRemediation(remediation.liste(), { naviguer: ctx.naviguer });
     if (panneau) noeud.append(panneau);
   }
@@ -55,7 +57,7 @@ export async function vueAccueil(ctx) {
         if (p.etat === "reussi" || p.etat === "vue") { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
         if (p.attente) { etat = "⏳ En attente d'enregistrement"; classe = "en-cours"; }
       }
-      const lien = e.type === "lecon" ? `#/lecon/${e.id}` : e.type === "sommatif" ? "#/sommatif" : `#/exercice/${e.id}`;
+      const lien = opts.lien ? opts.lien(e) : e.type === "lecon" ? `#/lecon/${e.id}` : e.type === "sommatif" ? "#/sommatif" : `#/exercice/${e.id}`;
       liste.append(el("li", { className: `etape etape-${e.type} ${classe}`, dataset: { etape: e.id } },
         el("a", { href: lien },
           el("span", { className: "etape-icone", "aria-hidden": "true" }, ICONES[e.type]),

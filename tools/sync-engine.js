@@ -14,7 +14,7 @@ console.log("Engine.gs mis à jour.");
 
 const dir = path.join(__dirname, "..", "apps-script");
 // Sous-dossier de chaque fichier serveur : noyau/ (commun à tous les modules) ou tableur/ (module Tableur)
-const SOUS_DOSSIER = { "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau" };
+const SOUS_DOSSIER = { "WebEngine.gs": "html-css", "WebEntrainements.gs": "html-css", "Web.gs": "html-css", "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau" };
 
 // Entraînements (publics, sans enjeu) recopiés pour que le serveur les recorrige avant de donner un booster
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", "catalogue.json"), "utf8"));
@@ -29,11 +29,26 @@ fs.writeFileSync(path.join(dir, "tableur", "Entrainements.gs"),
   "var ENTRAINEMENTS = " + JSON.stringify(entrainements, null, 1) + ";\n");
 console.log("Entrainements.gs mis à jour (" + Object.keys(entrainements).length + " entraînements).");
 
+// Module HTML et CSS : moteur partagé + entraînements publics (recorrigés par le serveur)
+fs.writeFileSync(path.join(dir, "html-css", "WebEngine.gs"),
+  "// WebEngine.gs — COPIE AUTOMATIQUE de modules/html-css/js/moteur/web-engine.js (ne pas modifier ici : lancer node tools/sync-engine.js)\n" +
+  fs.readFileSync(path.join(__dirname, "..", "modules", "html-css", "js", "moteur", "web-engine.js"), "utf8"));
+const catWeb = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "html-css", "contenu", "catalogue.json"), "utf8"));
+const entrWeb = {};
+catWeb.modules.forEach((m) => m.etapes.filter((e) => e.type === "entrainement").forEach((e) => {
+  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "html-css", "contenu", e.id + ".json"), "utf8"));
+  entrWeb[e.id] = { titre: ex.titre, module: m.id, taches: ex.taches.map(({ astuce, consigne, ...t }) => t) };
+}));
+fs.writeFileSync(path.join(dir, "html-css", "WebEntrainements.gs"),
+  "// WebEntrainements.gs — COPIE AUTOMATIQUE des entraînements HTML/CSS publics (modules/html-css/contenu). Ne pas modifier : lancer node tools/sync-engine.js\n" +
+  "var WEB_ENTRAINEMENTS = " + JSON.stringify(entrWeb, null, 1) + ";\n");
+console.log("WebEngine.gs et WebEntrainements.gs mis à jour (" + Object.keys(entrWeb).length + " entraînements HTML/CSS).");
+
 // Fichier unique à coller dans Apps Script (installation simplifiée) : moteur + exercices d'exemple + serveur
-const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"));
+const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs", "WebEngine.gs", "WebEntrainements.gs", "Web.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"));
 fs.writeFileSync(path.join(dir, "Plateforme-tout-en-un.gs"),
   "// Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.\n" +
-  "// Les vraies épreuves et leurs corrigés vivent dans l'onglet caché « Tableur - Corrigés » du classeur (jamais ici) :\n" +
+  "// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « Tableur - Corrigés » et « Web - Corrigés » du classeur (jamais ici) :\n" +
   "// ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,\n" +
   "// utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).\n\n" +
   morceaux.join("\n\n"));

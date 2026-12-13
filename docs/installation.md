@@ -21,6 +21,7 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 6. **Tes vraies épreuves (corrigés privés).** Elles ne sont jamais dans le dépôt GitHub : elles vivent dans l'onglet caché `Tableur - Corrigés` (une ligne par exercice : Id, Type `formatif` ou `sommatif`, Titre, Exercice en JSON). Pour les y mettre : ajoute dans Apps Script un fichier `Import-corriges` (reçu en privé, jamais publié), exécute `importerMesCorriges`, puis supprime ce fichier. Tant que l'onglet est vide, les exemples publics du dépôt sont utilisés et le panneau enseignant affiche un avertissement.
    Recoller `Plateforme-tout-en-un.gs` lors d'une mise à jour ne touche pas à cet onglet.
+   Module HTML et CSS : même principe avec l'onglet caché `Web - Corrigés` et le fichier privé `Import-corriges-web` (fonction `importerMesCorrigesWeb`). Ses résultats vont dans `Web - Formatif` et `Web - Progression`.
 
 > Chaque fois que tu modifies le script, fais **Déployer → Gérer les déploiements → ✏️ → Version : Nouvelle version**, sinon l'ancienne version reste en ligne.
 

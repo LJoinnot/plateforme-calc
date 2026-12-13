@@ -1,0 +1,62 @@
+{
+ "titre": "Habiller la page des chats",
+ "enonce": "<p>La page est bien organisée ; il reste à l'habiller avec le fichier style.css. Toute la mise en forme va dans la feuille de style, pas dans les balises.</p>",
+ "type": "formatif",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Refuge Les Moustaches</title>\n</head>\n<body>\n  <header>\n    <h1>Refuge Les Moustaches</h1>\n  </header>\n  <nav>\n    <ul>\n      <li><a href=\"index.html\">Accueil</a></li>\n      <li><a href=\"contact.html\">Contact</a></li>\n    </ul>\n  </nav>\n  <main>\n    <div class=\"chat\">\n      <h2>Caramel</h2>\n      <p>Deux ans, très câlin.</p>\n    </div>\n    <div class=\"chat\">\n      <h2>Mistigri</h2>\n      <p>Cinq ans, aime le calme.</p>\n    </div>\n  </main>\n  <footer id=\"contact\">\n    <p>Refuge Les Moustaches · 063 00 00 00</p>\n  </footer>\n</body>\n</html>\n",
+  "style.css": "/* Mise en forme du site du refuge */\n",
+  "contact.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Contact</title>\n</head>\n<body>\n  <h1>Contact</h1>\n</body>\n</html>\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "consigne": "Relie index.html à la feuille de style style.css.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "consigne": "Toute la page a la couleur de fond #fdf6e3.",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "consigne": "Le grand titre est de couleur teal.",
+   "points": 1
+  },
+  {
+   "id": "t4",
+   "consigne": "Le grand titre est centré.",
+   "points": 1
+  },
+  {
+   "id": "t5",
+   "consigne": "Chaque carte chat a une bordure pleine (solid).",
+   "points": 1
+  },
+  {
+   "id": "t6",
+   "consigne": "Cette bordure fait 2px d'épaisseur.",
+   "points": 1
+  },
+  {
+   "id": "t7",
+   "consigne": "Le texte ne colle pas à la bordure : marge intérieure (padding) d'au moins 10px.",
+   "points": 1
+  },
+  {
+   "id": "t8",
+   "consigne": "Les cartes ne se touchent pas : marge extérieure (margin) d'au moins 10px.",
+   "points": 1
+  },
+  {
+   "id": "t9",
+   "consigne": "Le pied de page (identifiant contact) est écrit en 14 pixels.",
+   "points": 1
+  },
+  {
+   "id": "t10",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES.",
+   "points": 1
+  }
+ ]
+}

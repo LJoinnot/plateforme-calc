@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-12.7";
+var VERSION_API = "2026-12-13.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -33,6 +33,10 @@ var ONGLETS = {
   CORRIGES: "Tableur - Corrigés",
   CONNEXIONS: "Tableur - Connexions sommatif",
   COMPTES: "Tableur - Formatifs comptés",
+  // Module HTML et CSS (Web.gs) : mêmes colonnes que les onglets Tableur correspondants
+  WEB_FORMATIF: "Web - Formatif",
+  WEB_PROGRESSION: "Web - Progression",
+  WEB_CORRIGES: "Web - Corrigés",
 };
 
 var ENTETES = {};
@@ -47,6 +51,9 @@ ENTETES[ONGLETS.PERIODES] = ["Période", "Début", "Fin"];
 ENTETES[ONGLETS.BOOSTERS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Id booster", "Source", "Type", "Contenu (JSON)", "État", "Délivré le", "Ouvert le", "Id envoi"];
 ENTETES[ONGLETS.CARTES] = ["Horodatage", "Code", "Carte", "Événement", "Éclats dépensés", "Id envoi"];
 ENTETES[ONGLETS.CORRIGES] = ["Id", "Type", "Titre", "Exercice (JSON)", "Mis à jour"];
+ENTETES[ONGLETS.WEB_FORMATIF] = ENTETES[ONGLETS.FORMATIF];
+ENTETES[ONGLETS.WEB_PROGRESSION] = ENTETES[ONGLETS.PROGRESSION];
+ENTETES[ONGLETS.WEB_CORRIGES] = ENTETES[ONGLETS.CORRIGES];
 ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe", "Épreuve", "Événement", "Poste"];
 // Bulletin : formatifs qui comptent, choisis par le professeur pour une période et une classe (classe vide = toutes).
 ENTETES[ONGLETS.COMPTES] = ["Période", "Classe", "Formatifs comptés", "Mis à jour"];
@@ -153,7 +160,7 @@ var ACTIONS = {
   "admin.sommatif.sanscle": actionAdminSansCle,
   "admin.publication": actionAdminPublication,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
-  "entrainement.valider": function (r) { return actionEntrainementValider(r); },
+  "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : actionEntrainementValider(r); },
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
   "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
   "carte.defi": function (r) { return actionCarteDefi(r); },
@@ -212,6 +219,8 @@ ONGLETS_INDEXES[ONGLETS.FORMATIF] = "f";
 ONGLETS_INDEXES[ONGLETS.PROGRESSION] = "p";
 ONGLETS_INDEXES[ONGLETS.BOOSTERS] = "b";
 ONGLETS_INDEXES[ONGLETS.CARTES] = "c";
+ONGLETS_INDEXES[ONGLETS.WEB_FORMATIF] = "wf";
+ONGLETS_INDEXES[ONGLETS.WEB_PROGRESSION] = "wp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -364,6 +373,7 @@ function chargerExercices() {
     SOURCE_EXERCICES = { source: "exemples", erreurs: erreurs };
   }
   ajouterTestCharge();
+  chargerExercicesWeb(); // Web.gs
 }
 
 // Épreuve fictive du test de charge (outils/test-charge.html) : même taille qu'un vrai sommatif (12 cellules),
@@ -386,7 +396,7 @@ function exigerCorrige(ex) {
   if (manque) throw new ErreurUtilisateur("Les corrigés de cet exercice ne sont pas encore dans le classeur : préviens ton professeur (onglet « Tableur - Corrigés »).");
 }
 
-function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); } catch (e) { /* ignore */ } }
+function oublierCorriges() { var c = cacheScript(); if (c) try { c.remove("corriges"); c.remove("corriges_web"); } catch (e) { /* ignore */ } }
 
 /**
  * Écrit des exercices dans l'onglet Corrigés (remplace ceux qui ont le même identifiant).
@@ -700,7 +710,8 @@ function essaisPermis(cfg, code, exId, props) {
 
 function progressionFormatif(code) {
   var p = {};
-  lignesEleve(ONGLETS.FORMATIF, code).forEach(function (l) {
+  // Tous les modules : les identifiants ne se recouvrent pas (calc-…, web-…)
+  lignesEleve(ONGLETS.FORMATIF, code).concat(lignesEleve(ONGLETS.WEB_FORMATIF, code)).forEach(function (l) {
     var ex = String(l[5]);
     var e = p[ex] || { score: 0, max: Number(l[8]) || 0, essais: 0, indice: false, valide: false };
     e.essais = Math.max(e.essais, Number(l[6]) || 0);
@@ -718,7 +729,7 @@ function progressionFormatif(code) {
 // Leçons vues et entraînements (sans enjeu) : meilleur état par activité
 function progressionActivites(code) {
   var p = {};
-  lignesEleve(ONGLETS.PROGRESSION, code).forEach(function (l) {
+  lignesEleve(ONGLETS.PROGRESSION, code).concat(lignesEleve(ONGLETS.WEB_PROGRESSION, code)).forEach(function (l) {
     var id = String(l[5]);
     var e = p[id] || { type: String(l[6]), etat: "", score: 0, max: 0 };
     var etat = String(l[7]);
@@ -743,8 +754,8 @@ function actionProgressionEnregistrer(req) {
   if (type === "entrainement" && etat === "reussi") etat = "commence";
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecEleve(u, function () {
-    if (!ligneEnvoi(ONGLETS.PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
-      ajouterLigne(ONGLETS.PROGRESSION, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, exId, type, etat,
+    if (!ligneEnvoi(ongletProgression(exId), COL.PROGRESSION_ID, idEnvoi)) {
+      ajouterLigne(ongletProgression(exId), [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, exId, type, etat,
         Math.max(0, Number(req.score) || 0), Math.max(0, Number(req.max) || 0), idEnvoi]);
     }
     return { ok: true, enregistre: true, activites: progressionActivites(u.code) };
@@ -770,6 +781,7 @@ function nettoyerReponses(reponses, taches) {
 }
 
 function actionFormatifSoumettre(req) {
+  if (estExerciceWeb(req.exId)) return actionWebFormatifSoumettre(req); // module HTML et CSS (Web.gs)
   var u = exigerEleve(req);
   var ex = FORMATIFS[req.exId];
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
@@ -827,6 +839,7 @@ function reponseFormatif(correction, score, valide, essai, penalite) {
 }
 
 function actionFormatifIndice(req) {
+  if (estExerciceWeb(req.exId)) return actionWebFormatifIndice(req); // module HTML et CSS (Web.gs)
   var u = exigerEleve(req);
   var ex = FORMATIFS[req.exId];
   if (!ex) throw new ErreurUtilisateur("Exercice inconnu.");
@@ -1312,7 +1325,7 @@ function onEdit(e) {
   try {
     var nom = e && e.range ? e.range.getSheet().getName() : "";
     if (nom === ONGLETS.CONFIG || nom === ONGLETS.ELEVES) oublierPartage(nom);
-    if (nom === ONGLETS.CORRIGES) oublierCorriges();
+    if (nom === ONGLETS.CORRIGES || nom === ONGLETS.WEB_CORRIGES) oublierCorriges();
     if (ONGLETS_INDEXES[nom]) oublierIndex();
   } catch (err) { /* ignore */ }
 }
@@ -1554,7 +1567,7 @@ function actionAdminTestNettoyer(req) {
   lignes(ONGLETS.ELEVES).forEach(function (l) { if (String(l[3]) === "TEST-CHARGE") codes[normaliserCode(l[0])] = true; });
   var props = PropertiesService.getScriptProperties();
   avecVerrou(function () {
-    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1], [ONGLETS.CONNEXIONS, 1]].forEach(function (x) {
+    [[ONGLETS.ELEVES, 0], [ONGLETS.SOMMATIF, 1], [ONGLETS.BROUILLONS, 0], [ONGLETS.FORMATIF, 1], [ONGLETS.PROGRESSION, 1], [ONGLETS.WEB_FORMATIF, 1], [ONGLETS.WEB_PROGRESSION, 1], [ONGLETS.BOOSTERS, 1], [ONGLETS.CARTES, 1], [ONGLETS.CONNEXIONS, 1]].forEach(function (x) {
       var data = lignes(x[0]), sh = onglet(x[0]);
       for (var i = data.length - 1; i >= 0; i--) {
         if (!codes[normaliserCode(data[i][x[1]])]) continue;
@@ -1598,7 +1611,7 @@ function purgerAnneeScolaire() {
 
 function purgerDonnees() {
   avecVerrou(function () {
-    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(function (nom) {
+    [ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.WEB_FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.BULLETIN, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.JOURNAL].forEach(function (nom) {
       var sh = classeur().getSheetByName(nom);
       if (!sh) return;
       var n = sh.getLastRow();
@@ -1972,12 +1985,13 @@ function detailCorrection(correction) {
 // ============================================================================
 function initialiserClasseur() {
   var ss = classeur();
-  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.COMPTES, ONGLETS.JOURNAL].forEach(function (nom) {
+  [ONGLETS.CONFIG, ONGLETS.ELEVES, ONGLETS.FORMATIF, ONGLETS.SOMMATIF, ONGLETS.PROGRESSION, ONGLETS.BROUILLONS, ONGLETS.PERIODES, ONGLETS.BOOSTERS, ONGLETS.CARTES, ONGLETS.CONNEXIONS, ONGLETS.COMPTES, ONGLETS.WEB_FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.JOURNAL].forEach(function (nom) {
     // Onglet existant d'une version précédente : les nouvelles colonnes reçoivent leur titre (ex. « Acceptée »).
     var sh = onglet(nom), ent = ENTETES[nom];
     if (ent && sh.getLastColumn && sh.getLastColumn() < ent.length) sh.getRange(1, 1, 1, ent.length).setValues([ent]).setFontWeight("bold");
   });
   proteger(onglet(ONGLETS.CORRIGES));
+  proteger(onglet(ONGLETS.WEB_CORRIGES));
   if (!lignes(ONGLETS.PERIODES).length) periodesParDefaut().forEach(function (p) { ajouterLigne(ONGLETS.PERIODES, p); });
   var cfg = lireConfig();
   CONFIG_DEFAUT.forEach(function (l) {

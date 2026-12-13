@@ -1,0 +1,50 @@
+{
+ "titre": "Ranger le site du refuge",
+ "enonce": "<p>Le refuge « Les Moustaches » a commencé son site, mais tout est en vrac. Range-le comme un vrai site : un dossier pour les styles, un dossier pour les pages, et des chemins qui fonctionnent depuis chaque page. Teste tes liens dans l'aperçu.</p>",
+ "type": "formatif",
+ "arborescence": true,
+ "medias": {
+  "images/chat.svg": "modules/html-css/contenu/medias/chat.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Refuge Les Moustaches</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Refuge Les Moustaches</h1>\n  <img src=\"chat.svg\" alt=\"Un chat du refuge\">\n  <p><a href=\"adoptions.html\">Voir les chats à adopter</a></p>\n</body>\n</html>\n",
+  "images/chat.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "consigne": "Crée un dossier css à la racine du site.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "consigne": "Dans le dossier css, crée le fichier style.css.",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "consigne": "Crée un dossier pages et, dedans, la page adoptions.html.",
+   "points": 1
+  },
+  {
+   "id": "t4",
+   "consigne": "Sur l'accueil, corrige le chemin de l'image pour qu'elle s'affiche.",
+   "points": 2
+  },
+  {
+   "id": "t5",
+   "consigne": "Sur l'accueil, le lien mène à la page adoptions.html du dossier pages.",
+   "points": 2
+  },
+  {
+   "id": "t6",
+   "consigne": "L'accueil est relié à la feuille de style css/style.css.",
+   "points": 1
+  },
+  {
+   "id": "t7",
+   "consigne": "Dans adoptions.html, écris un lien « Retour à l'accueil » qui ramène à index.html.",
+   "points": 2
+  }
+ ]
+}
