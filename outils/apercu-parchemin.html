@@ -13,7 +13,7 @@
 <div id="zone"></div>
 <script type="module">
 import { parchemin } from "../noyau/js/parchemin.js";
-document.getElementById("zone").append(parchemin());
+document.getElementById("zone").append(parchemin({ ferme: !new URLSearchParams(location.search).has("ouvert") }));
 </script>
 </body>
 </html>

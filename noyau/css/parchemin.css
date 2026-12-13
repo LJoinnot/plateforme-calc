@@ -41,3 +41,45 @@
   .parchemin-feuille { padding: 2.4rem 1.6rem 1.8rem; margin: 0 .5rem; }
   .parchemin-sceau { width: 7rem; }
 }
+
+/* Pâtés d'encre */
+.parchemin-pates span { position: absolute; display: block; opacity: .85; }
+.parchemin-pate { width: 100%; height: auto; display: block; }
+
+/* ---- Parchemin roulé et scellé, puis déroulement ---- */
+.parchemin-deroule { overflow: hidden; transition: height 3s cubic-bezier(.35, .6, .25, 1); }
+.parchemin.ferme { max-width: 34rem; padding-top: 1rem; }
+.parchemin.ferme .parchemin-rouleau.haut { height: 6.5rem; border-radius: 3.2rem; margin-bottom: 0;
+  background: linear-gradient(180deg, #6e4a20 0%, #b68b52 10%, #e9d3a3 30%, #f3e3bf 45%, #dcc08c 62%, #a87a3f 82%, #5a3a15 100%); }
+.parchemin.ferme .parchemin-rouleau.haut::before, .parchemin.ferme .parchemin-rouleau.haut::after { top: 1.2rem; width: 2.6rem; height: 4.1rem;
+  background: radial-gradient(circle at 50% 50%, #3d260c 0 22%, #7a5428 24% 40%, #c9a066 42% 55%, #8a6230 58% 70%, #4b2f10 100%); }
+.parchemin.ferme .parchemin-rouleau.haut::before { left: -1rem; }
+.parchemin.ferme .parchemin-rouleau.haut::after { right: -1rem; }
+.parchemin.ferme .parchemin-rouleau.bas { display: none; }
+.parchemin.ouverture .parchemin-rouleau.haut, .parchemin.ouverture .parchemin-rouleau.bas { animation: rouleau-tourne .35s linear 8; }
+.parchemin-rouleau.haut { transition: height .6s ease, border-radius .6s ease; }
+@keyframes rouleau-tourne { 50% { filter: brightness(1.12); } }
+.parchemin.ferme, .parchemin.ouverture { transition: max-width .6s ease; }
+
+.parchemin-cachet { position: absolute; z-index: 5; left: 50%; top: -.4rem; transform: translateX(-50%); width: 9rem; height: 9.5rem;
+  background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
+.parchemin-cachet:focus-visible { outline: 3px solid #fde68a; outline-offset: 4px; }
+.parchemin-cachet:not(.brise):hover .cachet-moitie { transform: scale(1.05); }
+.parchemin-cachet:not(.brise) { animation: cachet-appel 2.4s ease-in-out infinite; }
+@keyframes cachet-appel { 0%, 100% { filter: drop-shadow(0 0 0 rgba(253, 230, 138, 0)); } 50% { filter: drop-shadow(0 0 14px rgba(253, 230, 138, .55)); } }
+.cachet-moitie { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.5, -0.2, .7, 1), opacity .8s ease .15s; }
+.cachet-moitie .parchemin-sceau { width: 100%; margin: 0; transform: rotate(-6deg); }
+.cachet-moitie.g { clip-path: polygon(0 0, 52% 0, 46% 30%, 54% 52%, 47% 75%, 51% 100%, 0 100%); }
+.cachet-moitie.d { clip-path: polygon(52% 0, 100% 0, 100% 100%, 51% 100%, 47% 75%, 54% 52%, 46% 30%); }
+.cachet-fissure { position: absolute; left: 47%; top: 12%; width: 6%; height: 60%; opacity: 0;
+  background: linear-gradient(180deg, transparent, #fff3c4, transparent); filter: blur(2px); }
+.parchemin-cachet.brise { cursor: default; animation: none; }
+.parchemin-cachet.brise .cachet-fissure { animation: fissure .35s ease-out; }
+@keyframes fissure { 40% { opacity: 1; } 100% { opacity: 0; } }
+.parchemin-cachet.brise .cachet-moitie.g { transform: translate(-3.5rem, 5rem) rotate(-38deg); opacity: 0; transition-delay: .25s; }
+.parchemin-cachet.brise .cachet-moitie.d { transform: translate(3.5rem, 5.5rem) rotate(32deg); opacity: 0; transition-delay: .25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .parchemin-deroule, .cachet-moitie, .parchemin-rouleau.haut { transition: none; }
+  .parchemin-cachet:not(.brise), .parchemin.ouverture .parchemin-rouleau { animation: none; }
+}

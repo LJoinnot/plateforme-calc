@@ -52,7 +52,27 @@ export const MAGICIEN = { nom: "Shadowheart", titre: "Archmage of Code, Keeper o
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (html, attrs) => { const s = document.createElementNS(SVG, "svg"); Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); s.innerHTML = html; return s; };
 
-// Papier : fibres, taches et bords brûlés, par filtres SVG (bruit fractal)
+
+// Tirage pseudo-aléatoire fixe : le parchemin est le même pour tout le monde
+function hasard(graine) { let x = graine >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function rousseurs(id) {
+  const r = hasard(1234); let out = "";
+  for (let i = 0; i < 46; i++) {
+    const x = r() * 600, y = r() * 800, t = 1.5 + r() * r() * 9;
+    out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${t.toFixed(1)}" ry="${(t * (0.6 + r() * 0.5)).toFixed(1)}" fill="url(#${id}-rousseur)"/>`;
+  }
+  return out;
+}
+// Petits trous et déchirures, seulement près des bords
+function trous() {
+  const r = hasard(99); let out = "";
+  [[14, 120, 9], [588, 310, 7], [12, 560, 6], [586, 690, 10], [180, 8, 6], [420, 793, 8]].forEach(([x, y, t]) => {
+    out += `<circle cx="${x}" cy="${y}" r="${t}"/><circle cx="${x + (r() - .5) * 10}" cy="${y + (r() - .5) * 10}" r="${(t * .6).toFixed(1)}"/>`;
+  });
+  return out;
+}
+
+// Papier : fibres, taches, rousseurs, plis et bords brûlés, par filtres SVG (bruit fractal)
 function papier(id) {
   return svg(`
     <defs>
@@ -83,17 +103,27 @@ function papier(id) {
         <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="t"/>
         <feDisplacementMap in="SourceGraphic" in2="t" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="trait"/>
         <feGaussianBlur in="trait" stdDeviation=".7" result="flou"/>
-        <feColorMatrix in="flou" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0 0.07  0 0 0 .45 0" result="bavure"/>
+        <feColorMatrix in="flou" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0 0.07  0 0 0 .3 0" result="bavure"/>
         <feMerge result="encre"><feMergeNode in="bavure"/><feMergeNode in="trait"/></feMerge>
         <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.05" numOctaves="2" seed="17" result="charge"/>
         <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="grain"/>
         <feComposite in="charge" in2="grain" operator="arithmetic" k1="0" k2="1" k3=".12" k4="0" result="m"/>
         <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.05 0 0 0 .38" result="masque"/>
-        <feComposite in="encre" in2="masque" operator="in"/>
+        <feComposite in="encre" in2="masque" operator="in" result="encreSeche"/>
+        <!-- Flaques : là où le trait est épais, l'encre s'accumule et sèche plus noire -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="epais"/>
+        <feComponentTransfer in="epais" result="flaque"><feFuncA type="table" tableValues="0 0 0 0 .1 .55 .95 1"/></feComponentTransfer>
+        <feBlend in="encreSeche" in2="encreSeche" mode="multiply" result="fonce"/>
+        <feComposite in="fonce" in2="flaque" operator="in" result="noirDedans"/>
+        <!-- Liseré brun-roux : l'encre ferro-gallique s'oxyde sur les bords -->
+        <feMorphology in="trait" operator="dilate" radius=".35" result="large"/>
+        <feComposite in="large" in2="trait" operator="out" result="bord"/>
+        <feColorMatrix in="bord" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.24  0 0 0 0 0.08  0 0 0 .35 0" result="rouille"/>
+        <feMerge><feMergeNode in="rouille"/><feMergeNode in="encreSeche"/><feMergeNode in="noirDedans"/></feMerge>
       </filter>
       <filter id="${id}-taches" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="11" result="b"/>
-        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.28  0 0 0 0 0.1  0 0 0 2.4 -1.25"/>
+        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.25  0 0 0 0 0.08  0 0 0 3 -1.45"/>
         <feGaussianBlur stdDeviation="2"/>
       </filter>
       <filter id="${id}-bord" x="-5%" y="-5%" width="110%" height="110%">
@@ -108,7 +138,14 @@ function papier(id) {
         <stop offset=".72" stop-color="#5a3412" stop-opacity="0"/><stop offset=".93" stop-color="#5a3412" stop-opacity=".6"/>
         <stop offset="1" stop-color="#3a1f08" stop-opacity=".85"/>
       </radialGradient>
-      <mask id="${id}-masque"><rect x="10" y="4" width="580" height="792" rx="6" fill="#fff" filter="url(#${id}-bord)"/></mask>
+      <mask id="${id}-masque"><rect x="10" y="4" width="580" height="792" rx="6" fill="#fff" filter="url(#${id}-bord)"/>
+        <g fill="#000" filter="url(#${id}-bord)">${trous()}</g></mask>
+      <radialGradient id="${id}-rousseur"><stop offset="0" stop-color="#7a4a1a" stop-opacity=".55"/><stop offset=".6" stop-color="#8a5a24" stop-opacity=".25"/><stop offset="1" stop-color="#8a5a24" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}-pli" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff4d6" stop-opacity="0"/><stop offset=".45" stop-color="#fff4d6" stop-opacity=".45"/>
+        <stop offset=".55" stop-color="#4a2c10" stop-opacity=".35"/><stop offset="1" stop-color="#4a2c10" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="${id}-flou-pli"><feGaussianBlur stdDeviation="1.2"/></filter>
     </defs>
     <g mask="url(#${id}-masque)">
       <rect width="600" height="800" fill="url(#${id}-fond)"/>
@@ -118,6 +155,14 @@ function papier(id) {
       <rect width="600" height="800" filter="url(#${id}-grain)"/>
       <!-- lignes de chaînette (vergeures) espacées, très légères -->
       <g stroke="#7a5426" stroke-opacity=".07" stroke-width="1.4">${Array.from({ length: 13 }, (_, i) => `<line x1="${24 + i * 46}" y1="0" x2="${24 + i * 46 + (i % 2 ? 1.5 : -1.5)}" y2="800"/>`).join("")}</g>
+      <!-- rousseurs (taches d'oxydation) -->
+      <g>${rousseurs(id)}</g>
+      <!-- plis : le parchemin a été plié en trois pendant des siècles -->
+      <g filter="url(#${id}-flou-pli)">
+        <path d="M0 262 Q150 258 300 266 T600 260 L600 272 Q450 278 300 276 T0 274 Z" fill="url(#${id}-pli)"/>
+        <path d="M0 528 Q160 534 310 526 T600 532 L600 544 Q440 538 300 540 T0 540 Z" fill="url(#${id}-pli)"/>
+        <path d="M298 0 Q302 200 297 400 T301 800 L307 800 Q305 600 309 400 T304 0 Z" fill="#4a2c10" opacity=".08"/>
+      </g>
       <rect width="600" height="800" fill="url(#${id}-brule)"/>
     </g>`, { viewBox: "0 0 600 800", preserveAspectRatio: "none", class: "parchemin-papier", "aria-hidden": "true" });
 }
@@ -176,6 +221,15 @@ function sceau(id) {
     </g>`, { viewBox: "0 0 200 250", class: "parchemin-sceau", role: "img", "aria-label": "Sceau de cire rouge de l'Académie Auralis" });
 }
 
+// Pâtés et éclaboussures d'encre (la plume a goutté)
+function pate(id, graine, taille) {
+  const r = hasard(graine); let gouttes = "";
+  for (let i = 0; i < 7; i++) { const a = r() * 6.28, d = 14 + r() * 16; gouttes += `<circle cx="${(30 + Math.cos(a) * d).toFixed(1)}" cy="${(30 + Math.sin(a) * d).toFixed(1)}" r="${(0.6 + r() * 1.8).toFixed(1)}"/>`; }
+  return svg(`<g filter="url(#${id}-encre)" fill="#1a0c04"><ellipse cx="30" cy="30" rx="${taille}" ry="${(taille * .78).toFixed(1)}" filter="url(#${id}-ge${graine})"/>${gouttes}</g>
+    <defs><filter id="${id}-ge${graine}"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="${graine}"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>`,
+    { viewBox: "0 0 60 60", class: "parchemin-pate", "aria-hidden": "true" });
+}
+
 // Paraphe sous la signature
 function paraphe() {
   return svg(`<path d="M8 30 C 60 8, 120 44, 170 22 S 250 6, 292 26 C 250 30, 200 44, 150 40" fill="none" stroke="#2c1809" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`,
@@ -183,23 +237,69 @@ function paraphe() {
 }
 
 let compteur = 0;
-export function parchemin() {
+const mouvementReduit = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Le parchemin. Avec { ferme: true }, il apparaît roulé et scellé : un clic sur le sceau le brise
+ * et le parchemin se déroule (onOuvert est appelé à la fin).
+ */
+export function parchemin({ ferme = false, onOuvert } = {}) {
   const id = "pch" + (++compteur);
   const [premier, ...suite] = SOLILOQUE;
-  return el("figure", { className: "parchemin", id: "parchemin" },
+  const encre = `filter:url(#${id}-encre)`;
+  const feuille = el("div", { className: "parchemin-feuille" },
+    papier(id),
+    el("div", { className: "parchemin-pates", "aria-hidden": "true" },
+      el("span", { style: "top:31%;right:9%;width:3.2rem" }, pate(id, 31, 9)),
+      el("span", { style: "top:64%;left:3%;width:2rem" }, pate(id, 57, 6)),
+      el("span", { style: "top:5%;right:22%;width:1.4rem" }, pate(id, 73, 4))),
+    el("div", { className: "parchemin-texte", lang: "en", style: encre },
+      el("p", { className: "parchemin-vers premier" }, el("span", { className: "lettrine" }, premier.charAt(0)), premier.slice(1)),
+      ...suite.map((v) => el("p", { className: "parchemin-vers" }, v)),
+      el("p", { className: "parchemin-ornement", "aria-hidden": "true" }, "❦"),
+      ...ADIEU.map((v) => el("p", { className: "parchemin-vers" }, v))),
+    el("div", { className: "parchemin-pied" },
+      el("div", { className: "parchemin-signature", style: encre },
+        el("span", { className: "parchemin-nom" }, MAGICIEN.nom),
+        paraphe(),
+        el("span", { className: "parchemin-titre", lang: "en" }, MAGICIEN.titre)),
+      sceau(id)));
+  const figure = el("figure", { className: "parchemin", id: "parchemin" },
     el("div", { className: "parchemin-rouleau haut", "aria-hidden": "true" }),
-    el("div", { className: "parchemin-feuille" },
-      papier(id),
-      el("div", { className: "parchemin-texte", lang: "en", style: `filter:url(#${id}-encre)` },
-        el("p", { className: "parchemin-vers premier" }, el("span", { className: "lettrine" }, premier.charAt(0)), premier.slice(1)),
-        ...suite.map((v) => el("p", { className: "parchemin-vers" }, v)),
-        el("p", { className: "parchemin-ornement", "aria-hidden": "true" }, "❦"),
-        ...ADIEU.map((v) => el("p", { className: "parchemin-vers" }, v))),
-      el("div", { className: "parchemin-pied" },
-        el("div", { className: "parchemin-signature", style: `filter:url(#${id}-encre)` },
-          el("span", { className: "parchemin-nom" }, MAGICIEN.nom),
-          paraphe(),
-          el("span", { className: "parchemin-titre", lang: "en" }, MAGICIEN.titre)),
-        sceau(id))),
+    el("div", { className: "parchemin-deroule" }, feuille),
     el("div", { className: "parchemin-rouleau bas", "aria-hidden": "true" }));
+  if (!ferme) return figure;
+  const deroule = figure.querySelector(".parchemin-deroule");
+
+  // Roulé et scellé : le sceau est un bouton ; brisé, il tombe en deux morceaux puis le parchemin se déroule
+  figure.classList.add("ferme");
+  deroule.style.height = "0px";
+  deroule.setAttribute("aria-hidden", "true");
+  const moitie = (cote) => el("span", { className: `cachet-moitie ${cote}` }, sceau(id + cote));
+  const cachet = el("button", { className: "parchemin-cachet", type: "button", "aria-label": "Briser le sceau et dérouler le parchemin", title: "Briser le sceau" },
+    moitie("g"), moitie("d"), el("span", { className: "cachet-fissure", "aria-hidden": "true" }));
+  figure.prepend(cachet);
+  const fin = () => {
+    figure.classList.remove("ouverture");
+    deroule.style.height = "";
+    deroule.removeAttribute("aria-hidden");
+    cachet.remove();
+    if (onOuvert) onOuvert();
+  };
+  cachet.addEventListener("click", () => {
+    if (cachet.disabled) return;
+    cachet.disabled = true;
+    if (mouvementReduit()) { figure.classList.remove("ferme"); fin(); return; }
+    cachet.classList.add("brise");
+    setTimeout(() => {
+      figure.classList.replace("ferme", "ouverture");
+      const h = feuille.offsetHeight;
+      requestAnimationFrame(() => { deroule.style.height = h + "px"; });
+      let fini = false;
+      const terminer = () => { if (!fini) { fini = true; fin(); } };
+      deroule.addEventListener("transitionend", (e) => { if (e.target === deroule && e.propertyName === "height") terminer(); });
+      setTimeout(terminer, 4200); // filet de sécurité
+    }, 900);
+  });
+  return figure;
 }
