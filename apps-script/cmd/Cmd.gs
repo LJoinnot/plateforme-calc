@@ -56,7 +56,8 @@ function actionCmdSauver(req) {
       if (ligne) sh.getRange(ligne, 1, 1, valeurs.length).setValues([valeurs]);
       else sh.appendRow(valeurs);
       oublier(ONGLET_CMD_SAUVEGARDES);
-      return { ok: true, enregistre: true, le: le };
+      var gains = academieGainsCmd(u, obj); // Academie.gs : cristaux ★ et secteurs rapportent à l'Académie
+      return { ok: true, enregistre: true, le: le, academie: gains };
     });
   });
 }
