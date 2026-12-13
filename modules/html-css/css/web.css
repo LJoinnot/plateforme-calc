@@ -1,0 +1,33 @@
+/* web.css — Leçons du module HTML et CSS : animation du réseau, démonstrations dans l'éditeur. Aucun texte ne doit déborder. */
+.reseau { background: #f7f9fc; border: 1px solid var(--bordure); border-radius: var(--rayon); padding: .75rem; overflow-x: auto; }
+.reseau-schema { width: 100%; min-width: 600px; height: auto; display: block; font-family: var(--police); }
+.reseau-legende { position: sticky; left: 0; max-width: calc(100vw - 4rem); min-height: 3em; margin: .5rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.r-ecran { fill: #2b2f36; } .r-barre { fill: #ffffff; } .r-pied { fill: #9aa3ad; }
+.r-adresse { font: 11px var(--police-code); fill: #1f2328; }
+.r-legende { font-size: 15px; font-weight: 700; fill: #1f2328; } .r-sous { font-size: 12px; fill: #5b6670; }
+.r-nuage { fill: #dbe9f8; stroke: #8fb5e0; stroke-width: 2; }
+.r-cable { stroke: #8fb5e0; stroke-width: 3; stroke-dasharray: 6 5; }
+.r-serveur { fill: #3d4652; } .r-baie { fill: #59636f; } .r-led { fill: #4ade80; }
+.r-dossier-titre { font-weight: 700; }
+.r-fichier { font: 12px var(--police-code); fill: #1f2328; transition: fill .3s; }
+.r-fichier.trouve { fill: #1a7f37; font-weight: 700; } .r-fichier.absent { fill: #b42318; text-decoration: line-through; }
+.r-paquet rect { fill: #0b63c5; } .r-paquet text { fill: #ffffff; font: 600 12px var(--police-code); }
+.r-paquet.retour.ok rect { fill: #1a7f37; } .r-paquet.retour.erreur rect { fill: #b42318; }
+.r-fond { fill: #ffffff; } .r-fond-style { fill: #fff8ec; }
+.r-titre { font: 15px serif; fill: #000000; } .r-titre-style { font: 700 15px var(--police); fill: #1f6f3f; }
+.r-ligne { fill: #c7ccd1; } .r-image { fill: #dbe9f8; } .r-image-motif { fill: #4a90d9; }
+.r-image-vide { fill: none; stroke: #c7ccd1; stroke-dasharray: 3 3; }
+.r-404 { font: 700 30px var(--police); fill: #b42318; } .r-texte-page { font-size: 13px; fill: #3c4043; }
+.demo-editeur .editeur-code { height: min(70vh, 560px); }
+.demo-editeur.spectateur .cm-content { pointer-events: none; }
+/* Exercices : consignes au-dessus, éditeur sur toute la largeur */
+.exercice-web { max-width: 100rem; margin: 0 auto; }
+.exercice-web-corps { display: grid; gap: 1rem; }
+.exercice-web-corps > * { min-width: 0; }
+.consigne-web .liste-taches-web { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .4rem 1.5rem; padding-left: 1.4rem; }
+.consigne-web .liste-taches-web li { overflow-wrap: anywhere; padding: .15rem .3rem; border-radius: 4px; }
+.consigne-web .liste-taches-web li.tache-ok { background: var(--succes-fond); }
+.consigne-web .liste-taches-web li.tache-faux { background: var(--erreur-fond); }
+.consigne-web .conseil { overflow-wrap: anywhere; }
+/* Exemples de code des leçons : retour à la ligne plutôt que de sortir du cadre */
+.lecon-web .lecon-texte pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; background: var(--code-fond); padding: .6rem .8rem; border-radius: 6px; font-family: var(--police-code); font-size: .9em; }

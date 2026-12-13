@@ -28,7 +28,7 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 1. **Envoie-moi simplement l'URL `/exec`** et je fais ce réglage. Ou bien, toi-même : dans `noyau/js/config.js`, remplace `https://script.google.com/macros/s/A_REMPLACER_PAR_VOTRE_ID/exec` par l'URL `/exec` copiée.
 2. Vérifie dans `Configuration` → `UrlSite` l'adresse du site (elle apparaît dans les messages envoyés aux élèves).
-   Par défaut : `https://ljoinnot.github.io/plateforme-calc/`.
+   Par défaut : `https://ljoinnot.github.io/plateforme-info/`.
 
 ## 3. Les élèves
 
@@ -52,7 +52,7 @@ mais les résultats restent sur l'ordinateur utilisé. Codes d'essai : `DEMO-ELV
 
 ## 5. Avant le premier vrai sommatif : test de charge (≈ 2 minutes, hors des heures de cours)
 
-Le plus simple : ouvrir https://ljoinnot.github.io/plateforme-calc/outils/test-charge.html, taper le code professeur et cliquer sur « Lancer le test ». Même test en ligne de commande : `node tools/test-charge.js --url "<URL /exec>" --prof "<code enseignant>" --eleves 30` simule 30 élèves qui rendent leur copie au même moment, affiche les temps de réponse, puis efface tout ce qu'il a créé (classe `TEST-CHARGE`).
+Le plus simple : ouvrir https://ljoinnot.github.io/plateforme-info/outils/test-charge.html, taper le code professeur et cliquer sur « Lancer le test ». Même test en ligne de commande : `node tools/test-charge.js --url "<URL /exec>" --prof "<code enseignant>" --eleves 30` simule 30 élèves qui rendent leur copie au même moment, affiche les temps de réponse, puis efface tout ce qu'il a créé (classe `TEST-CHARGE`).
 
 ## 6. Fin d'année : données personnelles
 
@@ -69,7 +69,7 @@ Les énoncés et corrigés du sommatif n'apparaissent jamais dans le site lui-m�
 ## Tester en local (facultatif, pour un développeur)
 
 ```bash
-cd plateforme-calc
+cd plateforme-info
 node tests/engine.test.js     # moteur de formules
 node tests/server.test.js     # serveur Apps Script simulé
 node tools/dev-server.js      # site + serveur simulé : http://localhost:8080/?api=/api

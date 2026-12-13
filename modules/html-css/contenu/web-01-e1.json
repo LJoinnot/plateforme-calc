@@ -1,0 +1,49 @@
+{
+ "titre": "Ranger le site du club",
+ "enonce": "<p>Le site du club de lecture n'est pas encore organisé. Utilise les boutons <strong>+🗎</strong> (nouveau fichier) et <strong>+🗀</strong> (nouveau dossier) en haut de l'explorateur. Sélectionne d'abord le dossier dans lequel tu veux créer quelque chose.</p>",
+ "arborescence": true,
+ "medias": {
+  "images/livre.svg": "modules/html-css/contenu/medias/livre.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <h1>Club de lecture</h1>\n</body>\n</html>\n",
+  "images/livre.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "fichier",
+   "chemin": "css/",
+   "consigne": "Crée un dossier css à la racine du site.",
+   "astuce": "Clique sur le nom du site (ou ailleurs que dans un dossier), puis sur +🗀."
+  },
+  {
+   "id": "t2",
+   "type": "fichier",
+   "chemin": "css/style.css",
+   "consigne": "Dans le dossier css, crée le fichier style.css.",
+   "astuce": "Clique d'abord sur le dossier css pour le sélectionner, puis sur +🗎."
+  },
+  {
+   "id": "t3",
+   "type": "fichier",
+   "chemin": "pages/",
+   "consigne": "Crée un dossier pages à la racine.",
+   "astuce": "Le nom s'écrit en minuscules, sans espace."
+  },
+  {
+   "id": "t4",
+   "type": "fichier",
+   "chemin": "pages/agenda.html",
+   "consigne": "Dans pages, crée la page agenda.html.",
+   "astuce": "N'oublie pas l'extension .html."
+  },
+  {
+   "id": "t5",
+   "type": "fichier",
+   "chemin": "pages/membres.html",
+   "consigne": "Toujours dans pages, crée la page membres.html.",
+   "astuce": "Sélectionne le dossier pages avant de cliquer sur +🗎."
+  }
+ ]
+}

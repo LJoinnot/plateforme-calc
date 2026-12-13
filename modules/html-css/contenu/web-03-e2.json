@@ -1,0 +1,70 @@
+{
+ "titre": "La page du chat mascotte",
+ "enonce": "<p>Le club a une mascotte ! Complète sa page : une image, une liste de ses qualités et un lien vers un site extérieur.</p>",
+ "medias": {
+  "images/livre.svg": "modules/html-css/contenu/medias/livre.svg",
+  "images/chat.svg": "modules/html-css/contenu/medias/chat.svg"
+ },
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Notre mascotte</title>\n</head>\n<body>\n  <h1>Notre mascotte</h1>\n\n</body>\n</html>\n",
+  "images/chat.svg": "",
+  "images/livre.svg": ""
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "chemin",
+   "libelle": "image",
+   "selecteur": "img",
+   "attribut": "src",
+   "vers": "images/chat.svg",
+   "consigne": "Affiche l'image du chat (fichier chat.svg du dossier images).",
+   "astuce": "<img src=\"images/chat.svg\" alt=\"…\">"
+  },
+  {
+   "id": "t2",
+   "type": "attribut",
+   "libelle": "image",
+   "selecteur": "img",
+   "nom": "alt",
+   "nonVide": true,
+   "consigne": "Donne une description à l'image avec l'attribut alt.",
+   "astuce": "alt=\"Un chat roux qui sourit\""
+  },
+  {
+   "id": "t3",
+   "type": "attribut",
+   "libelle": "image",
+   "selecteur": "img",
+   "nom": "width",
+   "motif": "^\\d+$",
+   "consigne": "Fixe la largeur de l'image en pixels avec l'attribut width (un nombre, sans unité).",
+   "astuce": "width=\"200\""
+  },
+  {
+   "id": "t4",
+   "type": "element",
+   "libelle": "liste numérotée <ol> avec au moins 3 <li>",
+   "selecteur": "ol > li",
+   "min": 3,
+   "consigne": "Écris une liste numérotée <ol> de 3 qualités du chat.",
+   "astuce": "<ol> <li>Curieux</li> … </ol>"
+  },
+  {
+   "id": "t5",
+   "type": "attribut",
+   "libelle": "lien",
+   "selecteur": "a",
+   "nom": "href",
+   "motif": "^https?://",
+   "tous": false,
+   "consigne": "Ajoute un lien vers un site extérieur (adresse complète qui commence par https://).",
+   "astuce": "<a href=\"https://www.exemple.org\">En savoir plus</a>"
+  },
+  {
+   "id": "t6",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

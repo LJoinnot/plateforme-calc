@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Atelier HTML et CSS (en préparation)</title>
+<base href="../../">
+<link rel="stylesheet" href="noyau/css/base.css">
+<link rel="stylesheet" href="noyau/css/theme.css">
+<style>
+  .atelier { max-width: 100rem; margin: 0 auto; padding: 1rem; }
+  .atelier-menu { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+  .atelier-menu a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="atelier">
+  <p class="petit">Page de préparation du module HTML et CSS : invisible pour les élèves tant que le module est masqué.</p>
+  <nav class="atelier-menu" id="menu"></nav>
+  <div id="vue"></div>
+</main>
+<script src="modules/html-css/js/moteur/web-engine.js"></script>
+<script type="module">
+// atelier.html?etape=<id> : affiche une leçon ou un exercice du module sans passer par le parcours (aperçu, tests)
+const cat = await (await fetch("modules/html-css/contenu/catalogue.json", { cache: "no-cache" })).json();
+const etapes = cat.modules.flatMap((m) => m.etapes);
+const menu = document.getElementById("menu");
+etapes.forEach((e) => { const a = document.createElement("a"); a.className = "bouton secondaire"; a.href = "modules/html-css/atelier.html?etape=" + e.id; a.textContent = e.id + " · " + e.titre; menu.append(a); });
+const id = new URLSearchParams(location.search).get("etape") || etapes[0].id;
+const etape = etapes.find((e) => e.id === id);
+const ctx = { async etape(x) { for (const m of cat.modules) for (const e of m.etapes) if (e.id === x) return { module: m, etape: e }; return null; }, naviguer() {} };
+const vue = etape.type === "lecon" ? (await import("./modules/html-css/js/vues/lecon.js")).vueLecon : (await import("./modules/html-css/js/vues/exercice.js")).vueExercice;
+const v = await vue(id, ctx);
+document.getElementById("vue").append(v.noeud);
+if (v.apresAffichage) await v.apresAffichage();
+window.vueCourante = v;
+</script>
+</body>
+</html>

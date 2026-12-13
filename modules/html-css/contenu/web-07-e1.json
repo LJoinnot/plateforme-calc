@@ -1,0 +1,76 @@
+{
+ "titre": "Quadriller l'horaire",
+ "enonce": "<p>Le tableau de l'horaire n'a aucune bordure. Mets-le en forme dans <strong>style.css</strong>.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Horaire</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Horaire du club</h1>\n  <table>\n    <tr>\n      <th>Jour</th>\n      <th>Activité</th>\n    </tr>\n    <tr>\n      <td>Mardi</td>\n      <td>Lecture à voix haute</td>\n    </tr>\n    <tr>\n      <td>Jeudi</td>\n      <td>Club BD</td>\n    </tr>\n  </table>\n</body>\n</html>\n",
+  "style.css": "body {\n  font-family: Arial, sans-serif;\n}\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "style",
+   "libelle": "les cellules <td>",
+   "selecteur": "td",
+   "propriete": "border-top-style",
+   "valeur": "solid",
+   "consigne": "Chaque cellule (th et td) a une bordure pleine de 1px grise.",
+   "astuce": "table, th, td { border: 1px solid gray; }"
+  },
+  {
+   "id": "t2",
+   "type": "style",
+   "libelle": "les cellules <td>",
+   "selecteur": "td",
+   "propriete": "border-top-width",
+   "valeur": "1px",
+   "consigne": "(La bordure fait exactement 1px d'épaisseur.)",
+   "astuce": "border: 1px solid gray;"
+  },
+  {
+   "id": "t3",
+   "type": "style",
+   "libelle": "les cellules d'en-tête <th>",
+   "selecteur": "th",
+   "propriete": "border-top-style",
+   "valeur": "solid",
+   "consigne": "Les cellules d'en-tête th ont aussi cette bordure.",
+   "astuce": "Ajoute th dans le sélecteur : table, th, td"
+  },
+  {
+   "id": "t4",
+   "type": "style",
+   "libelle": "le tableau",
+   "selecteur": "table",
+   "propriete": "border-collapse",
+   "valeur": "collapse",
+   "consigne": "Les traits doubles sont fusionnés.",
+   "astuce": "table { border-collapse: collapse; }"
+  },
+  {
+   "id": "t5",
+   "type": "style",
+   "libelle": "les cellules <td>",
+   "selecteur": "td",
+   "propriete": "padding-left",
+   "min": 6,
+   "unite": "px",
+   "consigne": "Les cellules ont une marge intérieure d'au moins 6px.",
+   "astuce": "th, td { padding: 6px; }"
+  },
+  {
+   "id": "t6",
+   "type": "style",
+   "libelle": "les cellules d'en-tête <th>",
+   "selecteur": "th",
+   "propriete": "background-color",
+   "different": "transparent",
+   "consigne": "Les cellules d'en-tête ont une couleur de fond.",
+   "astuce": "th { background-color: lightgray; }"
+  },
+  {
+   "id": "t7",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

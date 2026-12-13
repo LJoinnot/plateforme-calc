@@ -1,0 +1,72 @@
+{
+ "titre": "La structure d'une page HTML",
+ "sections": [
+  {
+   "titre": "Des balises autour du contenu",
+   "html": "<p>HTML veut dire <em>HyperText Markup Language</em> : un langage de <strong>balises</strong>. Une balise est un mot entre chevrons, comme <code>&lt;p&gt;</code>. Elle indique au navigateur <strong>ce qu'est</strong> le contenu (un titre, un paragraphe, une liste…), pas comment il doit être décoré : ça, c'est le travail du CSS.</p><p>La plupart des balises vont par <strong>paires</strong> : une balise ouvrante <code>&lt;p&gt;</code> et une balise fermante <code>&lt;/p&gt;</code>, avec une barre oblique. Le tout forme un <strong>élément</strong> :</p><pre>&lt;p&gt;Bonjour tout le monde&lt;/p&gt;</pre><p>Quelques balises sont <strong>orphelines</strong> : elles n'ont rien à entourer et ne se ferment pas. Exemples : <code>&lt;br&gt;</code> (retour à la ligne), <code>&lt;img&gt;</code> (image), <code>&lt;meta&gt;</code>.</p>"
+  },
+  {
+   "titre": "Les attributs",
+   "html": "<p>Une balise ouvrante peut porter des <strong>attributs</strong> qui la précisent. On les écrit <code>nom=\"valeur\"</code>, avec des guillemets :</p><pre>&lt;html lang=\"fr\"&gt;\n&lt;meta charset=\"UTF-8\"&gt;\n&lt;img src=\"images/chat.png\" alt=\"Un chat roux\"&gt;</pre>"
+  },
+  {
+   "titre": "Le squelette d'une page",
+   "html": "<p>Toute page HTML suit le même squelette :</p><pre>&lt;!DOCTYPE html&gt;\n&lt;html lang=\"fr\"&gt;\n&lt;head&gt;\n  &lt;meta charset=\"UTF-8\"&gt;\n  &lt;title&gt;Titre de l'onglet&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n  Ce qui s'affiche dans la page\n&lt;/body&gt;\n&lt;/html&gt;</pre><table><tr><th>Partie</th><th>Rôle</th></tr><tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>annonce une page HTML moderne (toujours en première ligne)</td></tr><tr><td><code>&lt;head&gt;</code></td><td>les informations <em>sur</em> la page : encodage des caractères, titre de l'onglet, lien vers le CSS. Rien ne s'y affiche dans la page.</td></tr><tr><td><code>&lt;body&gt;</code></td><td>le <strong>contenu visible</strong> de la page</td></tr></table>"
+  },
+  {
+   "titre": "Titres et paragraphes",
+   "html": "<p>Il existe six niveaux de titres, de <code>&lt;h1&gt;</code> (le plus important, un seul par page) à <code>&lt;h6&gt;</code>. Le texte courant va dans des paragraphes <code>&lt;p&gt;</code>.</p><p>Pour mettre un mot en valeur : <code>&lt;strong&gt;</code> (important, affiché en gras) et <code>&lt;em&gt;</code> (accentué, en italique).</p><p>Attention : dans le code, les retours à la ligne et les espaces multiples sont <strong>ignorés</strong>. Pour changer de paragraphe, il faut une nouvelle balise <code>&lt;p&gt;</code>.</p>"
+  },
+  {
+   "titre": "Bien imbriquer les balises",
+   "html": "<p>Les éléments s'emboîtent comme des poupées russes : <strong>la dernière balise ouverte est la première fermée</strong>.</p><table><tr><th>Correct</th><th>Incorrect</th></tr><tr><td><code>&lt;p&gt;Un &lt;strong&gt;mot&lt;/strong&gt;&lt;/p&gt;</code></td><td><code>&lt;p&gt;Un &lt;strong&gt;mot&lt;/p&gt;&lt;/strong&gt;</code></td></tr></table><p>On <strong>indente</strong> (décale avec des espaces) ce qui est à l'intérieur d'une balise : le code devient lisible et les oublis sautent aux yeux. Un commentaire <code>&lt;!-- comme ceci --&gt;</code> n'est pas affiché : il sert de note pour toi.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Écrire une page de A à Z",
+  "projet": {
+   "index.html": ""
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "code": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mon livre préféré</title>\n</head>\n<body>\n",
+    "vitesse": 25,
+    "texte": "On commence par le squelette : DOCTYPE, html, head (avec l'encodage et le titre de l'onglet), puis body."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "code": "  <h1>Le Petit Prince</h1>\n",
+    "texte": "Un grand titre h1 : il s'affiche aussitôt dans l'aperçu."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "code": "  <p>Un aviateur tombe en panne dans le désert et rencontre un petit garçon venu d'une autre planète.</p>\n",
+    "vitesse": 18,
+    "texte": "Un paragraphe p pour le texte."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "code": "  <h2>Mon avis</h2>\n  <p>Une histoire <strong>poétique</strong> qui fait réfléchir.</p>\n",
+    "vitesse": 22,
+    "texte": "Un sous-titre h2, et un mot mis en valeur avec strong."
+   },
+   {
+    "action": "pause",
+    "duree": 2400,
+    "texte": "Il manque encore la fin du fichier : le panneau PROBLÈMES signale que body et html ne sont pas fermés… mais le navigateur affiche quand même la page, il est tolérant."
+   },
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "code": "</body>\n</html>\n",
+    "texte": "On ferme body puis html : plus aucun problème."
+   }
+  ]
+ }
+}

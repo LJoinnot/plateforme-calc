@@ -1,0 +1,61 @@
+{
+ "titre": "Le palmarès du concours de lecture",
+ "enonce": "<p>Crée le tableau des résultats du concours de lecture : 3 colonnes (Place, Élève, Livres lus) et 3 lauréats.</p>",
+ "projet": {
+  "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Palmarès</title>\n</head>\n<body>\n  <h1>Concours de lecture</h1>\n\n</body>\n</html>\n",
+  "style.css": "table, th, td {\n  border: 1px solid gray;\n  border-collapse: collapse;\n  padding: 6px;\n}\n"
+ },
+ "taches": [
+  {
+   "id": "t1",
+   "type": "element",
+   "libelle": "tableau <table>",
+   "selecteur": "body > table",
+   "max": 1,
+   "consigne": "Sous le titre, ajoute un tableau.",
+   "astuce": "<table> … </table>"
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "libelle": "titre du tableau <caption>",
+   "selecteur": "table > caption",
+   "contient": "palmarès",
+   "consigne": "Donne-lui le titre « Palmarès 2026 » avec <caption>.",
+   "astuce": "<caption> se place juste après <table>."
+  },
+  {
+   "id": "t3",
+   "type": "element",
+   "libelle": "cellule d'en-tête <th>",
+   "selecteur": "table th",
+   "min": 3,
+   "max": 3,
+   "consigne": "La première ligne contient 3 cellules d'en-tête : Place, Élève, Livres lus.",
+   "astuce": "<tr> <th>Place</th> <th>Élève</th> <th>Livres lus</th> </tr>"
+  },
+  {
+   "id": "t4",
+   "type": "element",
+   "libelle": "ligne <tr> du tableau",
+   "selecteur": "table tr",
+   "min": 4,
+   "consigne": "Ajoute 3 lignes de résultats (4 lignes en tout).",
+   "astuce": "Une ligne = <tr> … </tr>"
+  },
+  {
+   "id": "t5",
+   "type": "element",
+   "libelle": "cellule <td>",
+   "selecteur": "table td",
+   "min": 9,
+   "consigne": "Chaque ligne de résultats a 3 cellules <td>.",
+   "astuce": "3 lignes × 3 cellules = 9 cellules <td>."
+  },
+  {
+   "id": "t6",
+   "type": "valide",
+   "consigne": "Aucune erreur dans le panneau PROBLÈMES."
+  }
+ ]
+}

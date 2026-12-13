@@ -1,0 +1,70 @@
+{
+ "titre": "Le CSS : relier une feuille de style, couleurs et texte",
+ "sections": [
+  {
+   "titre": "Séparer le fond et la forme",
+   "html": "<p>Le HTML dit <strong>ce qu'est</strong> le contenu ; le <strong>CSS</strong> (<em>Cascading Style Sheets</em>, feuilles de style en cascade) dit <strong>à quoi il ressemble</strong>. On écrit le CSS dans un fichier à part, <code>style.css</code>, que l'on relie à chaque page dans le <code>&lt;head&gt;</code> :</p><pre>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</pre><p>Avantage : une seule feuille de style pour tout le site. Changer une couleur dans <code>style.css</code> la change sur toutes les pages d'un coup.</p>"
+  },
+  {
+   "titre": "Une règle CSS",
+   "html": "<p>Une feuille de style est une liste de <strong>règles</strong> :</p><pre>h1 {\n  color: navy;\n  text-align: center;\n}</pre><ul><li><code>h1</code> est le <strong>sélecteur</strong> : les éléments visés ;</li><li>entre accolades <code>{ }</code>, des <strong>déclarations</strong> : une <strong>propriété</strong>, deux-points, une <strong>valeur</strong>, et un <strong>point-virgule</strong> pour finir.</li></ul><p>Un point-virgule oublié, et la ligne suivante est ignorée : le panneau PROBLÈMES te le signale.</p>"
+  },
+  {
+   "titre": "Les sélecteurs",
+   "html": "<table><tr><th>Sélecteur</th><th>Vise</th></tr><tr><td><code>p</code></td><td>tous les paragraphes (nom de la balise)</td></tr><tr><td><code>.carte</code></td><td>tous les éléments qui ont <code>class=\"carte\"</code></td></tr><tr><td><code>#menu</code></td><td>l'élément qui a <code>id=\"menu\"</code></td></tr><tr><td><code>nav a</code></td><td>les liens qui sont <em>dans</em> le nav (un espace = « à l'intérieur de »)</td></tr><tr><td><code>h1, h2</code></td><td>les h1 <em>et</em> les h2 (une virgule = plusieurs sélecteurs)</td></tr></table>"
+  },
+  {
+   "titre": "Les couleurs",
+   "html": "<p><code>color</code> change la couleur du <strong>texte</strong>, <code>background-color</code> celle du <strong>fond</strong>. Une couleur s'écrit :</p><ul><li>avec un <strong>nom anglais</strong> : <code>red</code>, <code>navy</code>, <code>orange</code>, <code>white</code>… (<code>rouge</code> ne marche pas !) ;</li><li>avec un <strong>code hexadécimal</strong> : <code>#ff0000</code> (rouge), <code>#1f6f3f</code> (vert sapin) : un dièse et 6 chiffres de 0 à f, deux pour le rouge, deux pour le vert, deux pour le bleu.</li></ul>"
+  },
+  {
+   "titre": "Le texte",
+   "html": "<table><tr><th>Propriété</th><th>Exemple</th><th>Effet</th></tr><tr><td><code>font-family</code></td><td><code>Arial, sans-serif</code></td><td>la police (et une police de secours)</td></tr><tr><td><code>font-size</code></td><td><code>20px</code></td><td>la taille (toujours avec l'unité : px)</td></tr><tr><td><code>font-weight</code></td><td><code>bold</code></td><td>gras</td></tr><tr><td><code>font-style</code></td><td><code>italic</code></td><td>italique</td></tr><tr><td><code>text-align</code></td><td><code>center</code></td><td>alignement : left, center, right, justify</td></tr><tr><td><code>text-decoration</code></td><td><code>none</code></td><td>souligné ou pas (<code>none</code> enlève le soulignement des liens)</td></tr></table><p>Certaines propriétés sont <strong>héritées</strong> : une couleur de texte donnée à <code>body</code> s'applique à tout ce qui est dedans, sauf si une règle plus précise la remplace.</p>"
+  }
+ ],
+ "demo": {
+  "type": "editeur",
+  "titre": "Habiller la page du club",
+  "projet": {
+   "index.html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club de lecture</title>\n</head>\n<body>\n  <header>\n    <h1>Club de lecture</h1>\n  </header>\n  <nav id=\"menu\">\n    <a href=\"index.html\">Accueil</a>\n    <a href=\"index.html\">Agenda</a>\n  </nav>\n  <main>\n    <div class=\"carte\">\n      <h2>Le livre du mois</h2>\n      <p>Un roman d'aventure <span class=\"note\">très apprécié</span>.</p>\n    </div>\n    <div class=\"carte important\">\n      <h2>Prochaine séance</h2>\n      <p>Mardi à 12 h 30.</p>\n    </div>\n  </main>\n  <footer>Bibliothèque de l'école</footer>\n</body>\n</html>\n",
+   "style.css": ""
+  },
+  "etapes": [
+   {
+    "action": "taper",
+    "fichier": "index.html",
+    "apres": "<title>Club de lecture</title>",
+    "code": "\n  <link rel=\"stylesheet\" href=\"style.css\">",
+    "texte": "D'abord, relier la feuille de style dans le head de la page."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "body {\n  font-family: Arial, sans-serif;\n  background-color: #fff8ec;\n}\n",
+    "vitesse": 28,
+    "texte": "Une règle pour body : une police et une couleur de fond pour toute la page."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\nh1 {\n  color: #1f6f3f;\n  text-align: center;\n}\n",
+    "vitesse": 28,
+    "texte": "Le grand titre en vert sapin, centré."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\n#menu a {\n  color: white;\n  background-color: #1f6f3f;\n  text-decoration: none;\n}\n",
+    "vitesse": 26,
+    "texte": "Les liens du menu (#menu a) : texte blanc sur fond vert, sans soulignement."
+   },
+   {
+    "action": "taper",
+    "fichier": "style.css",
+    "code": "\n.note {\n  font-style: italic;\n  color: orange;\n}\n",
+    "vitesse": 28,
+    "texte": "La classe .note vise le span : italique et orange."
+   }
+  ]
+ }
+}
