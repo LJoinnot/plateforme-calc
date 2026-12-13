@@ -1,10 +1,26 @@
 // vues/sommatif.js — Épreuve : ouverte par l'enseignant, aucune note ni correction affichée à l'élève
-import { el, confirmer, notifier } from "../../../../noyau/js/outils.js";
+import { el, confirmer, notifier, chargerCss } from "../../../../noyau/js/outils.js";
 import { session, brouillons, garde } from "../../../../noyau/js/session.js";
 import { cleEpreuve, signer, envoiSigne } from "../../../../noyau/js/cle-epreuve.js";
 import { appeler } from "../../../../noyau/js/api.js";
 import { fileEnvoi } from "../../../../noyau/js/file-envoi.js";
 import { Tableur } from "../tableur.js";
+
+// Surface de travail de l'épreuve : le tableur, ou l'éditeur de code du module HTML et CSS (epreuve.moteur === "web").
+// Interface commune : monter(), instantane() → { reponses, miseEnForme }, restaurer(), verrouiller(), detruire(), journal, detruit.
+async function surfaceWeb(hote, epreuve, surChangement) {
+  const { EditeurWeb } = await import("../../../html-css/js/editeur.js");
+  const journal = { collages: 0 };
+  hote.addEventListener("paste", () => { journal.collages++; }, true);
+  const s = { journal, detruit: false, editeur: null };
+  s.monter = async () => { s.editeur = window.__editeurWeb = await EditeurWeb.creer(hote, { projet: epreuve.projet, medias: epreuve.medias || {}, arborescence: !!epreuve.arborescence, onChange: () => surChangement() }); };
+  s.instantane = () => ({ reponses: s.editeur.valeurs().projet, miseEnForme: null });
+  s.restaurer = (rep) => { if (rep && typeof rep === "object" && !Array.isArray(rep) && Object.keys(rep).length) s.editeur.remplacerTout(rep); };
+  s.appliquerMiseEnForme = () => {};
+  s.verrouiller = (oui) => { if (s.editeur) s.editeur.verrouiller(oui); };
+  s.detruire = () => { s.detruit = true; if (s.editeur) s.editeur.detruire(); };
+  return s;
+}
 
 const heure = (iso) => new Date(iso).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
 
@@ -63,23 +79,26 @@ export async function vueSommatif(ctx) {
     const preuve = cle ? { kid: cle.kid, cle: { x: cle.x, y: cle.y }, sig: await signer(cle, "ouvrir|" + exId + "|" + cle.kid + "|" + u.jeton) } : {};
     epreuve = await appeler("sommatif.ouvrir", { codeEpreuve: String(codeEpreuve || "").trim(), ...preuve });
     garde.epreuve = u.role === "eleve";
-    const cellules = epreuve.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
+    const web = epreuve.moteur === "web";
+    const cellules = web ? [] : epreuve.taches.filter((t) => t.cell && t.type !== "format" && t.type !== "recopie").map((t) => t.cell);
     const aMiseEnForme = epreuve.taches.some((t) => t.type === "format");
     const cleBrouillon = "sommatif-" + epreuve.exId;
     noeud.innerHTML = "";
-    const hote = el("div", { className: "exercice-tableur", id: "sommatifTableur" });
+    const hote = el("div", { className: web ? "exercice-editeur" : "exercice-tableur", id: "sommatifTableur" });
     const liste = el("ol", { className: "liste-taches" });
-    epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : t.type === "recopie" ? el("span", { className: "etiquette-format" }, "Recopie") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
+    if (web) epreuve.taches.forEach((t) => liste.append(el("li", {}, `${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
+    else epreuve.taches.forEach((t) => liste.append(el("li", {}, el("code", {}, t.cell || t.plage), " ", t.type === "format" ? el("span", { className: "etiquette-format" }, "Mise en forme") : t.type === "recopie" ? el("span", { className: "etiquette-format" }, "Recopie") : null, ` ${t.consigne} `, el("small", {}, `(${t.points} pt${t.points > 1 ? "s" : ""})`))));
     const rendre = el("button", { className: "bouton principal", type: "button", id: "boutonRendre" }, "Rendre ma copie");
     const etatSauvegarde = el("p", { className: "petit etat-sauvegarde", id: "etatSauvegarde", "aria-live": "polite" }, "");
     const compteur = el("div", { className: "compte-a-rebours", id: "compteARebours", role: "timer", "aria-live": "off" }, "");
     noeud.append(el("div", { className: "exercice-entete" }, el("span", { className: "pastille pastille-sommatif" }, "Évaluation sommative"), el("h1", {}, epreuve.titre), epreuve.fin ? compteur : null),
-      el("div", { className: "exercice-corps" },
-        el("aside", { className: "carte consigne" }, el("h2", {}, "Consigne"), el("p", {}, epreuve.consigne), el("h3", {}, "À réaliser"), liste, el("div", { className: "actions" }, rendre), etatSauvegarde),
+      el("div", { className: web ? "exercice-web-corps" : "exercice-corps" },
+        el("aside", { className: "carte consigne" + (web ? " consigne-web" : "") }, el("h2", {}, "Consigne"), web ? el("div", { html: epreuve.consigne || "" }) : el("p", {}, epreuve.consigne), el("h3", {}, "À réaliser"), liste, el("div", { className: "actions" }, rendre), etatSauvegarde),
         hote));
-    const instantane = () => ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
-    tableur = new Tableur(hote, { titre: epreuve.titre, grille: epreuve.grille, origine: epreuve.origine, cibles: cellules, miseEnForme: epreuve.mise_en_forme, largeurs: epreuve.largeurs, outilsMiseEnForme: aMiseEnForme,
-      surChangement: () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(cleBrouillon, i.reponses, i.miseEnForme); modifie = true; } } });
+    const instantane = () => web ? tableur.instantane() : ({ reponses: tableur.lireReponses(cellules), miseEnForme: aMiseEnForme ? tableur.lireMiseEnForme() : null });
+    const surChangement = () => { if (tableur && !tableur.detruit) { const i = instantane(); brouillons.ecrire(cleBrouillon, i.reponses, i.miseEnForme); modifie = true; } };
+    if (web) { await chargerCss("modules/html-css/css/web.css"); tableur = await surfaceWeb(hote, epreuve, surChangement); }
+    else tableur = new Tableur(hote, { titre: epreuve.titre, grille: epreuve.grille, origine: epreuve.origine, cibles: cellules, miseEnForme: epreuve.mise_en_forme, largeurs: epreuve.largeurs, outilsMiseEnForme: aMiseEnForme, surChangement });
     await tableur.monter();
     // Reprise : on garde la version la plus récente entre ce PC et le classeur
     const local = brouillons.lire(cleBrouillon);

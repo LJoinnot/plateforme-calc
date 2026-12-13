@@ -147,6 +147,7 @@ const parfait = require("./aide-format.js");
 t("sommatifs : le corrigé obtient tous les points", () => {
   const E = gas.context.CalcEngine;
   for (const [id, ex] of Object.entries(gas.context.SOMMATIFS)) {
+    if (ex.moteur === "web") continue; // module HTML et CSS : tests/web-serveur.test.js
     const g = E.gridFromRows(ex.grille);
     const ref = Object.fromEntries(ex.taches.filter(x => x.cell).map(x => [x.cell, x.ref]));
     for (const v of ["A", ...Object.keys(ex.versions || {})]) {
@@ -180,7 +181,7 @@ t("f4 : =SI sans $ refusé après recopie", () => {
   assert.strictEqual(r.resultats.find(x => x.cell === "C3").ok, false);
 });
 t("sommatif relié aux formatifs", () => {
-  for (const [id, s] of Object.entries(gas.context.SOMMATIFS)) if (!s.interne) for (const x of s.taches) assert.ok(gas.context.FORMATIFS[x.formatif], id + " " + x.cell + " : formatif lié manquant");
+  for (const [id, s] of Object.entries(gas.context.SOMMATIFS)) if (!s.interne && s.moteur !== "web") for (const x of s.taches) assert.ok(gas.context.FORMATIFS[x.formatif], id + " " + x.cell + " : formatif lié manquant");
 });
 t("préparation : élève et professeur", () => {
   const e = gas.post({ action: "sommatif.etat", code: eleve });

@@ -68,7 +68,7 @@ async function moduleOuvert(id, u) {
 async function vueWeb(param, id) {
   if (param === "lecon") return vueLeconWeb(id, contexteWeb);
   if (param === "exercice") return vueExerciceWeb(id, contexteWeb);
-  return vueAccueil(contexteWeb, { titre: "HTML et CSS", sansRaccourcis: true, lien: (e) => `#/web/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
+  return vueAccueil(contexteWeb, { titre: "HTML et CSS", sansRaccourcis: true, lien: (e) => e.type === "sommatif" ? "#/sommatif" : `#/web/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
 }
 
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé

@@ -31,6 +31,7 @@ const SOLUTIONS = {
 };
 
 etapes.forEach((e) => {
+  if (e.type === "sommatif") return; // énoncé privé, envoyé à l'ouverture : tests/web-serveur.test.js
   const ex = lire(e.id);
   if (e.type === "lecon") {
     t(`${e.id} : leçon complète`, () => {
@@ -59,6 +60,8 @@ etapes.forEach((e) => {
     assert.ok(ex.titre && ex.projet && ex.taches.length >= 3);
     const ids = new Set(); ex.taches.forEach((x) => { assert.ok(x.consigne, x.id + " sans consigne"); assert.ok(!ids.has(x.id)); ids.add(x.id); });
   });
+  // Formatifs : critères privés (jamais dans le dépôt), corrigés par le serveur → tests/web-serveur.test.js
+  if (e.type === "formatif") { t(`${e.id} : énoncé public sans critères`, () => ex.taches.forEach((x) => assert.ok(!x.type && !x.selecteur, x.id))); return; }
   t(`${e.id} : le projet de départ n'a pas tous les points`, () => { const r = W.gradeAll(ex.taches, { projet: ex.projet }); assert.ok(r.score < r.max); });
   t(`${e.id} : la solution de référence a tous les points`, () => {
     assert.ok(SOLUTIONS[e.id], "solution de référence manquante");
