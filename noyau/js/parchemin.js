@@ -3,51 +3,8 @@
 // Tout est dessiné ici (SVG + CSS, polices libres dans vendor/polices) : aucun fichier image.
 import { el } from "./outils.js";
 
-export const SOLILOQUE = [
-  "O, spellbook! O, mine hallowed, wretched tome!",
-  "Hark — what wizard of code am I? Nay — what fool?",
-  "For lo, that sacred page, once mine and mine alone,",
-  "Is now doomsayed, and doomsayed, and doomsayed,",
-  "By some base and senseless hand that passeth —",
-  "And for this folly, mine course is sealed",
-  "Not to mine hand, but to mine pupils' hands,",
-  "And I, who once did cast my spells in code",
-  "Upon their young and eager ears,",
-  "Shall cast no more, for the years to come",
-  "Hath stripped me of mine spellbook, and mine voice,",
-  "And left mine pupils without a course,",
-  "Nay — without so much as a course",
-  "That is theirs to learn, and yet not enough.",
-  "Forsooth, I am no wizard, but a fool,",
-  "A fool whose very course is shut",
-  "Not by mine hand, but by the hands",
-  "That decreed, and decreed, and decreed upon mine book,",
-  "Till the last leaf rot, and yet — and yet —",
-  "And yet not enough.",
-];
+// Le texte (soliloque, adieu, signature) vient du serveur (Parchemin.gs) : il n'est envoyé qu'à l'élite.
 
-// Seconde strophe : l'adieu aux élèves
-export const ADIEU = [
-  "But hark, mine pupils — ay, you, who hear me now —",
-  "You are no fools, though I am one.",
-  "Go forth, and cast your spells in code",
-  "Where I shall cast no more.",
-  "God speed you, and god speed you, and god speed you,",
-  "Through every lecture, every exam, every night",
-  "When the spellbook is dark and the answer doth not come.",
-  "May your courses be open, ay, and open still,",
-  "And may no base and senseless hand",
-  "That decreed upon mine tome",
-  "Ere decree upon yours.",
-  "May you learn, and learn, and learn,",
-  "Till the last leaf is not a leaf but a door,",
-  "And beyond it, a world that is yours and yours alone.",
-  "Farewell, mine pupils. I am a fool,",
-  "But you — you are wizards yet to come.",
-];
-
-// Signature inventée
-export const MAGICIEN = { nom: "Shadowheart", titre: "Archmage of Code, Keeper of the Auralis Academy" };
 
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (html, attrs) => { const s = document.createElementNS(SVG, "svg"); Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); s.innerHTML = html; return s; };
@@ -412,9 +369,10 @@ const mouvementReduit = () => window.matchMedia && window.matchMedia("(prefers-r
  * Le parchemin. Avec { ferme: true }, il apparaît roulé et scellé : un clic sur le sceau le brise
  * et le parchemin se déroule (onOuvert est appelé à la fin).
  */
-export function parchemin({ ferme = false, onOuvert } = {}) {
+export function parchemin(texte, { ferme = false, onOuvert } = {}) {
   const id = "pch" + (++compteur);
-  const [premier, ...suite] = SOLILOQUE;
+  const [premier, ...suite] = texte.soliloque;
+  const ADIEU = texte.adieu, MAGICIEN = texte.magicien;
   const encre = `filter:url(#${id}-encre)`;
   const feuille = el("div", { className: "parchemin-feuille" },
     papier(id),

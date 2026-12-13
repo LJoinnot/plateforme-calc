@@ -25,6 +25,7 @@ function annoncerGains(avant, apres) {
   const dc = (apres.cristaux || 0) - (avant.cristaux || 0), dcr = (apres.credits || 0) - (avant.credits || 0);
   if (dc > 0 || dcr > 0) notifier(`Académie : ${dc > 0 ? `+${dc} 💎 ` : ""}${dcr > 0 ? `+${dcr} crédits` : ""}`.trim(), "succes");
   if (apres.grade !== avant.grade) notifier(`🚀 Nouveau grade : ${apres.grade} !`, "succes");
+  if (apres.parchemin && !avant.parchemin) notifier("📜 Quelque chose est apparu sur la carte stellaire…", "succes");
 }
 
 function recevoir(r) {

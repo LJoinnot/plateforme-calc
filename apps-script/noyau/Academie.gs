@@ -130,6 +130,7 @@ function etatAcademie(u) {
     ok: true, prof: prof, cristaux: prof ? null : p.cristaux, credits: prof ? null : p.credits,
     grade: g.nom, gradeSuivant: suivant ? { nom: suivant.nom, cristaux: suivant.cristaux } : null,
     reglages: p.reglages,
+    parchemin: prof || parcheminDebloque(u), // Parchemin.gs : easter egg final
     boutique: BOUTIQUE.map(function (a) {
       return { id: a.id, type: a.type, nom: a.nom, description: a.description, prix: a.prix, cristaux: a.cristaux,
         visible: prof || p.cristaux >= a.cristaux, possede: possede(a) };
