@@ -77,6 +77,20 @@ function papier(id) {
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="4" result="b"/>
         <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.08  0 0 0 0.45 -0.12"/>
       </filter>
+      <!-- Encre ferro-gallique : bords irréguliers (fibres), légère bavure, densité qui varie le long de la ligne
+           (la plume se vide puis est retrempée) et grain du papier visible dans les traits -->
+      <filter id="${id}-encre" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="trait"/>
+        <feGaussianBlur in="trait" stdDeviation=".7" result="flou"/>
+        <feColorMatrix in="flou" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0 0.07  0 0 0 .45 0" result="bavure"/>
+        <feMerge result="encre"><feMergeNode in="bavure"/><feMergeNode in="trait"/></feMerge>
+        <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.05" numOctaves="2" seed="17" result="charge"/>
+        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="grain"/>
+        <feComposite in="charge" in2="grain" operator="arithmetic" k1="0" k2="1" k3=".12" k4="0" result="m"/>
+        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.05 0 0 0 .38" result="masque"/>
+        <feComposite in="encre" in2="masque" operator="in"/>
+      </filter>
       <filter id="${id}-taches" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="11" result="b"/>
         <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.28  0 0 0 0 0.1  0 0 0 2.4 -1.25"/>
@@ -176,13 +190,13 @@ export function parchemin() {
     el("div", { className: "parchemin-rouleau haut", "aria-hidden": "true" }),
     el("div", { className: "parchemin-feuille" },
       papier(id),
-      el("div", { className: "parchemin-texte", lang: "en" },
+      el("div", { className: "parchemin-texte", lang: "en", style: `filter:url(#${id}-encre)` },
         el("p", { className: "parchemin-vers premier" }, el("span", { className: "lettrine" }, premier.charAt(0)), premier.slice(1)),
         ...suite.map((v) => el("p", { className: "parchemin-vers" }, v)),
         el("p", { className: "parchemin-ornement", "aria-hidden": "true" }, "❦"),
         ...ADIEU.map((v) => el("p", { className: "parchemin-vers" }, v))),
       el("div", { className: "parchemin-pied" },
-        el("div", { className: "parchemin-signature" },
+        el("div", { className: "parchemin-signature", style: `filter:url(#${id}-encre)` },
           el("span", { className: "parchemin-nom" }, MAGICIEN.nom),
           paraphe(),
           el("span", { className: "parchemin-titre", lang: "en" }, MAGICIEN.titre)),

@@ -3,7 +3,7 @@
 @font-face { font-family: "Uncial Antiqua"; src: url("../../vendor/polices/uncial-antiqua-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Mrs Saint Delafield"; src: url("../../vendor/polices/mrs-saint-delafield-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 
-.parchemin { --encre: #2c1809; margin: 1.5rem auto; max-width: 46rem; position: relative; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
+.parchemin { --encre: #24130a; margin: 1.5rem auto; max-width: 46rem; position: relative; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
 .parchemin-feuille { position: relative; padding: 3.2rem 3.6rem 2.4rem; margin: 0 .9rem; overflow: hidden; }
 .parchemin-papier { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .parchemin-feuille > :not(.parchemin-papier) { position: relative; z-index: 1; }
@@ -19,9 +19,12 @@
 .parchemin-rouleau.bas { margin-top: -.9rem; }
 
 .parchemin-texte { font-family: "Pinyon Script", "Apple Chancery", cursive; color: var(--encre); font-size: clamp(1.05rem, 2.6vw, 1.55rem); line-height: 1.38;
-  text-shadow: 0 0 .6px rgba(44, 24, 9, .6); }
+}
+/* Encre plus ou moins chargée d'une ligne à l'autre ; plus brune quand la plume se vide */
+.parchemin-vers:nth-child(3n) { color: #2f1a0b; }
+.parchemin-vers:nth-child(5n+1) { color: #1c0f07; }
+.parchemin-vers:nth-child(7n+2) { color: #3a2210; }
 .parchemin-vers { margin: 0; overflow-wrap: anywhere; }
-.parchemin-vers:nth-child(odd) { opacity: .94; }
 .parchemin-vers.premier { margin-bottom: .2rem; }
 .parchemin-ornement { margin: .5rem 0 .4rem; text-align: center; font-family: serif; font-size: 1.6em; color: #8b1a12; opacity: .85; }
 .lettrine { float: left; font-family: "Uncial Antiqua", serif; font-size: 3.6em; line-height: .82; margin: .06em .12em 0 0; color: #8b1a12;
