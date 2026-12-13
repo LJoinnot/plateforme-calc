@@ -14,10 +14,12 @@ const [src, importGs] = process.argv.slice(2);
 if (!src) { console.error("Usage : node tools/corriges-web.js <web-formatifs.json> [Import-corriges-web.gs]"); process.exit(1); }
 const source = JSON.parse(fs.readFileSync(src, "utf8"));
 const racine = path.join(__dirname, "..");
-const prives = {};
+const prives = {}, sommatifs = {};
 for (const [id, ex] of Object.entries(source)) {
+  const { solution, type, ...serveur } = ex;
+  // Sommatif : rien de public (l'énoncé n'est envoyé qu'à l'ouverture de l'épreuve)
+  if (type === "sommatif") { if (!/^web-[a-z0-9]+-s\d+$/.test(id)) throw new Error("Identifiant de sommatif inattendu : " + id); sommatifs[id] = serveur; continue; }
   if (!/^web-\d\d-f\d+$/.test(id)) throw new Error("Identifiant de formatif inattendu : " + id);
-  const { solution, ...serveur } = ex;
   prives[id] = serveur;
   const publique = {
     titre: ex.titre, enonce: ex.enonce, type: "formatif",
@@ -29,11 +31,11 @@ for (const [id, ex] of Object.entries(source)) {
 }
 fs.writeFileSync(path.join(racine, "apps-script", "html-css", "WebExercices.gs"),
   "// WebExercices.gs — CORRIGÉS PRIVÉS (tests et démo locale). Généré par tools/corriges-web.js. NE JAMAIS VERSIONNER.\n" +
-  "var WEB_FORMATIFS_PRIVES = " + JSON.stringify(prives) + ";\n");
+  "var WEB_FORMATIFS_PRIVES = " + JSON.stringify(prives) + ";\nvar WEB_SOMMATIFS_PRIVES = " + JSON.stringify(sommatifs) + ";\n");
 const cible = importGs || path.join(path.dirname(src), "Import-corriges-web.gs");
 fs.writeFileSync(cible,
   "// Import-corriges-web.gs — PRIVÉ. À coller dans Apps Script (nouveau fichier), exécuter importerMesCorrigesWeb, puis SUPPRIMER ce fichier.\n" +
   "// Écrit les formatifs HTML/CSS et leurs critères de correction dans l'onglet caché « Web - Corrigés ».\n" +
-  "function importerMesCorrigesWeb() {\n  var n = importerCorrigesWeb(" + JSON.stringify(prives) + ");\n" +
-  "  Logger.log(n + \" formatif(s) HTML/CSS écrits dans l'onglet Web - Corrigés.\");\n}\n");
-console.log(Object.keys(prives).length + " formatif(s) HTML/CSS : énoncés publics, WebExercices.gs et " + path.basename(cible) + " écrits.");
+  "function importerMesCorrigesWeb() {\n  var n = importerCorrigesWeb(" + JSON.stringify(prives) + ", " + JSON.stringify(sommatifs) + ");\n" +
+  "  Logger.log(n + \" exercice(s) HTML/CSS écrits dans l'onglet Web - Corrigés.\");\n}\n");
+console.log(Object.keys(prives).length + " formatif(s) et " + Object.keys(sommatifs).length + " sommatif(s) HTML/CSS : énoncés publics, WebExercices.gs et " + path.basename(cible) + " écrits.");

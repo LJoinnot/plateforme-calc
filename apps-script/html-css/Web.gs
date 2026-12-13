@@ -5,6 +5,8 @@
 // Onglets : « Web - Formatif » et « Web - Progression », mêmes colonnes que leurs équivalents du tableur.
 
 var WEB_FORMATIFS = {};
+var WEB_SOMMATIFS = {};
+var TAILLE_MAX_CELLULE = 45000; // une cellule du classeur contient au plus 50 000 caractères (brouillon d'épreuve)
 var SOURCE_WEB = { source: "vide", erreurs: [] };
 var TAILLE_MAX_PROJET = 200000; // caractères (tous les fichiers du projet de l'élève)
 
@@ -25,32 +27,38 @@ function chargerExercicesWeb() {
     lignesC = lireCorrigesWeb();
     if (c) try { c.put("corriges_web", JSON.stringify(lignesC), 120); } catch (e) { /* trop gros : pas de cache */ }
   }
-  var f = {}, erreurs = [];
+  var f = {}, so = {}, erreurs = [];
   lignesC.forEach(function (l) {
     var ex;
     try { ex = JSON.parse(l[2]); } catch (e) { erreurs.push(l[0] + " : JSON illisible"); return; }
     if (!ex || !ex.taches || !ex.taches.length) { erreurs.push(l[0] + " : tâches manquantes"); return; }
-    if (l[1] === "formatif") f[l[0]] = ex; else erreurs.push(l[0] + " : type inconnu (formatif)");
+    if (l[1] === "formatif") f[l[0]] = ex; else if (l[1] === "sommatif") so[l[0]] = ex; else erreurs.push(l[0] + " : type inconnu (formatif ou sommatif)");
   });
   // Tests et démonstration locale : corrigés privés générés par tools/corriges-web.js (jamais publiés)
-  if (!Object.keys(f).length && typeof WEB_FORMATIFS_PRIVES !== "undefined") { f = WEB_FORMATIFS_PRIVES; SOURCE_WEB = { source: "local", erreurs: erreurs }; }
-  else SOURCE_WEB = { source: Object.keys(f).length ? "classeur" : "vide", erreurs: erreurs };
-  WEB_FORMATIFS = f;
+  if (!Object.keys(f).length && !Object.keys(so).length && typeof WEB_FORMATIFS_PRIVES !== "undefined") {
+    f = WEB_FORMATIFS_PRIVES; so = typeof WEB_SOMMATIFS_PRIVES !== "undefined" ? WEB_SOMMATIFS_PRIVES : {};
+    SOURCE_WEB = { source: "local", erreurs: erreurs };
+  } else SOURCE_WEB = { source: Object.keys(f).length || Object.keys(so).length ? "classeur" : "vide", erreurs: erreurs };
+  WEB_FORMATIFS = f; WEB_SOMMATIFS = so;
+  // Les épreuves HTML/CSS rejoignent la liste commune des sommatifs (un seul sommatif actif à la fois, choisi par le professeur)
+  Object.keys(so).forEach(function (id) { var e = {}; Object.keys(so[id]).forEach(function (k) { e[k] = so[id][k]; }); e.moteur = "web"; SOMMATIFS[id] = e; });
 }
 
 /** Écrit des formatifs HTML/CSS dans l'onglet « Web - Corrigés » (appelé par le fichier privé Import-corriges-web.gs). */
-function importerCorrigesWeb(formatifs) {
+function importerCorrigesWeb(formatifs, sommatifs) {
   var sh = onglet(ONGLETS.WEB_CORRIGES);
   var existants = {};
   lignes(ONGLETS.WEB_CORRIGES).forEach(function (l, i) { if (l[0]) existants[String(l[0])] = i + 2; });
   var n = 0;
-  Object.keys(formatifs || {}).forEach(function (id) {
-    if (!estExerciceWeb(id)) throw new Error("Identifiant inattendu pour le module HTML/CSS : " + id);
-    var ex = formatifs[id];
-    var ligne = [id, "formatif", ex.titre || "", JSON.stringify(ex), new Date()];
-    if (existants[id]) sh.getRange(existants[id], 1, 1, 5).setValues([ligne]);
-    else { sh.appendRow(ligne); existants[id] = sh.getLastRow(); }
-    n++;
+  [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
+    Object.keys(x[1]).forEach(function (id) {
+      if (!estExerciceWeb(id)) throw new Error("Identifiant inattendu pour le module HTML/CSS : " + id);
+      var ex = x[1][id];
+      var ligne = [id, x[0], ex.titre || "", JSON.stringify(ex), new Date()];
+      if (existants[id]) sh.getRange(existants[id], 1, 1, 5).setValues([ligne]);
+      else { sh.appendRow(ligne); existants[id] = sh.getLastRow(); }
+      n++;
+    });
   });
   oublier(ONGLETS.WEB_CORRIGES); oublierCorriges();
   proteger(sh);
@@ -162,4 +170,26 @@ function actionWebEntrainementValider(req) {
     }
     return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: [], remediation: [] };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Sommatif HTML/CSS : mêmes règles que le tableur (ouverture par le professeur, code d'épreuve, PC lié, heure limite,
+// sauvegardes, ramassage) ; seuls l'énoncé, le brouillon (le projet) et la correction changent.
+// ---------------------------------------------------------------------------
+function ouvrirSommatifWeb(u, exId, s, cfg) {
+  return {
+    ok: true, moteur: "web", exId: exId, titre: s.titre, consigne: s.enonce || s.consigne || "",
+    projet: s.projet || { "index.html": "" }, medias: s.medias || {}, arborescence: !!s.arborescence, version: "A",
+    taches: s.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points || 1 }; }),
+    brouillon: u.role === "eleve" ? lireBrouillon(u.code, exId) : null,
+    fin: finSommatif(cfg) ? finSommatif(cfg).toISOString() : "",
+    maintenant: new Date().toISOString(),
+  };
+}
+
+/** Projet de l'élève pour la colonne « Réponses (JSON) » des brouillons (une cellule : 50 000 caractères au plus). */
+function projetPourCellule(projet) {
+  var t = JSON.stringify(nettoyerProjetWeb(projet || {}));
+  if (t.length > TAILLE_MAX_CELLULE) throw new ErreurUtilisateur("Ton projet est trop gros pour être sauvegardé : retire du texte inutile.");
+  return t;
 }
