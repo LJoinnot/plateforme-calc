@@ -46,6 +46,7 @@ function afficherValeur(v) {
 
 /** Exemple animé : mini-grille où la formule se tape puis le résultat s'affiche, ou une mise en forme s'applique. */
 export function exempleAnime(ex) {
+  if (ex && ex.html !== undefined) return exempleWeb(ex);
   const zone = el("div", { className: "exemple-anime" });
   if (!ex) return null;
   const legende = el("div", { className: "exemple-legende", "aria-live": "polite" });
@@ -129,6 +130,17 @@ export function exempleAnime(ex) {
   zone.append(barre, el("div", { className: "exemple-grille-zone" }, table), legende, rejouer);
   setTimeout(jouer, 300);
   return zone;
+}
+
+/** Exemple d'une carte HTML/CSS : le code (ex.code, sinon ex.html), puis son rendu (cadre isolé, sans script). */
+function exempleWeb(ex) {
+  const code = (ex.code || ex.html) + (ex.css ? "\n\n/* style.css */\n" + ex.css : "");
+  const rendu = el("iframe", { className: "exemple-web-rendu", title: "Rendu de l'exemple", sandbox: "", loading: "lazy" });
+  rendu.srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;margin:8px;color:#111;background:#fff;font-size:14px}${ex.css || ""}</style></head><body>${ex.html}</body></html>`;
+  return el("div", { className: "exemple-anime exemple-web" },
+    el("pre", { className: "exemple-web-code" }, el("code", {}, code)),
+    el("div", { className: "exemple-legende" }, "Rendu dans le navigateur :"),
+    rendu);
 }
 
 /** Fiche d'une carte possédée : recto, théorie, exemple animé, défi. */

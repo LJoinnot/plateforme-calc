@@ -1,10 +1,11 @@
 // vues/donnees.js — Données personnelles (accessible sans connexion) et aide au clavier
 import { el } from "../outils.js";
+import { boutonCentre } from "../navigation.js";
 
 export function vueDonnees() {
   const li = (...x) => el("li", {}, ...x);
   const noeud = el("div", { className: "donnees", id: "vueDonnees" },
-    el("a", { className: "retour", href: "#/accueil" }, "← Retour"),
+    boutonCentre(),
     el("h1", {}, "Données personnelles"),
     el("section", { className: "carte" },
       el("h2", {}, "Ce qui est enregistré"),

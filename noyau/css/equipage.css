@@ -26,3 +26,46 @@
 .raccourci-equipage strong { font-size: 1.05rem; }
 .theme-astro .raccourci-equipage { border-color: #3b82f6; background: linear-gradient(135deg, rgba(14, 165, 233, .18), var(--carte)); }
 @media (prefers-reduced-motion: reduce) { .eq-barre-plein { transition: none; } }
+
+/* ---------- Journal de bord projeté en classe (#/projection) : lisible du fond de la classe ---------- */
+body[data-vue="projection"] .barre-haut, body[data-vue="projection"] .pied { display: none; }
+body[data-vue="projection"] main#app { max-width: none; padding: 0; }
+.projection { min-height: 100vh; padding: 1rem 2.2vw 1.6rem; background: radial-gradient(ellipse at 20% 0%, #13224a 0%, #070b1a 60%, #04060f 100%); color: #e2e8f0; display: flex; flex-direction: column; gap: 1rem; font-size: clamp(1rem, 1.25vw, 1.6rem); overflow-x: hidden; }
+.projection:fullscreen { padding-top: 1.6rem; }
+.projection:fullscreen .pj-commande { opacity: 0; transition: opacity .3s; }
+.projection:fullscreen .pj-commande:hover, .projection:fullscreen .pj-commande:focus-within { opacity: 1; }
+.pj-commandes { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; font-size: 1rem; }
+.pj-commandes .champ { width: auto; max-width: 12rem; }
+.pj-entete { display: flex; justify-content: space-between; align-items: center; gap: .6rem 1.5rem; flex-wrap: wrap; }
+.pj-gauche { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.pj-gauche .retour { font-size: .9rem; }
+.pj-droite { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+.pj-titre { margin: 0; font-size: clamp(1.6rem, 2.8vw, 3.4rem); letter-spacing: .03em; text-shadow: 0 0 18px rgba(56, 189, 248, .55); min-width: 0; }
+.pj-horloge { font-family: var(--police-mono, monospace); font-size: clamp(1.6rem, 3vw, 3.2rem); color: #7dd3fc; text-shadow: 0 0 14px rgba(56, 189, 248, .6); }
+.pj-attente { font-size: 1.4em; text-align: center; margin: 4rem 0; }
+.pj-zone { display: flex; flex-direction: column; gap: 1rem; flex: 1; min-height: 0; }
+.pj-meteores { padding: .7em 1em; border-radius: 12px; background: linear-gradient(90deg, rgba(249, 115, 22, .3), rgba(234, 179, 8, .2)); border: 2px solid #f59e0b; font-weight: 700; font-size: 1.2em; text-align: center; animation: pj-pulse 1.6s ease-in-out infinite; }
+@keyframes pj-pulse { 50% { box-shadow: 0 0 26px rgba(245, 158, 11, .65); } }
+.pj-grille { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "vaisseau cote" "journal cote"; gap: 1rem 1.2rem; align-items: start; }
+.pj-vaisseau { grid-area: vaisseau; } .pj-journal { grid-area: journal; } .pj-cote { grid-area: cote; }
+.pj-vaisseau, .pj-bloc, .pj-journal { background: rgba(15, 23, 42, .78); border: 1px solid rgba(125, 211, 252, .35); border-radius: 16px; padding: 1em 1.2em; min-width: 0; }
+.pj-ecran { border-radius: 12px; overflow: hidden; border: 2px solid rgba(125, 211, 252, .4); background: #050914; line-height: 0; }
+.pj-ecran canvas { width: 100%; height: auto; image-rendering: pixelated; }
+.pj-etape { display: flex; justify-content: space-between; gap: .3em 1em; flex-wrap: wrap; margin: .5em 0 .4em; }
+.pj-etape strong { font-size: 1.25em; color: #fde68a; }
+.pj-cote { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+.pj-bloc h2, .pj-journal h2 { margin: 0 0 .4em; font-size: 1.3em; }
+.pj-bloc p { margin: .3em 0; }
+.pj-mission-titre { font-weight: 700; color: #7dd3fc; font-size: 1.15em; }
+.pj-chiffres { font-size: 1.6em; font-weight: 800; text-align: right; color: #fde68a; }
+.pj-bloc.reussi { border-color: #4ade80; box-shadow: 0 0 22px rgba(74, 222, 128, .35); }
+.pj-barre { height: 1.1em; border-radius: 999px; background: rgba(148, 163, 184, .22); overflow: hidden; border: 1px solid rgba(125, 211, 252, .35); }
+.pj-barre-plein { height: 100%; background: linear-gradient(90deg, #0ea5e9, #a78bfa, #f472b6); transition: width 1s; }
+.pj-journal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15em; }
+.pj-journal li { display: flex; gap: .8em; align-items: baseline; padding: .15em .5em; border-radius: 8px; min-width: 0; }
+.pj-journal li span { min-width: 0; }
+.pj-journal time { flex: none; font-family: var(--police-mono, monospace); color: #94a3b8; }
+.pj-journal li.nouveau { animation: pj-nouveau 4s ease-out; }
+@keyframes pj-nouveau { 0% { background: rgba(253, 230, 138, .45); transform: translateX(-12px); } 25% { transform: none; } 100% { background: transparent; } }
+@media (max-width: 900px) { .pj-grille { grid-template-columns: 1fr; grid-template-areas: "vaisseau" "cote" "journal"; } .projection { overflow: visible; } }
+@media (prefers-reduced-motion: reduce) { .pj-meteores, .pj-journal li.nouveau { animation: none; } .pj-barre-plein { transition: none; } }

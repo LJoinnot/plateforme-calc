@@ -4,6 +4,7 @@
 import { el, notifier } from "../outils.js";
 import { appeler, ErreurApi } from "../api.js";
 import { vaisseau } from "../vaisseau.js";
+import { boutonCentre } from "../navigation.js";
 
 const LIBELLES_ENERGIE = { reussite: "exercice réussi (une fois chacun)", parfait: "bonus du premier coup", shiny: "défi de carte shiny", serie: "série de cartes complète", cmdCristal: "cristal ★ du CMD", cmdSecteur: "secteur du CMD" };
 
@@ -22,7 +23,7 @@ export async function vueEquipage() {
   const zone = el("div", { className: "eq-zone" });
   const v = vaisseau();
   let classeProf = "", minuterie = null, dernier = null;
-  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Carte stellaire"), titre,
+  noeud.append(boutonCentre(), titre,
     el("p", { className: "sous-titre" }, "Chaque réussite apporte de l'énergie ⚡ au vaisseau de ta classe. Ensemble, réparez-le et faites-le décoller !"),
     zone);
 
@@ -100,7 +101,9 @@ export async function vueEquipage() {
       el("div", { className: "eq-prof-ligne" }, el("label", { htmlFor: "eqClasse" }, "Vaisseau de la classe "), choix),
       el("div", { className: "eq-prof-ligne" }, el("span", {}, "Pluie de météores (énergie ×2) pendant "), duree,
         el("button", { className: "bouton principal petit", type: "button", id: "eqMeteores", onclick: () => lancer(false) }, "Pour cette classe"),
-        el("button", { className: "bouton secondaire petit", type: "button", onclick: () => lancer(true) }, "Pour toutes les classes")));
+        el("button", { className: "bouton secondaire petit", type: "button", onclick: () => lancer(true) }, "Pour toutes les classes")),
+      el("div", { className: "eq-prof-ligne" },
+        el("a", { className: "bouton principal petit", href: "#/projection", id: "eqProjeter", onclick: () => sessionStorage.setItem("plateforme-calc:projection-classe", choix.value) }, "📽️ Projeter le journal de bord en classe")));
   }
 
   zone.append(el("p", { className: "carte" }, "Connexion au pont de commandement…"));

@@ -178,3 +178,9 @@
   .badge-boosters, .bouton.gros, .paquet, .paquet-reflet, .carte-collection-holo, .carte-collection.shiny { animation: none !important; }
   .carte-cachee { animation: none; transition: none; }
 }
+
+/* Exemple d'une carte HTML/CSS : le code puis son rendu */
+.exemple-web { display: grid; gap: .4rem; min-width: 0; }
+.exemple-web-code { margin: 0; padding: .6rem .8rem; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: .82rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12rem; overflow: auto; }
+.exemple-web-rendu { width: 100%; height: 8.5rem; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; }
+.exercice-web .defi-carte { float: right; margin: 0 0 .6rem 1rem; }

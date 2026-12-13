@@ -19,12 +19,15 @@ import { vueDefi } from "../../modules/tableur/js/vues/defi.js";
 import { album, lienAlbum } from "./boosters.js";
 import { vueLecon as vueLeconWeb } from "../../modules/html-css/js/vues/lecon.js";
 import { vueExercice as vueExerciceWeb } from "../../modules/html-css/js/vues/exercice.js";
+import { vueDefi as vueDefiWeb } from "../../modules/html-css/js/vues/defi.js";
 import { afficherLancement } from "./lancement.js";
 import { musique, boutonMusique } from "./musique.js";
 import { academie, lienAcademie } from "./academie.js";
 import { vueBoutique } from "./vues/boutique.js";
 import { vueEquipage } from "./vues/equipage.js";
 import { vueParchemin } from "./vues/parchemin.js";
+import { vueProjection } from "./vues/projection.js";
+import { boutonCentre } from "./navigation.js";
 
 const racine = document.getElementById("app");
 let vueCourante = null;
@@ -70,7 +73,9 @@ async function moduleOuvert(id, u) {
 async function vueWeb(param, id) {
   if (param === "lecon") return vueLeconWeb(id, contexteWeb);
   if (param === "exercice") return vueExerciceWeb(id, contexteWeb);
-  return vueAccueil(contexteWeb, { titre: "HTML et CSS", sansRaccourcis: true, lien: (e) => e.type === "sommatif" ? "#/sommatif" : `#/web/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
+  if (param === "album") return vueAlbum(contexteWeb, { app: "web" });
+  if (param === "defi") return vueDefiWeb(id, contexteWeb);
+  return vueAccueil(contexteWeb, { titre: "HTML et CSS", sansRaccourcis: true, album: "web", lien: (e) => e.type === "sommatif" ? "#/sommatif" : `#/web/${e.type === "lecon" ? "lecon" : "exercice"}/${e.id}` });
 }
 
 // Indicateur d'enregistrement : « Enregistré » seulement quand le classeur a tout confirmé
@@ -236,7 +241,16 @@ function vueConnexion() {
 }
 
 // Musique douce dans le parcours tableur (leçons, entraînements, album…), jamais pendant un formatif ou un sommatif.
-async function choisirAmbiance(u, chemin, param) {
+async function choisirAmbiance(u, chemin, param, param2) {
+  // Module HTML et CSS : même règle (musique douce, silence pendant un formatif)
+  if (u && chemin === "web") {
+    if (param !== "exercice") { musique.ambiance("web"); return; }
+    musique.ambiance(null);
+    const info = await contexteWeb.etape(param2).catch(() => null);
+    if (!info || ["formatif", "sommatif"].includes(info.etape.type) || location.hash !== `#/web/exercice/${param2}`) return;
+    musique.ambiance("web");
+    return;
+  }
   if (!u || !ROUTES_TABLEUR.has(chemin) || chemin === "sommatif") { musique.ambiance(null); return; }
   if (chemin === "exercice") {
     musique.ambiance(null); // silence le temps de vérifier le type de l'étape
@@ -268,7 +282,7 @@ async function route() {
   if (u && chemin === "tableur" && !ROUTES_TABLEUR.has(cheminPrecedent)) afficherLancement("tableur");
   if (u && chemin === "web" && !param && cheminPrecedent !== "web" && await moduleOuvert("html-css", u)) afficherLancement("html-css");
   cheminPrecedent = chemin;
-  choisirAmbiance(u, chemin, param);
+  choisirAmbiance(u, chemin, param, param2);
   try {
     if (chemin === "donnees") vueCourante = vueDonnees();
     else if (!u) vueCourante = vueConnexion();
@@ -282,6 +296,7 @@ async function route() {
     else if (chemin === "boutique") vueCourante = await vueBoutique(contexte);
     else if (chemin === "equipage") vueCourante = await vueEquipage(contexte);
     else if (chemin === "parchemin") vueCourante = await vueParchemin(contexte);
+    else if (chemin === "projection") vueCourante = await vueProjection(contexte);
     else if (chemin === "tableur") vueCourante = await vueAccueil(contexte);
     else if (chemin === "web" && await moduleOuvert("html-css", u)) vueCourante = await vueWeb(param, param2);
     else vueCourante = await vuePortail(contexte);
@@ -291,7 +306,7 @@ async function route() {
     if (vueCourante.apresAffichage) await vueCourante.apresAffichage();
   } catch (err) {
     console.error(err);
-    racine.append(el("div", { className: "carte" }, el("p", { className: "message-erreur" }, err.message || String(err)), el("a", { href: "#/accueil" }, "← Retour à l'accueil")));
+    racine.append(el("div", { className: "carte" }, el("p", { className: "message-erreur" }, err.message || String(err)), boutonCentre()));
   }
 }
 

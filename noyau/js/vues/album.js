@@ -5,25 +5,38 @@ import { album, RARETES } from "../boosters.js";
 import { recto, silhouette, ouvrirFiche } from "../carte-ui.js";
 import { ouvrirBooster } from "../ouverture-booster.js";
 
-const APPS = { calc: "Tableur", word: "Traitement de texte", commun: "Commun" };
+// Un album par module : app = "calc" (tableur, #/album) ou "web" (HTML et CSS, #/web/album).
+const MODULES_ALBUM = {
+  calc: { titre: "du tableur", retour: "#/tableur", libelleRetour: "← Parcours du tableur", defi: (id) => "#/defi/" + id },
+  web: { titre: "HTML et CSS", retour: "#/web", libelleRetour: "← Parcours HTML et CSS", defi: (id) => "#/web/defi/" + id },
+};
 
-export async function vueAlbum(ctx) {
+export async function vueAlbum(ctx, { app = "calc" } = {}) {
   const u = session.get();
-  const noeud = el("div", { className: "album", id: "vueAlbum" });
-  let etat = await album.charger();
+  const mod = MODULES_ALBUM[app] || MODULES_ALBUM.calc;
+  const noeud = el("div", { className: "album", id: "vueAlbum", dataset: { app } });
+  // L'état du serveur contient tous les albums : on ne garde que celui du module.
+  const filtrer = (e) => e && Object.assign({}, e, {
+    boosters: e.boosters.filter((b) => (b.app || "calc") === app),
+    series: e.series.filter((x) => x.app === app),
+    cartes: e.cartes.filter((c) => (c.app || "calc") === app),
+    collection: Object.fromEntries(Object.entries(e.collection).filter(([id]) => e.cartes.some((c) => c.id === id && (c.app || "calc") === app))),
+    reserve: e.reserveParApp ? e.reserveParApp[app] || 0 : e.reserve,
+  });
+  let etat = filtrer(await album.charger());
 
-  function lancerDefi(c) { ctx.naviguer("#/defi/" + c.id); }
+  function lancerDefi(c) { ctx.naviguer(mod.defi(c.id)); }
 
   function ouvrirPremier() {
     const b = etat.boosters[0];
     if (!b) return;
-    ouvrirBooster(b, { surFin: (e) => { etat = e || etat; dessiner(); }, surSuivant: () => ouvrirPremier() });
+    ouvrirBooster(b, { surFin: (e) => { etat = filtrer(e) || etat; dessiner(); }, surSuivant: () => ouvrirPremier() });
   }
 
   async function echanger(c) {
     if (!(await confirmer("Échanger des éclats ?", `Dépenser ${etat.eclatsParCarte} éclats pour obtenir « ${c.nom} » ?`, "Échanger"))) return;
     try {
-      etat = await album.echanger(c.id);
+      etat = filtrer(await album.echanger(c.id));
       notifier(`« ${c.nom} » ajoutée à ton album ✔`, "succes");
       dessiner();
     } catch (e) { notifier(e.message, "erreur"); }
@@ -31,8 +44,8 @@ export async function vueAlbum(ctx) {
 
   function dessiner() {
     noeud.innerHTML = "";
-    noeud.append(el("a", { className: "retour", href: "#/tableur" }, "← Tableur"));
-    noeud.append(el("h1", {}, etat.apercuProf ? "Album du tableur (aperçu enseignant : toutes les cartes)" : "🎴 Mon album du tableur"));
+    noeud.append(el("a", { className: "retour", href: mod.retour }, mod.libelleRetour));
+    noeud.append(el("h1", {}, etat.apercuProf ? `Album ${mod.titre} (aperçu enseignant : toutes les cartes)` : `🎴 Mon album ${mod.titre}`));
     if (!etat.actif) noeud.append(el("p", { className: "carte message-info" }, "Les boosters sont désactivés par ton professeur pour le moment. Ton album reste visible."));
     if (etat.pause) { noeud.append(el("p", { className: "carte message-info", id: "albumPause" }, "Les boosters sont en pause pendant l'évaluation sommative. Ils reviennent dès que tu as rendu ta copie.")); return; }
 
@@ -53,11 +66,8 @@ export async function vueAlbum(ctx) {
         etat.reserve ? el("p", { className: "petit" }, `${etat.reserve} booster(s) en réserve : ils arriveront les prochains jours (maximum ${etat.parJour} par jour).`) : null));
     }
 
-    // Une section par logiciel, puis une par série
-    const apps = [...new Set(etat.series.map((s) => s.app))];
-    apps.forEach((app) => {
-      if (apps.length > 1) noeud.append(el("h2", { className: "album-app" }, APPS[app] || app));
-      etat.series.filter((s) => s.app === app).forEach((s) => {
+    // Une section par série
+      etat.series.forEach((s) => {
         const cartes = etat.cartes.filter((c) => c.serie === s.id);
         const nb = cartes.filter((c) => etat.collection[c.id]).length;
         const grille = el("div", { className: "album-grille" });
@@ -81,13 +91,12 @@ export async function vueAlbum(ctx) {
           el("p", { className: "petit" }, `Complète la série pour gagner sa carte légendaire shiny.`),
           grille));
       });
-    });
     noeud.append(el("section", { className: "carte petit album-regles" },
       el("h2", {}, "Comment ça marche ?"),
       el("ul", {},
         el("li", {}, "Chaque entraînement ou formatif réussi pour la première fois rapporte un booster (vérifié par le classeur)."),
         el("li", {}, "Réussi du premier coup : une carte shiny garantie. Formatif parfait au premier essai, sans indice : booster premium."),
-        el("li", {}, "Clique sur une carte pour lire sa théorie, voir l'exemple animé et relever son défi : réussi, la carte devient shiny ✨."),
+        el("li", {}, app === "web" ? "Clique sur une carte pour lire sa théorie, voir l'exemple et relever son défi dans l'éditeur : réussi, la carte devient shiny ✨." : "Clique sur une carte pour lire sa théorie, voir l'exemple animé et relever son défi : réussi, la carte devient shiny ✨."),
         el("li", {}, "Les doubles donnent des éclats : échange-les contre une carte manquante d'une série ouverte."),
         el("li", {}, "Les cartes ne changent jamais tes points : elles servent à réviser et à collectionner."),
         el("li", {}, `Raretés : ${Object.values(RARETES).map((r) => r.nom).join(", ")}.`))));

@@ -4,6 +4,7 @@ import { el, notifier } from "../outils.js";
 import { academie } from "../academie.js";
 import { musique } from "../musique.js";
 import { ErreurApi } from "../api.js";
+import { boutonCentre } from "../navigation.js";
 
 const ICONES = { theme: "🎨", musique: "🎵" };
 
@@ -11,7 +12,7 @@ export async function vueBoutique() {
   const noeud = el("div", { className: "boutique", id: "vueBoutique" });
   const zone = el("div", {});
   noeud.append(
-    el("a", { className: "retour", href: "#/accueil" }, "← Carte stellaire"),
+    boutonCentre(),
     el("h1", {}, "🛰️ Boutique de Bot-7"),
     el("p", { className: "sous-titre" }, "Les cristaux 💎 prouvent ta maîtrise et débloquent les articles ; les crédits 🪙 servent à les acheter. Rien ici ne change tes notes."),
     zone);

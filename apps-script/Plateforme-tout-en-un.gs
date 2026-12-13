@@ -2915,6 +2915,219 @@ var CARTES = [
     defi: defiFormule_("En B3, calcule le nombre de cellules d'une feuille (lignes × colonnes).", [["Lignes", 1048576], ["Colonnes", 16384], ["Cellules", ""]], "B3", "=B1*B2") },
 ];
 
+// ============================================================================ Module HTML et CSS (app "web")
+// Album propre au module : ses boosters viennent des exercices web-… et ne contiennent que ces cartes.
+// Défi : { consigne, projet (fichiers de départ), medias, taches (WebEngine, avec leur consigne) } ; corrigé par le serveur.
+// Aucune réponse de formatif ici (fichier public) ; aucun nom réel de logiciel ou de marque.
+MODULES_TOUJOURS_OUVERTS.push("web-01");
+SERIES_CARTES.push(
+  { id: "web-fichiers", app: "web", module: "web-01", nom: "Le web et les fichiers", icone: "🌐", legendaire: "web-premier-site" },
+  { id: "web-balises", app: "web", module: "web-02", nom: "Les balises HTML", icone: "🏷️", legendaire: "web-18-balises" },
+  { id: "web-blocs", app: "web", module: "web-04", nom: "Tableaux et blocs", icone: "📦", legendaire: "web-sites-tableaux" },
+  { id: "web-css", app: "web", module: "web-06", nom: "Le CSS", icone: "🎨", legendaire: "web-css-1996" }
+);
+
+function pageWeb_(titre, corps, css) {
+  return "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>" + titre + "</title>\n" +
+    (css ? "  <link rel=\"stylesheet\" href=\"style.css\">\n" : "") + "</head>\n<body>\n" + corps + "\n</body>\n</html>\n";
+}
+function defiWeb_(consigne, projet, taches, medias) {
+  return { consigne: consigne, projet: projet, medias: medias || null, taches: taches.map(function (t, i) { t.id = t.id || "d" + (i + 1); t.points = t.points || 1; return t; }) };
+}
+var LIVRE_SVG_ = { "images/livre.svg": "modules/html-css/contenu/medias/livre.svg" };
+
+CARTES.push(
+  // ---------------------------------------------------------------- Le web et les fichiers
+  { id: "web-requete", app: "web", serie: "web-fichiers", rarete: "commune", nom: "Requête et réponse", icone: "📨",
+    theorie: "Quand tu tapes une adresse, ton navigateur envoie une requête au serveur. Le serveur répond en renvoyant le fichier demandé (une page .html), que le navigateur affiche.",
+    exemple: { html: "<h1>Réponse du serveur</h1>\n<p>Voici la page demandée : contact.html</p>" },
+    defi: defiWeb_("Un visiteur demande la page contact.html, mais elle n'existe pas encore : crée le fichier contact.html à côté de index.html.",
+      { "index.html": pageWeb_("Accueil", "  <h1>Club photo</h1>") },
+      [{ type: "fichier", chemin: "contact.html", consigne: "Le fichier contact.html existe." }]) },
+  { id: "web-url", app: "web", serie: "web-fichiers", rarete: "commune", nom: "L'adresse (URL)", icone: "🔗",
+    theorie: "Une adresse web se lit en morceaux : https:// (le protocole), www.ecole.be (le nom du serveur), puis /pages/agenda.html (le chemin du fichier sur le serveur).",
+    exemple: { html: "<p><strong>https://</strong> www.ecole.be <em>/pages/agenda.html</em></p>\n<p>protocole · serveur · chemin</p>" },
+    defi: defiWeb_("Dans index.html, fais pointer le lien « Agenda » vers le fichier agenda.html.",
+      { "index.html": pageWeb_("Accueil", "  <h1>Club photo</h1>\n  <a href=\"\">Agenda</a>"), "agenda.html": pageWeb_("Agenda", "  <h1>Agenda</h1>") },
+      [{ type: "chemin", libelle: "lien Agenda", selecteur: "a", attribut: "href", vers: "agenda.html", consigne: "Le lien mène bien à agenda.html." }]) },
+  { id: "web-dossiers", app: "web", serie: "web-fichiers", rarete: "commune", nom: "Dossiers et fichiers", icone: "📁",
+    theorie: "Un site bien rangé sépare ses fichiers dans des dossiers : les pages dans pages/, les images dans images/, le style dans css/. Les noms : sans espace, sans accent, en minuscules.",
+    exemple: { html: "<pre>mon-site/\n├── index.html\n├── css/style.css\n├── images/logo.svg\n└── pages/agenda.html</pre>" },
+    defi: defiWeb_("Range le site : crée un dossier pages contenant un fichier infos.html.",
+      { "index.html": pageWeb_("Accueil", "  <h1>Club photo</h1>") },
+      [{ type: "fichier", chemin: "pages/", consigne: "Le dossier pages existe." }, { type: "fichier", chemin: "pages/infos.html", consigne: "Le fichier infos.html est dans le dossier pages." }]) },
+  { id: "web-index", app: "web", serie: "web-fichiers", rarete: "peu-commune", nom: "index.html, l'accueil", icone: "🏠",
+    theorie: "Quand on demande un dossier sans nommer de fichier, le serveur renvoie index.html. C'est pour ça que la page d'accueil d'un site s'appelle toujours index.html.",
+    exemple: { html: "<p>www.ecole.be/ → renvoie <strong>index.html</strong></p>" },
+    defi: defiWeb_("Ce site n'a pas de page d'accueil : crée le fichier index.html.",
+      { "accueil.html": pageWeb_("Accueil", "  <h1>Club photo</h1>") },
+      [{ type: "fichier", chemin: "index.html", consigne: "Le site a une page index.html." }]) },
+  { id: "web-extensions", app: "web", serie: "web-fichiers", rarete: "peu-commune", nom: ".html et .css", icone: "🧩",
+    theorie: "L'extension dit ce que contient le fichier : .html pour le contenu et la structure de la page, .css pour son apparence (couleurs, tailles, bordures).",
+    exemple: { html: "<h1>Contenu (HTML)</h1>", css: "h1 { color: #2563eb; }" },
+    defi: defiWeb_("Prépare l'apparence du site : crée la feuille de style style.css à côté de index.html.",
+      { "index.html": pageWeb_("Accueil", "  <h1>Club photo</h1>") },
+      [{ type: "fichier", chemin: "style.css", consigne: "Le fichier style.css existe." }]) },
+  { id: "web-relatif", app: "web", serie: "web-fichiers", rarete: "rare", nom: "Chemin relatif", icone: "🧭",
+    theorie: "Un chemin relatif part du fichier où l'on se trouve. « ../ » remonte d'un dossier : depuis pages/agenda.html, l'accueil s'écrit ../index.html.",
+    exemple: { html: "<p>Depuis <code>pages/agenda.html</code> :</p>\n<p><code>../index.html</code> → remonte, puis index.html</p>" },
+    defi: defiWeb_("Dans pages/agenda.html, fais pointer le lien « Retour » vers la page d'accueil index.html (attention au dossier).",
+      { "index.html": pageWeb_("Accueil", "  <h1>Club photo</h1>"), "pages/agenda.html": pageWeb_("Agenda", "  <h1>Agenda</h1>\n  <a href=\"index.html\">Retour</a>") },
+      [{ type: "chemin", page: "pages/agenda.html", libelle: "lien Retour", selecteur: "a", attribut: "href", vers: "index.html", consigne: "Depuis pages/agenda.html, le lien « Retour » mène à l'accueil." }]) },
+  { id: "web-premier-site", app: "web", serie: "web-fichiers", rarete: "legendaire", nom: "Le premier site (1991)", icone: "🌍",
+    theorie: "Le tout premier site web a été mis en ligne en 1991 par un chercheur d'un laboratoire européen de physique. Il expliquait… comment fonctionne le web !",
+    defi: defiWeb_("Rends hommage au premier site : dans index.html, ajoute un titre <h1> qui dit exactement « Bienvenue sur le Web ».",
+      { "index.html": pageWeb_("1991", "") },
+      [{ type: "texte", libelle: "titre <h1>", selecteur: "h1", egal: "Bienvenue sur le Web", consigne: "Le titre h1 dit « Bienvenue sur le Web »." }]) },
+
+  // ---------------------------------------------------------------- Les balises HTML
+  { id: "web-balise", app: "web", serie: "web-balises", rarete: "commune", nom: "Ouvrir et fermer", icone: "🏷️",
+    theorie: "Une balise entoure un contenu : <p> ouvre le paragraphe, </p> le ferme (avec la barre /). Ce qui est entre les deux est le contenu de l'élément.",
+    exemple: { html: "<p>Je suis un paragraphe.</p>" },
+    defi: defiWeb_("Mets la phrase « Rendez-vous mardi » dans un paragraphe <p>.",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>\n  Rendez-vous mardi") },
+      [{ type: "texte", libelle: "paragraphe <p>", selecteur: "p", contient: "Rendez-vous mardi", consigne: "La phrase est dans un <p>." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+  { id: "web-squelette", app: "web", serie: "web-balises", rarete: "commune", nom: "Le squelette", icone: "🦴",
+    theorie: "Toute page commence par <!DOCTYPE html>, puis <html> contient <head> (titre de l'onglet, liens) et <body> (ce qu'on voit à l'écran).",
+    exemple: { code: "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <title>Onglet</title>\n</head>\n<body>\n  <p>Ce qu'on voit</p>\n</body>\n</html>", html: "<p>Ce qu'on voit</p>" },
+    defi: defiWeb_("Il manque la toute première ligne de la page : ajoute <!DOCTYPE html>.",
+      { "index.html": "<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Club</title>\n</head>\n<body>\n  <h1>Club photo</h1>\n</body>\n</html>\n" },
+      [{ type: "doctype", consigne: "La page commence par <!DOCTYPE html>." }]) },
+  { id: "web-titres", app: "web", serie: "web-balises", rarete: "commune", nom: "Les titres h1 à h6", icone: "🔠",
+    theorie: "<h1> est le titre principal (un seul par page), <h2> les sous-titres, et ainsi de suite jusqu'à <h6>. Ils donnent le plan de la page.",
+    exemple: { html: "<h1>Club photo</h1>\n<h2>Sorties</h2>\n<h2>Matériel</h2>" },
+    defi: defiWeb_("Transforme « Club photo » en titre principal <h1>, et « Sorties » et « Matériel » en sous-titres <h2>.",
+      { "index.html": pageWeb_("Club", "  <p>Club photo</p>\n  <p>Sorties</p>\n  <p>Matériel</p>") },
+      [{ type: "texte", libelle: "titre <h1>", selecteur: "h1", egal: "Club photo", consigne: "« Club photo » est le h1." }, { type: "element", libelle: "sous-titres <h2>", selecteur: "h2", min: 2, max: 2, consigne: "Il y a deux sous-titres h2." }]) },
+  { id: "web-listes", app: "web", serie: "web-balises", rarete: "peu-commune", nom: "Les listes ul et li", icone: "📋",
+    theorie: "<ul> crée une liste à puces, <ol> une liste numérotée. Chaque élément de la liste est un <li>, toujours placé dans le <ul> ou le <ol>.",
+    exemple: { html: "<ul>\n  <li>Appareil</li>\n  <li>Trépied</li>\n</ul>" },
+    defi: defiWeb_("Fais une liste à puces <ul> avec au moins 3 éléments <li> pour le matériel.",
+      { "index.html": pageWeb_("Matériel", "  <h1>Matériel</h1>") },
+      [{ type: "element", libelle: "liste <ul> avec ses <li>", selecteur: "ul > li", min: 3, consigne: "Une liste <ul> contient au moins 3 <li>." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+  { id: "web-lien", app: "web", serie: "web-balises", rarete: "peu-commune", nom: "Le lien <a href>", icone: "🪝",
+    theorie: "<a href=\"…\">texte</a> crée un lien. href contient l'adresse : un fichier du site (agenda.html) ou une adresse complète qui commence par https://.",
+    exemple: { html: "<a href=\"https://www.ecole.be\">Site de l'école</a>" },
+    defi: defiWeb_("Ajoute un lien qui mène vers l'adresse complète https://www.ecole.be.",
+      { "index.html": pageWeb_("Liens", "  <h1>Liens utiles</h1>") },
+      [{ type: "attribut", libelle: "lien", selecteur: "a", nom: "href", egal: "https://www.ecole.be", tous: false, consigne: "Un lien mène à https://www.ecole.be." }]) },
+  { id: "web-image", app: "web", serie: "web-balises", rarete: "rare", nom: "L'image et son alt", icone: "🖼️",
+    theorie: "<img src=\"images/livre.svg\" alt=\"Un livre\"> affiche une image. Pas de balise fermante. alt décrit l'image pour ceux qui ne la voient pas.",
+    exemple: { code: "<img src=\"images/livre.svg\" alt=\"Un livre ouvert\">", html: "<p>📖 (l'image s'affiche ici)</p>" },
+    defi: defiWeb_("Affiche l'image images/livre.svg dans la page, avec un texte alternatif.",
+      { "index.html": pageWeb_("Lecture", "  <h1>Lecture</h1>"), "images/livre.svg": "" },
+      [{ type: "chemin", libelle: "image", selecteur: "img", attribut: "src", vers: "images/livre.svg", consigne: "L'image affiche images/livre.svg." }, { type: "attribut", libelle: "image", selecteur: "img", nom: "alt", nonVide: true, consigne: "L'image a un alt qui la décrit." }], LIVRE_SVG_) },
+  { id: "web-imbrication", app: "web", serie: "web-balises", rarete: "epique", nom: "L'imbrication", icone: "🪆",
+    theorie: "Les balises se rangent les unes dans les autres, comme des poupées : on ferme d'abord la dernière ouverte. <p>Très <strong>important</strong></p>.",
+    exemple: { html: "<p>C'est <strong>très</strong> important.</p>" },
+    defi: defiWeb_("Dans le paragraphe, mets le mot « gratuit » en gras avec <strong>, à l'intérieur du <p>.",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>\n  <p>L'inscription est gratuit pour tous.</p>") },
+      [{ type: "texte", libelle: "<strong>", selecteur: "strong", egal: "gratuit", consigne: "« gratuit » est dans un <strong>." }, { type: "parent", libelle: "<strong>", selecteur: "strong", dans: "p", consigne: "Le <strong> est dans le <p>." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+  { id: "web-18-balises", app: "web", serie: "web-balises", rarete: "legendaire", nom: "18 balises en 1991", icone: "📜",
+    theorie: "La toute première description du HTML, en 1991, ne comptait que 18 balises. Aujourd'hui il y en a plus de 100, mais <p>, <a> et les titres sont toujours là.",
+    defi: defiWeb_("Cette page a une erreur : une balise est mal fermée. Corrige-la pour que la page soit valide.",
+      { "index.html": pageWeb_("1991", "  <h1>Les premières balises</h1>\n  <p>Il y en avait 18.</h1>") },
+      [{ type: "valide", consigne: "La page n'a plus d'erreur de syntaxe." }, { type: "element", libelle: "paragraphe <p>", selecteur: "p", min: 1, consigne: "Le paragraphe est toujours là." }]) },
+
+  // ---------------------------------------------------------------- Tableaux et blocs
+  { id: "web-tableau", app: "web", serie: "web-blocs", rarete: "commune", nom: "Le tableau", icone: "🧮",
+    theorie: "<table> contient des lignes <tr> (table row), et chaque ligne contient ses cellules <td>. Toutes les lignes ont le même nombre de cellules.",
+    exemple: { html: "<table border=\"1\">\n  <tr><td>Lundi</td><td>Photo</td></tr>\n  <tr><td>Mardi</td><td>Dessin</td></tr>\n</table>" },
+    defi: defiWeb_("Ajoute une troisième ligne au tableau (Mercredi, Théâtre).",
+      { "index.html": pageWeb_("Horaire", "  <table>\n    <tr><td>Lundi</td><td>Photo</td></tr>\n    <tr><td>Mardi</td><td>Dessin</td></tr>\n  </table>") },
+      [{ type: "element", libelle: "lignes <tr>", selecteur: "table tr", min: 3, consigne: "Le tableau a 3 lignes." }, { type: "texte", libelle: "cellule", selecteur: "td", contient: "Mercredi", consigne: "Une cellule contient « Mercredi »." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+  { id: "web-th", app: "web", serie: "web-blocs", rarete: "peu-commune", nom: "Les en-têtes th", icone: "🔝",
+    theorie: "<th> remplace <td> pour les cellules d'en-tête : elles s'affichent en gras et disent ce que contient chaque colonne.",
+    exemple: { html: "<table border=\"1\">\n  <tr><th>Jour</th><th>Atelier</th></tr>\n  <tr><td>Lundi</td><td>Photo</td></tr>\n</table>" },
+    defi: defiWeb_("Dans la première ligne, transforme les cellules « Jour » et « Atelier » en cellules d'en-tête <th>.",
+      { "index.html": pageWeb_("Horaire", "  <table>\n    <tr><td>Jour</td><td>Atelier</td></tr>\n    <tr><td>Lundi</td><td>Photo</td></tr>\n  </table>") },
+      [{ type: "element", libelle: "en-têtes <th>", selecteur: "th", min: 2, consigne: "La première ligne a 2 cellules <th>." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+  { id: "web-div", app: "web", serie: "web-blocs", rarete: "commune", nom: "La boîte div", icone: "📦",
+    theorie: "<div> est une boîte invisible qui regroupe des éléments. Elle prend toute la largeur et passe à la ligne. On lui donne une classe pour la mettre en forme.",
+    exemple: { html: "<div class=\"carte\">\n  <h2>Sortie</h2>\n  <p>Samedi au parc.</p>\n</div>", css: ".carte { border: 2px solid #94a3b8; padding: 8px; }" },
+    defi: defiWeb_("Regroupe le titre et le paragraphe dans une <div class=\"carte\">.",
+      { "index.html": pageWeb_("Club", "  <h2>Sortie</h2>\n  <p>Samedi au parc.</p>") },
+      [{ type: "element", libelle: "<div class=\"carte\">", selecteur: "div.carte", min: 1, consigne: "Il y a une div de classe carte." }, { type: "parent", libelle: "titre <h2>", selecteur: "h2", dans: "div.carte", consigne: "Le titre est dans la div." }, { type: "parent", libelle: "paragraphe", selecteur: "p", dans: "div.carte", consigne: "Le paragraphe est dans la div." }]) },
+  { id: "web-span", app: "web", serie: "web-blocs", rarete: "peu-commune", nom: "span, dans la ligne", icone: "✏️",
+    theorie: "<span> entoure quelques mots à l'intérieur d'une ligne, sans passer à la ligne. Avec une classe, on peut colorer juste ces mots.",
+    exemple: { html: "<p>Prix : <span class=\"prix\">5 €</span></p>", css: ".prix { color: #dc2626; }" },
+    defi: defiWeb_("Entoure « 12 h 30 » d'un <span class=\"heure\">.",
+      { "index.html": pageWeb_("Club", "  <p>Rendez-vous à 12 h 30 au local.</p>") },
+      [{ type: "texte", libelle: "<span class=\"heure\">", selecteur: "span.heure", egal: "12 h 30", consigne: "« 12 h 30 » est dans un span de classe heure." }, { type: "parent", libelle: "span", selecteur: "span.heure", dans: "p", consigne: "Le span reste dans le paragraphe." }]) },
+  { id: "web-classe", app: "web", serie: "web-blocs", rarete: "rare", nom: "La classe", icone: "🎫",
+    theorie: "class=\"important\" donne une étiquette à un élément. Plusieurs éléments peuvent avoir la même classe, et un élément peut en avoir plusieurs : class=\"carte important\".",
+    exemple: { html: "<p class=\"important\">Attention !</p>\n<p>Texte normal.</p>", css: ".important { font-weight: bold; color: #b45309; }" },
+    defi: defiWeb_("Ajoute la classe important à la deuxième carte, en gardant sa classe carte.",
+      { "index.html": pageWeb_("Club", "  <div class=\"carte\"><h2>Sortie</h2></div>\n  <div class=\"carte\"><h2>Annulation</h2></div>") },
+      [{ type: "element", libelle: "carte importante", selecteur: "div.carte.important", min: 1, max: 1, consigne: "Une seule carte a aussi la classe important." }, { type: "texte", libelle: "carte importante", selecteur: ".important h2", egal: "Annulation", consigne: "C'est la carte « Annulation »." }]) },
+  { id: "web-id", app: "web", serie: "web-blocs", rarete: "rare", nom: "L'identifiant id", icone: "🆔",
+    theorie: "id=\"menu\" donne un nom UNIQUE à un élément : un seul élément de la page peut le porter. En CSS, on le vise avec #menu.",
+    exemple: { html: "<nav id=\"menu\">Accueil · Agenda</nav>", css: "#menu { background: #1e293b; color: white; padding: 6px; }" },
+    defi: defiWeb_("Donne l'identifiant menu à la barre de navigation <nav>.",
+      { "index.html": pageWeb_("Club", "  <nav>\n    <a href=\"index.html\">Accueil</a>\n  </nav>\n  <h1>Club photo</h1>") },
+      [{ type: "element", libelle: "<nav id=\"menu\">", selecteur: "nav#menu", min: 1, consigne: "La nav porte l'id menu." }]) },
+  { id: "web-sites-tableaux", app: "web", serie: "web-blocs", rarete: "legendaire", nom: "Les sites en tableaux", icone: "🕰️",
+    theorie: "À la fin des années 1990, on construisait des pages entières avec des tableaux invisibles. Aujourd'hui, les tableaux servent aux données, et le CSS place les blocs.",
+    defi: defiWeb_("Donne un titre à ce tableau de données : ajoute une légende <caption> qui dit « Horaire du club ».",
+      { "index.html": pageWeb_("Horaire", "  <table>\n    <tr><th>Jour</th><th>Atelier</th></tr>\n    <tr><td>Lundi</td><td>Photo</td></tr>\n  </table>") },
+      [{ type: "texte", libelle: "légende <caption>", selecteur: "table > caption", egal: "Horaire du club", consigne: "Le tableau a la légende « Horaire du club »." }, { type: "valide", consigne: "Aucune erreur de syntaxe." }]) },
+
+  // ---------------------------------------------------------------- Le CSS
+  { id: "web-link", app: "web", serie: "web-css", rarete: "commune", nom: "Relier la feuille de style", icone: "🔌",
+    theorie: "Dans <head>, <link rel=\"stylesheet\" href=\"style.css\"> relie la page à sa feuille de style. Sans ce lien, le CSS n'est jamais lu.",
+    exemple: { code: "<head>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>", html: "<h1 style=\"color:navy\">Le style est appliqué ✔</h1>" },
+    defi: defiWeb_("La feuille style.css existe mais la page ne la lit pas : relie-la dans <head>.",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>"), "style.css": "h1 { color: navy; }\n" },
+      [{ type: "lienCss", consigne: "La page est reliée à style.css." }]) },
+  { id: "web-regle", app: "web", serie: "web-css", rarete: "commune", nom: "Sélecteur { propriété: valeur; }", icone: "📐",
+    theorie: "Une règle CSS : le sélecteur dit QUI (h1), puis entre accolades, chaque déclaration dit QUOI : propriété, deux-points, valeur, point-virgule.",
+    exemple: { html: "<h1>Titre rouge</h1>", css: "h1 {\n  color: red;\n}" },
+    defi: defiWeb_("Dans style.css, écris une règle qui colore le titre h1 en rouge (red).",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>", true), "style.css": "/* Écris ta règle ici */\n" },
+      [{ type: "style", libelle: "titre <h1>", selecteur: "h1", propriete: "color", valeur: ["red"], sansEnLigne: true, consigne: "Le h1 est rouge, grâce à style.css." }]) },
+  { id: "web-couleurs", app: "web", serie: "web-css", rarete: "commune", nom: "Les couleurs", icone: "🌈",
+    theorie: "color change la couleur du texte, background-color celle du fond. Une couleur s'écrit par son nom (navy) ou en code (#fff8ec).",
+    exemple: { html: "<p>Texte blanc sur fond bleu</p>", css: "p { color: white; background-color: #1d4ed8; padding: 6px; }" },
+    defi: defiWeb_("Donne à toute la page (body) la couleur de fond #fff8ec.",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>", true), "style.css": "" },
+      [{ type: "style", libelle: "la page (body)", selecteur: "body", propriete: "background-color", valeur: ["#fff8ec"], sansEnLigne: true, consigne: "Le fond de la page est #fff8ec." }]) },
+  { id: "web-texte", app: "web", serie: "web-css", rarete: "peu-commune", nom: "Taille et alignement", icone: "🔡",
+    theorie: "font-size règle la taille du texte (18px), text-align son alignement (left, center, right). On écrit l'unité collée au nombre : 18px.",
+    exemple: { html: "<h1>Centré</h1>\n<p>Texte en 18 pixels.</p>", css: "h1 { text-align: center; }\np { font-size: 18px; }" },
+    defi: defiWeb_("Centre le titre h1 et donne aux paragraphes une taille de 18px.",
+      { "index.html": pageWeb_("Club", "  <h1>Club photo</h1>\n  <p>Bienvenue !</p>", true), "style.css": "" },
+      [{ type: "style", libelle: "titre <h1>", selecteur: "h1", propriete: "text-align", valeur: "center", consigne: "Le h1 est centré." }, { type: "style", libelle: "paragraphe", selecteur: "p", propriete: "font-size", valeur: "18px", consigne: "Les paragraphes font 18px." }]) },
+  { id: "web-bordure", app: "web", serie: "web-css", rarete: "peu-commune", nom: "La bordure", icone: "🔲",
+    theorie: "border: 2px solid gray; dessine un cadre : épaisseur, style (solid, dashed, dotted) et couleur, dans cet ordre.",
+    exemple: { html: "<div class=\"carte\">Une carte encadrée</div>", css: ".carte { border: 2px dashed #64748b; padding: 6px; }" },
+    defi: defiWeb_("Encadre les cartes (.carte) d'une bordure pleine (solid) de 2px.",
+      { "index.html": pageWeb_("Club", "  <div class=\"carte\"><h2>Sortie</h2></div>", true), "style.css": "" },
+      [{ type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "border-top-style", valeur: "solid", consigne: "La bordure est pleine." }, { type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "border-top-width", valeur: "2px", consigne: "Elle fait 2px." }]) },
+  { id: "web-marges", app: "web", serie: "web-css", rarete: "rare", nom: "margin et padding", icone: "↔️",
+    theorie: "padding est l'espace À L'INTÉRIEUR de la bordure (entre le cadre et le texte), margin l'espace À L'EXTÉRIEUR (entre la boîte et ses voisines).",
+    exemple: { html: "<div class=\"carte\">Contenu</div><div class=\"carte\">Contenu</div>", css: ".carte { border: 2px solid #64748b; padding: 12px; margin-bottom: 10px; }" },
+    defi: defiWeb_("Donne aux cartes un espace intérieur (padding) de 10px de tous les côtés et une marge de 20px en dessous (margin-bottom).",
+      { "index.html": pageWeb_("Club", "  <div class=\"carte\">Sortie</div>\n  <div class=\"carte\">Matériel</div>", true), "style.css": ".carte { border: 1px solid gray; }\n" },
+      [{ type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "padding-top", valeur: "10px", consigne: "padding de 10px (en haut…)" }, { type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "padding-left", valeur: "10px", consigne: "…et à gauche aussi." }, { type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "margin-bottom", valeur: "20px", consigne: "Marge de 20px en dessous." }]) },
+  { id: "web-largeur", app: "web", serie: "web-css", rarete: "epique", nom: "La largeur", icone: "📏",
+    theorie: "width fixe la largeur d'une boîte (300px). Par défaut, une div prend toute la largeur disponible.",
+    exemple: { html: "<div class=\"carte\">300 pixels de large</div>", css: ".carte { width: 300px; border: 2px solid #64748b; }" },
+    defi: defiWeb_("Les cartes prennent toute la largeur : limite-les à 300px.",
+      { "index.html": pageWeb_("Club", "  <div class=\"carte\">Sortie</div>", true), "style.css": ".carte { border: 1px solid gray; }\n" },
+      [{ type: "style", libelle: "les cartes", selecteur: ".carte", propriete: "width", valeur: "300px", consigne: "Les cartes font 300px de large." }]) },
+  { id: "web-cascade", app: "web", serie: "web-css", rarete: "epique", nom: "Classe contre balise", icone: "🌊",
+    theorie: "Quand deux règles se contredisent, la plus précise gagne : une règle de classe (.alerte) l'emporte sur une règle de balise (p), même écrite avant.",
+    exemple: { html: "<p>Normal</p>\n<p class=\"alerte\">Alerte</p>", css: ".alerte { color: #dc2626; }\np { color: #334155; }" },
+    defi: defiWeb_("Tous les paragraphes sont gris. Écris une règle .alerte qui met le paragraphe d'alerte en rouge (red), sans toucher au HTML.",
+      { "index.html": pageWeb_("Club", "  <p>Sortie samedi.</p>\n  <p class=\"alerte\">Prévoir un pull !</p>", true), "style.css": "p { color: gray; }\n" },
+      [{ type: "regle", selecteur: ".alerte", propriete: "color", valeur: ["red"], consigne: "Une règle .alerte met la couleur en rouge." }, { type: "style", libelle: "paragraphe d'alerte", selecteur: "p.alerte", propriete: "color", valeur: ["red"], consigne: "Le paragraphe d'alerte s'affiche en rouge." }]) },
+  { id: "web-css-1996", app: "web", serie: "web-css", rarete: "legendaire", nom: "1996 : naissance du CSS", icone: "🎂",
+    theorie: "Le CSS est devenu une norme du web en 1996. Son idée : séparer le contenu (HTML) de l'apparence (CSS). Plus de style=\"…\" dans chaque balise !",
+    defi: defiWeb_("Cette page met son style directement dans les balises. Déplace-le dans style.css : le h1 reste bleu marine (navy), mais sans aucun attribut style=\"…\".",
+      { "index.html": pageWeb_("1996", "  <h1 style=\"color: navy\">Vive le CSS</h1>", true), "style.css": "" },
+      [{ type: "sansStyleEnLigne", consigne: "Plus aucun attribut style=\"…\" dans la page." }, { type: "style", libelle: "titre <h1>", selecteur: "h1", propriete: "color", valeur: ["navy"], sansEnLigne: true, consigne: "Le h1 est toujours bleu marine, grâce à style.css." }]) }
+);
+
 
 // ===== Crypto.gs =====
 /*
@@ -3104,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-13.7";
+var VERSION_API = "2026-12-13.8";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -5158,7 +5371,8 @@ function creerSynthese() {
  *   - doubles → éclats ; EclatsParCarte éclats = une carte manquante au choix (hors légendaire) ;
  *   - série complète → booster « Récompense » avec sa légendaire shiny ;
  *   - remédiation terminée (Remediation.gs) → booster de révision, avec des cartes de la compétence travaillée ;
- *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose.
+ *   - aucun effet sur les notes ; pendant un sommatif ouvert, l'album est en pause pour l'élève qui compose ;
+ *   - un album par module : un booster gagné sur un exercice web-… ne contient que des cartes « web » (appDuBooster).
  *
  * Onglets : Boosters (un booster par ligne) et Cartes (événements : shiny gagnée au défi, échange d'éclats).
  */
@@ -5200,13 +5414,23 @@ function hasard(n) { return Math.floor(Math.random() * n); }
 function contenuDe(l) { try { return JSON.parse(String(l[COL_BOOSTERS.CONTENU] || "[]")); } catch (e) { return []; } }
 function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL_BOOSTERS.CODE = 1 (index par élève, Code.gs)
 
+// Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
+function appDuBooster(source) {
+  source = String(source || "");
+  if (/^(web-|bonus3j:web:|cadeau:web:)/.test(source)) return "web";
+  var m = /^serie:(.+)$/.exec(source);
+  if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
+  return "calc";
+}
+
 // Modules où l'élève a déjà une activité (leçon vue, entraînement, formatif) : leurs séries de cartes sont ouvertes.
 function modulesOuverts(code) {
   var m = {};
   MODULES_TOUJOURS_OUVERTS.forEach(function (x) { m[x] = true; });
   var noter = function (id) { var r = /^([a-z]+-\d+)-/.exec(String(id)); if (r) m[r[1]] = true; };
-  lignesEleve(ONGLETS.PROGRESSION, code).forEach(function (l) { noter(l[5]); });
-  lignesEleve(ONGLETS.FORMATIF, code).forEach(function (l) { noter(l[5]); });
+  [ONGLETS.PROGRESSION, ONGLETS.FORMATIF, ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF].forEach(function (o) {
+    lignesEleve(o, code).forEach(function (l) { noter(l[5]); });
+  });
   return m;
 }
 function seriesOuvertes(code) { var m = modulesOuverts(code); return SERIES_CARTES.filter(function (s) { return m[s.module]; }); }
@@ -5259,13 +5483,14 @@ function piocher(pool, rarete, deja) {
 
 /** Tire le contenu d'un booster. Renvoie [{ id, shiny, apercu? }] (le plus rare en dernier).
  * cibles (facultatif) : cartes à mettre en avant (booster de révision) ; les manquantes passent d'abord. */
-function tirerBooster(code, type, cb, cibles) {
+function tirerBooster(code, type, cb, cibles, app) {
   var def = TYPES_BOOSTER[type] || TYPES_BOOSTER.entrainement;
-  var ouvertes = seriesOuvertes(code);
+  app = app || "calc";
+  var ouvertes = seriesOuvertes(code).filter(function (x) { return x.app === app; });
   var idsOuverts = {}; ouvertes.forEach(function (s) { idsOuverts[s.id] = true; });
   var pool = CARTES.filter(function (c) { return idsOuverts[c.serie]; });
   // Pitié : boosters consécutifs (les plus récents) sans carte épique ou mieux
-  var sansEpique = 0, lignesB = boostersDe(code);
+  var sansEpique = 0, lignesB = boostersDe(code).filter(function (l) { return appDuBooster(l[COL_BOOSTERS.SOURCE]) === app; });
   for (var i = lignesB.length - 1; i >= 0; i--) {
     var haut = contenuDe(lignesB[i]).some(function (c) { var x = carteParId(c.id); return x && RARETES.indexOf(x.rarete) >= 3; });
     if (haut) break;
@@ -5286,7 +5511,7 @@ function tirerBooster(code, type, cb, cibles) {
     tirage.push({ id: carte.id, shiny: Math.random() < cb.tauxShiny });
   }
   // Aperçu : une fois sur cinq, la première carte vient de la prochaine série encore fermée (elle dévoile la suite).
-  var fermees = SERIES_CARTES.filter(function (x) { return !idsOuverts[x.id]; });
+  var fermees = SERIES_CARTES.filter(function (x) { return x.app === app && !idsOuverts[x.id]; });
   if (fermees.length && Math.random() < 0.2) {
     var suivante = fermees[0];
     var communes = CARTES.filter(function (c) { return c.serie === suivante.id && c.rarete === "commune" && !deja[c.id]; });
@@ -5333,7 +5558,7 @@ function gagnerBooster(u, source, type, horsPlafond, cibles) {
     var serie = SERIES_CARTES.filter(function (x) { return "serie:" + x.id === source; })[0];
     if (!serie) return null;
     contenu = [{ id: serie.legendaire, shiny: true }];
-  } else contenu = tirerBooster(u.code, type, cb, cibles);
+  } else contenu = tirerBooster(u.code, type, cb, cibles, appDuBooster(source));
   var enReserve = !horsPlafond && livresAujourdhui(u.code) >= cb.parJour;
   var id = "B" + Date.now().toString(36).toUpperCase() + hasard(1296).toString(36).toUpperCase();
   var maintenant = new Date();
@@ -5343,15 +5568,17 @@ function gagnerBooster(u, source, type, horsPlafond, cibles) {
 }
 
 // Série de 3 jours d'activité d'affilée (hier, avant-hier et aujourd'hui) : un booster bonus, au plus une fois par semaine.
-function bonusSerie(u) {
+function bonusSerie(u, app) {
+  app = app || "calc";
   var jours = {};
   var noter = function (d) { if (d) jours[jourDe(d)] = true; };
-  lignesEleve(ONGLETS.PROGRESSION, u.code).forEach(function (l) { noter(l[0]); });
-  lignesEleve(ONGLETS.FORMATIF, u.code).forEach(function (l) { noter(l[0]); });
+  (app === "web" ? [ONGLETS.WEB_PROGRESSION, ONGLETS.WEB_FORMATIF] : [ONGLETS.PROGRESSION, ONGLETS.FORMATIF]).forEach(function (o) {
+    lignesEleve(o, u.code).forEach(function (l) { noter(l[0]); });
+  });
   if (!(jours[jourDecale(0)] && jours[jourDecale(1)] && jours[jourDecale(2)])) return null;
   var semaine = Date.now() - 7 * 864e5;
-  var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && new Date(l[0]).getTime() > semaine; });
-  return recent ? null : gagnerBooster(u, "bonus3j:" + jourDecale(0), "serie");
+  var recent = boostersDe(u.code).some(function (l) { return String(l[COL_BOOSTERS.TYPE]) === "serie" && appDuBooster(l[COL_BOOSTERS.SOURCE]) === app && new Date(l[0]).getTime() > semaine; });
+  return recent ? null : gagnerBooster(u, "bonus3j:" + (app === "web" ? "web:" : "") + jourDecale(0), "serie");
 }
 
 /** Gains après une réussite (entraînement ou formatif). Renvoie la liste des boosters gagnés. */
@@ -5361,7 +5588,7 @@ function gainsReussite(u, exId, type) {
   academieGagner(u, [{ source: "reussite:" + exId, bareme: "reussite" }].concat(type === "premium" || type === "parfait" ? [{ source: "parfait:" + exId, bareme: "parfait" }] : []));
   var g = gagnerBooster(u, exId, type);
   if (g) gains.push(g);
-  var b = g ? bonusSerie(u) : null;
+  var b = g ? bonusSerie(u, appDuBooster(exId)) : null;
   if (b) gains.push(b);
   return gains;
 }
@@ -5400,7 +5627,9 @@ function carteComplete(c) {
   var r = carteResume(c);
   r.theorie = c.theorie;
   if (c.exemple) r.exemple = c.exemple;
-  if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
+  if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
+    taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
+  else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
 }
@@ -5416,11 +5645,11 @@ function etatAlbum(u) {
   var col = prof ? { cartes: {}, eclats: 0 } : collectionDe(u.code);
   var ouvertes = {};
   (prof ? SERIES_CARTES : seriesOuvertes(u.code)).forEach(function (s) { ouvertes[s.id] = true; });
-  var fermes = [], reserve = 0;
+  var fermes = [], reserve = 0, reserveParApp = {};
   if (!prof) boostersDe(u.code).forEach(function (l) {
     var e = String(l[COL_BOOSTERS.ETAT]);
-    if (e === "FERME") { var t = String(l[COL_BOOSTERS.TYPE]); fermes.push({ id: String(l[COL_BOOSTERS.ID]), type: t, nom: (TYPES_BOOSTER[t] || TYPES_BOOSTER.entrainement).nom, source: String(l[COL_BOOSTERS.SOURCE]) }); }
-    if (e === "RESERVE") reserve++;
+    if (e === "FERME") { var t = String(l[COL_BOOSTERS.TYPE]); fermes.push({ id: String(l[COL_BOOSTERS.ID]), type: t, app: appDuBooster(l[COL_BOOSTERS.SOURCE]), nom: (TYPES_BOOSTER[t] || TYPES_BOOSTER.entrainement).nom, source: String(l[COL_BOOSTERS.SOURCE]) }); }
+    if (e === "RESERVE") { reserve++; reserveParApp[appDuBooster(l[COL_BOOSTERS.SOURCE])] = (reserveParApp[appDuBooster(l[COL_BOOSTERS.SOURCE])] || 0) + 1; }
   });
   return {
     ok: true,
@@ -5429,6 +5658,7 @@ function etatAlbum(u) {
     pause: pauseSommatif(u),
     boosters: fermes,
     reserve: reserve,
+    reserveParApp: reserveParApp,
     parJour: cb.parJour,
     eclats: col.eclats,
     eclatsParCarte: cb.eclatsParCarte,
@@ -5493,9 +5723,13 @@ function actionCarteDefi(req) {
   if (!c || !c.defi) throw new ErreurUtilisateur("Carte inconnue.");
   var col = u.role === "eleve" ? collectionDe(u.code).cartes : null;
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
-  var reponses = nettoyerReponses(req.reponses, c.defi.taches);
-  var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
-  var correction = CalcEngine.gradeAll(c.defi.taches, reponses, grille, { variants: 3, seed: graine(c.id), format: nettoyerMiseEnForme(req.miseEnForme) });
+  var correction;
+  if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
+  else {
+    var reponses = nettoyerReponses(req.reponses, c.defi.taches);
+    var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
+    correction = CalcEngine.gradeAll(c.defi.taches, reponses, grille, { variants: 3, seed: graine(c.id), format: nettoyerMiseEnForme(req.miseEnForme) });
+  }
   var reussi = correction.total === correction.max;
   var shiny = false;
   if (reussi && col) {
@@ -5507,7 +5741,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;
@@ -7960,7 +8194,8 @@ function actionWebFormatifSoumettre(req) {
     }
     var r = reponseWeb(correction, score, valide, essai, valide ? penalite : 0);
     r.essaisMax = essaisMax;
-    r.gains = []; // cartes à collectionner du module HTML/CSS : plus tard
+    // Album du module HTML/CSS (Boosters.gs) : premier formatif réussi = booster (premium si du premier coup sans indice)
+    r.gains = valide && !prog.valide && u.role === "eleve" ? gainsReussite(u, req.exId, essai === 1 && !prog.indice ? "premium" : "formatif") : [];
     return r;
   });
 }
@@ -7991,11 +8226,15 @@ function actionWebEntrainementValider(req) {
   if (u.role !== "eleve") return { ok: true, enregistre: false, reussi: reussi, score: correction.total, max: correction.max, gains: [], remediation: [] };
   var idEnvoi = idEnvoiPropre(req.idEnvoi);
   return avecEleve(u, function () {
+    var gains = [];
     if (!ligneEnvoi(ONGLETS.WEB_PROGRESSION, COL.PROGRESSION_ID, idEnvoi)) {
+      var avant = progressionActivites(u.code)[req.exId];
       ajouterLigne(ONGLETS.WEB_PROGRESSION, [new Date(), formaterCode(u.code), u.nom, u.prenom, u.classe, req.exId, "entrainement",
         reussi ? "reussi" : "commence", correction.total, correction.max, idEnvoi]);
+      // Album du module HTML/CSS : première réussite = booster (parfait si aucun essai raté enregistré avant)
+      if (reussi && !(avant && avant.etat === "reussi")) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
     }
-    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: [], remediation: [] };
+    return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: [] };
   });
 }
 

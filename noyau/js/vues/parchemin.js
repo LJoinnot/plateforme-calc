@@ -4,10 +4,11 @@
 import { el } from "../outils.js";
 import { appeler, ErreurApi } from "../api.js";
 import { parchemin } from "../parchemin.js";
+import { boutonCentre } from "../navigation.js";
 
 export async function vueParchemin() {
   const noeud = el("div", { className: "page-parchemin", id: "vueParchemin" });
-  noeud.append(el("a", { className: "retour", href: "#/accueil" }, "← Carte stellaire"));
+  noeud.append(boutonCentre());
   let r;
   try { r = await appeler("parchemin.etat", {}, { essais: 1 }); }
   catch (err) { noeud.append(el("p", { className: "carte message-erreur" }, err instanceof ErreurApi ? err.message : "Impossible de joindre l'Académie.")); return { noeud }; }
