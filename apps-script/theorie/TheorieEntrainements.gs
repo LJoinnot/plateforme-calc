@@ -2122,7 +2122,8 @@ var THEORIE_ENTRAINEMENTS = {
       "message": "Le deuxième paragraphe ne doit pas être en gras.",
       "texte": "On ne court pas",
       "prop": "g",
-      "valeur": false
+      "valeur": false,
+      "garde": true
      }
     ],
     "points": 2

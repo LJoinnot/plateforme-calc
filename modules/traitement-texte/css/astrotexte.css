@@ -72,8 +72,8 @@
 .at-fichier-note { margin: .3rem 0 0; color: #5f6670; font-size: .9em; overflow-wrap: anywhere; }
 /* Règle */
 .at-regle { height: 1.3rem; background: #f0f1f4; border-bottom: 1px solid var(--at-bord); overflow: hidden; }
-.at-zoom-regle { display: flex; justify-content: center; padding: 0 16px; }
-.at-regle-bande { position: relative; height: 1.3rem; background: #fff; }
+.at-zoom-regle { display: flex; justify-content: center; padding: 0 16px; width: max-content; min-width: 100%; box-sizing: border-box; }
+.at-regle-bande { position: relative; height: 1.3rem; background: #fff; overflow: hidden; flex: none; }
 .at-regle-marge { position: absolute; top: 0; bottom: 0; background: #c8ccd3; }
 .at-regle-cm { position: absolute; top: .1rem; transform: translateX(-50%); font-size: 9px; color: #4b5563; }
 .at-regle-retrait { position: absolute; bottom: 0; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom-color: #4b5563; }

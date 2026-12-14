@@ -8814,12 +8814,19 @@ function projetPourCellule(projet) {
         break;
       }
       case "document": {
-        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse);
-        total = dv.length;
+        // Vérifs « garde » (ce qui ne doit PAS changer) : déjà vraies au départ, elles ne rapportent rien ;
+        // les enfreindre coûte la moitié des points gagnés (comme les simulateurs).
+        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse), enfreint = 0;
         var vide = !reponse || !tableau(reponse.blocs).length;
-        dv.forEach(function (v) { if (!vide && verifierDocument(v, docu)) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté."); });
-        r.ok = total > 0 && bons === total;
-        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : (total - bons) + " point(s) sur " + total + " à revoir, dont : " + rates[0];
+        dv.forEach(function (v) {
+          var vrai = !vide && verifierDocument(v, docu);
+          if (v.garde) { if (!vrai) { enfreint++; rates.push(v.message || "Une consigne « ne pas modifier » n'est pas respectée."); } return; }
+          total++;
+          if (vrai) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté.");
+        });
+        r.ok = total > 0 && bons === total && !enfreint;
+        if (enfreint) bons = bons / 2;
+        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
         break;
       }
       default:
@@ -11018,7 +11025,8 @@ var THEORIE_ENTRAINEMENTS = {
       "message": "Le deuxième paragraphe ne doit pas être en gras.",
       "texte": "On ne court pas",
       "prop": "g",
-      "valeur": false
+      "valeur": false,
+      "garde": true
      }
     ],
     "points": 2

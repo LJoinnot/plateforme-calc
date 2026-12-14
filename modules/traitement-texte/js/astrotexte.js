@@ -234,6 +234,8 @@ export class AstroTexte {
     this.reperes = el("div", { className: "at-reperes", "aria-hidden": "true" });
     this.feuille = el("div", { className: "at-page" }, this.entete, this.corps, this.pied, this.reperes);
     this.zonePage = el("div", { className: "at-zone" }, el("div", { className: "at-zoom" }, this.feuille));
+    // La règle suit le défilement horizontal de la page (page large, paysage ou petit écran)
+    this.zonePage.addEventListener("scroll", () => { if (this.regleNoeud) this.regleNoeud.scrollLeft = this.zonePage.scrollLeft; });
     this.etatPages = el("span", {}); this.etatMots = el("span", {});
     this.etatZoom = el("span", { className: "at-zoom-valeur" }, "100 %");
     const curseur = this.curseurZoom = el("input", { type: "range", min: 50, max: 150, step: 5, value: 100, "aria-label": "Zoom" });
