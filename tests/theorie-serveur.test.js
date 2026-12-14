@@ -107,9 +107,9 @@ t("parchemin : les albums Matériel et Logiciels comptent (modules ouverts le 13
   const albums = C.albumsParchemin(eleve);
   for (const app of ["mat", "log"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
-t("parchemin : les albums masqués (Clavier, Traitement de texte) ne comptent pas encore", () => {
-  const ids = C.albumsParchemin(eleve).map((a) => a.id);
-  assert.ok(!ids.includes("cla") && !ids.includes("txt"), ids.join());
+t("parchemin : les albums Clavier et Traitement de texte comptent (modules ouverts le 14/12)", () => {
+  const albums = C.albumsParchemin(eleve);
+  for (const app of ["cla", "txt"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
 
 // ---------------------------------------------------------------------------- Sommatifs
