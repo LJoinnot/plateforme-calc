@@ -20,7 +20,7 @@ var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "
 var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = ["cla", "txt"]; // Matériel et Logiciels ouverts le 13/12 ; Clavier et Traitement de texte encore masqués
+var ALBUMS_HORS_PARCHEMIN = []; // Matériel et Logiciels ouverts le 13/12, Clavier et Traitement de texte le 14/12 : tous les albums comptent
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
