@@ -271,7 +271,11 @@ export async function vueProf() {
         })) : el("p", {}, "Aucune compétence à revoir pour ce filtre."));
     };
     const codeEssais = el("input", { id: "profCodeEssais", className: "champ", placeholder: "Code de l'élève (ex. AB12-CD34)" });
-    const choixFormatif = el("select", { id: "profFormatifEssais", className: "champ" }, ...(formatifs || []).map((f) => el("option", { value: f.id }, f.titre)));
+    // Formatifs de tous les modules, groupés par module (tableur, HTML/CSS, Matériel, Logiciels, Clavier, Texte)
+    const groupes = {};
+    (formatifs || []).forEach((f) => { (groupes[f.module || "Tableur"] = groupes[f.module || "Tableur"] || []).push(f); });
+    const choixFormatif = el("select", { id: "profFormatifEssais", className: "champ" },
+      ...Object.entries(groupes).map(([m, l]) => el("optgroup", { label: m }, ...l.map((f) => el("option", { value: f.id }, f.titre)))));
     zoneCompetences.append(
       el("h2", {}, "Suivi par compétence"),
       el("p", {}, "Part des tâches réussies par compétence (meilleur essai de chaque formatif et sommatifs). Vert : acquis (75 % et plus), orange : en cours, rouge : à revoir."),
@@ -413,7 +417,7 @@ export async function vueProf() {
   return {
     noeud,
     apresAffichage: async () => {
-      const e = await appeler("admin.etat", {}); construireCompetences(e.formatifs); afficherEtat(e);
+      const e = await appeler("admin.etat", {}); construireCompetences(e.tousFormatifs || e.formatifs); afficherEtat(e);
       appeler("admin.boosters", {}).then(afficherBoosters).catch((x) => { zoneBoosters.textContent = x.message; });
     },
     quitter() { clearTimeout(rafraichissement); clearTimeout(minuterieCode); clearInterval(secondeCode); grands.forEach((g) => g.fermer()); },
