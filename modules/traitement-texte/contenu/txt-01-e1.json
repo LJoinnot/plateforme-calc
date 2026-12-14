@@ -1,0 +1,99 @@
+{
+ "titre": "Les parties de l'écran",
+ "enonce": "<p>Retrouve le nom de chaque partie de l'écran du traitement de texte. Une étiquette est en trop.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Quel est le nom de chaque repère ?",
+   "schema": "medias/interface.svg",
+   "zones": [
+    {
+     "id": "titre",
+     "x": 70,
+     "y": 3
+    },
+    {
+     "id": "onglets",
+     "x": 31,
+     "y": 8.6
+    },
+    {
+     "id": "ruban",
+     "x": 63,
+     "y": 16
+    },
+    {
+     "id": "regle",
+     "x": 50,
+     "y": 26.5
+    },
+    {
+     "id": "page",
+     "x": 60,
+     "y": 72
+    },
+    {
+     "id": "etat",
+     "x": 20,
+     "y": 97.6
+    },
+    {
+     "id": "zoom",
+     "x": 90,
+     "y": 97.6
+    }
+   ],
+   "etiquettes": [
+    "Barre de titre",
+    "Onglets",
+    "Ruban",
+    "Règle",
+    "Page",
+    "Barre d'état",
+    "Zoom",
+    "Barre des tâches"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "points": 3,
+   "astuce": "La barre d'état est tout en bas ; la règle est juste au-dessus de la page."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quand faut-il appuyer sur Entrée en tapant un texte ?",
+   "choix": [
+    "À la fin de chaque ligne",
+    "Seulement pour commencer un nouveau paragraphe",
+    "Jamais"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que signifie l'étoile * après le nom du document, dans la barre de titre ?",
+   "choix": [
+    "Le document est important",
+    "Il y a des changements pas encore enregistrés",
+    "Le document est en PDF"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

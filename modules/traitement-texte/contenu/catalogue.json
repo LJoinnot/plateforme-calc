@@ -1,0 +1,152 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "txt-01",
+   "titre": "Texte 1 — Découvrir le traitement de texte",
+   "description": "L'écran, le ruban, la page ; taper, corriger, enregistrer.",
+   "etapes": [
+    {
+     "id": "txt-01-l1",
+     "type": "lecon",
+     "titre": "L'écran du traitement de texte"
+    },
+    {
+     "id": "txt-01-e1",
+     "type": "entrainement",
+     "titre": "Les parties de l'écran"
+    },
+    {
+     "id": "txt-01-e2",
+     "type": "entrainement",
+     "titre": "Taper et corriger un texte"
+    },
+    {
+     "id": "txt-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le mot d'excuse"
+    }
+   ]
+  },
+  {
+   "id": "txt-02",
+   "titre": "Texte 2 — Mettre en forme les caractères",
+   "description": "Sélectionner ; police, taille, gras, italique, souligné, couleur, surlignage.",
+   "etapes": [
+    {
+     "id": "txt-02-l1",
+     "type": "lecon",
+     "titre": "Sélectionner et mettre en forme"
+    },
+    {
+     "id": "txt-02-e1",
+     "type": "entrainement",
+     "titre": "Gras, italique, souligné"
+    },
+    {
+     "id": "txt-02-e2",
+     "type": "entrainement",
+     "titre": "Police, taille et couleurs"
+    },
+    {
+     "id": "txt-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'invitation à la soirée"
+    }
+   ]
+  },
+  {
+   "id": "txt-03",
+   "titre": "Texte 3 — Mettre en forme les paragraphes",
+   "description": "Alignements, interligne, retraits, listes à puces et numérotées.",
+   "etapes": [
+    {
+     "id": "txt-03-l1",
+     "type": "lecon",
+     "titre": "Le paragraphe et ses réglages"
+    },
+    {
+     "id": "txt-03-e1",
+     "type": "entrainement",
+     "titre": "Aligner les paragraphes"
+    },
+    {
+     "id": "txt-03-e2",
+     "type": "entrainement",
+     "titre": "Listes et interligne"
+    },
+    {
+     "id": "txt-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : la fiche de sortie"
+    }
+   ]
+  },
+  {
+   "id": "txt-04",
+   "titre": "Texte 4 — Titres et styles",
+   "description": "Les styles Titre 1, Titre 2… et le saut de page au lieu des Entrée répétées.",
+   "etapes": [
+    {
+     "id": "txt-04-l1",
+     "type": "lecon",
+     "titre": "Les styles de titres"
+    },
+    {
+     "id": "txt-04-e1",
+     "type": "entrainement",
+     "titre": "Structurer avec les titres"
+    },
+    {
+     "id": "txt-04-e2",
+     "type": "entrainement",
+     "titre": "Le saut de page"
+    },
+    {
+     "id": "txt-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'exposé sur les planètes"
+    }
+   ]
+  },
+  {
+   "id": "txt-05",
+   "titre": "Texte 5 — Tableaux, images et mise en page",
+   "description": "Insérer un tableau et une image ; marges, orientation, en-tête, pied de page, numéros.",
+   "etapes": [
+    {
+     "id": "txt-05-l1",
+     "type": "lecon",
+     "titre": "Tableaux, images et mise en page"
+    },
+    {
+     "id": "txt-05-e1",
+     "type": "entrainement",
+     "titre": "Insérer un tableau"
+    },
+    {
+     "id": "txt-05-e2",
+     "type": "entrainement",
+     "titre": "Image et mise en page"
+    },
+    {
+     "id": "txt-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'affiche du club"
+    }
+   ]
+  },
+  {
+   "id": "txt-eval",
+   "titre": "Évaluation — Traitement de texte",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "txt-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : le traitement de texte"
+    }
+   ]
+  }
+ ]
+}

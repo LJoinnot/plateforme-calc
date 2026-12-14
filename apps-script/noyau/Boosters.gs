@@ -57,7 +57,7 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  var a = /^(web|mat|log)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log):/.exec(source);
+  var a = /^(web|mat|log|cla|txt)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt):/.exec(source);
   if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
@@ -271,7 +271,7 @@ function carteComplete(c) {
   if (c.exemple) r.exemple = c.exemple;
   if (c.defi && c.app === "web") r.defi = { consigne: c.defi.consigne, projet: c.defi.projet, medias: c.defi.medias || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, consigne: t.consigne, points: t.points }; }) };
-  else if (c.defi && (c.app === "mat" || c.app === "log")) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
+  else if (c.defi && estAppTheorie(c.app)) r.defi = { consigne: c.defi.consigne, taches: c.defi.taches.map(TheorieEngine.publique) }; // Theorie.gs
   else if (c.defi) r.defi = { consigne: c.defi.consigne, grille: c.defi.grille, outils: !!c.defi.outils, largeurs: c.defi.largeurs || null,
     taches: c.defi.taches.map(function (t) { return { id: t.id, cell: t.cell, plage: t.plage, type: t.type || "formule", points: t.points }; }) };
   return r;
@@ -368,7 +368,7 @@ function actionCarteDefi(req) {
   if (col && !col[c.id]) throw new ErreurUtilisateur("Tu n'as pas encore cette carte.");
   var correction;
   if (c.app === "web") correction = corrigerWeb(c.defi.taches, req.projet); // Web.gs
-  else if (c.app === "mat" || c.app === "log") correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
+  else if (estAppTheorie(c.app)) correction = corrigerTheorie(c.defi.taches, req.reponses); // Theorie.gs
   else {
     var reponses = nettoyerReponses(req.reponses, c.defi.taches);
     var grille = CalcEngine.gridFromRows(c.defi.grille, "A1");
@@ -385,7 +385,7 @@ function actionCarteDefi(req) {
     });
   }
   if (shiny) { academieGagner(u, [{ source: "shiny:" + c.id, bareme: "shiny" }]); verifierParchemin(u); }
-  var rep = c.app === "web" || c.app === "mat" || c.app === "log" ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
+  var rep = c.app === "web" || estAppTheorie(c.app) ? reponseWeb(correction, correction.total, reussi, 1, 0) : reponseFormatif(correction, correction.total, reussi, 1, 0);
   rep.shiny = shiny;
   rep.album = u.role === "eleve" ? etatAlbum(u) : null;
   return rep;

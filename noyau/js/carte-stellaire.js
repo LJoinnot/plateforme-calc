@@ -15,14 +15,20 @@ const PLANETES = {
   clavier: { nom: "Lune Clavier", palette: ["#f1f5f9", "#94a3b8", "#475569", "#0f172a"], motif: "touches" },
   "html-css": { nom: "Planète Web", palette: ["#fef9c3", "#2dd4bf", "#0f766e", "#042f2e"], motif: "continents" },
   blockly: { nom: "Astéroïde Blocs", palette: ["#fce7f3", "#f472b6", "#be185d", "#500724"], motif: "blocs" },
+  presentations: { nom: "Planète Diapo", palette: ["#fee2e2", "#f87171", "#b91c1c", "#450a0a"], motif: "bandes" },
 };
 const GRIS = ["#cbd5e1", "#64748b", "#334155", "#111827"];
 
-// Positions (en % de la carte) dans l'ordre du registre : chemin en zigzag. Deux dispositions : large et étroite.
+// Carte en ARBRE (champ « parent » du registre) : le Clavier au départ, puis deux branches (parcours des 3e) :
+// Matériel → Logiciels → CMD → Programmation, et Traitement de texte → Tableur → Présentations → Web.
+// Positions en % de la carte, par module ; deux dispositions : large (branches côte à côte) et étroite (deux colonnes).
 const DISPO = {
-  large: { l: 320, h: 230, rayon: 15, pos: [[11, 20], [27, 52], [43, 18], [57, 50], [72, 18], [88, 44], [80, 78], [52, 80], [22, 80]] },
-  etroite: { l: 180, h: 380, rayon: 13, pos: [[28, 6], [72, 16], [30, 26], [70, 36], [28, 46], [72, 56], [30, 66], [70, 75], [30, 84]] },
+  large: { l: 320, h: 230, rayon: 14, pos: { clavier: [9, 45], materiel: [27, 18], logiciels: [46, 12], cmd: [65, 18], blockly: [85, 12],
+    "traitement-texte": [27, 64], tableur: [46, 70], presentations: [65, 64], "html-css": [85, 70] } },
+  etroite: { l: 180, h: 380, rayon: 13, pos: { clavier: [50, 5], materiel: [26, 22], logiciels: [26, 41], cmd: [26, 60], blockly: [26, 78],
+    "traitement-texte": [74, 22], tableur: [74, 41], presentations: [74, 60], "html-css": [74, 78] } },
 };
+const position = (dispo, m, i) => dispo.pos[m.id] || [10 + (i % 5) * 20, 88];
 
 function hasard(graine) { let s = graine >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
@@ -59,7 +65,7 @@ function dessinerAnneau(cx, x0, y0, r, couleur, devant) {
 }
 
 export function carteStellaire(registre, { prof = false } = {}) {
-  const modules = registre.modules.slice(0, 9);
+  const modules = registre.modules.slice(0, 12);
   const conteneur = el("div", { className: "carte-stellaire", id: "carteStellaire" });
   const canvas = el("canvas", { className: "carte-stellaire-fond", "aria-hidden": "true" });
   const calque = el("div", { className: "carte-stellaire-calque" });
@@ -88,21 +94,23 @@ export function carteStellaire(registre, { prof = false } = {}) {
         if (d < 1 && alea() > d * 1.1 && ((x + y) & 1)) cx.fillRect(Math.round(nx + x), Math.round(ny + y), 1, 1);
       }
     });
-    // Chemin pointillé entre les planètes, dans l'ordre du registre
-    const centres = modules.map((m, i) => [Math.round(dispo.pos[i][0] / 100 * dispo.l), Math.round(dispo.pos[i][1] / 100 * dispo.h)]);
-    for (let i = 0; i + 1 < centres.length; i++) {
-      const [ax, ay] = centres[i], [bx, by] = centres[i + 1];
-      const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
-      const actif = modules[i].etat === "actif" && modules[i + 1].etat === "actif";
+    // Chemins pointillés : de chaque planète vers celle qui la précède dans sa branche (champ parent ; sinon ordre du registre)
+    const centres = modules.map((m, i) => { const p = position(dispo, m, i); return [Math.round(p[0] / 100 * dispo.l), Math.round(p[1] / 100 * dispo.h)]; });
+    modules.forEach((m, i) => {
+      const j = m.parent ? modules.findIndex((x) => x.id === m.parent) : (registre.modules.some((x) => x.parent) ? -1 : i - 1);
+      if (j < 0) return;
+      const [ax, ay] = centres[j], [bx, by] = centres[i];
+      const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) || 1;
+      const actif = modules[j].etat === "actif" && m.etat === "actif";
       cx.fillStyle = actif ? "#7dd3fc" : "#334155";
       for (let k = 0; k <= n; k += 3) cx.fillRect(Math.round(ax + (bx - ax) * k / n), Math.round(ay + (by - ay) * k / n), 1, 1);
-    }
+    });
     // Planètes
     modules.forEach((m, i) => {
       const p = PLANETES[m.id] || { palette: GRIS, motif: "crateres" };
       const actif = m.etat === "actif";
       const [x, y] = centres[i];
-      const r = Math.round(dispo.rayon * (m.id === "clavier" || m.id === "blockly" ? 0.75 : 1));
+      const r = Math.round(dispo.rayon * (m.id === "blockly" ? 0.75 : m.id === "clavier" ? 1.1 : 1));
       if (p.anneau) dessinerAnneau(cx, x, y, r, actif ? p.anneau : "#475569", false);
       dessinerPlanete(cx, x, y, r, actif ? p.palette : GRIS, p.motif, i * 7 + 3);
       if (p.anneau) dessinerAnneau(cx, x, y, r, actif ? p.anneau : "#475569", true);
@@ -122,7 +130,7 @@ export function carteStellaire(registre, { prof = false } = {}) {
       ];
       const props = {
         className: "planete" + (actif ? " planete-active" : " planete-verrouillee"),
-        style: `left:${dispo.pos[i][0]}%;top:${dispo.pos[i][1]}%;--rayon:${(dispo.rayon * 2 / dispo.l) * 100}%`,
+        style: `left:${position(dispo, m, i)[0]}%;top:${position(dispo, m, i)[1]}%;--rayon:${(dispo.rayon * 2 / dispo.l) * 100}%`,
         dataset: { module: m.id },
       };
       calque.append(href ? el("a", { ...props, href }, ...etiquette) : el("div", { ...props, "aria-disabled": "true" }, ...etiquette));

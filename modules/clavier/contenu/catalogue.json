@@ -1,0 +1,157 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "cla-01",
+   "titre": "Clavier 1 — Découvrir le clavier",
+   "description": "Les six zones du clavier AZERTY belge et les touches qui servent tout le temps.",
+   "etapes": [
+    {
+     "id": "cla-01-l1",
+     "type": "lecon",
+     "titre": "Les zones du clavier"
+    },
+    {
+     "id": "cla-01-e1",
+     "type": "entrainement",
+     "titre": "Trouve la touche"
+    },
+    {
+     "id": "cla-01-e2",
+     "type": "entrainement",
+     "titre": "À quoi sert cette touche ?"
+    },
+    {
+     "id": "cla-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le clavier de la salle info"
+    }
+   ]
+  },
+  {
+   "id": "cla-02",
+   "titre": "Clavier 2 — Les dix doigts",
+   "description": "Bien s'asseoir, la rangée de repos, un doigt par colonne.",
+   "etapes": [
+    {
+     "id": "cla-02-l1",
+     "type": "lecon",
+     "titre": "Position et rangée de repos"
+    },
+    {
+     "id": "cla-02-e1",
+     "type": "entrainement",
+     "titre": "La rangée de repos"
+    },
+    {
+     "id": "cla-02-e2",
+     "type": "entrainement",
+     "titre": "La rangée du haut"
+    },
+    {
+     "id": "cla-02-e3",
+     "type": "entrainement",
+     "titre": "Tout l'alphabet"
+    },
+    {
+     "id": "cla-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : premiers mots à dix doigts"
+    }
+   ]
+  },
+  {
+   "id": "cla-03",
+   "titre": "Clavier 3 — Majuscules, chiffres et signes",
+   "description": "Maj, Verr. Maj, Alt Gr, les accents et la ponctuation du clavier belge.",
+   "etapes": [
+    {
+     "id": "cla-03-l1",
+     "type": "lecon",
+     "titre": "Trois caractères sur une touche"
+    },
+    {
+     "id": "cla-03-e1",
+     "type": "entrainement",
+     "titre": "Où sont les signes ?"
+    },
+    {
+     "id": "cla-03-e2",
+     "type": "entrainement",
+     "titre": "Phrases avec majuscules et chiffres"
+    },
+    {
+     "id": "cla-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : le message au secrétariat"
+    }
+   ]
+  },
+  {
+   "id": "cla-04",
+   "titre": "Clavier 4 — Les raccourcis",
+   "description": "Copier, coller, annuler, enregistrer… sans la souris.",
+   "etapes": [
+    {
+     "id": "cla-04-l1",
+     "type": "lecon",
+     "titre": "Les raccourcis qui font gagner du temps"
+    },
+    {
+     "id": "cla-04-e1",
+     "type": "entrainement",
+     "titre": "Les raccourcis de base"
+    },
+    {
+     "id": "cla-04-e2",
+     "type": "entrainement",
+     "titre": "Raccourcis des fenêtres et du texte"
+    },
+    {
+     "id": "cla-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : travailler sans souris"
+    }
+   ]
+  },
+  {
+   "id": "cla-05",
+   "titre": "Clavier 5 — Taper vite et juste",
+   "description": "La justesse d'abord, la vitesse ensuite : mots par minute et corrections.",
+   "etapes": [
+    {
+     "id": "cla-05-l1",
+     "type": "lecon",
+     "titre": "Vitesse et précision"
+    },
+    {
+     "id": "cla-05-e1",
+     "type": "entrainement",
+     "titre": "Défi : 15 mots par minute"
+    },
+    {
+     "id": "cla-05-e2",
+     "type": "entrainement",
+     "titre": "Un vrai paragraphe"
+    },
+    {
+     "id": "cla-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : la dictée du capitaine"
+    }
+   ]
+  },
+  {
+   "id": "cla-eval",
+   "titre": "Évaluation — Utiliser le clavier",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "cla-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : utiliser le clavier"
+    }
+   ]
+  }
+ ]
+}

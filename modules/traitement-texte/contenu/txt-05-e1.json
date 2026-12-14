@@ -1,0 +1,58 @@
+{
+ "titre": "Insérer un tableau",
+ "enonce": "<p>Insère un tableau de 2 colonnes et 3 lignes sous le titre, puis remplis-le.</p><table><tr><th>Jour</th><th>Activité</th></tr><tr><td>Lundi</td><td>Piscine</td></tr><tr><td>Mardi</td><td>Musée</td></tr></table>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Recopie ce tableau (2 colonnes, 3 lignes) et mets la première ligne en gras.",
+   "depart": "<p>Programme de la semaine</p>",
+   "verifs": [
+    {
+     "type": "tableau",
+     "message": "Il n'y a pas de tableau de 2 colonnes et 3 lignes.",
+     "lignes": 3,
+     "colonnes": 2
+    },
+    {
+     "type": "cellule",
+     "message": "La première cellule doit contenir « Jour ».",
+     "ligne": 0,
+     "colonne": 0,
+     "texte": "Jour"
+    },
+    {
+     "type": "cellule",
+     "message": "La cellule en haut à droite doit contenir « Activité ».",
+     "ligne": 0,
+     "colonne": 1,
+     "texte": "Activité"
+    },
+    {
+     "type": "cellule",
+     "message": "La deuxième ligne doit être « Lundi » | « Piscine ».",
+     "ligne": 1,
+     "colonne": 1,
+     "texte": "Piscine"
+    },
+    {
+     "type": "cellule",
+     "message": "La troisième ligne doit être « Mardi » | « Musée ».",
+     "ligne": 2,
+     "colonne": 1,
+     "texte": "Musée"
+    },
+    {
+     "type": "ligneTableau",
+     "message": "La première ligne du tableau n'est pas en gras.",
+     "ligne": 0,
+     "prop": "g",
+     "valeur": true
+    }
+   ],
+   "points": 6,
+   "astuce": "Insertion › Tableau, puis survole la grille : 2 × 3. Tab passe d'une cellule à l'autre."
+  }
+ ]
+}

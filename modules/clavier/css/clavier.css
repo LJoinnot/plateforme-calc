@@ -1,0 +1,85 @@
+/* clavier.css — Clavier AZERTY belge dessiné et activités du module « Utiliser le clavier » (frappe, raccourcis, touches). */
+.fr-clavier, .rc-clavier, .tc-clavier, .demo-clavier-hote { container-type: inline-size; width: 100%; min-width: 0; }
+.clavier-virtuel { --u: min(2.6rem, calc((100cqw - 2.4rem) / 22.6)); display: flex; flex-wrap: nowrap; gap: calc(var(--u) * .35); align-items: flex-start; justify-content: center;
+  padding: calc(var(--u) * .3); border-radius: 12px; background: linear-gradient(180deg, #1f2937, #111827); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.35); max-width: 100%; overflow: hidden; }
+.fr-clavier .clavier-virtuel, .rc-clavier .clavier-virtuel { --u: min(2.6rem, calc((100cqw - 1rem) / 15.6)); }
+.rc-clavier .clavier-virtuel { --u: min(2.4rem, calc((100cqw - 2rem) / 19.2)); }
+.cv-bloc { display: grid; gap: calc(var(--u) * .08); }
+.cv-rangee { display: flex; gap: calc(var(--u) * .08); }
+.cv-rangee:first-child { margin-bottom: calc(var(--u) * .25); }
+.cv-vide { display: block; width: calc(var(--u) * var(--l, 1)); flex: none; }
+.cv-touche { position: relative; flex: none; width: calc(var(--u) * var(--l, 1) + (var(--l, 1) - 1) * var(--u) * .08); height: calc(var(--u) * var(--h, 1)); min-width: 0; padding: 0 2px; margin: 0;
+  border: 1px solid #0b1220; border-radius: calc(var(--u) * .14); background: linear-gradient(180deg, #f8fafc, #dbe2ea); color: #0f172a; box-shadow: 0 2px 0 #64748b;
+  font: 600 calc(var(--u) * .3)/1.05 system-ui, sans-serif; cursor: pointer; overflow: hidden; display: grid; align-content: center; justify-items: center; transition: transform .08s, background .15s; }
+.cv-touche:hover { background: linear-gradient(180deg, #ffffff, #e5edf5); }
+.cv-touche:focus-visible { outline: 3px solid #fbbf24; outline-offset: 1px; }
+.cv-touche .cv-nom { font-size: calc(var(--u) * .26); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cv-signe { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; align-items: center; justify-items: center; padding: 1px 3px; }
+.cv-signe .cv-maj { grid-column: 1; grid-row: 1; font-size: calc(var(--u) * .27); }
+.cv-signe .cv-bas { grid-column: 1; grid-row: 2; font-size: calc(var(--u) * .32); }
+.cv-signe .cv-altgr { grid-column: 2; grid-row: 2; font-size: calc(var(--u) * .24); color: #1d4ed8; }
+.cv-z-alpha.cv-signe:not([data-code^="Key"]) .cv-bas, .cv-z-chiffres .cv-bas { color: #0f172a; }
+.cv-ergot::after { content: ""; position: absolute; bottom: 14%; left: 50%; width: 28%; height: 2px; margin-left: -14%; border-radius: 2px; background: #475569; }
+.cv-z-modif, .cv-z-fonction, .cv-z-nav, .cv-z-pave { background: linear-gradient(180deg, #cbd5e1, #a8b4c3); }
+.cv-pave-grille { display: grid; grid-template-columns: repeat(4, var(--u)); grid-auto-rows: var(--u); gap: calc(var(--u) * .08); }
+.cv-pave-grille .cv-touche { width: auto; height: auto; }
+.cv-pave-grille > .cv-vide { height: calc(var(--u) * .25); width: auto; }
+.cv-touche.cv-appui { transform: translateY(2px); box-shadow: 0 0 0 #64748b; background: #fde68a; }
+.cv-touche.cv-allume { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .55), 0 2px 0 #92400e; }
+.cv-touche.cv-suivante { background: #86efac; box-shadow: 0 0 0 3px rgba(34, 197, 94, .6), 0 2px 0 #166534; animation: cv-pulse 1.1s ease-in-out infinite; }
+.cv-touche.cv-choisi { background: #93c5fd; box-shadow: 0 0 0 3px rgba(37, 99, 235, .7), 0 2px 0 #1e3a8a; }
+.cv-touche.cv-repere { background: #c4b5fd; }
+.cv-touche.cv-faux { background: #fca5a5; }
+@keyframes cv-pulse { 50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, .25), 0 2px 0 #166534; } }
+@media (prefers-reduced-motion: reduce) { .cv-touche.cv-suivante { animation: none; } }
+/* Zones du clavier (leçon 1) */
+.cv-zones .cv-z-alpha, .cv-zones .cv-z-espace { background: linear-gradient(180deg, #e0f2fe, #bae6fd); }
+.cv-zones .cv-z-chiffres { background: linear-gradient(180deg, #fef9c3, #fde68a); }
+.cv-zones .cv-z-fonction { background: linear-gradient(180deg, #fce7f3, #f9a8d4); }
+.cv-zones .cv-z-modif { background: linear-gradient(180deg, #ede9fe, #c4b5fd); }
+.cv-zones .cv-z-nav { background: linear-gradient(180deg, #dcfce7, #86efac); }
+.cv-zones .cv-z-pave { background: linear-gradient(180deg, #ffedd5, #fdba74); }
+/* Doigts : liseré de couleur en bas de chaque touche */
+.cv-doigts .cv-touche[data-doigt]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+.cv-doigts .cv-touche[data-doigt="1"]::before, .cv-doigts .cv-touche[data-doigt="9"]::before { background: #ef4444; }
+.cv-doigts .cv-touche[data-doigt="2"]::before, .cv-doigts .cv-touche[data-doigt="8"]::before { background: #f59e0b; }
+.cv-doigts .cv-touche[data-doigt="3"]::before, .cv-doigts .cv-touche[data-doigt="7"]::before { background: #22c55e; }
+.cv-doigts .cv-touche[data-doigt="4"]::before, .cv-doigts .cv-touche[data-doigt="6"]::before { background: #3b82f6; }
+.cv-doigts .cv-touche[data-doigt="5"]::before { background: #a855f7; }
+.cv-doigts .cv-touche[data-doigt="0"]::before { display: none; }
+.cv-verrou .cv-touche { cursor: default; }
+@media (max-width: 700px) { .clavier-virtuel { justify-content: flex-start; } }
+.legende-zones { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.legende-zones li { display: flex; align-items: center; gap: .35rem; }
+.legende-zones i { display: inline-block; width: .9rem; height: .9rem; border-radius: 3px; border: 1px solid #0b1220; }
+
+/* Frappe */
+.activite-frappe { display: grid; gap: .6rem; min-width: 0; }
+.fr-modele { padding: .7rem .9rem; border-radius: 10px; background: #0b1324; border: 1px solid var(--bordure, #334155); font: 500 1.15rem/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #94a3b8; }
+.fr-car.fr-ok { color: #86efac; }
+.fr-car.fr-faux { color: #fecaca; background: #7f1d1d; border-radius: 2px; }
+.fr-car.fr-courant { color: #0f172a; background: #fbbf24; border-radius: 2px; }
+.fr-saut { color: #64748b; }
+.fr-saisie { width: 100%; box-sizing: border-box; min-width: 0; padding: .6rem .8rem; border-radius: 10px; border: 2px solid var(--bordure, #334155); background: #0f172a; color: #f8fafc; font: 500 1.15rem/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; resize: vertical; }
+.fr-saisie:focus { outline: none; border-color: #fbbf24; }
+.fr-stats { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .95rem; }
+.fr-doigt { margin: 0; min-height: 1.3em; overflow-wrap: anywhere; }
+
+/* Raccourcis et touches */
+.activite-raccourci, .activite-touche { display: grid; gap: .6rem; min-width: 0; }
+.rc-capture { padding: 1rem; border: 2px dashed #64748b; border-radius: 12px; text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.rc-capture:focus { outline: none; border-color: #fbbf24; border-style: solid; background: rgba(251, 191, 36, .08); }
+.rc-capture:focus::after { content: " — à toi !"; color: #fbbf24; }
+.rc-ligne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.rc-combinaison { display: inline-block; min-width: 4rem; padding: .2rem .6rem; border-radius: 8px; background: #1e293b; border: 1px solid #475569; font-weight: 700; overflow-wrap: anywhere; }
+.bouton-petit { padding: .25rem .6rem; font-size: .9rem; }
+
+/* Démonstration au clavier */
+.demo-clavier-ecran { min-height: 2.6em; margin: 0 0 .6rem; padding: .5rem .8rem; border-radius: 8px; background: #f8fafc; color: #0f172a; font: 500 1.1rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo-clavier-ecran .curseur { display: inline-block; width: 2px; height: 1.1em; vertical-align: text-bottom; background: #0f172a; animation: cv-cligne 1s steps(1) infinite; }
+@keyframes cv-cligne { 50% { opacity: 0; } }
+.demo-main { margin: .5rem 0 0; font-size: .95rem; }
+.cv-a-lettre { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding: 1px 3px; }
+.cv-a-lettre .cv-lettre { grid-column: 1; grid-row: 1; justify-self: start; padding-left: 12%; font-size: calc(var(--u) * .36); }
+.cv-a-lettre .cv-altgr { grid-column: 2; grid-row: 2; font-size: calc(var(--u) * .24); color: #1d4ed8; }
+.cv-ergot::after { bottom: 9%; width: 22%; margin-left: -11%; background: #94a3b8; }

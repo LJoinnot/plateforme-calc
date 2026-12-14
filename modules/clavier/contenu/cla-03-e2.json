@@ -1,0 +1,32 @@
+{
+ "titre": "Phrases avec majuscules et chiffres",
+ "enonce": "<p>Recopie exactement : majuscules, chiffres, accents, ponctuation et espaces.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Majuscules et accents.",
+   "modele": "Léa et Théo vont à Liège en été.",
+   "precision": 92,
+   "points": 2
+  },
+  {
+   "id": "f2",
+   "type": "frappe",
+   "consigne": "Chiffres et ponctuation.",
+   "modele": "Le cours commence à 8h25 ; il dure 50 minutes.",
+   "precision": 92,
+   "points": 2
+  },
+  {
+   "id": "f3",
+   "type": "frappe",
+   "consigne": "Une adresse e-mail.",
+   "modele": "Envoie ton devoir à secretariat@ecole.be avant le 15/03 !",
+   "precision": 92,
+   "points": 2,
+   "astuce": "Le @ : Alt Gr + é. Le point : Maj + ;"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "titre": "Police, taille et couleurs",
+ "enonce": "<p>Transforme ce texte en petite affiche.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Titre « Club d'astronomie » : police Affiche, taille 28, couleur Rouge foncé. Surligne « mercredi » en jaune.",
+   "depart": "<p>Club d'astronomie</p><p>Rendez-vous au local 12 mercredi après les cours.</p>",
+   "verifs": [
+    {
+     "type": "format",
+     "message": "Le titre n'est pas en police « Affiche ».",
+     "texte": "Club d'astronomie",
+     "prop": "p",
+     "valeur": "Affiche"
+    },
+    {
+     "type": "format",
+     "message": "Le titre n'est pas en taille 28.",
+     "texte": "Club d'astronomie",
+     "prop": "z",
+     "valeur": 28
+    },
+    {
+     "type": "format",
+     "message": "Le titre n'est pas en Rouge foncé (nuancier de la couleur de police).",
+     "texte": "Club d'astronomie",
+     "prop": "c",
+     "valeur": "#c00000"
+    },
+    {
+     "type": "format",
+     "message": "« mercredi » n'est pas surligné en jaune.",
+     "texte": "mercredi",
+     "prop": "f",
+     "valeur": "#ffff00"
+    }
+   ],
+   "points": 4,
+   "astuce": "Le nom de la couleur s'affiche quand tu passes la souris sur une case du nuancier (flèche ▾ à côté du A)."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle police a de petits « pieds » au bout des lettres (empattement) ?",
+   "choix": [
+    "Helvète",
+    "Romaine",
+    "Moderne"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

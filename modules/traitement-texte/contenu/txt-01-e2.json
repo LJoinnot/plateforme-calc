@@ -1,0 +1,48 @@
+{
+ "titre": "Taper et corriger un texte",
+ "enonce": "<p>Tape le petit message ci-dessous dans le document, en trois paragraphes (Entrée seulement entre les paragraphes). Corrige aussi la faute déjà présente.</p><blockquote>Chère Madame,<br>Je serai absent jeudi pour un rendez-vous chez le dentiste.<br>Merci de votre compréhension.</blockquote>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Écris le message et corrige « Bonjoure ».",
+   "depart": "<p>Bonjoure la classe !</p>",
+   "verifs": [
+    {
+     "type": "absent",
+     "message": "Il reste la faute « Bonjoure ».",
+     "texte": "Bonjoure"
+    },
+    {
+     "type": "contient",
+     "message": "Le mot « Bonjour » doit rester au début.",
+     "texte": "Bonjour la classe"
+    },
+    {
+     "type": "contient",
+     "message": "Il manque « Chère Madame, ».",
+     "texte": "Chère Madame,"
+    },
+    {
+     "type": "contient",
+     "message": "Il manque la phrase sur l'absence de jeudi.",
+     "texte": "Je serai absent jeudi pour un rendez-vous chez le dentiste."
+    },
+    {
+     "type": "contient",
+     "message": "Il manque « Merci de votre compréhension. ».",
+     "texte": "Merci de votre compréhension."
+    },
+    {
+     "type": "ordre",
+     "message": "« Chère Madame, » doit venir avant la phrase sur l'absence.",
+     "premier": "Chère Madame",
+     "second": "Je serai absent"
+    }
+   ],
+   "points": 6,
+   "astuce": "Les accents : è, é et à ont leur touche ; ç aussi."
+  }
+ ]
+}

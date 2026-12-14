@@ -1,4 +1,4 @@
-// theorie-serveur.test.js — Correction serveur des modules « Le matériel » et « Logiciels et systèmes » (Theorie.gs)
+// theorie-serveur.test.js — Correction serveur des modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte : Theorie.gs)
 // avec le vrai Code.gs dans le harnais Apps Script. Les corrigés viennent de TheorieExercices.gs (privé, généré par
 // tools/corriges-theorie.js) ; les réponses parfaites sont déduites des critères, jamais écrites ici.
 const assert = require("assert");
@@ -21,15 +21,15 @@ const importer = (nom, prenom) => gas.post({ action: "admin.eleves.importer", co
 const eleve = importer("Dupont", "Camille");
 const J = (x) => JSON.parse(JSON.stringify(x)); // objets du harnais (autre contexte) → objets ordinaires
 const FORMATIFS = J(C.THEORIE_FORMATIFS_PRIVES), SOMMATIFS = J(C.THEORIE_SOMMATIFS_PRIVES);
-const DOSSIER = { mat: "materiel", log: "logiciels" };
+const DOSSIER = { mat: "materiel", log: "logiciels", cla: "clavier", txt: "traitement-texte" };
 const publics = (id) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", DOSSIER[id.slice(0, 3)], "contenu", id + ".json"), "utf8"));
 
 t("onglets Matériel et Logiciels créés par l'initialisation", () => {
-  for (const m of ["Matériel", "Logiciels"]) for (const o of ["Formatif", "Progression", "Corrigés", "Sommatif", "Brouillons", "Connexions sommatif"]) assert.ok(gas.sheets[m + " - " + o], m + " - " + o);
+  for (const m of ["Matériel", "Logiciels", "Clavier", "Texte"]) for (const o of ["Formatif", "Progression", "Corrigés", "Sommatif", "Brouillons", "Connexions sommatif"]) assert.ok(gas.sheets[m + " - " + o], m + " - " + o);
 });
-t("10 formatifs et 2 sommatifs privés", () => {
-  assert.strictEqual(Object.keys(FORMATIFS).length, 10);
-  assert.deepStrictEqual(Object.keys(SOMMATIFS).sort(), ["log-eval-s1", "mat-eval-s1"]);
+t("20 formatifs et 4 sommatifs privés", () => {
+  assert.strictEqual(Object.keys(FORMATIFS).length, 20);
+  assert.deepStrictEqual(Object.keys(SOMMATIFS).sort(), ["cla-eval-s1", "log-eval-s1", "mat-eval-s1", "txt-eval-s1"]);
 });
 for (const [id, ex] of Object.entries(FORMATIFS)) {
   t(`${id} : énoncé public identique au corrigé, sans solution`, () => {
@@ -54,6 +54,8 @@ for (const [id, ex] of Object.entries(FORMATIFS)) {
 t("lignes dans « Matériel - Formatif » et « Logiciels - Formatif », pas ailleurs", () => {
   assert.strictEqual(gas.rows("Matériel - Formatif").length, 10);
   assert.strictEqual(gas.rows("Logiciels - Formatif").length, 10);
+  assert.strictEqual(gas.rows("Clavier - Formatif").length, 10);
+  assert.strictEqual(gas.rows("Texte - Formatif").length, 10);
   assert.strictEqual(gas.rows("Tableur - Formatif").length, 0);
   assert.strictEqual(gas.rows("Web - Formatif").length, 0);
 });
@@ -82,10 +84,12 @@ t("entraînement : recorrigé par le serveur, réussite = booster de l'album du 
   o.ouvert.cartes.forEach((c) => assert.strictEqual(c.app, "mat", c.id));
 });
 t("boosters : chaque album ne tire que ses cartes", () => {
-  for (let i = 0; i < 20; i++) for (const app of ["mat", "log"]) C.tirerBooster(eleve, "entrainement", C.cfgBoosters(), null, app).forEach((c) => assert.strictEqual(C.carteParId(c.id).app, app));
+  for (let i = 0; i < 20; i++) for (const app of ["mat", "log", "cla", "txt"]) C.tirerBooster(eleve, "entrainement", C.cfgBoosters(), null, app).forEach((c) => assert.strictEqual(C.carteParId(c.id).app, app));
   assert.strictEqual(C.appDuBooster("log-03-e1"), "log");
   assert.strictEqual(C.appDuBooster("mat-01-f1"), "mat");
   assert.strictEqual(C.appDuBooster("bonus3j:log:2026-12-13"), "log");
+  assert.strictEqual(C.appDuBooster("cla-02-e1"), "cla");
+  assert.strictEqual(C.appDuBooster("txt-03-f1"), "txt");
 });
 t("défi de carte : énoncé sans solution, raté puis réussi = shiny", () => {
   const e = gas.post({ action: "boosters.etat", code: eleve });
@@ -103,12 +107,16 @@ t("parchemin : les albums Matériel et Logiciels comptent (modules ouverts le 13
   const albums = C.albumsParchemin(eleve);
   for (const app of ["mat", "log"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
+t("parchemin : les albums Clavier et Traitement de texte comptent (modules ouverts le 14/12)", () => {
+  const albums = C.albumsParchemin(eleve);
+  for (const app of ["cla", "txt"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
+});
 
 // ---------------------------------------------------------------------------- Sommatifs
 gas.run("ecrireConfig", "CodeEpreuve", "NON");
 const fin = () => new Date(Date.now() + 3600000).toISOString();
 for (const [idS, S] of Object.entries(SOMMATIFS)) {
-  const pre = idS.startsWith("mat") ? "Matériel" : "Logiciels";
+  const pre = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte" }[idS.slice(0, 3)];
   const a = importer("Leroy" + idS.slice(0, 3), "Sam"), b = importer("Noel" + idS.slice(0, 3), "Ana");
   t(`${idS} : pas dans le dépôt, proposé au professeur, 20 points`, () => {
     assert.ok(!fs.existsSync(path.join(__dirname, "..", "modules", DOSSIER[idS.slice(0, 3)], "contenu", idS + ".json")));
@@ -161,4 +169,4 @@ t("onglets Corrigés prioritaires sur les corrigés locaux", () => {
   assert.strictEqual(gas.post({ action: "formatif.soumettre", code: eleve, exId: "log-01-f1", reponses: {} }).ok, false, "absent de l'onglet : inconnu");
   assert.ok(gas.rows("Matériel - Corrigés").length === 1 && gas.rows("Logiciels - Corrigés").length === 0);
 });
-console.log(n + " tests serveur Matériel / Logiciels réussis");
+console.log(n + " tests serveur Matériel / Logiciels / Clavier / Texte réussis");

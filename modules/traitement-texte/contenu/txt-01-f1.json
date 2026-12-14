@@ -1,0 +1,38 @@
+{
+ "titre": "Formatif : le mot d'excuse",
+ "enonce": "<p>Tu dois remettre un mot d'excuse au secrétariat. Corrige le brouillon et réponds aux questions.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Où vois-tu le nombre de mots du document ?",
+   "choix": [
+    "Dans la barre d'état",
+    "Dans la règle",
+    "Dans l'onglet Fichier"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quel format choisis-tu pour envoyer un document que personne ne doit modifier, lisible partout ?",
+   "choix": [
+    ".docx",
+    ".odt",
+    ".pdf"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Corrige le brouillon : remplace partout « ecole » par « école », et ajoute un troisième paragraphe « Avec mes remerciements, Tom Dupont ».",
+   "depart": "<p>Madame, Monsieur,</p><p>J'ai manqué l'ecole lundi car j'étais malade. Je rattraperai les cours de l'ecole avec un camarade.</p>",
+   "points": 5
+  }
+ ]
+}

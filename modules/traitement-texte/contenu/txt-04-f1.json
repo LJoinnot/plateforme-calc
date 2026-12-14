@@ -1,0 +1,26 @@
+{
+ "titre": "Formatif : l'exposé sur les planètes",
+ "enonce": "<p>Ton exposé est presque fini : il reste à le structurer avec les styles et à placer la bibliographie sur une nouvelle page.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Titre 1 : « Le système solaire ». Titre 2 : « Le Soleil », « Les planètes » et « Bibliographie ». Supprime les paragraphes vides et mets un saut de page avant « Bibliographie ».",
+   "depart": "<p>Le système solaire</p><p>Le Soleil</p><p>Le Soleil est une étoile. Il nous donne la lumière et la chaleur.</p><p>Les planètes</p><p>Huit planètes tournent autour du Soleil, de Mercure à Neptune.</p><p><br></p><p><br></p><p><br></p><p><br></p><p>Bibliographie</p><p>Atlas du ciel, éditions de la Station, 2024.</p>",
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi utiliser les styles de titres plutôt que de mettre les titres en gras à la main ? (plusieurs réponses)",
+   "choix": [
+    "Tous les titres ont la même apparence",
+    "Le logiciel peut faire une table des matières automatique",
+    "Le texte s'imprime plus vite"
+   ],
+   "points": 2,
+   "multiple": true
+  }
+ ]
+}

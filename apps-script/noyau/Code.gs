@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-14.1";
+var VERSION_API = "2026-12-14.3";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -53,6 +53,19 @@ var ONGLETS = {
   LOG_SOMMATIF: "Logiciels - Sommatif",
   LOG_BROUILLONS: "Logiciels - Brouillons",
   LOG_CONNEXIONS: "Logiciels - Connexions sommatif",
+  // Modules « Utiliser le clavier » (cla-…) et « Traitement de texte » (txt-…) : même serveur (Theorie.gs), mêmes colonnes
+  CLA_FORMATIF: "Clavier - Formatif",
+  CLA_PROGRESSION: "Clavier - Progression",
+  CLA_CORRIGES: "Clavier - Corrigés",
+  CLA_SOMMATIF: "Clavier - Sommatif",
+  CLA_BROUILLONS: "Clavier - Brouillons",
+  CLA_CONNEXIONS: "Clavier - Connexions sommatif",
+  TXT_FORMATIF: "Texte - Formatif",
+  TXT_PROGRESSION: "Texte - Progression",
+  TXT_CORRIGES: "Texte - Corrigés",
+  TXT_SOMMATIF: "Texte - Sommatif",
+  TXT_BROUILLONS: "Texte - Brouillons",
+  TXT_CONNEXIONS: "Texte - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -74,7 +87,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -88,6 +101,8 @@ var ONGLETS_MODULES = {
   web: { formatif: ONGLETS.WEB_FORMATIF, progression: ONGLETS.WEB_PROGRESSION, corriges: ONGLETS.WEB_CORRIGES, sommatif: ONGLETS.WEB_SOMMATIF, brouillons: ONGLETS.WEB_BROUILLONS, connexions: ONGLETS.WEB_CONNEXIONS },
   mat: { formatif: ONGLETS.MAT_FORMATIF, progression: ONGLETS.MAT_PROGRESSION, corriges: ONGLETS.MAT_CORRIGES, sommatif: ONGLETS.MAT_SOMMATIF, brouillons: ONGLETS.MAT_BROUILLONS, connexions: ONGLETS.MAT_CONNEXIONS },
   log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
+  cla: { formatif: ONGLETS.CLA_FORMATIF, progression: ONGLETS.CLA_PROGRESSION, corriges: ONGLETS.CLA_CORRIGES, sommatif: ONGLETS.CLA_SOMMATIF, brouillons: ONGLETS.CLA_BROUILLONS, connexions: ONGLETS.CLA_CONNEXIONS },
+  txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
 /** Tous les onglets d'un genre (formatif, progression, sommatif…), tous modules confondus. */
@@ -276,6 +291,10 @@ ONGLETS_INDEXES[ONGLETS.MAT_FORMATIF] = "mf";
 ONGLETS_INDEXES[ONGLETS.MAT_PROGRESSION] = "mp";
 ONGLETS_INDEXES[ONGLETS.LOG_FORMATIF] = "lf";
 ONGLETS_INDEXES[ONGLETS.LOG_PROGRESSION] = "lp";
+ONGLETS_INDEXES[ONGLETS.CLA_FORMATIF] = "kf";
+ONGLETS_INDEXES[ONGLETS.CLA_PROGRESSION] = "kp";
+ONGLETS_INDEXES[ONGLETS.TXT_FORMATIF] = "tf";
+ONGLETS_INDEXES[ONGLETS.TXT_PROGRESSION] = "tp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {

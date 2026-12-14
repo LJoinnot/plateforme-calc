@@ -1,0 +1,24 @@
+{
+ "titre": "Tout l'alphabet",
+ "enonce": "<p>Les rangées du bas arrivent : W X C V B N. Prends ton temps, la justesse compte plus que la vitesse.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "La rangée du bas.",
+   "modele": "fvf jnj dcd sxs qwq fbf jnj",
+   "precision": 90,
+   "points": 2
+  },
+  {
+   "id": "f2",
+   "type": "frappe",
+   "consigne": "Une phrase avec presque toutes les lettres (sans accents).",
+   "modele": "voix ambigue d un coeur qui au zephyr prefere les jattes de kiwis",
+   "precision": 92,
+   "points": 2,
+   "astuce": "Une phrase qui contient presque toutes les lettres s'appelle un pangramme."
+  }
+ ]
+}

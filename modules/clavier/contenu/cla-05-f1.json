@@ -1,0 +1,27 @@
+{
+ "titre": "Formatif : la dictée du capitaine",
+ "enonce": "<p>Le capitaine du vaisseau-école te dicte son journal de bord. Recopie-le avec au moins 95 % de justesse.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu as tapé 300 caractères en 2 minutes. Quelle est ta vitesse ?",
+   "choix": [
+    "30 mots/min",
+    "60 mots/min",
+    "150 mots/min"
+   ],
+   "points": 2,
+   "multiple": false
+  },
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Le journal de bord.",
+   "modele": "Journal de bord, jour 42 : l'équipage a réparé le moteur et nettoyé la cabine. Demain, nous visiterons la planète Plume ; il faudra écrire un rapport de 2 pages.",
+   "precision": 95,
+   "points": 8
+  }
+ ]
+}

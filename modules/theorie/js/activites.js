@@ -4,8 +4,10 @@
 // Le navigateur ne connaît les solutions que pour les entraînements (sans enjeu) ; les formatifs et les sommatifs
 // arrivent sans elles (formatif : énoncé public ; sommatif : envoyé à l'ouverture).
 // Tout se fait au clic ou au clavier (aucun glisser obligatoire) ; le glisser-déposer est un plus.
-import { el } from "../../../noyau/js/outils.js";
+import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { Explorateur } from "./explorateur.js";
+import { frappe, raccourci, touche } from "../../clavier/js/activites-clavier.js";
+import { activiteDocument } from "../../traitement-texte/js/astrotexte.js";
 import { Gestionnaire } from "./processus.js";
 
 // Mélange stable (même ordre à chaque affichage pour une même graine)
@@ -252,13 +254,16 @@ function processus(t, opts) {
   return { noeud: hote, valeur: () => g.etat(), restaurer: (v) => g.restaurer(v), verrouiller: (oui) => g.verrouiller(oui), gestionnaire: g };
 }
 
-const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus };
+const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus, frappe, raccourci, touche, document: activiteDocument };
+// Feuilles de style propres aux activités du clavier et du traitement de texte (chargées seulement si besoin)
+const CSS_TYPES = { frappe: "modules/clavier/css/clavier.css", raccourci: "modules/clavier/css/clavier.css", touche: "modules/clavier/css/clavier.css", document: "modules/traitement-texte/css/astrotexte.css" };
 
 /** opts : { onChange, base (dossier des schémas : « modules/materiel/contenu/ ») } */
 export function creerActivite(t, opts = {}) {
   const fabrique = TYPES[t.type];
   const o = { onChange: opts.onChange || (() => {}), base: opts.base || "" };
   if (!fabrique) return { noeud: el("p", { className: "message-erreur" }, "Activité inconnue."), valeur: () => null, restaurer() {}, verrouiller() {} };
+  if (CSS_TYPES[t.type]) chargerCss(CSS_TYPES[t.type]);
   const a = fabrique(t, o);
   if (!a.verrouiller) a.verrouiller = (oui) => { a.verrou = oui; };
   if (!a.monter) a.monter = () => Promise.resolve();

@@ -1,0 +1,63 @@
+{
+ "titre": "L'écran du traitement de texte",
+ "sections": [
+  {
+   "titre": "À quoi sert un traitement de texte ?",
+   "html": "<p>Un <strong>traitement de texte</strong> sert à écrire, corriger, mettre en forme et imprimer des documents : lettres, travaux, affiches, CV… Les plus connus sont Microsoft Word, LibreOffice Writer et Google Docs. Ils fonctionnent tous de la même façon : ce que tu apprends ici marche partout.</p><p>Sur la plateforme, tu t'entraînes dans <strong>AstroTexte</strong>, un traitement de texte d'entraînement qui ressemble aux vrais.</p>"
+  },
+  {
+   "titre": "Les parties de l'écran",
+   "html": "<table><tr><th>Partie</th><th>Rôle</th></tr><tr><td><strong>Barre de titre</strong></td><td>le nom du document ; une * signale des changements pas encore enregistrés ; boutons Enregistrer, Annuler, Rétablir</td></tr><tr><td><strong>Onglets</strong></td><td>Fichier, Accueil, Insertion, Mise en page, Affichage : chacun ouvre son <em>ruban</em></td></tr><tr><td><strong>Ruban</strong></td><td>les boutons, rangés en <em>groupes</em> (Police, Paragraphe, Styles…)</td></tr><tr><td><strong>Règle</strong></td><td>les marges (en gris) et les retraits, en centimètres</td></tr><tr><td><strong>Page</strong></td><td>la feuille A4 où l'on écrit ; le <strong>curseur</strong> (la barre qui clignote) montre où le texte arrive</td></tr><tr><td><strong>Barre d'état</strong></td><td>numéro de page, nombre de mots, langue, <strong>zoom</strong></td></tr></table>"
+  },
+  {
+   "titre": "Taper un texte",
+   "html": "<ul><li>On tape <strong>sans appuyer sur Entrée en fin de ligne</strong> : le texte passe tout seul à la ligne suivante.</li><li><strong>Entrée</strong> crée un nouveau <strong>paragraphe</strong>.</li><li>Pour corriger : <strong>Retour arrière</strong> (à gauche du curseur) ou <strong>Suppr</strong> (à droite).</li><li>Un mot souligné en rouge ondulé est peut-être mal orthographié : clic droit pour voir les propositions.</li><li>Le bouton <strong>¶</strong> (Afficher tout) montre les marques de fin de paragraphe : pratique pour voir les Entrée en trop.</li></ul>"
+  },
+  {
+   "titre": "Enregistrer son travail",
+   "html": "<p><strong>Ctrl+S</strong> (ou la disquette) enregistre. Enregistre <strong>souvent</strong> : une coupure de courant efface ce qui n'est pas enregistré.</p><table><tr><th>Format</th><th>Pour quoi ?</th></tr><tr><td><strong>.docx</strong></td><td>le format de Microsoft Word (très répandu)</td></tr><tr><td><strong>.odt</strong></td><td>le format libre de LibreOffice Writer</td></tr><tr><td><strong>.pdf</strong></td><td>pour envoyer ou imprimer : tout le monde le lit, la mise en page ne bouge pas, mais on ne le modifie pas facilement</td></tr></table><p>Sur la plateforme, ton document est enregistré automatiquement.</p>"
+  }
+ ],
+ "demo": {
+  "type": "document",
+  "titre": "Premiers pas dans AstroTexte",
+  "depart": "<p><br></p>",
+  "etapes": [
+   {
+    "texte": "Le curseur clignote au début de la page : on peut écrire.",
+    "action": "fin",
+    "pause": 2200
+   },
+   {
+    "texte": "On tape sans appuyer sur Entrée en fin de ligne : le texte passe à la ligne tout seul.",
+    "action": "taper",
+    "valeur": "Bonjour à toute la classe ! Aujourd'hui, nous découvrons le traitement de texte. Le texte revient à la ligne tout seul quand il arrive au bord de la page.",
+    "pause": 1200
+   },
+   {
+    "texte": "Entrée : un nouveau paragraphe.",
+    "action": "entree",
+    "pause": 900
+   },
+   {
+    "texte": "On continue le deuxième paragraphe…",
+    "action": "taper",
+    "valeur": "Pour corriger, on utilise Retour arrière ou Suppr.",
+    "pause": 1200
+   },
+   {
+    "texte": "Le bouton ¶ montre où sont les fins de paragraphes.",
+    "action": "bouton",
+    "valeur": "marques",
+    "pause": 2200
+   },
+   {
+    "texte": "Ctrl+S (ou la disquette) : on enregistre souvent !",
+    "action": "bouton",
+    "valeur": "Enregistrer",
+    "methode": "enregistrer",
+    "pause": 2000
+   }
+  ]
+ }
+}

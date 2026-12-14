@@ -1,0 +1,53 @@
+{
+ "titre": "Les raccourcis de base",
+ "enonce": "<p>Clique dans la zone pointillée et fais le raccourci sur ton clavier, ou clique sur les touches du clavier dessiné (d'abord Ctrl, puis la lettre).</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "raccourci",
+   "consigne": "Copier",
+   "acceptes": [
+    "Ctrl+C"
+   ],
+   "points": 1
+  },
+  {
+   "id": "r2",
+   "type": "raccourci",
+   "consigne": "Coller",
+   "acceptes": [
+    "Ctrl+V"
+   ],
+   "points": 1
+  },
+  {
+   "id": "r3",
+   "type": "raccourci",
+   "consigne": "Annuler la dernière action",
+   "acceptes": [
+    "Ctrl+Z"
+   ],
+   "points": 1,
+   "astuce": "Le « Zut ! »."
+  },
+  {
+   "id": "r4",
+   "type": "raccourci",
+   "consigne": "Tout sélectionner",
+   "acceptes": [
+    "Ctrl+A"
+   ],
+   "points": 1
+  },
+  {
+   "id": "r5",
+   "type": "raccourci",
+   "consigne": "Enregistrer",
+   "acceptes": [
+    "Ctrl+S"
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "titre": "Formatif : la fiche de sortie",
+ "enonce": "<p>Mets en page la fiche de la sortie au musée des sciences.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Titre centré ; texte justifié en interligne 1,5 ; les trois objets en liste à puces ; les trois étapes en liste numérotée ; « Bonne visite ! » à droite.",
+   "depart": "<p>Sortie au musée des sciences</p><p>Le jeudi 5 février, nous visiterons le musée des sciences naturelles. Nous y découvrirons les dinosaures et la galerie de l'évolution. Le trajet se fera en train.</p><p>un lunch</p><p>un imperméable</p><p>un bic</p><p>Se présenter à la gare à 8 h</p><p>Visiter le musée par groupes</p><p>Remplir le questionnaire</p><p>Bonne visite !</p>",
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pour centrer un titre, que fais-tu ?",
+   "choix": [
+    "J'ajoute des espaces devant",
+    "Je clique sur Centrer (Ctrl+E)",
+    "J'appuie sur Tab plusieurs fois"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle liste pour les étapes d'une recette ?",
+   "choix": [
+    "Une liste à puces",
+    "Une liste numérotée"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

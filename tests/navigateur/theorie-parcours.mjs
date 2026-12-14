@@ -1,5 +1,5 @@
-// Modules « Le matériel » et « Logiciels et systèmes » dans le vrai site (mode démonstration) : ouverts aux élèves (13/12),
-// parcours complet du professeur (parcours, leçons animées, entraînements, formatifs corrigés par le serveur,
+// Modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte) dans le vrai site (mode démonstration) :
+// modules « actif » ouverts aux élèves, modules « masque » invisibles ; parcours complet du professeur (leçons animées, entraînements, formatifs corrigés par le serveur,
 // albums, sommatif), débordements à 1366 et 390 px. Corrigés privés : node tools/corriges-theorie.js <source privée>.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/theorie-parcours.mjs
 import puppeteer from "puppeteer-core";
@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const E = require("../../modules/theorie/js/moteur/theorie-engine.js");
 const { reponsesParfaites } = require("../aide-theorie.js");
 const B = process.env.BASE || "http://localhost:8080/?demo";
-const SOURCE = process.env.THEORIE_FORMATIFS || "/mnt/project-files/corriges/theorie-formatifs.json";
+const SOURCES = (process.env.THEORIE_FORMATIFS || "/mnt/project-files/corriges/theorie-formatifs.json,/mnt/project-files/corriges/clavier-texte-formatifs.json").split(",");
 const CAPTURES = process.env.CAPTURES || "";
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 120000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,12 +37,21 @@ async function page(w = 1366) {
 }
 async function login(p, code) { await p.goto(B); await p.waitForSelector("#champCode"); await p.type("#champCode", code); await p.click("#boutonConnexion"); await p.waitForFunction(() => !document.querySelector("#champCode"), { timeout: 10000 }); await wait(500); }
 const capture = async (p, nom) => { if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${nom}.png` }); };
-const MODULES = [["materiel", "mat", "Le matériel"], ["logiciels", "log", "Logiciels"]];
+const TOUS = [["materiel", "mat", "Le matériel"], ["logiciels", "log", "Logiciels"], ["clavier", "cla", "clavier"], ["traitement-texte", "txt", "Traitement de texte"]];
+const FILTRE = (process.env.THEORIE_MODULES || "").split(",").filter(Boolean);
+const MODULES = TOUS.filter(([r, pre]) => !FILTRE.length || FILTRE.includes(r) || FILTRE.includes(pre));
+const ETATS = Object.fromEntries(JSON.parse(fs.readFileSync("modules/modules.json", "utf8")).modules.map((m) => [m.id, m.etat]));
 
-// Élève : modules ouverts (13/12)
+// Élève : modules actifs ouverts, modules masqués invisibles
 const el = await page();
 await login(el, "DEMO-ELV1");
 for (const [route, , titre] of MODULES) {
+  if (ETATS[route] === "masque") {
+    ok(!(await el.$(`a[href="#/${route}"]`)), `élève : aucun lien vers #/${route} (masqué)`);
+    await el.goto(B + "#/" + route); await wait(1200);
+    ok(!(await el.evaluate((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.includes(t)), titre)), `élève : ${titre} inaccessible par l'adresse`);
+    continue;
+  }
   await el.goto(B + "#/accueil"); await wait(1200);
   ok(!!(await el.$(`a[href="#/${route}"]`)), `élève : la planète mène à #/${route}`);
   await el.goto(B + "#/" + route); await wait(1500);
@@ -56,7 +65,7 @@ await login(pr, "DEMO-PROF-2026");
 await pr.goto(B + "#/accueil"); await wait(1000);
 for (const [route] of MODULES) ok(!!(await pr.$(`a[href="#/${route}"]`)), `prof : planète vers #/${route}`);
 await capture(pr, "accueil-prof");
-const source = JSON.parse(fs.readFileSync(SOURCE, "utf8"));
+const source = Object.assign({}, ...SOURCES.map((f) => JSON.parse(fs.readFileSync(f, "utf8"))));
 for (const [route, pre, titre] of MODULES) {
   const cat = JSON.parse(fs.readFileSync(`modules/${route}/contenu/catalogue.json`, "utf8"));
   const etapes = cat.modules.flatMap((m) => m.etapes);
@@ -77,6 +86,12 @@ for (const [route, pre, titre] of MODULES) {
     await pr.waitForFunction(() => window.__zoneTheorie && document.querySelector("#boutonVerifier"), { timeout: 20000 }).catch(() => {});
     await wait(500);
     const taches = e.type === "formatif" ? source[e.id].taches : JSON.parse(fs.readFileSync(`modules/${route}/contenu/${e.id}.json`, "utf8")).taches;
+    // Document de départ et frappe non faite : aucune vérification déjà satisfaite
+    const depart = JSON.parse(JSON.stringify(await pr.evaluate(() => window.__zoneTheorie.valeurs())));
+    for (const x of taches.filter((x) => x.type === "document" || x.type === "frappe")) {
+      const r = E.gradeTask(x, depart[x.id]);
+      ok(r.score === 0, `${e.id}/${x.id} : rien n'est juste au départ (${r.score} pt)`);
+    }
     if (e.type === "formatif") {
       ok(await pr.$eval(".pastille", (x) => x.textContent.includes("Formatif")), `${e.id} : affiché comme formatif`);
       await pr.click("#boutonVerifier");
@@ -100,7 +115,8 @@ for (const [route, pre, titre] of MODULES) {
 }
 
 // Sommatif : le professeur ouvre l'épreuve du matériel, un élève rend une copie parfaite
-for (const idS of ["mat-eval-s1", "log-eval-s1"]) {
+const ONGLET_S = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte" };
+for (const idS of MODULES.map(([, pre]) => pre + "-eval-s1")) {
   await pr.goto(B + "#/prof"); await pr.waitForSelector("#boutonOuvrir, #boutonFermer");
   if (await pr.$("#boutonFermer")) { await pr.click("#boutonFermer"); await pr.waitForSelector("#boutonOuvrir", { timeout: 15000 }); }
   const epreuves = await pr.$$eval("#profChoixEpreuve option", (o) => o.map((x) => x.value));
@@ -111,7 +127,7 @@ for (const idS of ["mat-eval-s1", "log-eval-s1"]) {
   await pr.click("#boutonOuvrir"); await pr.waitForSelector("#modaleOk"); await pr.click("#modaleOk"); await wait(1200);
   const e2 = await pr.browserContext().newPage(); await e2.setViewport({ width: 1366, height: 860 });
   await e2.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); e2.on("pageerror", (e) => erreurs.push(e.message));
-  await login(e2, idS.startsWith("mat") ? "DEMO-ELV2" : "DEMO-ELV1");
+  await login(e2, ["mat", "cla"].includes(idS.slice(0, 3)) ? "DEMO-ELV2" : "DEMO-ELV1");
   await e2.goto(B + "#/sommatif"); await e2.waitForSelector("#boutonCommencer", { timeout: 20000 }).catch(() => {});
   ok(!!(await e2.$("#boutonCommencer")), `${idS} : épreuve annoncée à l'élève`);
   await e2.click("#boutonCommencer");
@@ -125,7 +141,7 @@ for (const idS of ["mat-eval-s1", "log-eval-s1"]) {
   await e2.click("#boutonRendre"); await e2.waitForSelector("#modaleOk"); await e2.click("#modaleOk");
   await e2.waitForSelector("#sommatifConfirmation", { timeout: 20000 }).catch(() => {});
   ok(!!(await e2.$("#sommatifConfirmation")), `${idS} : copie envoyée`);
-  const onglet = idS.startsWith("mat") ? "Matériel - Sommatif" : "Logiciels - Sommatif";
+  const onglet = ONGLET_S[idS.slice(0, 3)] + " - Sommatif";
   const copie = await e2.evaluate((o) => { const e = JSON.parse(localStorage.getItem("plateforme-calc:demo:classeur") || "{}"); return JSON.stringify((e.feuilles || {})[o] || []); }, onglet);
   ok(new RegExp(idS + '",20,20').test(copie), `${idS} : copie notée 20/20 dans « ${onglet} » ` + copie.slice(0, 200));
   await e2.close();
@@ -134,12 +150,15 @@ for (const idS of ["mat-eval-s1", "log-eval-s1"]) {
 // Téléphone
 const tel = await page(390);
 await login(tel, "DEMO-PROF-2026");
-for (const h of ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1", "#/logiciels/lecon/log-02-l2", "#/materiel/lecon/mat-04-l1"]) {
+const TEL = { mat: ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/materiel/lecon/mat-04-l1"], log: ["#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1", "#/logiciels/lecon/log-02-l2"],
+  cla: ["#/clavier", "#/clavier/lecon/cla-01-l1", "#/clavier/exercice/cla-01-e1", "#/clavier/exercice/cla-02-e1", "#/clavier/exercice/cla-04-e1"],
+  txt: ["#/traitement-texte", "#/traitement-texte/lecon/txt-02-l1", "#/traitement-texte/exercice/txt-02-e1", "#/traitement-texte/exercice/txt-04-e1"] };
+for (const h of MODULES.flatMap(([, pre]) => TEL[pre])) {
   await tel.goto(B + h); await wait(1800);
   const d = await tel.evaluate(verif); ok(d.length === 0, "390 px " + h + " : aucun débordement " + d.slice(0, 3).join(" | "));
   await capture(tel, "tel-" + h.replace(/[#/]+/g, "-"));
 }
 ok(erreurs.length === 0, "aucune erreur JavaScript " + erreurs.slice(0, 3).join(" | "));
 await b.close();
-console.log(echecs ? `${echecs} échec(s)` : "Parcours Matériel et Logiciels réussi");
+console.log(echecs ? `${echecs} échec(s)` : "Parcours des modules théoriques réussi : " + MODULES.map((m) => m[0]).join(", "));
 process.exitCode = echecs ? 1 : 0;

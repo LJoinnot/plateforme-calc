@@ -1,0 +1,35 @@
+{
+ "titre": "Image et mise en page",
+ "enonce": "<p>Prépare la page de garde de ton exposé.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Insère l'image de la planète et centre-la ; mets la page en paysage ; écris « 3e B » dans le pied de page.",
+   "depart": "<p>Exposé : les planètes</p><p>Par Léa et Théo</p>",
+   "verifs": [
+    {
+     "type": "image",
+     "message": "Il n'y a pas d'image de planète centrée.",
+     "src": "planete",
+     "al": "centre"
+    },
+    {
+     "type": "page",
+     "message": "La page n'est pas en orientation paysage.",
+     "prop": "orientation",
+     "valeur": "paysage"
+    },
+    {
+     "type": "page",
+     "message": "Le pied de page ne contient pas « 3e B ».",
+     "prop": "pied",
+     "valeur": "3e B"
+    }
+   ],
+   "points": 3,
+   "astuce": "Clique sur l'image pour faire apparaître l'onglet Image (position : centrée). Pied de page : onglet Insertion."
+  }
+ ]
+}
