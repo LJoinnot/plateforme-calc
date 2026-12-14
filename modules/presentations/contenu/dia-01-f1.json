@@ -1,0 +1,45 @@
+{
+ "titre": "Formatif : la présentation du club",
+ "enonce": "<p>Le club de robotique prépare ses portes ouvertes. Crée sa présentation.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Diapositive 1 : titre « Club de robotique », sous-titre « Portes ouvertes ». Diapositive 2 (« Titre et contenu ») : titre « Au programme », puces « Démonstrations » et « Ateliers ». Diapositive 3 (« Titre seul ») : « Merci ! ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre"
+     }
+    ]
+   },
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle touche lance le diaporama depuis le début ?",
+   "choix": [
+    "F5",
+    "Échap",
+    "F2"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "À quoi sert le volet des notes ?",
+   "choix": [
+    "À écrire ce que je vais dire, sans que le public le voie",
+    "À ajouter du texte sur la diapositive",
+    "À ranger les diapositives"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

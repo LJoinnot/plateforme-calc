@@ -1,0 +1,111 @@
+{
+ "titre": "Thèmes, images et formes",
+ "sections": [
+  {
+   "titre": "Le thème",
+   "html": "<p>Dans l'onglet <strong>Création</strong>, un <strong>thème</strong> donne à toutes les diapositives les mêmes couleurs, les mêmes polices et le même décor. Toute la présentation garde ainsi le même style : c'est plus professionnel.</p><p>On choisit <strong>un seul thème</strong> pour toute la présentation.</p>"
+  },
+  {
+   "titre": "L'arrière-plan et le contraste",
+   "html": "<p>Création › <strong>Couleur d'arrière-plan</strong> change le fond de la diapositive affichée ; « Appliquer partout » le donne à toutes.</p><p>Le texte doit <strong>contraster</strong> avec le fond : texte foncé sur fond clair, ou texte clair sur fond foncé.</p><table><tr><th>Lisible</th><th>Illisible</th></tr><tr><td><span style=\"background:#fff;color:#1f3864;padding:0 .3em\">bleu marine sur blanc</span></td><td><span style=\"background:#fff;color:#ffff00;padding:0 .3em\">jaune sur blanc</span></td></tr><tr><td><span style=\"background:#1e293b;color:#fff;padding:0 .3em\">blanc sur ardoise</span></td><td><span style=\"background:#00b050;color:#ff0000;padding:0 .3em\">rouge sur vert</span></td></tr></table>"
+  },
+  {
+   "titre": "Images et formes",
+   "html": "<ul><li>Insertion › <strong>Images</strong> ou <strong>Formes</strong>.</li><li>Glisser l'objet pour le <strong>déplacer</strong> ; tirer une <strong>poignée</strong> (les petits ronds) pour le redimensionner.</li><li>Double-clic dans une forme pour y <strong>écrire</strong> ; Accueil › <strong>Remplissage</strong> pour la colorier.</li><li><strong>Premier plan / Arrière-plan</strong> : quel objet passe devant l'autre.</li><li>Tout doit rester <strong>dans</strong> la diapositive.</li></ul>"
+  },
+  {
+   "titre": "Bien choisir ses images",
+   "html": "<ul><li>Une image <strong>explique</strong> mieux qu'un long texte : un schéma, une photo, une carte.</li><li>Pas d'image juste « pour faire joli » qui distrait le public.</li><li>Les images trouvées sur internet ont un <strong>auteur</strong> : on choisit des images <strong>libres de droits</strong> (ou ses propres photos) et on <strong>cite la source</strong>.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "diaporama",
+  "titre": "Thème, image et forme",
+  "depart": {
+   "theme": "neutre",
+   "diapos": [
+    {
+     "disp": "titre-contenu",
+     "titre": "Le voyage scolaire",
+     "contenu": [
+      "Départ lundi à 8 h",
+      "Retour vendredi à 17 h"
+     ]
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Onglet Création : la galerie des thèmes.",
+    "action": "onglet",
+    "valeur": "creation",
+    "pause": 1400
+   },
+   {
+    "texte": "Thème « Lagon » : couleurs, polices et décor changent partout.",
+    "action": "bouton",
+    "valeur": "theme-lagon",
+    "methode": "choisirTheme",
+    "args": [
+     "lagon"
+    ],
+    "pause": 2200
+   },
+   {
+    "texte": "Onglet Insertion : une image…",
+    "action": "onglet",
+    "valeur": "insertion",
+    "pause": 900
+   },
+   {
+    "texte": "L'image de l'école.",
+    "action": "bouton",
+    "valeur": "images",
+    "methode": "insererImage",
+    "args": [
+     "ecole"
+    ],
+    "pause": 2000
+   },
+   {
+    "texte": "Une forme « Bulle »…",
+    "action": "bouton",
+    "valeur": "formes",
+    "onglet": "accueil",
+    "methode": "insererForme",
+    "args": [
+     "bulle"
+    ],
+    "pause": 1500
+   },
+   {
+    "texte": "Double-clic dans la forme pour écrire.",
+    "action": "editer",
+    "valeur": "dernier",
+    "pause": 700
+   },
+   {
+    "texte": "Le texte de la bulle",
+    "action": "taper",
+    "valeur": "À bientôt !",
+    "pause": 1200
+   },
+   {
+    "texte": "Remplissage : on colorie la forme.",
+    "action": "objet",
+    "valeur": "bulle",
+    "pause": 700
+   },
+   {
+    "texte": "Remplissage bleu marine.",
+    "action": "bouton",
+    "valeur": "Remplissage de la forme",
+    "methode": "remplissage",
+    "args": [
+     "#1f3864"
+    ],
+    "pause": 2200
+   }
+  ]
+ }
+}

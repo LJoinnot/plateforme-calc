@@ -1,0 +1,174 @@
+{
+ "titre": "Faire bouger… sans exagérer",
+ "sections": [
+  {
+   "titre": "Les transitions",
+   "html": "<p>Une <strong>transition</strong> est l'effet qui fait passer d'une diapositive à la suivante (onglet <strong>Transitions</strong>) : Fondu, Balayer, Pousser, Zoom…</p><ul><li>On choisit la transition de la diapositive affichée ; « <strong>Appliquer partout</strong> » la donne à toutes.</li><li>Le bouton <strong>Aperçu</strong> la montre sans lancer le diaporama.</li><li>Une étoile ★ près de la miniature signale une transition.</li></ul>"
+  },
+  {
+   "titre": "Les animations",
+   "html": "<p>Une <strong>animation</strong> fait apparaître un <strong>objet</strong> de la diapositive : un titre, une zone de texte, une image (onglet <strong>Animations</strong>) : Apparaître, Fondu, Entrée, Zoom.</p><p>On sélectionne d'abord l'objet (clic sur son bord), puis on choisit l'effet. Un <strong>numéro</strong> s'affiche à côté : c'est son ordre d'apparition.</p>"
+  },
+  {
+   "titre": "L'ordre et le minutage",
+   "html": "<table><tr><th>Démarrer</th><th>L'animation commence…</th></tr><tr><td><strong>Au clic</strong></td><td>quand l'orateur clique</td></tr><tr><td><strong>Avec la précédente</strong></td><td>en même temps que l'animation d'avant</td></tr><tr><td><strong>Après la précédente</strong></td><td>toute seule, juste après celle d'avant</td></tr></table><p><strong>Avancer / Reculer</strong> changent l'ordre. Dans Transitions, « Passer à la diapositive <strong>après … s</strong> » fait défiler seul (pratique pour une borne d'accueil).</p>"
+  },
+  {
+   "titre": "La sobriété",
+   "html": "<ul><li>Une animation sert à <strong>révéler au bon moment</strong> : une réponse, les étapes d'un schéma.</li><li><strong>Une seule transition</strong>, la même pour toute la présentation.</li><li>Trop d'effets fatiguent le public et cachent le message.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "diaporama",
+  "titre": "Une transition et des animations",
+  "depart": {
+   "theme": "neutre",
+   "diapos": [
+    {
+     "disp": "titre",
+     "titre": "Le cycle de l'eau",
+     "sousTitre": "Sciences, 3e"
+    },
+    {
+     "disp": "titre-seul",
+     "titre": "Les étapes",
+     "objets": [
+      {
+       "t": "texte",
+       "role": "libre",
+       "texte": "Évaporation",
+       "x": 8,
+       "y": 40,
+       "l": 26,
+       "h": 12
+      },
+      {
+       "t": "texte",
+       "role": "libre",
+       "texte": "Condensation",
+       "x": 37,
+       "y": 40,
+       "l": 26,
+       "h": 12
+      },
+      {
+       "t": "texte",
+       "role": "libre",
+       "texte": "Précipitations",
+       "x": 66,
+       "y": 40,
+       "l": 28,
+       "h": 12
+      },
+      {
+       "t": "image",
+       "role": "libre",
+       "src": "soleil",
+       "x": 8,
+       "y": 62,
+       "l": 16,
+       "h": 30
+      }
+     ]
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Onglet Transitions.",
+    "action": "onglet",
+    "valeur": "transitions",
+    "pause": 1000
+   },
+   {
+    "texte": "Sur la diapositive 2, la transition « Fondu ».",
+    "action": "diapo",
+    "valeur": 1,
+    "pause": 800
+   },
+   {
+    "texte": "Fondu",
+    "action": "bouton",
+    "valeur": "trans-fondu",
+    "methode": "transition",
+    "args": [
+     "fondu",
+     false
+    ],
+    "pause": 1800
+   },
+   {
+    "texte": "« Appliquer partout » : la même transition pour toutes (une ★ à côté des miniatures).",
+    "action": "bouton",
+    "valeur": "trans-partout",
+    "methode": "transition",
+    "args": [
+     "fondu",
+     true
+    ],
+    "pause": 2000
+   },
+   {
+    "texte": "Onglet Animations : on sélectionne d'abord l'objet.",
+    "action": "onglet",
+    "valeur": "animations",
+    "pause": 900
+   },
+   {
+    "texte": "« Évaporation » sélectionné…",
+    "action": "objet",
+    "valeur": "Évaporation",
+    "pause": 900
+   },
+   {
+    "texte": "… effet « Entrée » : le numéro 1 apparaît.",
+    "action": "bouton",
+    "valeur": "anim-entree",
+    "methode": "animer",
+    "args": [
+     "entree"
+    ],
+    "pause": 1800
+   },
+   {
+    "texte": "« Condensation » : numéro 2.",
+    "action": "objet",
+    "valeur": "Condensation",
+    "pause": 600
+   },
+   {
+    "texte": "Entrée",
+    "action": "bouton",
+    "valeur": "anim-entree",
+    "methode": "animer",
+    "args": [
+     "entree"
+    ],
+    "pause": 1600
+   },
+   {
+    "texte": "« Précipitations » : numéro 3.",
+    "action": "objet",
+    "valeur": "Précipitations",
+    "pause": 600
+   },
+   {
+    "texte": "Entrée",
+    "action": "bouton",
+    "valeur": "anim-entree",
+    "methode": "animer",
+    "args": [
+     "entree"
+    ],
+    "pause": 1600
+   },
+   {
+    "texte": "Aperçu : les étapes apparaissent dans l'ordre, comme pendant l'exposé.",
+    "action": "bouton",
+    "valeur": "apercu-animations",
+    "methode": "jouerAnimations",
+    "pause": 3200
+   }
+  ]
+ }
+}

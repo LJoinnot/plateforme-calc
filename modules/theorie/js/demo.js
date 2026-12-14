@@ -4,11 +4,13 @@
 //   explorateur : l'explorateur de fichiers simulé joue une suite d'actions (créer, renommer, déplacer, corbeille…) ;
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué ;
 //   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
-//   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban).
+//   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban) ;
+//   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations).
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
 import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
 import { AstroTexte } from "../../traitement-texte/js/astrotexte.js";
+import { AstroDiapo } from "../../presentations/js/astrodiapo.js";
 import { facteurDemo } from "../../../noyau/js/vitesse-demo.js";
 import { insererSchema } from "./activites.js";
 import { Explorateur } from "./explorateur.js";
@@ -54,6 +56,10 @@ export class Demo {
       await chargerCss("modules/traitement-texte/css/astrotexte.css");
       this.sim = new AstroTexte(this.scene, { depart: d.depart || "", page: d.page || {}, nom: d.nom || "Démonstration", demo: true });
       requestAnimationFrame(() => this.sim.ajuster());
+    } else if (d.type === "diaporama") {
+      await chargerCss("modules/presentations/css/astrodiapo.css");
+      this.sim = new AstroDiapo(this.scene, { depart: d.depart || null, nom: d.nom || "Démonstration", demo: true });
+      requestAnimationFrame(() => this.sim.ajuster());
     }
   }
 
@@ -82,6 +88,7 @@ export class Demo {
       else if (this.demo.type === "processus") this.actionProcessus(pas);
       else if (this.demo.type === "clavier") await this.actionClavier(pas, signal);
       else if (this.demo.type === "document") await this.actionDocument(pas, signal);
+      else if (this.demo.type === "diaporama") await this.actionDiaporama(pas, signal);
       await attendre(pas.pause || 2600);
     }
     if (!signal.annule) this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
@@ -175,4 +182,45 @@ export class Demo {
   }
 
   detruire() { if (this.sim && this.sim.detruire) this.sim.detruire(); }
+
+  // Présentation : { action: "diapo" | "onglet" | "objet" | "selectionner" | "taper" | "entree" | "tab" | "bouton" | "aucun", valeur, methode, args }
+  async actionDiaporama(p, signal) {
+    const d = this.sim;
+    const pointer = async (bouton) => {
+      if (!bouton) return;
+      bouton.classList.add("demo-allume", "actif-demo");
+      await attendre(900);
+      bouton.classList.remove("demo-allume", "actif-demo");
+    };
+    const tapeDans = () => { const z = d.zoneEdition(); if (z) z.focus({ preventScroll: true }); return z; };
+    switch (p.action) {
+      case "diapo": d.allerA(p.valeur); break;
+      case "onglet": d.ongletActif(p.valeur); await pointer(d.onglets[p.valeur]); break;
+      case "objet": d.selectionnerObjet(p.valeur); break;
+      case "selectionner": d.selectionnerTexte(p.valeur); break;
+      case "editer": { const o = p.valeur === "dernier" ? d.diapo.objets[d.diapo.objets.length - 1] : d.diapo.objets.find((x) => x.role === p.valeur) || null; if (o) d.editer(o.id); break; }
+      case "taper": {
+        for (const car of [...String(p.valeur || "")]) {
+          if (signal.annule) return;
+          if (!tapeDans()) break;
+          if (car === "\n") document.execCommand("insertParagraph"); else document.execCommand("insertText", false, car);
+          await attendre(55);
+        }
+        const z = d.zoneEdition(); const o = d.objet(d.edition);
+        if (z && o) { d.normaliser(z, o); d.synchroniser(o, z); }
+        break;
+      }
+      case "entree": if (tapeDans()) { document.execCommand("insertParagraph"); const z = d.zoneEdition(); d.synchroniser(d.objet(d.edition), z); } break;
+      case "tab": if (tapeDans()) d.niveau(p.valeur || 1); break;
+      case "bouton": {
+        if (p.onglet) d.ongletActif(p.onglet);
+        const b = d.noeud.querySelector(`[data-cmd="${p.valeur}"]`) || [...d.noeud.querySelectorAll(".ad-btn")].find((x) => x.title.startsWith(p.valeur));
+        await pointer(b);
+        if (p.methode) d[p.methode](...(p.args || []));
+        else if (b) b.click();
+        break;
+      }
+    }
+  }
+
 }

@@ -2535,5 +2535,1294 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 3
    }
   ]
+ },
+ "dia-01-e1": {
+  "titre": "Les parties de l'écran",
+  "module": "dia-01",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/interface.svg",
+    "zones": [
+     {
+      "id": "titre",
+      "x": 70,
+      "y": 3
+     },
+     {
+      "id": "onglets",
+      "x": 31,
+      "y": 8.6
+     },
+     {
+      "id": "ruban",
+      "x": 62,
+      "y": 17
+     },
+     {
+      "id": "miniatures",
+      "x": 8,
+      "y": 70
+     },
+     {
+      "id": "diapo",
+      "x": 50,
+      "y": 75
+     },
+     {
+      "id": "espace",
+      "x": 55,
+      "y": 36
+     },
+     {
+      "id": "notes",
+      "x": 60,
+      "y": 88
+     },
+     {
+      "id": "etat",
+      "x": 15,
+      "y": 97.6
+     }
+    ],
+    "etiquettes": [
+     "Barre de titre",
+     "Onglets",
+     "Ruban",
+     "Volet des miniatures",
+     "Diapositive",
+     "Espace réservé",
+     "Volet des notes",
+     "Barre d'état",
+     "Règle"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "points": 3
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "F5",
+     "Maj+F5",
+     "Échap",
+     "Ctrl+M"
+    ],
+    "droite": [
+     "Lancer le diaporama depuis le début",
+     "Lancer depuis la diapositive affichée",
+     "Quitter le diaporama",
+     "Ajouter une nouvelle diapositive"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Dans le volet des notes",
+     "Dans le volet des miniatures (en glissant)",
+     "Dans l'onglet Animations"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Titre seul",
+     "Deux contenus",
+     "Diapositive de titre"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-01-e2": {
+  "titre": "Gérer les diapositives",
+  "module": "dia-01",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Le club d'astronomie",
+       "sousTitre": "Présentation 2026"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "nbDiapos",
+      "message": "Il faut exactement deux diapositives.",
+      "n": 2
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La deuxième diapositive n'a pas le titre « Nos activités ».",
+      "diapo": 1,
+      "texte": "Nos activités"
+     },
+     {
+      "type": "disposition",
+      "message": "La diapositive « Nos activités » n'a pas la disposition « Titre et contenu ».",
+      "titre": "Nos activités",
+      "valeur": "titre-contenu"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La première diapositive doit garder son titre.",
+      "diapo": 0,
+      "texte": "Le club d'astronomie",
+      "garde": true
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Les planètes",
+       "contenu": [
+        "Huit planètes"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Notre système solaire"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "Une étoile et huit planètes"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Le Soleil",
+       "contenu": [
+        "Une étoile"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 1 doit être « Introduction ».",
+      "diapo": 0,
+      "texte": "Introduction"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 2 doit être « Le Soleil ».",
+      "diapo": 1,
+      "texte": "Le Soleil"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 3 doit être « Les planètes ».",
+      "diapo": 2,
+      "texte": "Les planètes"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 4 doit être « Conclusion ».",
+      "diapo": 3,
+      "texte": "Conclusion"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Ne supprime aucune diapositive : il en faut quatre.",
+      "n": 4,
+      "garde": true
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Bienvenue"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Nos horaires",
+       "contenu": [
+        "Mercredi : 13 h",
+        "Vendredi : 16 h"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Brouillon",
+       "contenu": [
+        "Texte brouillon à effacer"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "absent",
+      "message": "La diapositive « Brouillon » est toujours là.",
+      "texte": "brouillon à effacer"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Il doit rester trois diapositives.",
+      "n": 3
+     },
+     {
+      "type": "disposition",
+      "message": "« Nos horaires » n'a pas la disposition « Deux contenus ».",
+      "titre": "Nos horaires",
+      "valeur": "deux-contenus"
+     }
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "dia-02-e1": {
+  "titre": "Puces et niveaux",
+  "module": "dia-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Le système solaire",
+       "contenu": [
+        "Les planètes rocheuses",
+        "Mercure",
+        "Vénus",
+        "Les planètes gazeuses",
+        "Jupiter",
+        "Saturne"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "« Mercure » n'est pas une sous-puce.",
+      "texte": "Mercure",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Vénus » n'est pas une sous-puce.",
+      "texte": "Vénus",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Jupiter » n'est pas une sous-puce.",
+      "texte": "Jupiter",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Saturne » n'est pas une sous-puce.",
+      "texte": "Saturne",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Les planètes rocheuses » doit rester au premier niveau.",
+      "texte": "Les planètes rocheuses",
+      "niv": 0,
+      "garde": true
+     },
+     {
+      "type": "puce",
+      "message": "« Les planètes gazeuses » doit rester au premier niveau.",
+      "texte": "Les planètes gazeuses",
+      "niv": 0,
+      "garde": true
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Matériel"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Un cahier ».",
+      "texte": "Un cahier",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Une latte ».",
+      "texte": "Une latte",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Un bic ».",
+      "texte": "Un bic",
+      "niv": 0
+     },
+     {
+      "type": "nbPuces",
+      "message": "Il faut exactement trois puces.",
+      "titre": "Matériel",
+      "n": 3
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Tab",
+     "Entrée",
+     "Maj+Tab"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Une nouvelle puce",
+     "Une nouvelle diapositive",
+     "Le diaporama démarre"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-02-e2": {
+  "titre": "Alléger une diapositive",
+  "module": "dia-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Les abeilles",
+       "contenu": [
+        "Les abeilles fabriquent le miel dans la ruche avec le nectar des fleurs qu'elles butinent toute la journée."
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Fabriquent le miel ».",
+      "texte": "Fabriquent le miel",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Vivent dans la ruche ».",
+      "texte": "Vivent dans la ruche",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Butinent les fleurs ».",
+      "texte": "Butinent les fleurs",
+      "niv": 0
+     },
+     {
+      "type": "absent",
+      "message": "La longue phrase est encore là.",
+      "texte": "qu'elles butinent"
+     },
+     {
+      "type": "motsMax",
+      "message": "Une puce a plus de 6 mots.",
+      "titre": "Les abeilles",
+      "max": 6
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Consignes",
+       "contenu": [
+        "Ranger son bureau",
+        "Lever la main",
+        "Écouter les autres"
+       ],
+       "taille": 14
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "tailleMin",
+      "message": "Un texte de la diapositive fait moins de 28 points.",
+      "titre": "Consignes",
+      "valeur": 28
+     },
+     {
+      "type": "format",
+      "message": "« Écouter les autres » n'est pas en taille 28.",
+      "texte": "Écouter les autres",
+      "prop": "z",
+      "valeur": 28
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Des mots-clés plutôt que des phrases",
+     "Un texte d'au moins 24 points",
+     "Tout écrire en majuscules",
+     "Une seule idée par diapositive"
+    ],
+    "bonnes": [
+     0,
+     1,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "dia-03-e1": {
+  "titre": "Thème, arrière-plan et contraste",
+  "module": "dia-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "La forêt",
+       "sousTitre": "Exposé de sciences"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Les arbres",
+       "contenu": [
+        "Le chêne",
+        "Le hêtre"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Les animaux",
+       "contenu": [
+        "Le cerf",
+        "Le renard"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "theme",
+      "message": "Le thème « Canopée » n'est pas appliqué.",
+      "valeur": "canopee"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Ne supprime aucune diapositive.",
+      "n": 3,
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Le sujet"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Questions ?"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "fond",
+      "message": "La diapositive « Questions ? » n'a pas l'arrière-plan Bleu pâle.",
+      "titre": "Questions",
+      "valeur": "#e0f2fe"
+     },
+     {
+      "type": "fond",
+      "message": "La diapositive « Introduction » doit garder son arrière-plan blanc.",
+      "titre": "Introduction",
+      "valeur": "#ffffff",
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Nos sorties",
+       "contenu": [
+        "Le musée",
+        "La piscine"
+       ],
+       "fond": "#1e293b"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "contraste",
+      "message": "Un texte ne se lit pas bien sur son fond.",
+      "titre": "Nos sorties",
+      "min": 4.5
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Jaune",
+     "Bleu marine",
+     "Gris très clair"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-03-e2": {
+  "titre": "Images et formes",
+  "module": "dia-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Notre école",
+       "contenu": [
+        "Plus de 500 élèves",
+        "Un grand jardin"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "Il n'y a pas d'image de l'école.",
+      "titre": "Notre école",
+      "objet": "image",
+      "src": "ecole"
+     },
+     {
+      "type": "dansDiapo",
+      "message": "Un objet dépasse de la diapositive.",
+      "titre": "Notre école"
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Le club photo",
+       "contenu": [
+        "Le mardi à midi",
+        "Local 12"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "Il n'y a pas d'étoile avec le texte « Nouveau ! ».",
+      "titre": "Le club photo",
+      "objet": "forme",
+      "forme": "etoile",
+      "texte": "Nouveau"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-seul",
+       "titre": "Par ici !",
+       "objets": [
+        {
+         "t": "forme",
+         "forme": "fleche",
+         "texte": "Suite",
+         "x": 30,
+         "y": 40,
+         "l": 40,
+         "h": 30
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "La flèche n'est pas verte.",
+      "titre": "Par ici",
+      "objet": "forme",
+      "forme": "fleche",
+      "rempl": "#00b050"
+     },
+     {
+      "type": "objet",
+      "message": "La flèche doit garder son texte « Suite ».",
+      "titre": "Par ici",
+      "objet": "forme",
+      "forme": "fleche",
+      "texte": "Suite",
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Mettre au premier plan",
+     "Mettre à l'arrière-plan",
+     "Supprimer l'image"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-04-e1": {
+  "titre": "Les transitions",
+  "module": "dia-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les saisons"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Le printemps",
+       "contenu": [
+        "Les fleurs"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "L'été",
+       "contenu": [
+        "Le soleil"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "transition",
+      "message": "Toutes les diapositives n'ont pas la transition « Fondu ».",
+      "tous": true,
+      "valeur": "fondu"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Bienvenue",
+       "sousTitre": "Journée portes ouvertes"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Au programme",
+       "contenu": [
+        "Visite",
+        "Ateliers"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "auto",
+      "message": "« Bienvenue » ne passe pas seule après 5 secondes.",
+      "titre": "Bienvenue",
+      "valeur": 5
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Transition",
+     "Animation",
+     "Aperçu",
+     "Appliquer partout"
+    ],
+    "droite": [
+     "Effet entre deux diapositives",
+     "Effet sur un objet d'une diapositive",
+     "Voir l'effet sans lancer le diaporama",
+     "Même effet pour toutes les diapositives"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "dia-04-e2": {
+  "titre": "Les animations",
+  "module": "dia-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Devinette",
+       "contenu": [
+        "Qu'est-ce qui a des dents mais ne mord pas ?"
+       ],
+       "objets": [
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Un peigne !",
+         "x": 30,
+         "y": 75,
+         "l": 40,
+         "h": 14
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "animation",
+      "message": "« Un peigne ! » n'a pas l'animation « Zoom » au clic.",
+      "titre": "Devinette",
+      "texte": "Un peigne",
+      "effet": "zoom",
+      "decl": "clic"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-seul",
+       "titre": "Les trois états de l'eau",
+       "objets": [
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Gazeux",
+         "x": 68,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        },
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Solide",
+         "x": 8,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        },
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Liquide",
+         "x": 38,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "animation",
+      "message": "« Solide » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Solide",
+      "effet": "entree"
+     },
+     {
+      "type": "animation",
+      "message": "« Liquide » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Liquide",
+      "effet": "entree"
+     },
+     {
+      "type": "animation",
+      "message": "« Gazeux » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Gazeux",
+      "effet": "entree"
+     },
+     {
+      "type": "ordreAnim",
+      "message": "« Solide » doit apparaître avant « Liquide ».",
+      "titre": "états",
+      "premier": "Solide",
+      "second": "Liquide"
+     },
+     {
+      "type": "ordreAnim",
+      "message": "« Liquide » doit apparaître avant « Gazeux ».",
+      "titre": "états",
+      "premier": "Liquide",
+      "second": "Gazeux"
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "quand je clique",
+     "toute seule, juste après l'animation d'avant",
+     "en même temps que l'animation d'avant"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-05-e1": {
+  "titre": "La structure d'un exposé",
+  "module": "dia-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Conclusion",
+     "Diapositive de titre",
+     "Merci ! Des questions ?",
+     "Développement (une diapositive par idée)",
+     "Sources",
+     "Sommaire"
+    ],
+    "ordre": [
+     1,
+     5,
+     3,
+     0,
+     4,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "Des reptiles géants"
+       ]
+      },
+      {
+       "disp": "titre",
+       "titre": "Les dinosaures",
+       "sousTitre": "Exposé d'histoire"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Sources",
+       "contenu": [
+        "Le grand livre des dinosaures"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Sommaire",
+       "contenu": [
+        "Leur disparition",
+        "Conclusion"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Leur disparition",
+       "contenu": [
+        "Une météorite"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 1 doit être celle du titre « Les dinosaures ».",
+      "diapo": 0,
+      "texte": "Les dinosaures"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 2 doit être « Sommaire ».",
+      "diapo": 1,
+      "texte": "Sommaire"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 3 doit être « Leur disparition ».",
+      "diapo": 2,
+      "texte": "Leur disparition"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 4 doit être « Conclusion ».",
+      "diapo": 3,
+      "texte": "Conclusion"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 5 doit être « Sources ».",
+      "diapo": 4,
+      "texte": "Sources"
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les volcans"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "La Terre est vivante"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La troisième diapositive doit s'appeler « Sources ».",
+      "diapo": 2,
+      "texte": "Sources"
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Encyclopédie des volcans, 2024 ».",
+      "texte": "Encyclopédie des volcans",
+      "niv": 0,
+      "titre": "Sources"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Il faut trois diapositives.",
+      "n": 3
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Dans les notes du présentateur",
+     "Sur la diapositive, en tout petit",
+     "Dans le titre"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-05-e2": {
+  "titre": "Notes et diaporama",
+  "module": "dia-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les volcans"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "L'éruption",
+       "contenu": [
+        "Lave",
+        "Cendres"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "notes",
+      "message": "Les notes de « L'éruption » ne contiennent pas « Montrer la vidéo ».",
+      "titre": "L'éruption",
+      "texte": "Montrer la vidéo"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Le sujet"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Bonus"
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "masquee",
+      "message": "La diapositive « Bonus » n'est pas masquée.",
+      "titre": "Bonus",
+      "valeur": true
+     },
+     {
+      "type": "masquee",
+      "message": "« Introduction » ne doit pas être masquée.",
+      "titre": "Introduction",
+      "valeur": false,
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "F5",
+     "Maj+F5",
+     "Échap",
+     "←"
+    ],
+    "droite": [
+     "Démarrer depuis le début",
+     "Démarrer depuis la diapositive affichée",
+     "Quitter",
+     "Revenir à la diapositive précédente"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "regarde le public",
+     "lis mes diapositives mot à mot, dos à la classe",
+     "parle fort et lentement",
+     "me suis entraîné avec un chronomètre"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
  }
 };

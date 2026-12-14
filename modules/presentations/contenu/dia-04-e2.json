@@ -1,0 +1,143 @@
+{
+ "titre": "Les animations",
+ "enonce": "<p>Fais apparaître les objets au bon moment.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Anime la réponse « Un peigne ! » avec l'effet « Zoom », au clic.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Devinette",
+      "contenu": [
+       "Qu'est-ce qui a des dents mais ne mord pas ?"
+      ],
+      "objets": [
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "Un peigne !",
+        "x": 30,
+        "y": 75,
+        "l": 40,
+        "h": 14
+       }
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "animation",
+     "message": "« Un peigne ! » n'a pas l'animation « Zoom » au clic.",
+     "titre": "Devinette",
+     "texte": "Un peigne",
+     "effet": "zoom",
+     "decl": "clic"
+    }
+   ],
+   "points": 1,
+   "astuce": "Clic sur le bord de la zone « Un peigne ! », puis Animations › Zoom."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Anime les trois zones avec « Entrée » pour qu'elles apparaissent dans l'ordre : Solide, puis Liquide, puis Gazeux.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-seul",
+      "titre": "Les trois états de l'eau",
+      "objets": [
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "Gazeux",
+        "x": 68,
+        "y": 45,
+        "l": 24,
+        "h": 12
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "Solide",
+        "x": 8,
+        "y": 45,
+        "l": 24,
+        "h": 12
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "Liquide",
+        "x": 38,
+        "y": 45,
+        "l": 24,
+        "h": 12
+       }
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "animation",
+     "message": "« Solide » n'a pas l'animation « Entrée ».",
+     "titre": "états",
+     "texte": "Solide",
+     "effet": "entree"
+    },
+    {
+     "type": "animation",
+     "message": "« Liquide » n'a pas l'animation « Entrée ».",
+     "titre": "états",
+     "texte": "Liquide",
+     "effet": "entree"
+    },
+    {
+     "type": "animation",
+     "message": "« Gazeux » n'a pas l'animation « Entrée ».",
+     "titre": "états",
+     "texte": "Gazeux",
+     "effet": "entree"
+    },
+    {
+     "type": "ordreAnim",
+     "message": "« Solide » doit apparaître avant « Liquide ».",
+     "titre": "états",
+     "premier": "Solide",
+     "second": "Liquide"
+    },
+    {
+     "type": "ordreAnim",
+     "message": "« Liquide » doit apparaître avant « Gazeux ».",
+     "titre": "états",
+     "premier": "Liquide",
+     "second": "Gazeux"
+    }
+   ],
+   "points": 5,
+   "astuce": "Anime-les dans l'ordre voulu, ou utilise Avancer / Reculer. Les numéros à côté des zones montrent l'ordre."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "« Après la précédente » veut dire que l'animation démarre…",
+   "choix": [
+    "quand je clique",
+    "toute seule, juste après l'animation d'avant",
+    "en même temps que l'animation d'avant"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

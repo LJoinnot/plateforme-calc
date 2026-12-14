@@ -1,0 +1,125 @@
+{
+ "titre": "Préparer et présenter un exposé",
+ "sections": [
+  {
+   "titre": "La structure d'un exposé",
+   "html": "<ol><li><strong>Diapositive de titre</strong> : le sujet, ton nom, ta classe.</li><li><strong>Sommaire</strong> : le plan, en quelques puces.</li><li><strong>Développement</strong> : une diapositive par idée (un en-tête de section pour chaque grande partie).</li><li><strong>Conclusion</strong> : ce qu'il faut retenir.</li><li><strong>Sources</strong> : livres, sites, auteurs des images.</li><li>« <strong>Merci ! Des questions ?</strong> »</li></ol>"
+  },
+  {
+   "titre": "Les notes du présentateur",
+   "html": "<p>Sous la diapositive, le <strong>volet des notes</strong> sert à écrire ce que tu vas dire : les explications, les chiffres, la phrase pour passer à la partie suivante. Le public ne voit <strong>pas</strong> les notes.</p><p>On ne <strong>lit pas</strong> ses diapositives au public : elles l'aident à suivre, c'est toi qui expliques.</p>"
+  },
+  {
+   "titre": "Masquer une diapositive, la trieuse",
+   "html": "<ul><li>Diaporama › <strong>Masquer la diapositive</strong> : elle reste dans le fichier mais le diaporama la <strong>saute</strong> (sa miniature est grisée, son numéro barré). Pratique pour une diapositive « bonus » qu'on montrera seulement si on a le temps.</li><li>La <strong>trieuse</strong> (barre d'état) montre toutes les diapositives d'un coup d'œil pour vérifier l'ensemble.</li></ul>"
+  },
+  {
+   "titre": "Le jour de l'exposé",
+   "html": "<ul><li>Regarder le <strong>public</strong>, pas l'écran.</li><li>Parler <strong>fort</strong> et <strong>lentement</strong> ; compter environ <strong>une minute par diapositive</strong>.</li><li>S'entraîner avant, avec un <strong>chronomètre</strong>.</li><li>Garder une copie en <strong>.pdf</strong> : elle s'ouvre sur n'importe quel ordinateur.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "diaporama",
+  "titre": "Notes et diapositive masquée",
+  "depart": {
+   "theme": "neutre",
+   "diapos": [
+    {
+     "disp": "titre",
+     "titre": "Les volcans",
+     "sousTitre": "Exposé de Noah, 3e"
+    },
+    {
+     "disp": "titre-contenu",
+     "titre": "Sommaire",
+     "contenu": [
+      "Qu'est-ce qu'un volcan ?",
+      "Les éruptions",
+      "Conclusion"
+     ]
+    },
+    {
+     "disp": "titre-contenu",
+     "titre": "Les éruptions",
+     "contenu": [
+      "Lave",
+      "Cendres",
+      "Gaz"
+     ]
+    },
+    {
+     "disp": "titre-seul",
+     "titre": "Bonus : la vidéo"
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Diapositive 1 : on écrit dans les notes ce qu'on va dire.",
+    "action": "diapo",
+    "valeur": 0,
+    "pause": 1200
+   },
+   {
+    "texte": "Les notes : le public ne les voit pas.",
+    "action": "bouton",
+    "valeur": "notes",
+    "methode": "ecrireNotes",
+    "args": [
+     "Bonjour à tous ! Je vais vous parler des volcans."
+    ],
+    "pause": 2400
+   },
+   {
+    "texte": "Diapositive 3 : une note pour ne pas oublier un exemple.",
+    "action": "diapo",
+    "valeur": 2,
+    "pause": 900
+   },
+   {
+    "texte": "Note",
+    "action": "bouton",
+    "valeur": "notes",
+    "methode": "ecrireNotes",
+    "args": [
+     "Donner l'exemple du Vésuve et de Pompéi."
+    ],
+    "pause": 2200
+   },
+   {
+    "texte": "La diapositive « Bonus » ne sera montrée que s'il reste du temps…",
+    "action": "diapo",
+    "valeur": 3,
+    "pause": 1000
+   },
+   {
+    "texte": "… Diaporama › Masquer la diapositive : sa miniature est grisée, le diaporama la saute.",
+    "action": "bouton",
+    "valeur": "masquer",
+    "onglet": "diaporama",
+    "methode": "masquer",
+    "pause": 2600
+   },
+   {
+    "texte": "La trieuse : tout l'exposé d'un coup d'œil.",
+    "action": "bouton",
+    "valeur": "vue-trieuse",
+    "methode": "vue",
+    "args": [
+     "trieuse"
+    ],
+    "pause": 2600
+   },
+   {
+    "texte": "Retour en mode Normal.",
+    "action": "bouton",
+    "valeur": "vue-normal",
+    "methode": "vue",
+    "args": [
+     "normal"
+    ],
+    "pause": 1500
+   }
+  ]
+ }
+}

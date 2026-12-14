@@ -1,0 +1,134 @@
+{
+ "titre": "Thème, arrière-plan et contraste",
+ "enonce": "<p>Donne un style commun à la présentation et garde le texte lisible.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Applique le thème « Canopée » à toute la présentation.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "La forêt",
+      "sousTitre": "Exposé de sciences"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Les arbres",
+      "contenu": [
+       "Le chêne",
+       "Le hêtre"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Les animaux",
+      "contenu": [
+       "Le cerf",
+       "Le renard"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "theme",
+     "message": "Le thème « Canopée » n'est pas appliqué.",
+     "valeur": "canopee"
+    },
+    {
+     "type": "nbDiapos",
+     "message": "Ne supprime aucune diapositive.",
+     "n": 3,
+     "garde": true
+    }
+   ],
+   "points": 1,
+   "astuce": "Onglet Création › galerie des thèmes."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Donne l'arrière-plan « Bleu pâle » à la diapositive « Questions ? » seulement.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Introduction",
+      "contenu": [
+       "Le sujet"
+      ]
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Questions ?"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "fond",
+     "message": "La diapositive « Questions ? » n'a pas l'arrière-plan Bleu pâle.",
+     "titre": "Questions",
+     "valeur": "#e0f2fe"
+    },
+    {
+     "type": "fond",
+     "message": "La diapositive « Introduction » doit garder son arrière-plan blanc.",
+     "titre": "Introduction",
+     "valeur": "#ffffff",
+     "garde": true
+    }
+   ],
+   "points": 1,
+   "astuce": "Création › Couleur d'arrière-plan (la flèche ▾ ouvre les couleurs)."
+  },
+  {
+   "id": "d3",
+   "type": "diaporama",
+   "consigne": "Le texte est illisible sur ce fond foncé : rends TOUT le texte lisible (texte en Blanc, ou arrière-plan clair).",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Nos sorties",
+      "contenu": [
+       "Le musée",
+       "La piscine"
+      ],
+      "fond": "#1e293b"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "contraste",
+     "message": "Un texte ne se lit pas bien sur son fond.",
+     "titre": "Nos sorties",
+     "min": 4.5
+    }
+   ],
+   "points": 1,
+   "astuce": "Sélectionne une zone (clic sur son bord) puis Couleur de police › Blanc ; ou Création › Couleur d'arrière-plan."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel texte est le plus lisible sur un fond blanc ?",
+   "choix": [
+    "Jaune",
+    "Bleu marine",
+    "Gris très clair"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

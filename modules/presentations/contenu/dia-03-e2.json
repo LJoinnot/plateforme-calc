@@ -1,0 +1,131 @@
+{
+ "titre": "Images et formes",
+ "enonce": "<p>Illustre tes diapositives avec des images et des formes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Insère l'image de l'école sur la diapositive « Notre école ». Rien ne doit dépasser de la diapositive.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Notre école",
+      "contenu": [
+       "Plus de 500 élèves",
+       "Un grand jardin"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "objet",
+     "message": "Il n'y a pas d'image de l'école.",
+     "titre": "Notre école",
+     "objet": "image",
+     "src": "ecole"
+    },
+    {
+     "type": "dansDiapo",
+     "message": "Un objet dépasse de la diapositive.",
+     "titre": "Notre école"
+    }
+   ],
+   "points": 2,
+   "astuce": "Insertion › Images › École. Glisse l'image pour la placer."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Ajoute une forme « Étoile » avec le texte « Nouveau ! ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Le club photo",
+      "contenu": [
+       "Le mardi à midi",
+       "Local 12"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "objet",
+     "message": "Il n'y a pas d'étoile avec le texte « Nouveau ! ».",
+     "titre": "Le club photo",
+     "objet": "forme",
+     "forme": "etoile",
+     "texte": "Nouveau"
+    }
+   ],
+   "points": 1,
+   "astuce": "Accueil › Formes › Étoile, puis double-clic dans l'étoile pour écrire."
+  },
+  {
+   "id": "d3",
+   "type": "diaporama",
+   "consigne": "Colorie la flèche en Vert.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-seul",
+      "titre": "Par ici !",
+      "objets": [
+       {
+        "t": "forme",
+        "forme": "fleche",
+        "texte": "Suite",
+        "x": 30,
+        "y": 40,
+        "l": 40,
+        "h": 30
+       }
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "objet",
+     "message": "La flèche n'est pas verte.",
+     "titre": "Par ici",
+     "objet": "forme",
+     "forme": "fleche",
+     "rempl": "#00b050"
+    },
+    {
+     "type": "objet",
+     "message": "La flèche doit garder son texte « Suite ».",
+     "titre": "Par ici",
+     "objet": "forme",
+     "forme": "fleche",
+     "texte": "Suite",
+     "garde": true
+    }
+   ],
+   "points": 1,
+   "astuce": "Clic sur la flèche, puis Accueil › Remplissage (la flèche ▾ ouvre les couleurs)."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pour qu'une forme passe devant une image, je choisis…",
+   "choix": [
+    "Mettre au premier plan",
+    "Mettre à l'arrière-plan",
+    "Supprimer l'image"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

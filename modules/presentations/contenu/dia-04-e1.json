@@ -1,0 +1,102 @@
+{
+ "titre": "Les transitions",
+ "enonce": "<p>Choisis les transitions et le défilement des diapositives.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Donne la transition « Fondu » à toutes les diapositives.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Les saisons"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Le printemps",
+      "contenu": [
+       "Les fleurs"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "L'été",
+      "contenu": [
+       "Le soleil"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "transition",
+     "message": "Toutes les diapositives n'ont pas la transition « Fondu ».",
+     "tous": true,
+     "valeur": "fondu"
+    }
+   ],
+   "points": 1,
+   "astuce": "Transitions › Fondu, puis « Appliquer partout »."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "La diapositive « Bienvenue » doit passer seule à la suivante après 5 secondes.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Bienvenue",
+      "sousTitre": "Journée portes ouvertes"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Au programme",
+      "contenu": [
+       "Visite",
+       "Ateliers"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "auto",
+     "message": "« Bienvenue » ne passe pas seule après 5 secondes.",
+     "titre": "Bienvenue",
+     "valeur": 5
+    }
+   ],
+   "points": 1,
+   "astuce": "Transitions › Minutage : coche « Après » et écris 5."
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque mot à sa définition.",
+   "gauche": [
+    "Transition",
+    "Animation",
+    "Aperçu",
+    "Appliquer partout"
+   ],
+   "droite": [
+    "Effet entre deux diapositives",
+    "Effet sur un objet d'une diapositive",
+    "Voir l'effet sans lancer le diaporama",
+    "Même effet pour toutes les diapositives"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

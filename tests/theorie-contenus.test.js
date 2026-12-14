@@ -10,7 +10,7 @@ const E = require("../modules/theorie/js/moteur/theorie-engine.js");
 const { reponsesParfaites } = require("./aide-theorie.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 const racine = path.join(__dirname, "..");
-const MODULES = { materiel: "mat", logiciels: "log", clavier: "cla", "traitement-texte": "txt" };
+const MODULES = { materiel: "mat", logiciels: "log", clavier: "cla", "traitement-texte": "txt", presentations: "dia" };
 const lire = (d, id) => JSON.parse(fs.readFileSync(path.join(racine, "modules", d, "contenu", id + ".json"), "utf8"));
 const media = (d, f) => fs.readFileSync(path.join(racine, "modules", d, "contenu", f), "utf8");
 const idsDe = (texte) => new Set([...texte.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
@@ -18,7 +18,7 @@ const selecteurExiste = (sel, texte) => sel.split(",").map((s) => s.trim()).ever
 // Marques et noms réels interdits (règle du professeur) ; les leçons du chapitre « familles de systèmes » sont l'exception.
 const MARQUES = /\b(windows|macos|mac os|linux|android|ios|ipados|chromeos|apple|microsoft|google|intel|amd|nvidia|samsung|word|excel|powerpoint|chrome|firefox|edge|safari|photoshop|vlc|whatsapp|discord|youtube|steam|playstation|xbox|nintendo|usb\s*key)\b/i;
 // Théorie seulement (décision du professeur) : vrais noms des systèmes, la touche du logo du système et les logiciels de traitement de texte connus.
-const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-l2", "log-02-e1", "log-02-e3", "log-02-f1", "cla-04-l1", "txt-01-l1"]);
+const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-l2", "log-02-e1", "log-02-e3", "log-02-f1", "cla-04-l1", "txt-01-l1", "dia-01-l1"]);
 
 for (const [d, pre] of Object.entries(MODULES)) {
   const cat = lire(d, "catalogue");
@@ -49,6 +49,18 @@ for (const [d, pre] of Object.entries(MODULES)) {
         }
         if (ex.demo.type === "processus") ex.demo.etapes.forEach((p) => p.id && assert.ok(ex.demo.processus.some((x) => x.id === p.id), p.id));
         if (ex.demo.type === "explorateur") assert.ok(Object.keys(ex.demo.depart).length);
+        if (ex.demo.type === "diaporama") { // boutons et méthodes visés par la démonstration : ils existent dans AstroDiapo
+          const src = fs.readFileSync(path.join(racine, "modules/presentations/js/astrodiapo.js"), "utf8");
+          const actions = new Set(["diapo", "onglet", "objet", "selectionner", "editer", "taper", "entree", "tab", "bouton"]);
+          ex.demo.etapes.forEach((p) => {
+            assert.ok(actions.has(p.action), e.id + " action " + p.action);
+            const prefixe = /^(theme|trans|anim)-/.exec(p.valeur || "") && !src.includes(`cmd: "${p.valeur}"`); // boutons des galeries : « theme-<id> », « trans-<id> », « anim-<id> »
+            if (p.action === "bouton" && prefixe) { const k = p.valeur.replace(/^[a-z]+-/, ""); assert.ok(src.includes(`${k}: {`) || src.includes(`["${k}"`), e.id + " bouton " + p.valeur); }
+            else if (p.action === "bouton") assert.ok(src.includes(`"${p.valeur}"`) || src.includes(`cmd: "${p.valeur}"`) || src.includes(`"${p.valeur} `), e.id + " bouton " + p.valeur);
+            if (p.methode) assert.ok(new RegExp("\\n  (async )?" + p.methode + "\\(").test(src), e.id + " méthode " + p.methode);
+            if (p.action === "onglet") assert.ok(src.includes(`onglet("${p.valeur}"`), e.id + " onglet " + p.valeur);
+          });
+        }
       });
     }
     if (e.type === "entrainement") {
@@ -78,7 +90,7 @@ for (const [d, pre] of Object.entries(MODULES)) {
 
 // ---------------------------------------------------------------------------- Cartes
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
+vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesPresentations.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
 const APPS = Object.values(MODULES);
 const cartes = ctx.CARTES.filter((c) => APPS.includes(c.app));
 t("cartes : 24 par module, une légendaire par série", () => {
@@ -106,10 +118,32 @@ for (const c of cartes) {
 }
 // Simulateurs : aucun nom réel
 t("simulateurs sans marque", () => {
-  for (const f of ["theorie/js/explorateur.js", "theorie/js/processus.js", "theorie/js/activites.js", "theorie/js/demo.js", "clavier/js/clavier-virtuel.js", "clavier/js/activites-clavier.js", "traitement-texte/js/astrotexte.js"]) {
+  for (const f of ["theorie/js/explorateur.js", "theorie/js/processus.js", "theorie/js/activites.js", "theorie/js/demo.js", "clavier/js/clavier-virtuel.js", "clavier/js/activites-clavier.js", "traitement-texte/js/astrotexte.js", "presentations/js/astrodiapo.js"]) {
     const m = MARQUES.exec(fs.readFileSync(path.join(racine, "modules", f), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""));
     assert.ok(!m, f + " : " + (m && m[0]));
   }
+});
+
+// Présentations : vérifications du modèle de diaporama
+t("diaporama : contraste, puces, animations, garde", () => {
+  assert.ok(E.contraste("#ffffff", "#000000") > 20 && E.contraste("#ffff00", "#ffffff") < 1.2);
+  const run = (x, extra) => ({ x, p: "Helvète", z: 28, c: "#000000", ...(extra || {}) });
+  const doc = { theme: "neutre", diapos: [{ disp: "titre-contenu", fond: "#ffffff", trans: "fondu", objets: [
+    { t: "texte", role: "titre", x: 5, y: 5, l: 90, h: 16, paras: [{ runs: [run("Les volcans")] }] },
+    { t: "texte", role: "contenu", x: 5, y: 24, l: 90, h: 68, paras: [{ puce: 1, niv: 0, runs: [run("Lave")] }, { puce: 1, niv: 1, runs: [run("Très chaude", { z: 24 })] }], anim: { e: "fondu", ordre: 1, decl: "clic" } },
+    { t: "image", role: "libre", x: 70, y: 60, l: 20, h: 30, src: "soleil", anim: { e: "zoom", ordre: 0, decl: "clic" } }] }] };
+  const v = (x) => E.verifierDiaporama(x, E.nettoyerDiaporama(doc));
+  assert.ok(v({ type: "puce", titre: "volcans", texte: "Très chaude", niv: 1 }) && !v({ type: "puce", texte: "Lave", niv: 1 }));
+  assert.ok(v({ type: "nbPuces", titre: "volcans", n: 2 }) && v({ type: "tailleMin", titre: "volcans", valeur: 24 }) && !v({ type: "tailleMin", titre: "volcans", valeur: 26 }));
+  assert.ok(v({ type: "animation", src: "soleil", effet: "zoom" }) && v({ type: "animation", texte: "Lave", effet: "fondu" }) && !v({ type: "ordreAnim", premier: "Lave", second: "chaude" }));
+  assert.ok(v({ type: "contraste", tous: true, min: 4.5 }) && v({ type: "transition", tous: true, valeur: "fondu" }) && v({ type: "dansDiapo", tous: true }));
+  doc.diapos[0].fond = "#000000";
+  assert.ok(!v({ type: "contraste", tous: true, min: 4.5 }));
+  const t2 = { id: "d", type: "diaporama", points: 2, verifs: [{ type: "transition", tous: true, valeur: "zoom" }, { type: "titreDiapo", diapo: 0, texte: "Les volcans", garde: true }] };
+  assert.strictEqual(E.gradeTask(t2, doc).score, 0);
+  doc.diapos[0].trans = "zoom"; assert.strictEqual(E.gradeTask(t2, doc).score, 2);
+  doc.diapos[0].objets[0].paras = [{ runs: [run("Autre")] }]; assert.strictEqual(E.gradeTask(t2, doc).ok, false);
+  assert.strictEqual(E.gradeTask(t2, {}).message, "La présentation est vide.");
 });
 
 // Simulateurs : crédit partiel seulement pour les actions faites ; enfreindre une consigne « ne pas… » coûte la moitié
@@ -125,4 +159,4 @@ t("crédit partiel des simulateurs", () => {
   assert.strictEqual(E.gradeTask(k, {}).score, 0);
   assert.strictEqual(E.gradeTask(k, { x: "x1" }).score, 1);
 });
-console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte réussis");
+console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte / Présentations réussis");

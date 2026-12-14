@@ -1,0 +1,50 @@
+{
+ "titre": "Formatif : les règles du laboratoire",
+ "enonce": "<p>Cette diapositive est illisible de loin. Améliore-la.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Remplace la phrase par trois puces : « Porter des lunettes », « Attacher ses cheveux », « Ne jamais goûter ». Sous « Ne jamais goûter », une sous-puce « Ni sentir de près ». Tout le texte en 24 points au moins ; « jamais » en gras.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Règles du laboratoire",
+      "contenu": [
+       "Au laboratoire, il faut porter des lunettes de protection, attacher ses cheveux longs et ne jamais goûter les produits."
+      ],
+      "taille": 16
+     }
+    ]
+   },
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de puces au maximum conseille la règle du 6 × 6 ?",
+   "choix": [
+    "4",
+    "6",
+    "10"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que fait Maj+Tab dans une sous-puce ?",
+   "choix": [
+    "Elle remonte d'un niveau",
+    "Elle est supprimée",
+    "Elle passe en gras"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

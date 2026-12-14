@@ -1,0 +1,164 @@
+{
+ "titre": "La structure d'un exposé",
+ "enonce": "<p>Un exposé bien construit se suit facilement.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les parties d'un exposé dans l'ordre.",
+   "elements": [
+    "Conclusion",
+    "Diapositive de titre",
+    "Merci ! Des questions ?",
+    "Développement (une diapositive par idée)",
+    "Sources",
+    "Sommaire"
+   ],
+   "ordre": [
+    1,
+    5,
+    3,
+    0,
+    4,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Range les diapositives : titre « Les dinosaures », « Sommaire », « Leur disparition », « Conclusion », « Sources ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Conclusion",
+      "contenu": [
+       "Des reptiles géants"
+      ]
+     },
+     {
+      "disp": "titre",
+      "titre": "Les dinosaures",
+      "sousTitre": "Exposé d'histoire"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Sources",
+      "contenu": [
+       "Le grand livre des dinosaures"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Sommaire",
+      "contenu": [
+       "Leur disparition",
+       "Conclusion"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Leur disparition",
+      "contenu": [
+       "Une météorite"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 1 doit être celle du titre « Les dinosaures ».",
+     "diapo": 0,
+     "texte": "Les dinosaures"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 2 doit être « Sommaire ».",
+     "diapo": 1,
+     "texte": "Sommaire"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 3 doit être « Leur disparition ».",
+     "diapo": 2,
+     "texte": "Leur disparition"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 4 doit être « Conclusion ».",
+     "diapo": 3,
+     "texte": "Conclusion"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 5 doit être « Sources ».",
+     "diapo": 4,
+     "texte": "Sources"
+    }
+   ],
+   "points": 5,
+   "astuce": "Glisse les miniatures dans le volet de gauche."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Ajoute à la fin une diapositive « Sources » avec la puce « Encyclopédie des volcans, 2024 ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Les volcans"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Conclusion",
+      "contenu": [
+       "La Terre est vivante"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "titreDiapo",
+     "message": "La troisième diapositive doit s'appeler « Sources ».",
+     "diapo": 2,
+     "texte": "Sources"
+    },
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Encyclopédie des volcans, 2024 ».",
+     "texte": "Encyclopédie des volcans",
+     "niv": 0,
+     "titre": "Sources"
+    },
+    {
+     "type": "nbDiapos",
+     "message": "Il faut trois diapositives.",
+     "n": 3
+    }
+   ],
+   "points": 3,
+   "astuce": "Affiche la dernière diapositive, puis Nouvelle diapositive « Titre et contenu »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Où écris-tu ce que tu vas dire, sans que le public le voie ?",
+   "choix": [
+    "Dans les notes du présentateur",
+    "Sur la diapositive, en tout petit",
+    "Dans le titre"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

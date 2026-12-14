@@ -1,0 +1,86 @@
+{
+ "titre": "Formatif : le cycle de l'eau",
+ "enonce": "<p>Anime le schéma du cycle de l'eau pour l'expliquer étape par étape.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Transition « Balayer » sur toutes les diapositives. Sur « Le cycle de l'eau » : l'image du soleil avec « Zoom » ; les quatre étapes avec « Fondu », dans l'ordre 1, 2, 3, 4 ; « 4. Ruissellement » démarre « Après la précédente ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "L'eau sur Terre",
+      "sousTitre": "Sciences, 3e"
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Le cycle de l'eau",
+      "objets": [
+       {
+        "t": "image",
+        "role": "libre",
+        "src": "soleil",
+        "x": 78,
+        "y": 24,
+        "l": 16,
+        "h": 28
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "3. Précipitations",
+        "x": 52,
+        "y": 56,
+        "l": 26,
+        "h": 12
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "1. Évaporation",
+        "x": 6,
+        "y": 30,
+        "l": 26,
+        "h": 12
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "4. Ruissellement",
+        "x": 52,
+        "y": 78,
+        "l": 28,
+        "h": 12
+       },
+       {
+        "t": "texte",
+        "role": "libre",
+        "texte": "2. Condensation",
+        "x": 6,
+        "y": 56,
+        "l": 28,
+        "h": 12
+       }
+      ]
+     }
+    ]
+   },
+   "points": 9
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de transitions différentes conseille-t-on dans une présentation ?",
+   "choix": [
+    "Une seule, la même partout",
+    "Une différente par diapositive",
+    "Le plus possible"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}
