@@ -4,7 +4,6 @@ import { el, notifier } from "./outils.js";
 import { album, annoncerGains, RARETES } from "./boosters.js";
 import { recto, nomSerie } from "./carte-ui.js";
 
-const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const reduit = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Ouvre le booster idBooster. surFin(etat) est appelé à la fermeture. */
@@ -26,7 +25,10 @@ export function ouvrirBooster(booster, { surFin, surSuivant } = {}) {
   document.body.append(fond);
   paquet.focus();
 
-  let reponse = null, rapide = reduit(), ouvert = false;
+  let reponse = null, rapide = reduit(), ouvert = false, toutPasser = false;
+  // Pause interrompue dès que l'élève passe l'animation (sinon le bouton semblait ne rien faire pendant l'ouverture).
+  let reveiller = () => {};
+  const attendre = (ms) => (rapide ? Promise.resolve() : new Promise((ok) => { const t = setTimeout(ok, ms); reveiller = () => { clearTimeout(t); ok(); }; }));
   const fermer = () => { fond.remove(); if (surFin) surFin(album.etat()); };
 
   async function retourner(carteEl, c) {
@@ -80,13 +82,24 @@ export function ouvrirBooster(booster, { surFin, surSuivant } = {}) {
     await attendre(rapide ? 0 : 650);
     paquet.hidden = true;
     sortirCartes();
+    if (toutPasser) toutRetournerSansAnimation();
+  }
+
+  function toutRetournerSansAnimation() {
+    rangee.querySelectorAll(".carte-cachee:not(.retournee)").forEach((n) => n.click());
   }
 
   paquet.addEventListener("click", ouvrir);
-  passer.addEventListener("click", async () => {
+  // « Passer l'animation » doit marcher à tout moment : avant l'ouverture, pendant que le paquet tremble
+  // ou se déchire, et quand les cartes sont déjà sorties face cachée.
+  passer.addEventListener("click", () => {
     rapide = true;
-    if (!ouvert) await ouvrir();
-    rangee.querySelectorAll(".carte-cachee").forEach((n) => n.click());
+    toutPasser = true;
+    fond.classList.add("sans-animation");
+    passer.disabled = true;
+    reveiller();
+    if (!ouvert) ouvrir();
+    else if (reponse && paquet.hidden) toutRetournerSansAnimation();
   });
   fond.addEventListener("keydown", (e) => { if (e.key === "Escape" && reponse && !rangee.querySelector(".carte-cachee:not(.retournee)")) fermer(); });
   return { fermer };

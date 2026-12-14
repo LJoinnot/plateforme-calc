@@ -117,13 +117,16 @@ if (await pp.$("#champCode")) { await pp.type("#champCode", "DEMO-PROF-2026"); a
 await pp.waitForSelector("#profTableBoosters", { timeout: 20000 }).catch(() => {});
 ok(!!(await pp.$("#profTableBoosters")), "panneau prof : tableau des albums");
 { const r = await pp.evaluate(verif); if (r.length) rapport["1366 prof"] = r; }
-await pp.click("#profOffrirBooster"); await pp.waitForSelector("#modaleOk"); await pp.click("#modaleOk"); await wait(1200);
+// Trois cadeaux : de quoi essayer « Passer l'animation » à trois moments différents plus bas.
+for (let i = 0; i < 3; i++) { await pp.click("#profOffrirBooster"); await pp.waitForSelector("#modaleOk"); await pp.click("#modaleOk"); await wait(1200); }
 ok(await pp.evaluate(() => [...document.querySelectorAll(".notification")].some((n) => n.textContent.includes("offert"))), "cadeau offert à la classe");
 await pp.goto(B + "#/album"); await wait(1000);
 ok(await pp.$$eval(".album-case:not(.vide)", (x) => x.length) >= 45, "aperçu prof : toutes les cartes visibles");
 await pp.close();
 
 // ---------------------------------------------------------------- Débordements à d'autres largeurs
+let passages = 0;
+await p.reload(); await wait(800); // relit les cadeaux du professeur (serveur de démonstration en mémoire)
 for (const largeur of [1024, 800, 390]) {
   await p.setViewport({ width: largeur, height: 800 });
   await p.goto(B + "#/album"); await wait(900);
@@ -131,12 +134,20 @@ for (const largeur of [1024, 800, 390]) {
   const carte = await p.$(".album-case:not(.vide)");
   if (carte) { await carte.click(); await wait(2500); const r = await p.evaluate(verif); if (r.length) rapport[`${largeur} fiche`] = r.slice(0, 6); await p.click("#fermerFiche"); }
   if (await p.$("#boutonOuvrirBooster")) {
-    await p.click("#boutonOuvrirBooster"); await p.waitForSelector("#paquetBooster"); await p.click("#passerAnimation"); await wait(1500);
+    passages++;
+    await p.click("#boutonOuvrirBooster"); await p.waitForSelector("#paquetBooster");
+    // « Passer l'animation » : avant l'ouverture (390), pendant que le paquet tremble (1024), cartes déjà sorties (800).
+    if (largeur === 1024) { await p.click("#paquetBooster"); await wait(150); }
+    if (largeur === 800) { await p.click("#paquetBooster"); await p.waitForSelector(".carte-cachee"); }
+    await p.click("#passerAnimation"); await wait(400);
+    ok(await p.$$eval(".carte-cachee.retournee", (x) => x.length) === 5 && await p.$("#fermerOuverture"), `${largeur} px : « Passer l'animation » retourne aussitôt les 5 cartes`);
+    await wait(1100);
     const r = await p.evaluate(verif); if (r.length) rapport[`${largeur} ouverture`] = r.slice(0, 6);
     if (largeur === 390) await p.screenshot({ path: "/tmp/booster-mobile.png", fullPage: false });
     await p.click("#fermerOuverture").catch(() => {}); await wait(400);
   }
 }
+ok(passages === 3, `« Passer l'animation » essayé sur 3 boosters (${passages})`);
 ok(!Object.keys(rapport).length, "aucun texte ne déborde" + (Object.keys(rapport).length ? " :\n" + JSON.stringify(rapport, null, 1) : ""));
 await b.close();
 process.exitCode = echecs ? 1 : 0;
