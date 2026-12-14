@@ -98,7 +98,7 @@
    "icone": "📽️",
    "dossier": "presentations",
    "onglets": "Diapo",
-   "etat": "masque",
+   "etat": "actif",
    "catalogue": "modules/presentations/contenu/catalogue.json",
    "entree": "#/presentations",
    "apercu": "#/presentations",

@@ -115,9 +115,9 @@ t("parchemin : les albums Clavier et Traitement de texte comptent (modules ouver
   for (const app of ["cla", "txt"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
 
-t("parchemin : l'album Présentations ne compte pas tant que le module est masqué", () => {
+t("parchemin : l'album Présentations compte (module ouvert le 14/12)", () => {
   const albums = C.albumsParchemin(eleve);
-  assert.ok(!albums.some((x) => x.id === "dia"), JSON.stringify(albums));
+  const a = albums.find((x) => x.id === "dia"); assert.ok(a && a.total === 24, JSON.stringify(albums));
 });
 t("entraînement Présentations : recorrigé par le serveur, booster gagné", () => {
   const ex = J(C.THEORIE_ENTRAINEMENTS["dia-04-e2"]);
