@@ -112,6 +112,15 @@ t("parchemin : les albums Clavier et Traitement de texte comptent (modules ouver
   for (const app of ["cla", "txt"]) { const a = albums.find((x) => x.id === app); assert.ok(a && a.total === 24, JSON.stringify(albums)); }
 });
 
+t("prof : essais supplémentaires accordés sur un formatif du Clavier (et listé dans le panneau)", () => {
+  const e3 = importer("Bonus", "Zoé");
+  const et = gas.post({ action: "admin.etat", code: prof });
+  for (const id of ["cla-01-f1", "txt-02-f1", "mat-01-f1", "web-01-f1"]) assert.ok(et.tousFormatifs.some((f) => f.id === id && f.module), id);
+  const avant = gas.post({ action: "connexion", code: e3 }).essaisMax;
+  const r = gas.post({ action: "admin.recommencer", code: prof, cible: e3, exId: "cla-01-f1" });
+  assert.strictEqual(r.ok, true, r.erreur);
+  assert.strictEqual(C.essaisPermis(C.lireConfig(), C.normaliserCode(e3), "cla-01-f1"), avant + 2);
+});
 // ---------------------------------------------------------------------------- Sommatifs
 gas.run("ecrireConfig", "CodeEpreuve", "NON");
 const fin = () => new Date(Date.now() + 3600000).toISOString();

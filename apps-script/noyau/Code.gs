@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-14.2";
+var VERSION_API = "2026-12-14.3";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -1483,6 +1483,7 @@ function actionAdminEtat(req) {
       EssaisMaxFormatif: String(cfg.EssaisMaxFormatif === undefined ? "5" : cfg.EssaisMaxFormatif),
     },
     formatifs: Object.keys(FORMATIFS).map(function (k) { return { id: k, titre: FORMATIFS[k].titre }; }),
+    tousFormatifs: tousLesFormatifs(),
     ouvert: sommatifEstOuvert(cfg),
     maintenant: new Date().toISOString(),
     ramassees: ramassees,
@@ -1557,6 +1558,20 @@ function suiviSommatif(exId, eleves) {
   };
 }
 
+// Formatifs de tous les modules (tableur, web, théorie), pour « Accorder des essais » du panneau enseignant.
+function formatifConnu(exId) {
+  return !!(FORMATIFS[exId] || (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]));
+}
+function tousLesFormatifs() {
+  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte" };
+  var sources = [FORMATIFS, typeof WEB_FORMATIFS !== "undefined" ? WEB_FORMATIFS : {}, typeof THEORIE_FORMATIFS !== "undefined" ? THEORIE_FORMATIFS : {}];
+  var liste = [];
+  sources.forEach(function (src) {
+    Object.keys(src).forEach(function (id) { liste.push({ id: id, titre: src[id].titre || id, module: noms[id.split("-")[0]] || "Autre" }); });
+  });
+  return liste;
+}
+
 // « Autoriser à recommencer » : sommatif → la copie et la sauvegarde sont retirées (l'élève repasse l'épreuve) ;
 // formatif → l'élève reçoit 2 essais de plus.
 function actionAdminRecommencer(req) {
@@ -1565,7 +1580,7 @@ function actionAdminRecommencer(req) {
   var exId = String(req.exId || "");
   if (!code) throw new ErreurUtilisateur("Élève manquant.");
   var props = PropertiesService.getScriptProperties();
-  if (FORMATIFS[exId]) {
+  if (formatifConnu(exId)) {
     var cle = "bonus_" + exId + "_" + code;
     props.setProperty(cle, String(Number(props.getProperty(cle) || 0) + 2));
     return { ok: true, message: "2 essais de plus accordés." };
