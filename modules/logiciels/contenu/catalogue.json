@@ -36,12 +36,17 @@
   {
    "id": "log-02",
    "titre": "Logiciels 2 — Les familles de systèmes",
-   "description": "Systèmes des ordinateurs, des téléphones et des serveurs ; interface graphique et ligne de commande.",
+   "description": "Systèmes des ordinateurs, des téléphones et des serveurs, leurs bureaux et leur histoire ; interface graphique et ligne de commande.",
    "etapes": [
     {
      "id": "log-02-l1",
      "type": "lecon",
      "titre": "Un système pour chaque appareil"
+    },
+    {
+     "id": "log-02-l2",
+     "type": "lecon",
+     "titre": "Une petite histoire des systèmes"
     },
     {
      "id": "log-02-e1",
@@ -52,6 +57,11 @@
      "id": "log-02-e2",
      "type": "entrainement",
      "titre": "Graphique ou ligne de commande ?"
+    },
+    {
+     "id": "log-02-e3",
+     "type": "entrainement",
+     "titre": "L'histoire des systèmes"
     },
     {
      "id": "log-02-f1",

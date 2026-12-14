@@ -1,0 +1,84 @@
+{
+ "titre": "Une petite histoire des systèmes",
+ "sections": [
+  {
+   "titre": "Au début : des commandes",
+   "html": "<p>Les premiers ordinateurs n'avaient ni souris ni fenêtres. On leur parlait en <strong>tapant des commandes</strong>.</p><ul><li><strong>1969 : Unix</strong>, créé aux laboratoires Bell (États-Unis) par Ken Thompson et Dennis Ritchie. Il est à l'origine de nombreux systèmes d'aujourd'hui.</li><li><strong>1981 : MS-DOS</strong>, de Microsoft, équipe les premiers PC d'IBM. Un écran noir, un curseur qui clignote… et il faut connaître les commandes.</li></ul>"
+  },
+  {
+   "titre": "Les fenêtres arrivent",
+   "html": "<ul><li><strong>1984 : le Macintosh</strong> d'Apple rend populaires la <strong>souris</strong>, les <strong>icônes</strong> et les <strong>fenêtres</strong> (l'idée venait d'un centre de recherche, le Xerox PARC).</li><li><strong>1985 : Windows 1.0</strong> ajoute des fenêtres par-dessus MS-DOS.</li><li><strong>1995 : Windows 95</strong> invente le <strong>bouton Démarrer</strong> et la <strong>barre des tâches</strong>, qu'on retrouve encore aujourd'hui.</li></ul>"
+  },
+  {
+   "titre": "Linux, le système libre",
+   "html": "<p>En <strong>1991</strong>, <strong>Linus Torvalds</strong>, un étudiant finlandais de 21 ans, écrit le cœur d'un système pour son PC et le <strong>partage gratuitement</strong> sur Internet. Des milliers de bénévoles l'améliorent : c'est <strong>Linux</strong>.</p><p>Aujourd'hui, Linux fait tourner la plupart des <strong>serveurs</strong> du web, tous les plus grands <strong>supercalculateurs</strong>… et il se cache dans chaque téléphone <strong>Android</strong>. Sur un ordinateur, on l'installe souvent sous forme d'une « distribution » comme <strong>Ubuntu</strong>.</p>"
+  },
+  {
+   "titre": "Le système dans la poche",
+   "html": "<ul><li><strong>2001 : Mac OS X</strong> (bâti sur une base Unix) et <strong>Windows XP</strong>, deux systèmes qui ont marqué toute une génération.</li><li><strong>2007 : l'iPhone</strong> d'Apple et son système (appelé <strong>iOS</strong> à partir de 2010) : un écran tactile qu'on commande avec les doigts.</li><li><strong>2008 : Android</strong>, de Google, gratuit pour les fabricants : il équipe aujourd'hui la plupart des smartphones du monde.</li></ul><p class=\"encadre\">Aujourd'hui, il y a dans le monde bien plus de smartphones que d'ordinateurs !</p>"
+  },
+  {
+   "titre": "Et aujourd'hui",
+   "html": "<ul><li><strong>2011 : ChromeOS</strong> (Google), un système léger pour les Chromebooks, où presque tout se passe dans le navigateur.</li><li><strong>2015 : Windows 10</strong>, puis <strong>2021 : Windows 11</strong> et sa barre des tâches centrée.</li><li><strong>2016</strong> : Mac OS X devient <strong>macOS</strong>.</li></ul><p>Un système n'est jamais « fini » : il reçoit sans cesse des <strong>mises à jour</strong> (corrections, sécurité, nouveautés). C'est pour cela qu'un vieux système qui n'est plus mis à jour devient dangereux.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Soixante ans de systèmes",
+  "fichier": "medias/frise-systemes.svg",
+  "etapes": [
+   {
+    "texte": "Une frise du temps : de 1965 à aujourd'hui.",
+    "pause": 2200
+   },
+   {
+    "texte": "1969 et 1981 : Unix puis MS-DOS. Tout se fait au clavier, avec des commandes.",
+    "montrer": [
+     ".f-pionniers"
+    ],
+    "allumer": [
+     "#f-pionniers"
+    ]
+   },
+   {
+    "texte": "1984-1995 : la souris et les fenêtres (Macintosh, Windows), puis Linux, le système libre, et le bouton Démarrer de Windows 95.",
+    "montrer": [
+     ".f-fenetres"
+    ],
+    "allumer": [
+     "#f-fenetres"
+    ],
+    "pause": 4200
+   },
+   {
+    "texte": "2001 : Mac OS X et Windows XP.",
+    "montrer": [
+     ".f-annees2000"
+    ],
+    "allumer": [
+     "#f-annees2000"
+    ]
+   },
+   {
+    "texte": "2007-2008 : le système entre dans la poche, avec l'iPhone puis Android.",
+    "montrer": [
+     ".f-poche"
+    ],
+    "allumer": [
+     "#f-poche"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "Depuis : ChromeOS, Windows 10 et 11, et Mac OS X qui devient macOS. Et l'histoire continue !",
+    "montrer": [
+     ".f-aujourdhui"
+    ],
+    "allumer": [
+     "#f-aujourdhui"
+    ],
+    "pause": 4200
+   }
+  ]
+ }
+}

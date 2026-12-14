@@ -72,6 +72,72 @@
      ".p-es"
     ],
     "pause": 3000
+   },
+   {
+    "texte": "Passons derrière la tour : chaque périphérique a SA prise.",
+    "fichier": "medias/arriere-iso.svg",
+    "pause": 2800
+   },
+   {
+    "texte": "L'écran se branche sur une prise vidéo HDMI… celle de la carte graphique, plus bas !",
+    "montrer": [
+     "#c-ecran"
+    ],
+    "allumer": [
+     "#p-hdmi-gpu",
+     "#c-ecran"
+    ]
+   },
+   {
+    "texte": "Pas sur la prise HDMI de la carte mère : quand une carte graphique est installée, cette prise-là ne donne pas d'image.",
+    "montrer": [
+     "#a-croix"
+    ],
+    "allumer": [
+     "#p-hdmi-cm"
+    ]
+   },
+   {
+    "texte": "Le clavier et la souris se branchent sur des prises USB (rectangulaires).",
+    "montrer": [
+     "#c-clavier",
+     "#c-souris"
+    ],
+    "allumer": [
+     "#c-clavier",
+     "#c-souris"
+    ]
+   },
+   {
+    "texte": "Le câble réseau, qui vient de la box, se clipse dans la prise RJ45, plus large.",
+    "montrer": [
+     "#c-reseau"
+    ],
+    "allumer": [
+     "#p-rj45",
+     "#c-reseau"
+    ]
+   },
+   {
+    "texte": "Le casque va dans la prise jack VERTE (la rose, c'est pour un micro).",
+    "montrer": [
+     "#c-casque"
+    ],
+    "allumer": [
+     "#p-jack",
+     "#c-casque"
+    ]
+   },
+   {
+    "texte": "On branche le courant en dernier : le câble de la prise murale va dans l'alimentation, tout en bas.",
+    "montrer": [
+     "#c-secteur"
+    ],
+    "allumer": [
+     "#p-secteur",
+     "#c-secteur"
+    ],
+    "pause": 3200
    }
   ]
  }

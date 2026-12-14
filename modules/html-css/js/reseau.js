@@ -7,11 +7,12 @@
  * Noms de sites fictifs uniquement.
  */
 import { el } from "../../../noyau/js/outils.js";
+import { attendreDemo } from "../../../noyau/js/vitesse-demo.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const svg = (tag, attrs = {}, ...enfants) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); enfants.forEach((c) => n.append(c)); return n; };
 const txt = (x, y, t, attrs = {}) => svg("text", { x, y, ...attrs }, t);
-export const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+export const attendre = (ms) => attendreDemo(ms); // suit le réglage de vitesse
 
 export class AnimationReseau {
   constructor(hote, { domaine = "www.club-lecture.exemple", fichiers = ["index.html", "style.css", "images/livre.png"] } = {}) {

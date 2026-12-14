@@ -3,6 +3,7 @@
 import { el, chargerJson, chargerCss } from "../../../../noyau/js/outils.js";
 import { progression } from "../../../../noyau/js/progression.js";
 import { Demo } from "../demo.js";
+import { reglageVitesse } from "../../../../noyau/js/vitesse-demo.js";
 
 export async function vueLecon(id, ctx, mod) {
   const info = ctx && ctx.etape ? await ctx.etape(id) : null;
@@ -44,7 +45,7 @@ export async function vueLecon(id, ctx, mod) {
       enCours = true; signal.annule = false; bouton.disabled = true;
       try { await demo.jouer(signal); } finally { bouton.disabled = false; bouton.textContent = "↻ Rejouer la démonstration"; enCours = false; }
     });
-    demoNoeud = el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + lecon.demo.titre), el("div", { className: "actions" }, bouton), hote);
+    demoNoeud = el("section", { className: "carte demo", id: "demo" }, el("h2", {}, "🎬 " + lecon.demo.titre), el("div", { className: "actions" }, bouton, reglageVitesse()), hote);
     noeud.append(demoNoeud);
     demo = new Demo(hote, lecon.demo, { base: mod.contenu });
   }

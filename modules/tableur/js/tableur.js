@@ -14,6 +14,7 @@ import { chargerScript, chargerCss, el } from "../../../noyau/js/outils.js";
 import { FONCTIONS, PAR_NOM, CATEGORIES } from "./fonctions-fr.js";
 import * as F from "./tableur-format.js";
 import { academie } from "../../../noyau/js/academie.js";
+import { attendreDemo } from "../../../noyau/js/vitesse-demo.js";
 
 const E = window.CalcEngine;
 let chargement = null;
@@ -727,13 +728,66 @@ export class Tableur {
     if (verrou) this.verrouiller(true);
   }
 
-  async demoMfc(plage, condition, valeurs, style) {
-    this.surligner(plage);
-    await attendre(700);
+  /**
+   * Démonstration de la mise en forme conditionnelle par le vrai chemin de l'interface : sélection de la plage,
+   * menu Format › Conditionnel › Condition…, réglages de la boîte de dialogue, OK. dire(texte) affiche chaque étape.
+   */
+  async demoMfc(plage, condition, valeurs, style, direLegende = () => {}) {
+    // L'étape s'affiche dans la légende et, quand la boîte de dialogue la recouvre, dans une bulle en haut de la boîte
+    const dire = (texte) => {
+      direLegende(texte);
+      const boite = document.getElementById("dialogueMfc");
+      if (!boite) return;
+      let bulle = boite.querySelector(".demo-bulle");
+      if (!bulle) { bulle = el("p", { className: "demo-bulle", "aria-live": "polite" }); boite.insertBefore(bulle, boite.children[1] || null); }
+      bulle.textContent = texte;
+    };
     const verrou = this.hote.classList.contains("tableur-verrouille");
     if (verrou) this.verrouiller(false);
-    try { F.ajouterMfc(this, plage, condition, valeurs.map(String), F.STYLES_CALC[style] || F.STYLES_CALC.Bon); }
-    finally { if (verrou) this.verrouiller(true); }
+    const montrer = async (n, ms = 1000) => { if (!n) return; n.classList.add("demo-pointe"); await attendre(ms); n.classList.remove("demo-pointe"); };
+    const taper = async (champ, texte) => { champ.value = ""; for (const c of String(texte)) { champ.value += c; await attendre(160); } };
+    try {
+      dire(`1. Sélectionne les cellules ${plage}.`);
+      this.surligner(plage);
+      await attendre(1600);
+      if (this.detruit) return;
+      const menu = [...this.hote.querySelectorAll(".tableur-menu")].find((b) => b.textContent.trim() === "Format");
+      dire("2. Ouvre le menu Format.");
+      await montrer(menu, 1100);
+      if (menu) menu.click();
+      await attendre(900);
+      const item = [...this.hote.querySelectorAll(".tableur-sous-menu button")].find((b) => b.textContent.includes("Conditionnel › Condition"));
+      dire("3. Choisis Conditionnel › Condition…");
+      await montrer(item, 1400);
+      if (this.detruit) return;
+      if (item) item.click(); else F.dialogueMfc(this);
+      await attendre(900);
+      const d = document.getElementById("dialogueMfc");
+      if (!d) { F.ajouterMfc(this, plage, condition, valeurs.map(String), F.STYLES_CALC[style] || F.STYLES_CALC.Bon); return; }
+      d.querySelector("#mfcPlage").value = plage;
+      const cond = d.querySelector("#mfcCondition");
+      cond.value = condition; cond.dispatchEvent(new Event("change"));
+      const libelle = cond.selectedOptions[0] ? cond.selectedOptions[0].textContent : condition;
+      dire(`4. Condition : la valeur de la cellule est « ${libelle} ».`);
+      await montrer(cond, 1800);
+      const champs = [d.querySelector("#mfcValeur"), d.querySelector("#mfcValeur2")].filter((c) => c && !c.hidden);
+      if (champs.length && valeurs.length) {
+        dire(`5. Tape la valeur : ${valeurs.slice(0, champs.length).join(" et ")}.`);
+        for (let i = 0; i < champs.length && i < valeurs.length; i++) { champs[i].classList.add("demo-pointe"); await taper(champs[i], valeurs[i]); await attendre(500); champs[i].classList.remove("demo-pointe"); }
+        await attendre(600);
+      }
+      const choixStyle = d.querySelector("#mfcStyle");
+      if (F.STYLES_CALC[style]) { choixStyle.value = style; choixStyle.dispatchEvent(new Event("change")); }
+      dire(`6. Choisis le style « ${choixStyle.value} » : l'aperçu montre le résultat.`);
+      await montrer(choixStyle, 1300);
+      await montrer(d.querySelector("#mfcApercu"), 1100);
+      if (this.detruit) { d.closest(".modale-fond").remove(); return; }
+      const ok = d.querySelector("#dialogueMfcOk");
+      dire("7. Clique sur OK : les cellules qui respectent la condition changent de couleur.");
+      await montrer(ok, 1100);
+      if (this.detruit) { d.closest(".modale-fond").remove(); return; }
+      ok.click();
+    } finally { if (verrou && !this.detruit) this.verrouiller(true); }
   }
 
   async recopier(depuis, jusqua) {
@@ -752,10 +806,13 @@ export class Tableur {
     document.removeEventListener("click", this._fermerMenus);
     document.removeEventListener("keydown", this._raccourcis, true);
     F.fermerFlottant(this);
+    // Démonstration interrompue : ne pas laisser sa boîte de dialogue ouverte sur la page suivante
+    if (this.hote.classList.contains("tableur-demo")) document.querySelectorAll(".modale-fond > .dialogue-calc").forEach((m) => m.parentNode.remove());
     this.ecouteurs.forEach((d) => d && d.dispose && d.dispose());
     try { this.univer.dispose(); } catch (e) { /* ignore */ }
     this.hote.innerHTML = "";
   }
 }
 
-export function attendre(ms) { return new Promise((r) => setTimeout(r, ms)); }
+/** Pause des démonstrations : suit le réglage de vitesse (noyau/js/vitesse-demo.js). */
+export function attendre(ms) { return attendreDemo(ms); }

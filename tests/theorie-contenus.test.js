@@ -17,8 +17,8 @@ const idsDe = (texte) => new Set([...texte.matchAll(/id="([^"]+)"/g)].map((m) =>
 const selecteurExiste = (sel, texte) => sel.split(",").map((s) => s.trim()).every((s) => s.startsWith("#") ? idsDe(texte).has(s.slice(1)) : s.startsWith(".") ? texte.includes(s.slice(1)) : true);
 // Marques et noms réels interdits (règle du professeur) ; les leçons du chapitre « familles de systèmes » sont l'exception.
 const MARQUES = /\b(windows|macos|mac os|linux|android|ios|ipados|chromeos|apple|microsoft|google|intel|amd|nvidia|samsung|word|excel|powerpoint|chrome|firefox|edge|safari|photoshop|vlc|whatsapp|discord|youtube|steam|playstation|xbox|nintendo|usb\s*key)\b/i;
-// Théorie seulement (décision du professeur) : la touche du logo du système et les logiciels de traitement de texte connus.
-const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-e1", "log-02-f1", "cla-04-l1", "txt-01-l1"]);
+// Théorie seulement (décision du professeur) : vrais noms des systèmes, la touche du logo du système et les logiciels de traitement de texte connus.
+const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-l2", "log-02-e1", "log-02-e3", "log-02-f1", "cla-04-l1", "txt-01-l1"]);
 
 for (const [d, pre] of Object.entries(MODULES)) {
   const cat = lire(d, "catalogue");
@@ -41,8 +41,11 @@ for (const [d, pre] of Object.entries(MODULES)) {
         assert.ok(ex.titre && ex.sections.length >= 3);
         if (!ex.demo) return;
         if (ex.demo.type === "schema") {
-          const svg = media(d, ex.demo.fichier);
-          ex.demo.etapes.forEach((p) => [...(p.allumer || []), ...(p.montrer || []), ...(p.cacher || [])].forEach((s) => assert.ok(selecteurExiste(s, svg), e.id + " " + s)));
+          let svg = media(d, ex.demo.fichier); // une étape peut changer de schéma (« fichier »)
+          ex.demo.etapes.forEach((p) => {
+            if (p.fichier) svg = media(d, p.fichier);
+            [...(p.allumer || []), ...(p.montrer || []), ...(p.cacher || [])].forEach((s) => assert.ok(selecteurExiste(s, svg), e.id + " " + s));
+          });
         }
         if (ex.demo.type === "processus") ex.demo.etapes.forEach((p) => p.id && assert.ok(ex.demo.processus.some((x) => x.id === p.id), p.id));
         if (ex.demo.type === "explorateur") assert.ok(Object.keys(ex.demo.depart).length);

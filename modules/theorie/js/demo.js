@@ -1,5 +1,6 @@
 // demo.js — Démonstrations animées des leçons des modules « Le matériel » et « Logiciels et systèmes ».
-//   schema      : un schéma (SVG ou fragment HTML du dépôt) dont les parties s'allument et apparaissent étape par étape ;
+//   schema      : un schéma (SVG ou fragment HTML du dépôt) dont les parties s'allument et apparaissent étape par étape
+//                 (une étape peut changer de schéma avec « fichier ») ;
 //   explorateur : l'explorateur de fichiers simulé joue une suite d'actions (créer, renommer, déplacer, corbeille…) ;
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué ;
 //   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
@@ -8,12 +9,13 @@
 import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
 import { AstroTexte } from "../../traitement-texte/js/astrotexte.js";
+import { facteurDemo } from "../../../noyau/js/vitesse-demo.js";
 import { insererSchema } from "./activites.js";
 import { Explorateur } from "./explorateur.js";
 import { Gestionnaire } from "./processus.js";
 
 const reduit = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const attendre = (ms) => new Promise((ok) => setTimeout(ok, reduit() ? Math.min(ms, 400) : ms));
+export const attendre = (ms) => new Promise((ok) => setTimeout(ok, reduit() ? Math.min(ms, 400) : ms * facteurDemo()));
 
 export class Demo {
   constructor(hote, demo, { base = "" } = {}) {
@@ -32,8 +34,7 @@ export class Demo {
     if (this.sim && this.sim.detruire) this.sim.detruire();
     this.sim = null;
     if (d.type === "schema") {
-      await insererSchema(this.scene, this.base + d.fichier);
-      this.scene.querySelectorAll("[data-demo-cache]").forEach((n) => n.classList.add("demo-cache"));
+      await this.chargerSchema(d.fichier);
     } else if (d.type === "explorateur") {
       this.sim = new Explorateur(this.scene, { depart: d.depart, extensions: !!d.extensions });
       this.sim.verrouiller(true);
@@ -56,6 +57,13 @@ export class Demo {
     }
   }
 
+  /** Charge un schéma ; ses pièces marquées data-demo-cache attendent leur étape pour apparaître. */
+  async chargerSchema(fichier) {
+    await insererSchema(this.scene, this.base + fichier);
+    this.scene.querySelectorAll("[data-demo-cache]").forEach((n) => n.classList.add("demo-cache"));
+    this.fichierCourant = fichier;
+  }
+
   trouver(sel) { try { return [...this.scene.querySelectorAll(sel)]; } catch (e) { return []; } }
 
   async jouer(signal) {
@@ -64,6 +72,7 @@ export class Demo {
       if (signal.annule) return;
       this.legende.textContent = pas.texte || "";
       if (this.demo.type === "schema") {
+        if (pas.fichier && pas.fichier !== this.fichierCourant) await this.chargerSchema(pas.fichier); // changement de schéma en cours de route
         this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
         (pas.montrer || []).forEach((s) => this.trouver(s).forEach((n) => n.classList.remove("demo-cache")));
         (pas.cacher || []).forEach((s) => this.trouver(s).forEach((n) => n.classList.add("demo-cache")));

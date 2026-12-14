@@ -24,60 +24,133 @@
  ],
  "demo": {
   "type": "schema",
-  "titre": "Visite guidée de la tour",
-  "fichier": "medias/boitier.svg",
+  "titre": "Montons une tour, pièce par pièce",
+  "fichier": "medias/boitier-iso.svg",
   "etapes": [
    {
-    "texte": "On a retiré le panneau de côté de la tour. Faisons le tour des composants.",
-    "pause": 2200
+    "texte": "Voici une tour vue de biais. On retire le panneau de côté : elle est vide, il ne reste que le boîtier.",
+    "cacher": [
+     "#b-panneau"
+    ],
+    "pause": 3000
    },
    {
-    "texte": "La carte mère, la grande carte verte : elle relie tout.",
+    "texte": "La carte mère se visse au fond du boîtier. C'est sur elle que tout va se brancher.",
+    "montrer": [
+     "#b-cartemere",
+     "#e-cartemere"
+    ],
     "allumer": [
      "#b-cartemere"
     ]
    },
    {
-    "texte": "Le processeur, caché sous son radiateur et son ventilateur : il exécute les programmes.",
+    "texte": "Ses prises arrière dépassent à l'arrière du boîtier : on y branchera les périphériques.",
+    "montrer": [
+     "#b-ports",
+     "#e-ports"
+    ],
+    "allumer": [
+     "#b-ports"
+    ]
+   },
+   {
+    "texte": "Le processeur se pose dans son support, en haut de la carte mère.",
+    "montrer": [
+     "#b-processeur",
+     "#e-processeur"
+    ],
+    "cacher": [
+     "#b-ventirad"
+    ],
     "allumer": [
      "#b-processeur"
     ]
    },
    {
-    "texte": "Les barrettes de mémoire vive : la table de travail, rapide mais temporaire.",
+    "texte": "Il chauffe beaucoup : on le coiffe d'un ventirad (un radiateur et son ventilateur).",
+    "montrer": [
+     "#b-ventirad",
+     "#e-ventirad"
+    ],
+    "allumer": [
+     "#b-ventirad"
+    ]
+   },
+   {
+    "texte": "Les barrettes de mémoire vive s'enfoncent dans leurs fentes, juste à côté du processeur.",
+    "montrer": [
+     "#b-ram",
+     "#e-ram"
+    ],
     "allumer": [
      "#b-ram"
     ]
    },
    {
-    "texte": "La carte graphique : elle calcule les images envoyées à l'écran.",
+    "texte": "Le SSD, une petite carte, se visse à plat sur la carte mère.",
+    "montrer": [
+     "#b-ssd",
+     "#e-ssd"
+    ],
+    "allumer": [
+     "#b-ssd"
+    ]
+   },
+   {
+    "texte": "La carte graphique s'enfiche dans la longue fente, sous le processeur. Ses prises vidéo sortent à l'arrière.",
+    "montrer": [
+     "#b-gpu",
+     "#e-gpu"
+    ],
     "allumer": [
      "#b-gpu"
     ]
    },
    {
-    "texte": "Le stockage : un disque dur (plateaux qui tournent) et un SSD (puces, sans pièce mobile).",
-    "allumer": [
-     "#b-hdd",
-     "#b-ssd"
-    ]
-   },
-   {
-    "texte": "L'alimentation transforme le courant de la prise et le distribue par des câbles.",
+    "texte": "L'alimentation se place en bas, à l'arrière : sa prise reçoit le câble du mur.",
+    "montrer": [
+     "#b-alim",
+     "#e-alim"
+    ],
     "allumer": [
      "#b-alim"
     ]
    },
    {
-    "texte": "Le ventilateur du boîtier fait circuler l'air : sans lui, tout chaufferait.",
+    "texte": "Le disque dur se range dans sa baie, en bas à l'avant.",
+    "montrer": [
+     "#b-hdd",
+     "#e-hdd"
+    ],
     "allumer": [
-     "#b-ventilateur"
+     "#b-hdd"
     ]
    },
    {
-    "texte": "À l'arrière, les ports : on y branche les périphériques (prochain chapitre).",
+    "texte": "L'alimentation envoie le courant par des câbles : vers la carte mère, la carte graphique et le disque dur.",
+    "montrer": [
+     "#b-cables",
+     "#e-cables"
+    ],
     "allumer": [
-     "#b-ports"
+     "#b-cables"
+    ]
+   },
+   {
+    "texte": "Enfin, les ventilateurs du boîtier : l'air frais entre par l'avant et l'air chaud sort par l'arrière.",
+    "montrer": [
+     ".b-ventilateur",
+     "#e-ventilateur"
+    ],
+    "allumer": [
+     ".b-ventilateur"
+    ]
+   },
+   {
+    "texte": "La tour est montée ! On remet le panneau de côté avant de la brancher.",
+    "montrer": [
+     "#b-panneau"
     ],
     "pause": 3200
    }

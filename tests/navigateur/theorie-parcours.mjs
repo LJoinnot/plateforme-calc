@@ -150,7 +150,7 @@ for (const idS of MODULES.map(([, pre]) => pre + "-eval-s1")) {
 // Téléphone
 const tel = await page(390);
 await login(tel, "DEMO-PROF-2026");
-const TEL = { mat: ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2"], log: ["#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1"],
+const TEL = { mat: ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/materiel/lecon/mat-04-l1"], log: ["#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1", "#/logiciels/lecon/log-02-l2"],
   cla: ["#/clavier", "#/clavier/lecon/cla-01-l1", "#/clavier/exercice/cla-01-e1", "#/clavier/exercice/cla-02-e1", "#/clavier/exercice/cla-04-e1"],
   txt: ["#/traitement-texte", "#/traitement-texte/lecon/txt-02-l1", "#/traitement-texte/exercice/txt-02-e1", "#/traitement-texte/exercice/txt-04-e1"] };
 for (const h of MODULES.flatMap(([, pre]) => TEL[pre])) {

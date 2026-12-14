@@ -1,0 +1,101 @@
+{
+ "titre": "L'histoire des systèmes",
+ "enonce": "<p>Remets les grandes étapes dans l'ordre et reconnais chaque système.</p>",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Range ces systèmes du plus ancien au plus récent.",
+   "elements": [
+    "Android",
+    "MS-DOS",
+    "Windows 95",
+    "Unix",
+    "Windows 11",
+    "Macintosh"
+   ],
+   "ordre": [
+    3,
+    1,
+    5,
+    2,
+    0,
+    4
+   ],
+   "points": 2,
+   "astuce": "Au tout début, on tapait des commandes ; les smartphones sont arrivés bien plus tard."
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque système à ce qui le rend célèbre.",
+   "gauche": [
+    "Windows 95",
+    "Linux",
+    "Macintosh (1984)",
+    "Android",
+    "Windows 11"
+   ],
+   "droite": [
+    "le bouton Démarrer et la barre des tâches",
+    "un système libre, partagé gratuitement",
+    "la souris, les icônes et les fenêtres",
+    "le système de la plupart des smartphones",
+    "la barre des tâches centrée"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Qui a créé Linux, en 1991 ?",
+   "choix": [
+    "Un étudiant finlandais, Linus Torvalds",
+    "Une grande entreprise américaine",
+    "Le fabricant des premiers smartphones",
+    "Personne : il s'est écrit tout seul"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Sur quel système les boutons pour fermer une fenêtre sont-ils en haut à GAUCHE ?",
+   "choix": [
+    "macOS",
+    "Windows 11",
+    "Linux avec GNOME"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1,
+   "astuce": "Repense aux trois boutons ronds de couleur."
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Pourquoi faut-il éviter un système qui ne reçoit plus de mises à jour ?",
+   "choix": [
+    "Ses failles de sécurité ne sont plus corrigées",
+    "Il devient plus rapide",
+    "Il efface les fichiers",
+    "Il ne s'allume plus"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}
