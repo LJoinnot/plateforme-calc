@@ -1,0 +1,14 @@
+{
+ "titre": "Formatif : l'affiche du club",
+ "enonce": "<p>Le club d'astronomie a besoin d'une affiche pour le panneau de l'école.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Page en paysage avec des marges Étroites ; image de la fusée centrée ; tableau 2 colonnes × 3 lignes : « Jour » | « Heure », « Mercredi » | « 13 h », « Vendredi » | « 16 h » ; première ligne en gras ; pied de page « Club d'astronomie ».",
+   "depart": "<p>Club d'astronomie : on recrute !</p>",
+   "points": 10
+  }
+ ]
+}

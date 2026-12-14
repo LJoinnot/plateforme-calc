@@ -1,0 +1,38 @@
+{
+ "titre": "Formatif : l'invitation à la soirée",
+ "enonce": "<p>La classe organise une soirée d'observation des étoiles. Mets en forme l'invitation.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Titre « Nuit des étoiles » : police Romaine, taille 26, gras, couleur Bleu marine. « samedi 20 juin » en gras et surligné en jaune. « gratuite » en italique. Le reste du texte ne change pas de police.",
+   "depart": "<p>Nuit des étoiles</p><p>Rendez-vous le samedi 20 juin à 21 heures dans la cour. L'entrée est gratuite pour toute la famille. Apporte une couverture !</p>",
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de polices différentes au maximum conseille-t-on dans un document ?",
+   "choix": [
+    "Une seule",
+    "Deux",
+    "Autant qu'on veut"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quel raccourci met le texte sélectionné en italique ?",
+   "choix": [
+    "Ctrl+I",
+    "Ctrl+T",
+    "Ctrl+U"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

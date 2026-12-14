@@ -1,0 +1,145 @@
+{
+ "titre": "Les zones du clavier",
+ "sections": [
+  {
+   "titre": "Ton premier outil",
+   "html": "<p>Le <strong>clavier</strong> est le périphérique d'<strong>entrée</strong> que tu utiliseras le plus : écrire un texte, remplir un formulaire, taper une formule dans un tableur, une commande dans l'invite de commande…</p><p>En Belgique, on utilise le clavier <strong>AZERTY belge</strong> : son nom vient des six premières lettres de la rangée du haut. Il ressemble au clavier AZERTY français, mais quelques signes ne sont pas à la même place (le point, le tiret, le @…). Les claviers anglais, eux, sont en <strong>QWERTY</strong>.</p>"
+  },
+  {
+   "titre": "Les six zones",
+   "html": "<table><tr><th>Zone</th><th>Ce qu'on y trouve</th></tr><tr><td><strong>Lettres et signes</strong> (zone alphanumérique)</td><td>les lettres, la ponctuation, les accents et la barre d'espace</td></tr><tr><td><strong>Rangée des chiffres</strong></td><td>tout en haut : &amp; é \" ' ( … et, avec Maj, les chiffres 1 2 3…</td></tr><tr><td><strong>Touches de fonction</strong></td><td>Échap et F1 à F12 : des actions spéciales (F1 = aide, F2 = renommer, F5 = actualiser…)</td></tr><tr><td><strong>Touches de contrôle</strong></td><td>Entrée, Retour arrière, Tab, Maj, Verr. Maj, Ctrl, Alt, Alt Gr, touche Système</td></tr><tr><td><strong>Touches de déplacement</strong></td><td>les quatre flèches, Début, Fin, Page précédente/suivante, Inser, Suppr</td></tr><tr><td><strong>Pavé numérique</strong></td><td>à droite : chiffres et opérations (+ − * /), pratique pour les calculs ; il marche quand Verr Num est allumé</td></tr></table>"
+  },
+  {
+   "titre": "Les touches à connaître par cœur",
+   "html": "<ul><li><strong>Entrée</strong> ↵ : valider, ou commencer un nouveau paragraphe.</li><li><strong>Retour arrière</strong> ⟵ : efface le caractère à <em>gauche</em> du curseur.</li><li><strong>Suppr</strong> : efface le caractère à <em>droite</em> du curseur (ou l'élément sélectionné).</li><li><strong>Espace</strong> : la grande barre, pour séparer les mots.</li><li><strong>Tab</strong> ⇥ : passer au champ suivant d'un formulaire.</li><li><strong>Échap</strong> : annuler, fermer un menu ou une fenêtre de dialogue.</li></ul><p class=\"encadre\">Retour arrière efface vers la <strong>gauche</strong>, Suppr efface vers la <strong>droite</strong>.</p>"
+  },
+  {
+   "titre": "Les touches de modification",
+   "html": "<p>Certaines touches ne font rien seules : elles <strong>modifient</strong> l'effet d'une autre touche. On les garde enfoncées, puis on appuie sur l'autre touche.</p><ul><li><strong>Maj</strong> ⇧ (les deux flèches vers le haut) : majuscules et caractères du haut des touches.</li><li><strong>Verr. Maj</strong> : bloque les majuscules (une lumière s'allume).</li><li><strong>Alt Gr</strong> : le troisième caractère d'une touche (en bas à droite), par exemple @ ou €.</li><li><strong>Ctrl</strong> et <strong>Alt</strong> : pour les raccourcis (Ctrl+C pour copier…).</li><li>La <strong>touche Système</strong> (avec le logo du système d'exploitation) : ouvre le menu de démarrage.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "clavier",
+  "titre": "Visite guidée du clavier",
+  "zones": true,
+  "etapes": [
+   {
+    "texte": "Voici un clavier AZERTY belge. Chaque couleur est une zone.",
+    "zones": true,
+    "pause": 2600
+   },
+   {
+    "texte": "Les lettres et les signes : la plus grande zone.",
+    "allumer": [
+     "KeyQ",
+     "KeyW",
+     "KeyE",
+     "KeyR",
+     "KeyT",
+     "KeyY",
+     "KeyA",
+     "KeyS",
+     "KeyD",
+     "KeyF",
+     "KeyZ",
+     "KeyX",
+     "KeyC",
+     "Space"
+    ]
+   },
+   {
+    "texte": "La rangée des chiffres, tout en haut : avec Maj, elle donne 1, 2, 3…",
+    "allumer": [
+     "Digit1",
+     "Digit2",
+     "Digit3",
+     "Digit4",
+     "Digit5",
+     "Digit6",
+     "Digit7",
+     "Digit8",
+     "Digit9",
+     "Digit0"
+    ]
+   },
+   {
+    "texte": "Les touches de fonction : Échap et F1 à F12.",
+    "allumer": [
+     "Escape",
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9",
+     "F10",
+     "F11",
+     "F12"
+    ]
+   },
+   {
+    "texte": "Les touches de contrôle : Entrée, Retour arrière, Tab, Maj, Ctrl, Alt, Alt Gr…",
+    "allumer": [
+     "Enter",
+     "Backspace",
+     "Tab",
+     "CapsLock",
+     "ShiftLeft",
+     "ShiftRight",
+     "ControlLeft",
+     "AltLeft",
+     "AltRight",
+     "MetaLeft"
+    ]
+   },
+   {
+    "texte": "Les touches de déplacement : flèches, Début, Fin, Suppr…",
+    "allumer": [
+     "ArrowUp",
+     "ArrowDown",
+     "ArrowLeft",
+     "ArrowRight",
+     "Home",
+     "End",
+     "PageUp",
+     "PageDown",
+     "Delete",
+     "Insert"
+    ]
+   },
+   {
+    "texte": "Le pavé numérique, pour taper des nombres très vite.",
+    "allumer": [
+     "Numpad1",
+     "Numpad2",
+     "Numpad3",
+     "Numpad4",
+     "Numpad5",
+     "Numpad6",
+     "Numpad7",
+     "Numpad8",
+     "Numpad9",
+     "Numpad0",
+     "NumpadAdd",
+     "NumpadEnter"
+    ]
+   },
+   {
+    "texte": "Retour arrière efface à gauche du curseur…",
+    "allumer": [
+     "Backspace"
+    ],
+    "effacer": true
+   },
+   {
+    "texte": "… et Suppr efface à droite.",
+    "allumer": [
+     "Delete"
+    ]
+   }
+  ]
+ }
+}

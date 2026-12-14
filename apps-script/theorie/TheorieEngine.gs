@@ -18,6 +18,10 @@
  *   configurateur categories[{ id, nom, options[{ id, nom, prix, … }] }], verifs[]   réponse : { idCategorie: idOption }
  *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), verifs[]  réponse : { fichiers, corbeille[] }
  *   processus     processus[{ id, nom, … }], verifs[]                 réponse : { fermes: [ids] }
+ *   frappe        modele (texte à recopier), precision (% minimum), vitesse? (mots/min, entraînements)  réponse : { texte, duree (s) }
+ *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
+ *   touche        acceptes[] (codes de touches : « AltRight »…)       réponse : code de la touche cliquée
+ *   document      depart (HTML du document de départ), verifs[]       réponse : modèle du document (voir « Document » plus bas)
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -27,7 +31,7 @@
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, frappe: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -129,6 +133,220 @@
     return false;
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Frappe (module Clavier) : précision = 1 − distance d'édition / longueur du modèle
+  // ---------------------------------------------------------------------------
+  function distance(a, b) {
+    var m = a.length, n = b.length, prec = [], cour, i, j;
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j++) prec[j] = j;
+    for (i = 1; i <= m; i++) {
+      cour = [i];
+      for (j = 1; j <= n; j++) cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      prec = cour;
+    }
+    return prec[n];
+  }
+  function texteFrappe(s) { return String(s == null ? "" : s).replace(/\r\n?/g, "\n").replace(/[’]/g, "'").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").trim(); }
+  function mesurerFrappe(modele, rep) {
+    var m = texteFrappe(modele), t = texteFrappe(rep && typeof rep === "object" ? rep.texte : rep);
+    var erreurs = distance(t, m);
+    var precision = m.length ? Math.max(0, Math.round((1 - erreurs / m.length) * 1000) / 10) : 0;
+    var duree = Number(rep && rep.duree) || 0;
+    var mots = t ? t.length / 5 : 0; // un « mot » = 5 caractères (mesure habituelle)
+    var vitesse = duree > 0 ? Math.round(mots / (duree / 60)) : 0;
+    var premiere = -1;
+    for (var k = 0; k < Math.max(m.length, t.length); k++) if (m.charAt(k) !== t.charAt(k)) { premiere = k; break; }
+    return { erreurs: erreurs, precision: precision, vitesse: vitesse, longueur: t.length, attendu: m.length, premiere: premiere, modele: m, tape: t };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Raccourcis et touches (module Clavier)
+  // ---------------------------------------------------------------------------
+  var ALIAS_TOUCHES = { control: "Ctrl", ctrl: "Ctrl", ctl: "Ctrl", alt: "Alt", altgr: "AltGr", "alt gr": "AltGr", maj: "Maj", shift: "Maj", "majuscule": "Maj",
+    systeme: "Système", "système": "Système", meta: "Système", win: "Système", windows: "Système", os: "Système", tab: "Tab", tabulation: "Tab",
+    entree: "Entrée", "entrée": "Entrée", enter: "Entrée", echap: "Échap", "échap": "Échap", escape: "Échap", esc: "Échap", suppr: "Suppr", delete: "Suppr",
+    espace: "Espace", space: "Espace", " ": "Espace", debut: "Début", "début": "Début", home: "Début", fin: "Fin", end: "Fin",
+    gauche: "←", droite: "→", haut: "↑", bas: "↓", arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", "retour arrière": "Retour arrière", backspace: "Retour arrière", "impr écran": "Impr écran", printscreen: "Impr écran" };
+  var ORDRE_MODIF = ["Ctrl", "Alt", "AltGr", "Maj", "Système"];
+  function normaliserRaccourci(v) {
+    var parts = String(v == null ? "" : v).split("+").map(function (p) { return p.trim(); }).filter(function (p) { return p !== ""; });
+    if (/\+\s*$/.test(String(v || "")) && String(v).length > 1) parts.push("+");
+    var mods = [], touche = "";
+    parts.forEach(function (p) {
+      var a = ALIAS_TOUCHES[p.toLowerCase()] || p;
+      if (ORDRE_MODIF.indexOf(a) >= 0) { if (mods.indexOf(a) < 0) mods.push(a); } else touche = a.length === 1 ? a.toUpperCase() : a.charAt(0).toUpperCase() + a.slice(1);
+    });
+    mods.sort(function (x, y) { return ORDRE_MODIF.indexOf(x) - ORDRE_MODIF.indexOf(y); });
+    return mods.concat(touche ? [touche] : []).join("+");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Document (module Traitement de texte). Le navigateur lit le document de l'élève et envoie son MODÈLE :
+  //   { blocs: [bloc], page: { orientation, marges { h, b, g, d } (cm), entete, pied, numeros } }
+  //   bloc texte : { t: "p" | "h1" | "h2" | "h3" | "li", al: "gauche" | "centre" | "droite" | "justifie", il: interligne,
+  //                  ret: retrait (cm), liste: "puces" | "numeros" (t = "li"), runs: [run] }
+  //   run : { x: texte, g, i, s, b (gras, italique, souligné, barré : 1 ou absent), p: police, z: taille (pt), c: couleur, f: surlignage }
+  //   bloc tableau : { t: "tableau", lignes: [[{ runs: [run], fond }]] } ; image : { t: "image", src, l (cm), al } ; saut de page : { t: "saut" }
+  // ---------------------------------------------------------------------------
+  var TYPES_BLOCS = { p: 1, h1: 1, h2: 1, h3: 1, li: 1, tableau: 1, image: 1, saut: 1 };
+  function couleur(v) { var c = String(v == null ? "" : v).toLowerCase().trim(); return /^#[0-9a-f]{6}$/.test(c) ? c : ""; }
+  function propreRuns(runs) {
+    return tableau(runs).slice(0, 200).map(function (r) {
+      r = r && typeof r === "object" ? r : {};
+      var o = { x: String(r.x == null ? "" : r.x).slice(0, 3000) };
+      ["g", "i", "s", "b"].forEach(function (k) { if (r[k]) o[k] = 1; });
+      if (r.p) o.p = String(r.p).slice(0, 40);
+      if (isFinite(Number(r.z)) && Number(r.z) > 0) o.z = Math.min(200, Math.round(Number(r.z) * 2) / 2);
+      if (couleur(r.c)) o.c = couleur(r.c);
+      if (couleur(r.f)) o.f = couleur(r.f);
+      return o;
+    }).filter(function (r) { return r.x !== ""; });
+  }
+  function nettoyerDocument(d) {
+    d = d && typeof d === "object" ? d : {};
+    var blocs = tableau(d.blocs).slice(0, 400).map(function (b) {
+      b = b && typeof b === "object" ? b : {};
+      var t = TYPES_BLOCS[b.t] ? b.t : "p";
+      if (t === "saut") return { t: t };
+      if (t === "image") return { t: t, src: String(b.src || "").slice(0, 120), l: Math.max(0, Math.min(30, Number(b.l) || 0)), al: ["gauche", "centre", "droite", "justifie"].indexOf(b.al) >= 0 ? b.al : "gauche" };
+      if (t === "tableau") return { t: t, lignes: tableau(b.lignes).slice(0, 40).map(function (l) { return tableau(l).slice(0, 12).map(function (c) { c = c && typeof c === "object" ? c : {}; var o = { runs: propreRuns(c.runs) }; if (couleur(c.fond)) o.fond = couleur(c.fond); if (["gauche", "centre", "droite", "justifie"].indexOf(c.al) >= 0) o.al = c.al; return o; }); }) };
+      var o = { t: t, al: ["gauche", "centre", "droite", "justifie"].indexOf(b.al) >= 0 ? b.al : "gauche", il: Math.max(0.5, Math.min(4, Number(b.il) || 1)), ret: Math.max(0, Math.min(20, Number(b.ret) || 0)), runs: propreRuns(b.runs) };
+      if (t === "li") o.liste = b.liste === "numeros" ? "numeros" : "puces";
+      return o;
+    });
+    var p = d.page && typeof d.page === "object" ? d.page : {};
+    var m = p.marges && typeof p.marges === "object" ? p.marges : {};
+    var marge = function (x) { var n = Number(x); return isFinite(n) ? Math.max(0, Math.min(10, n)) : 2.5; };
+    return { blocs: blocs, page: { orientation: p.orientation === "paysage" ? "paysage" : "portrait", marges: { h: marge(m.h), b: marge(m.b), g: marge(m.g), d: marge(m.d) },
+      entete: String(p.entete || "").slice(0, 300), pied: String(p.pied || "").slice(0, 300), numeros: !!p.numeros } };
+  }
+  function texteRuns(runs) { return tableau(runs).map(function (r) { return r.x; }).join(""); }
+  function texteDoc(s) { return String(s == null ? "" : s).replace(/[’]/g, "'").replace(/[\s ]+/g, " ").toLowerCase(); }
+  function blocsTexte(doc) { // blocs de texte, cellules de tableaux comprises (pour chercher un texte)
+    var r = [];
+    doc.blocs.forEach(function (b, i) {
+      if (b.runs) r.push({ bloc: b, runs: b.runs, index: i });
+      if (b.t === "tableau") b.lignes.forEach(function (l) { l.forEach(function (c) { r.push({ bloc: b, cellule: c, runs: c.runs, index: i }); }); });
+    });
+    return r;
+  }
+  function trouverBloc(doc, txt) {
+    var cible = texteDoc(txt), tous = blocsTexte(doc);
+    for (var i = 0; i < tous.length; i++) if (texteDoc(texteRuns(tous[i].runs)).indexOf(cible) >= 0) return tous[i];
+    return null;
+  }
+  // Caractères (avec leurs attributs) de toutes les occurrences d'un texte
+  function caracteresDe(doc, txt) {
+    var cible = texteDoc(txt), res = [];
+    if (!cible) return res;
+    blocsTexte(doc).forEach(function (bt) {
+      var chars = [];
+      bt.runs.forEach(function (r) { for (var k = 0; k < r.x.length; k++) chars.push({ ch: r.x.charAt(k), r: r }); });
+      var plat = texteDoc(chars.map(function (c) { return c.ch; }).join(""));
+      if (plat.length !== chars.length) { // espaces multiples : on compare caractère par caractère sans fusion
+        plat = chars.map(function (c) { return /[\s ]/.test(c.ch) ? " " : c.ch.replace("’", "'").toLowerCase(); }).join("");
+      }
+      var pos = plat.indexOf(cible);
+      while (pos >= 0) { for (var j = pos; j < pos + cible.length; j++) if (!/\s/.test(chars[j].ch)) res.push(chars[j]); pos = plat.indexOf(cible, pos + 1); }
+    });
+    return res;
+  }
+  function egalProp(prop, a, attendu) {
+    if (prop === "g" || prop === "i" || prop === "s" || prop === "b") return !!a === !!attendu;
+    if (prop === "z") return Math.abs((Number(a) || 0) - Number(attendu)) <= 0.5;
+    if (prop === "c" || prop === "f") return (couleur(a) || "aucune") === (attendu === "aucune" ? "aucune" : couleur(attendu));
+    if (prop === "p") return normaliser(a) === normaliser(attendu);
+    if (prop === "il") return Math.abs((Number(a) || 1) - Number(attendu)) <= 0.06;
+    if (prop === "ret") return Math.abs((Number(a) || 0) - Number(attendu)) <= 0.15;
+    return String(a == null ? "" : a) === String(attendu);
+  }
+  function verifierDocument(v, doc) {
+    var b, n;
+    switch (v.type) {
+      case "contient": return !!trouverBloc(doc, v.texte);
+      case "absent": return !trouverBloc(doc, v.texte);
+      case "format": {
+        var cs = caracteresDe(doc, v.texte);
+        return cs.length > 0 && cs.every(function (c) { return egalProp(v.prop, c.r[v.prop], v.valeur); });
+      }
+      case "paragraphe": {
+        b = trouverBloc(doc, v.texte);
+        if (!b || b.cellule) return !!b && b.cellule && v.prop === "al" && egalProp("al", b.cellule.al || "gauche", v.valeur);
+        if (v.prop === "liste") return b.bloc.t === "li" && b.bloc.liste === v.valeur;
+        return egalProp(v.prop, b.bloc[v.prop], v.valeur);
+      }
+      case "compte": {
+        n = doc.blocs.filter(function (x) { return x.t === v.bloc && (!v.liste || x.liste === v.liste) && (x.t === "saut" || x.t === "image" || x.t === "tableau" || texteRuns(x.runs).trim()); }).length;
+        return v.n != null ? n === v.n : n >= (v.min || 1);
+      }
+      case "tableau": {
+        var tabs = doc.blocs.filter(function (x) { return x.t === "tableau"; });
+        return tabs.some(function (t) { return t.lignes.length === v.lignes && t.lignes.every(function (l) { return l.length === v.colonnes; }); });
+      }
+      case "cellule": {
+        var tb = doc.blocs.filter(function (x) { return x.t === "tableau"; })[v.tableau || 0];
+        var c = tb && tb.lignes[v.ligne] && tb.lignes[v.ligne][v.colonne];
+        if (!c) return false;
+        if (v.texte !== undefined && texteDoc(texteRuns(c.runs)).trim() !== texteDoc(v.texte).trim()) return false;
+        if (v.prop === "fond") return egalProp("f", c.fond, v.valeur);
+        if (v.prop === "al") return (c.al || "gauche") === v.valeur;
+        if (v.prop) { var rs = c.runs.filter(function (r) { return r.x.trim(); }); return rs.length > 0 && rs.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); }); }
+        return true;
+      }
+      case "ligneTableau": { // toute une ligne d'un tableau a la propriété (ex. en-tête en gras)
+        var t2 = doc.blocs.filter(function (x) { return x.t === "tableau"; })[v.tableau || 0];
+        var l2 = t2 && t2.lignes[v.ligne || 0];
+        if (!l2) return false;
+        return l2.every(function (c) {
+          if (v.prop === "fond") return egalProp("f", c.fond, v.valeur);
+          if (v.prop === "al") return (c.al || "gauche") === v.valeur;
+          var rs = c.runs.filter(function (r) { return r.x.trim(); });
+          return rs.length > 0 && rs.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); });
+        });
+      }
+      case "image": {
+        var imgs = doc.blocs.filter(function (x) { return x.t === "image" && (!v.src || x.src.indexOf(v.src) >= 0); });
+        return imgs.length >= (v.min || 1) && imgs.every(function (x) { return (!v.al || x.al === v.al) && (!v.largeurMin || x.l >= v.largeurMin) && (!v.largeurMax || x.l <= v.largeurMax); });
+      }
+      case "saut": { // un saut de page juste avant le paragraphe qui contient « avant »
+        for (var i = 1; i < doc.blocs.length; i++) {
+          var x = doc.blocs[i];
+          if (x.runs && texteDoc(texteRuns(x.runs)).indexOf(texteDoc(v.avant)) >= 0) {
+            for (var k = i - 1; k >= 0; k--) { var y = doc.blocs[k]; if (y.t === "saut") return true; if (y.t === "tableau" || y.t === "image" || texteRuns(y.runs).trim()) return false; }
+            return false;
+          }
+        }
+        return false;
+      }
+      case "ordre": {
+        var a = trouverBloc(doc, v.premier), z = trouverBloc(doc, v.second);
+        return !!a && !!z && a.index < z.index;
+      }
+      case "page": {
+        var p = doc.page;
+        if (v.prop === "orientation") return p.orientation === v.valeur;
+        if (v.prop === "marges") return ["h", "b", "g", "d"].every(function (k) { return Math.abs(p.marges[k] - Number(v.valeur)) <= 0.15; });
+        if (v.prop === "entete" || v.prop === "pied") return texteDoc(p[v.prop]).indexOf(texteDoc(v.valeur)) >= 0;
+        if (v.prop === "numeros") return !!p.numeros === !!v.valeur;
+        return false;
+      }
+      case "partout": { // tout le texte des blocs choisis a la propriété (ex. tout le corps en police « Romaine »)
+        var rr = [];
+        doc.blocs.forEach(function (x) { if (x.runs && (!v.blocs || v.blocs.indexOf(x.t) >= 0)) rr = rr.concat(x.runs.filter(function (r) { return r.x.trim(); })); });
+        return rr.length > 0 && rr.every(function (r) { return egalProp(v.prop, r[v.prop], v.valeur); });
+      }
+      case "videsMax": { // pas plus de « max » paragraphes vides à la suite (on ne fait pas la mise en page avec Entrée)
+        var suite = 0, pire = 0;
+        doc.blocs.forEach(function (x) { if (x.runs && !texteRuns(x.runs).trim() && x.t !== "li") { suite++; pire = Math.max(pire, suite); } else suite = 0; });
+        return pire <= (v.max || 0);
+      }
+    }
+    return false;
+  }
+
   // ---------------------------------------------------------------------------
   // Correction d'une tâche
   // ---------------------------------------------------------------------------
@@ -224,6 +442,48 @@
         }
         break;
       }
+      case "frappe": {
+        var f = mesurerFrappe(t.modele, reponse);
+        var seuil = Number(t.precision) || 95;
+        var vitOk = !t.vitesse || f.vitesse >= t.vitesse;
+        r.ok = f.longueur > 0 && f.precision >= seuil && vitOk;
+        r.mesure = { precision: f.precision, vitesse: f.vitesse, erreurs: f.erreurs };
+        if (!r.ok) {
+          if (!f.longueur) r.message = "Tu n'as encore rien tapé.";
+          else if (f.precision < seuil) {
+            r.message = "Précision : " + String(f.precision).replace(".", ",") + " % (il faut au moins " + seuil + " %), " + f.erreurs + " erreur(s)." +
+              (detail && f.premiere >= 0 ? " Première différence après « " + f.modele.slice(Math.max(0, f.premiere - 12), f.premiere) + " »." : "");
+          } else r.message = "C'est juste, mais trop lent : " + f.vitesse + " mots/min (objectif : " + t.vitesse + ").";
+          r.score = f.longueur ? arrondiDemi(r.points * Math.max(0, (f.precision - 50) / (seuil - 50))) : 0;
+          if (r.score >= r.points) r.score = r.points - 0.5;
+          if (r.score < 0) r.score = 0;
+          return r;
+        }
+        break;
+      }
+      case "raccourci": case "touche": {
+        var donne2 = t.type === "raccourci" ? normaliserRaccourci(reponse) : String(reponse == null ? "" : reponse).trim();
+        r.ok = !!donne2 && tableau(t.acceptes).some(function (a) { return t.type === "raccourci" ? normaliserRaccourci(a) === donne2 : String(a).toLowerCase() === donne2.toLowerCase(); });
+        if (!r.ok) r.message = !donne2 ? (t.type === "raccourci" ? "Tu n'as encore appuyé sur aucune combinaison." : "Tu n'as encore choisi aucune touche.") : (t.type === "raccourci" ? "« " + donne2 + " » n'est pas le bon raccourci." : "Ce n'est pas la bonne touche.");
+        partiel = false;
+        break;
+      }
+      case "document": {
+        // Vérifs « garde » (ce qui ne doit PAS changer) : déjà vraies au départ, elles ne rapportent rien ;
+        // les enfreindre coûte la moitié des points gagnés (comme les simulateurs).
+        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse), enfreint = 0;
+        var vide = !reponse || !tableau(reponse.blocs).length;
+        dv.forEach(function (v) {
+          var vrai = !vide && verifierDocument(v, docu);
+          if (v.garde) { if (!vrai) { enfreint++; rates.push(v.message || "Une consigne « ne pas modifier » n'est pas respectée."); } return; }
+          total++;
+          if (vrai) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté.");
+        });
+        r.ok = total > 0 && bons === total && !enfreint;
+        if (enfreint) bons = bons / 2;
+        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
+        break;
+      }
       default:
         r.message = "Type d'activité inconnu.";
     }
@@ -263,13 +523,15 @@
         var c = {};
         tableau(t.categories).forEach(function (cat) { if (v && typeof v === "object" && v[cat.id] != null) c[cat.id] = String(v[cat.id]).slice(0, 40); });
         propres[t.id] = c;
-      } else if (t.type === "nombre" || t.type === "texte") propres[t.id] = String(v).slice(0, 200);
+      } else if (t.type === "nombre" || t.type === "texte" || t.type === "raccourci" || t.type === "touche") propres[t.id] = String(v).slice(0, 200);
+      else if (t.type === "frappe") propres[t.id] = { texte: String(v && typeof v === "object" ? v.texte || "" : v).slice(0, 5000), duree: Math.max(0, Math.min(36000, Number(v && v.duree) || 0)) };
+      else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -278,6 +540,10 @@
     publique: publique,
     nettoyerReponses: nettoyerReponses,
     nettoyerFichiers: nettoyerFichiers,
+    nettoyerDocument: nettoyerDocument,
+    verifierDocument: verifierDocument,
+    mesurerFrappe: mesurerFrappe,
+    normaliserRaccourci: normaliserRaccourci,
     normaliser: normaliser,
     lireNombre: lireNombre,
     competence: competence,

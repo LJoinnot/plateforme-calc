@@ -1,0 +1,62 @@
+{
+ "titre": "Gras, italique, souligné",
+ "enonce": "<p>Sélectionne chaque mot (double-clic) puis applique la mise en forme demandée.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Mets « fusée » en gras, « demain matin » en souligné et « casque » en italique.",
+   "depart": "<p>La fusée décolle demain matin. Ne sois pas en retard et prends ton casque.</p>",
+   "verifs": [
+    {
+     "type": "format",
+     "message": "« fusée » n'est pas en gras.",
+     "texte": "fusée",
+     "prop": "g",
+     "valeur": true
+    },
+    {
+     "type": "format",
+     "message": "« demain matin » n'est pas souligné en entier.",
+     "texte": "demain matin",
+     "prop": "s",
+     "valeur": true
+    },
+    {
+     "type": "format",
+     "message": "« casque » n'est pas en italique.",
+     "texte": "casque",
+     "prop": "i",
+     "valeur": true
+    }
+   ],
+   "points": 3,
+   "astuce": "Gras : Ctrl+G ; italique : Ctrl+I ; souligné : Ctrl+U."
+  },
+  {
+   "id": "d2",
+   "type": "document",
+   "consigne": "Mets tout le premier paragraphe en gras (triple-clic pour le sélectionner).",
+   "depart": "<p>Consignes de sécurité</p><p>On ne court pas dans le couloir.</p>",
+   "verifs": [
+    {
+     "type": "format",
+     "message": "Le premier paragraphe n'est pas entièrement en gras.",
+     "texte": "Consignes de sécurité",
+     "prop": "g",
+     "valeur": true
+    },
+    {
+     "type": "format",
+     "message": "Le deuxième paragraphe ne doit pas être en gras.",
+     "texte": "On ne court pas",
+     "prop": "g",
+     "valeur": false,
+     "garde": true
+    }
+   ],
+   "points": 2
+  }
+ ]
+}

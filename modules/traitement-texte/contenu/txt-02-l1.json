@@ -1,0 +1,80 @@
+{
+ "titre": "Sélectionner et mettre en forme",
+ "sections": [
+  {
+   "titre": "D'abord sélectionner",
+   "html": "<p>Pour mettre en forme, on <strong>sélectionne</strong> d'abord le texte (il devient surligné en bleu), puis on choisit la mise en forme.</p><ul><li><strong>Double-clic</strong> : un mot.</li><li><strong>Triple-clic</strong> : tout le paragraphe.</li><li><strong>Glisser</strong> avec la souris, ou <strong>Maj + flèches</strong> au clavier.</li><li><strong>Ctrl+A</strong> : tout le document.</li></ul>"
+  },
+  {
+   "titre": "Le groupe Police",
+   "html": "<table><tr><th>Bouton</th><th>Effet</th><th>Raccourci</th></tr><tr><td><strong>Police</strong></td><td>la forme des lettres</td><td></td></tr><tr><td><strong>Taille</strong></td><td>en <em>points</em> (pt) : 11 ou 12 pour le texte, plus grand pour les titres</td><td></td></tr><tr><td><strong>G</strong> Gras</td><td>pour les mots importants</td><td>Ctrl+G (ou Ctrl+B)</td></tr><tr><td><em>I</em> Italique</td><td>titres d'œuvres, mots étrangers</td><td>Ctrl+I</td></tr><tr><td><u>S</u> Souligné</td><td>à utiliser avec modération</td><td>Ctrl+U</td></tr><tr><td>Couleur de police</td><td>la couleur des lettres</td><td></td></tr><tr><td>Surlignage</td><td>comme un fluo sur le papier</td><td></td></tr></table>"
+  },
+  {
+   "titre": "Polices avec ou sans empattement",
+   "html": "<p>Les polices <strong>avec empattement</strong> (serif) ont de petits pieds au bout des lettres, comme dans les livres ; les polices <strong>sans empattement</strong> (sans serif) sont plus simples, très lisibles à l'écran.</p><p>Dans AstroTexte : <span style=\"font-family:Arial, sans-serif\">Helvète</span> et <span style=\"font-family:'Segoe UI', Calibri, sans-serif\">Moderne</span> sont sans empattement ; <span style=\"font-family:'Times New Roman', serif\">Romaine</span> et <span style=\"font-family:Georgia, serif\">Garamonde</span> ont un empattement ; <span style=\"font-family:'Courier New', monospace\">Machine</span> imite une machine à écrire.</p>"
+  },
+  {
+   "titre": "Bonnes pratiques",
+   "html": "<ul><li><strong>Deux polices maximum</strong> dans un document.</li><li>Le gras doit rester <strong>rare</strong> : si tout est en gras, plus rien ne ressort.</li><li>Une couleur claire sur fond blanc est illisible.</li><li><strong>Reproduire la mise en forme</strong> (le pinceau) copie la mise en forme d'un texte vers un autre.</li><li><strong>Effacer la mise en forme</strong> (Aa✕) remet le texte « normal ».</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "document",
+  "titre": "Mettre un mot en gras et en couleur",
+  "depart": "<p>Attention : le départ de la fusée est avancé à 8 heures. Prends ton casque rouge.</p>",
+  "etapes": [
+   {
+    "texte": "D'abord, on sélectionne le mot « Attention ».",
+    "action": "selectionner",
+    "valeur": "Attention",
+    "pause": 1800
+   },
+   {
+    "texte": "Puis on clique sur G (gras).",
+    "action": "bouton",
+    "valeur": "gras"
+   },
+   {
+    "texte": "On sélectionne « 8 heures »…",
+    "action": "selectionner",
+    "valeur": "8 heures",
+    "pause": 1500
+   },
+   {
+    "texte": "… et on le souligne (S).",
+    "action": "bouton",
+    "valeur": "souligne"
+   },
+   {
+    "texte": "« rouge » : on change la couleur de police.",
+    "action": "selectionner",
+    "valeur": "rouge",
+    "pause": 1200
+   },
+   {
+    "texte": "Couleur de police : rouge.",
+    "action": "bouton",
+    "valeur": "Couleur de police",
+    "methode": "couleur",
+    "args": [
+     "#ff0000"
+    ]
+   },
+   {
+    "texte": "Enfin, on agrandit tout le paragraphe : taille 14.",
+    "action": "selectionner",
+    "valeur": "Attention : le départ de la fusée est avancé à 8 heures. Prends ton casque rouge.",
+    "pause": 1000
+   },
+   {
+    "texte": "Taille 14 pt.",
+    "action": "bouton",
+    "valeur": "Augmenter la taille",
+    "methode": "taille",
+    "args": [
+     14
+    ]
+   }
+  ]
+ }
+}

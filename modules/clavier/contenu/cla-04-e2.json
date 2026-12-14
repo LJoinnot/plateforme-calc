@@ -1,0 +1,77 @@
+{
+ "titre": "Raccourcis des fenêtres et du texte",
+ "enonce": "<p>Certains raccourcis sont gardés par le système : fais-les en cliquant sur le clavier dessiné.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "raccourci",
+   "consigne": "Passer d'une fenêtre ouverte à une autre",
+   "acceptes": [
+    "Alt+Tab"
+   ],
+   "points": 1,
+   "astuce": "Alt, puis Tab."
+  },
+  {
+   "id": "r2",
+   "type": "raccourci",
+   "consigne": "Verrouiller la session quand tu quittes ton poste",
+   "acceptes": [
+    "Système+L"
+   ],
+   "points": 1,
+   "astuce": "La touche Système (le logo), puis L."
+  },
+  {
+   "id": "r3",
+   "type": "raccourci",
+   "consigne": "Rechercher un mot dans la page",
+   "acceptes": [
+    "Ctrl+F"
+   ],
+   "points": 1
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque raccourci à son action.",
+   "gauche": [
+    "Ctrl+X",
+    "Ctrl+P",
+    "F2",
+    "Alt+F4",
+    "Ctrl+Y"
+   ],
+   "droite": [
+    "Couper",
+    "Imprimer",
+    "Renommer un fichier",
+    "Fermer la fenêtre",
+    "Rétablir"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu veux sélectionner le mot à droite du curseur, sans souris. Que fais-tu ?",
+   "choix": [
+    "Ctrl+Maj+→",
+    "Alt+→",
+    "Fin"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "titre": "Formatif : travailler sans souris",
+ "enonce": "<p>La souris de ton poste est en panne. Montre que tu peux tout faire au clavier.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "raccourci",
+   "consigne": "Couper le texte sélectionné",
+   "points": 1
+  },
+  {
+   "id": "r2",
+   "type": "raccourci",
+   "consigne": "Rétablir l'action annulée",
+   "points": 1
+  },
+  {
+   "id": "r3",
+   "type": "raccourci",
+   "consigne": "Imprimer le document",
+   "points": 1
+  },
+  {
+   "id": "r4",
+   "type": "raccourci",
+   "consigne": "Fermer la fenêtre active",
+   "points": 1
+  },
+  {
+   "id": "r5",
+   "type": "raccourci",
+   "consigne": "Afficher le bureau",
+   "points": 1
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque touche ou raccourci à son effet dans un texte.",
+   "gauche": [
+    "Fin",
+    "Ctrl+→",
+    "Maj+→",
+    "Ctrl+Retour arrière"
+   ],
+   "droite": [
+    "Aller à la fin de la ligne",
+    "Aller au mot suivant",
+    "Sélectionner un caractère",
+    "Effacer le mot à gauche"
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu quittes ton poste pour aller au tableau. Quel raccourci utilises-tu ?",
+   "choix": [
+    "Système+L",
+    "Ctrl+S",
+    "Alt+Tab"
+   ],
+   "points": 2,
+   "multiple": false
+  }
+ ]
+}

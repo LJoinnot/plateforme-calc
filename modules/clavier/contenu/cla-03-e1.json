@@ -1,0 +1,76 @@
+{
+ "titre": "Où sont les signes ?",
+ "enonce": "<p>Clique sur la touche qu'il faut utiliser (avec Maj ou Alt Gr si besoin). Rien n'est noté.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "touche",
+   "consigne": "Sur quelle touche se trouve le @ ?",
+   "acceptes": [
+    "Digit2"
+   ],
+   "points": 1,
+   "astuce": "Alt Gr + la touche é."
+  },
+  {
+   "id": "t2",
+   "type": "touche",
+   "consigne": "Sur quelle touche se trouve le €  ?",
+   "acceptes": [
+    "KeyE"
+   ],
+   "points": 1,
+   "astuce": "Alt Gr + E, comme Euro."
+  },
+  {
+   "id": "t3",
+   "type": "touche",
+   "consigne": "Avec quelle touche fais-tu un point d'interrogation (avec Maj) ?",
+   "acceptes": [
+    "KeyM"
+   ],
+   "points": 1,
+   "astuce": "La touche , ? de la rangée du bas."
+  },
+  {
+   "id": "t4",
+   "type": "touche",
+   "consigne": "Quelle touche donne le tiret « - » ?",
+   "acceptes": [
+    "Equal"
+   ],
+   "points": 1,
+   "astuce": "Juste à gauche de Retour arrière."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Comment écrire « ê » ?",
+   "choix": [
+    "Alt Gr + e",
+    "^ puis e",
+    "Maj + e"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "^ est une touche morte : elle attend la lettre suivante."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Tu tapes ton mot de passe et il est refusé alors qu'il est juste. Que vérifies-tu d'abord ?",
+   "choix": [
+    "Que Verr. Maj n'est pas allumé",
+    "Que la souris est branchée",
+    "Que l'écran est allumé"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

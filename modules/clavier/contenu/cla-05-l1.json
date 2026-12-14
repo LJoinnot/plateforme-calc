@@ -1,0 +1,43 @@
+{
+ "titre": "Vitesse et précision",
+ "sections": [
+  {
+   "titre": "La justesse d'abord",
+   "html": "<p>Un texte tapé vite mais plein de fautes devra être relu et corrigé : on perd tout le temps gagné. Les dactylographes commencent donc par la <strong>précision</strong> (viser 95 % de caractères justes et plus), puis la vitesse vient toute seule.</p>"
+  },
+  {
+   "titre": "Mesurer sa vitesse",
+   "html": "<p>On compte en <strong>mots par minute</strong>. Pour comparer, un « mot » vaut <strong>5 caractères</strong> (espaces compris).</p><table><tr><th>Niveau</th><th>Vitesse</th></tr><tr><td>Débutant (deux doigts)</td><td>10 à 20 mots/min</td></tr><tr><td>Bon élève à dix doigts</td><td>25 à 35 mots/min</td></tr><tr><td>Secrétaire expérimenté(e)</td><td>50 mots/min et plus</td></tr></table><p>Exemple : 150 caractères en 1 minute 30 → 150 ÷ 5 = 30 mots en 1,5 min → <strong>20 mots/min</strong>.</p>"
+  },
+  {
+   "titre": "Corriger efficacement",
+   "html": "<ul><li><strong>Retour arrière</strong> : efface la lettre à gauche du curseur.</li><li><strong>Ctrl+Retour arrière</strong> : efface tout le mot à gauche.</li><li><strong>Suppr</strong> : efface à droite.</li><li>Une faute repérée tout de suite se corrige plus vite qu'une faute trouvée à la relecture.</li></ul>"
+  },
+  {
+   "titre": "S'entraîner",
+   "html": "<p>Pour progresser : <strong>10 minutes par jour</strong>, les yeux sur l'écran, en respectant les doigts de chaque touche. Les exercices de ce module mesurent ta justesse et ta vitesse : refais-les pour battre ton record !</p>"
+  }
+ ],
+ "demo": {
+  "type": "clavier",
+  "titre": "Une phrase à dix doigts",
+  "pave": false,
+  "nav": false,
+  "fonctions": false,
+  "doigts": true,
+  "etapes": [
+   {
+    "texte": "Regarde l'écran, pas tes doigts. Chaque touche a son doigt.",
+    "doigts": true,
+    "pause": 2000
+   },
+   {
+    "texte": "On tape la phrase à un rythme régulier.",
+    "taper": "Le capitaine salue la classe.",
+    "doigts": true,
+    "vitesse": 260,
+    "pause": 2000
+   }
+  ]
+ }
+}

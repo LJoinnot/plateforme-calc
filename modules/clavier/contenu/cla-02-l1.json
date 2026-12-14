@@ -1,0 +1,61 @@
+{
+ "titre": "Position et rangée de repos",
+ "sections": [
+  {
+   "titre": "Bien s'installer",
+   "html": "<ul><li>Le <strong>dos droit</strong>, appuyé au dossier ; les <strong>pieds à plat</strong> sur le sol.</li><li>Le <strong>haut de l'écran</strong> à la hauteur des yeux, à une longueur de bras.</li><li>Les <strong>avant-bras</strong> à l'horizontale, les <strong>poignets</strong> détendus (ils ne s'écrasent pas sur la table).</li><li>Les doigts <strong>arrondis</strong>, posés légèrement sur les touches.</li></ul><p>Une bonne position évite les douleurs au dos, au cou et aux poignets.</p>"
+  },
+  {
+   "titre": "La rangée de repos",
+   "html": "<p>Au repos, les doigts se posent sur la <strong>rangée du milieu</strong> :</p><table><tr><th>Main gauche</th><th>Main droite</th></tr><tr><td>auriculaire sur <strong>Q</strong>, annulaire sur <strong>S</strong>, majeur sur <strong>D</strong>, index sur <strong>F</strong></td><td>index sur <strong>J</strong>, majeur sur <strong>K</strong>, annulaire sur <strong>L</strong>, auriculaire sur <strong>M</strong></td></tr></table><p>Les touches <strong>F</strong> et <strong>J</strong> ont un petit <strong>relief</strong> : tes index les trouvent sans regarder. Les <strong>pouces</strong> restent sur la barre d'espace.</p>"
+  },
+  {
+   "titre": "Un doigt par colonne",
+   "html": "<p>Chaque doigt s'occupe d'une <strong>colonne</strong> de touches, en biais : il monte ou descend, puis revient sur la rangée de repos. Les index travaillent le plus : chacun a deux colonnes (F et G pour la gauche, H et J pour la droite).</p><p>Sur le clavier dessiné, un liseré de couleur montre le doigt de chaque touche : <strong>rouge</strong> = auriculaires, <strong>orange</strong> = annulaires, <strong>vert</strong> = majeurs, <strong>bleu</strong> = index, <strong>violet</strong> = pouces.</p>"
+  },
+  {
+   "titre": "Ne pas regarder ses doigts",
+   "html": "<p>La <strong>dactylographie</strong> (taper à dix doigts) se fait <strong>les yeux sur l'écran</strong>. Au début, c'est plus lent qu'avec deux doigts : c'est normal ! Après quelques semaines d'entraînement régulier, tu iras beaucoup plus vite… et sans fautes.</p><p class=\"encadre\">Le secret : un peu chaque jour (10 minutes), plutôt qu'une heure une fois par mois.</p>"
+  }
+ ],
+ "demo": {
+  "type": "clavier",
+  "titre": "Les doigts sur la rangée de repos",
+  "doigts": true,
+  "pave": false,
+  "nav": false,
+  "fonctions": false,
+  "etapes": [
+   {
+    "texte": "Chaque couleur sous une touche = un doigt.",
+    "doigts": true,
+    "pause": 2400
+   },
+   {
+    "texte": "La rangée de repos : Q S D F pour la main gauche, J K L M pour la main droite.",
+    "repos": true,
+    "doigts": true
+   },
+   {
+    "texte": "F et J ont un petit relief : les index s'y posent sans regarder.",
+    "allumer": [
+     "KeyF",
+     "KeyJ"
+    ],
+    "doigts": true
+   },
+   {
+    "texte": "On tape « qsdf jklm » sans bouger les mains…",
+    "taper": "qsdf jklm",
+    "doigts": true,
+    "pause": 1200
+   },
+   {
+    "texte": "… puis l'index va chercher G et H, et revient.",
+    "taper": " fgf jhj",
+    "doigts": true,
+    "pause": 1500
+   }
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "titre": "Tableaux, images et mise en page",
+ "sections": [
+  {
+   "titre": "Insérer un tableau",
+   "html": "<p><strong>Insertion › Tableau</strong> : on choisit le nombre de colonnes et de lignes dans la grille. Dans le tableau :</p><ul><li><strong>Tab</strong> passe à la cellule suivante ; dans la dernière cellule, Tab ajoute une ligne.</li><li>L'onglet <strong>Tableau</strong> (il apparaît quand le curseur est dans le tableau) insère ou supprime des lignes et des colonnes, et colore les cellules (trame de fond).</li><li>La première ligne contient souvent les <strong>titres des colonnes</strong>, en gras.</li></ul>"
+  },
+  {
+   "titre": "Insérer une image",
+   "html": "<p><strong>Insertion › Image</strong>. Clique sur l'image pour la sélectionner : l'onglet <strong>Image</strong> apparaît pour changer sa <strong>taille</strong> et sa <strong>position</strong> (à gauche, centrée, à droite). Une image trop grande déforme la mise en page : garde des proportions raisonnables.</p><p>Dans les vrais logiciels, on peut insérer ses propres photos ; attention aux <strong>droits d'auteur</strong> des images trouvées sur Internet.</p>"
+  },
+  {
+   "titre": "La mise en page",
+   "html": "<table><tr><th>Réglage</th><th>Où ?</th><th>À quoi ça sert</th></tr><tr><td><strong>Marges</strong></td><td>Mise en page › Marges</td><td>l'espace blanc autour du texte (2,5 cm par défaut)</td></tr><tr><td><strong>Orientation</strong></td><td>Mise en page › Orientation</td><td>portrait (debout) ou paysage (couché), par exemple pour une affiche ou un grand tableau</td></tr><tr><td><strong>En-tête</strong> et <strong>pied de page</strong></td><td>Insertion</td><td>un texte répété en haut ou en bas de chaque page (nom, classe, titre du travail)</td></tr><tr><td><strong>Numéros de page</strong></td><td>Insertion › Numéro de page</td><td>indispensable dès qu'un travail a plusieurs pages</td></tr></table>"
+  },
+  {
+   "titre": "Avant d'imprimer",
+   "html": "<p>Toujours vérifier l'<strong>aperçu avant impression</strong> (Fichier › Aperçu) : une ligne seule en haut d'une page, une image coupée, une page blanche en trop… se voient tout de suite. Pour envoyer un travail, on l'exporte souvent en <strong>PDF</strong>.</p>"
+  }
+ ],
+ "demo": {
+  "type": "document",
+  "titre": "Un tableau et une image",
+  "depart": "<p>Horaire de la semaine</p>",
+  "etapes": [
+   {
+    "texte": "Le curseur sous le titre…",
+    "action": "fin",
+    "pause": 900
+   },
+   {
+    "texte": "Insertion › Tableau : 3 colonnes, 2 lignes.",
+    "action": "bouton",
+    "onglet": "insertion",
+    "valeur": "tableau",
+    "methode": "insererTableau",
+    "args": [
+     2,
+     3
+    ]
+   },
+   {
+    "texte": "On tape dans la première cellule ; Tab passe à la suivante.",
+    "action": "taper",
+    "valeur": "Lundi",
+    "pause": 700
+   },
+   {
+    "texte": "Insertion › Image : une fusée.",
+    "action": "bouton",
+    "onglet": "insertion",
+    "valeur": "Insérer une image",
+    "methode": "insererImage",
+    "args": [
+     "fusee"
+    ]
+   },
+   {
+    "texte": "Mise en page › Orientation : paysage, pour avoir plus de place en largeur.",
+    "action": "bouton",
+    "onglet": "page",
+    "valeur": "Orientation",
+    "methode": "orientation",
+    "args": [
+     "paysage"
+    ],
+    "pause": 2600
+   }
+  ]
+ }
+}

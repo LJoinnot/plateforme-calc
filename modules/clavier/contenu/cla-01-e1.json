@@ -1,0 +1,71 @@
+{
+ "titre": "Trouve la touche",
+ "enonce": "<p>Clique sur la bonne touche du clavier dessiné. Tu peux te tromper : rien n'est noté.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "touche",
+   "consigne": "Clique sur la touche Entrée (celle qui valide et crée un nouveau paragraphe).",
+   "acceptes": [
+    "Enter",
+    "NumpadEnter"
+   ],
+   "points": 1,
+   "astuce": "Elle est grande, à droite des lettres, avec une flèche ↵."
+  },
+  {
+   "id": "t2",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui efface le caractère à GAUCHE du curseur.",
+   "acceptes": [
+    "Backspace"
+   ],
+   "points": 1,
+   "astuce": "Au-dessus d'Entrée, avec une longue flèche vers la gauche."
+  },
+  {
+   "id": "t3",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui efface le caractère à DROITE du curseur.",
+   "acceptes": [
+    "Delete"
+   ],
+   "points": 1,
+   "astuce": "Dans le bloc des touches de déplacement : « Suppr »."
+  },
+  {
+   "id": "t4",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui bloque les majuscules.",
+   "acceptes": [
+    "CapsLock"
+   ],
+   "points": 1,
+   "astuce": "À gauche du Q, avec un cadenas ou une flèche."
+  },
+  {
+   "id": "t5",
+   "type": "touche",
+   "consigne": "Clique sur la touche Échap.",
+   "acceptes": [
+    "Escape"
+   ],
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans quelle zone se trouvent F1 à F12 ?",
+   "choix": [
+    "Les touches de fonction",
+    "Le pavé numérique",
+    "Les touches de déplacement"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

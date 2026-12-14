@@ -1,0 +1,45 @@
+{
+ "titre": "Aligner les paragraphes",
+ "enonce": "<p>Mets en forme cette lettre : chaque paragraphe a son alignement.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "document",
+   "consigne": "Date à droite, titre centré, texte justifié, signature à droite.",
+   "depart": "<p>Arlon, le 14 décembre</p><p>Invitation</p><p>Chers parents, nous avons le plaisir de vous inviter au marché de Noël de l'école, le vendredi 19 décembre à partir de 17 heures. Les élèves de 3e y vendront les objets qu'ils ont fabriqués pendant le cours d'éducation plastique, au profit de leur voyage de fin d'année.</p><p>La direction</p>",
+   "verifs": [
+    {
+     "type": "paragraphe",
+     "message": "La date n'est pas alignée à droite.",
+     "texte": "Arlon, le 14 décembre",
+     "prop": "al",
+     "valeur": "droite"
+    },
+    {
+     "type": "paragraphe",
+     "message": "Le titre « Invitation » n'est pas centré.",
+     "texte": "Invitation",
+     "prop": "al",
+     "valeur": "centre"
+    },
+    {
+     "type": "paragraphe",
+     "message": "Le texte n'est pas justifié.",
+     "texte": "Chers parents",
+     "prop": "al",
+     "valeur": "justifie"
+    },
+    {
+     "type": "paragraphe",
+     "message": "La signature n'est pas alignée à droite.",
+     "texte": "La direction",
+     "prop": "al",
+     "valeur": "droite"
+    }
+   ],
+   "points": 4,
+   "astuce": "Pas besoin de sélectionner : place le curseur dans le paragraphe et clique sur l'alignement."
+  }
+ ]
+}

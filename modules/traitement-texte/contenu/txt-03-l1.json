@@ -1,0 +1,70 @@
+{
+ "titre": "Le paragraphe et ses réglages",
+ "sections": [
+  {
+   "titre": "Qu'est-ce qu'un paragraphe ?",
+   "html": "<p>Pour le traitement de texte, un <strong>paragraphe</strong> est tout le texte tapé entre deux <strong>Entrée</strong> (la marque ¶). Les réglages du groupe <strong>Paragraphe</strong> s'appliquent à <em>tout</em> le paragraphe où se trouve le curseur : pas besoin de le sélectionner en entier.</p>"
+  },
+  {
+   "titre": "Les alignements",
+   "html": "<table><tr><th>Alignement</th><th>Utilisation</th><th>Raccourci</th></tr><tr><td>À gauche</td><td>le texte normal</td><td>Ctrl+L</td></tr><tr><td>Centré</td><td>titres, affiches, invitations</td><td>Ctrl+E</td></tr><tr><td>À droite</td><td>date et signature d'une lettre</td><td>Ctrl+R</td></tr><tr><td>Justifié</td><td>texte aligné des deux côtés, comme dans un journal</td><td>Ctrl+J</td></tr></table><p class=\"encadre\">On ne centre jamais avec des espaces ou des tabulations : on utilise le bouton Centrer.</p>"
+  },
+  {
+   "titre": "Interligne et retrait",
+   "html": "<ul><li><strong>Interligne</strong> (↕) : l'espace entre les lignes ; 1 = serré, 1,5 = aéré, 2 = double (pour corriger un brouillon).</li><li><strong>Retrait</strong> (⇥) : décale tout le paragraphe vers la droite, de 1,25 cm à chaque clic (repère sur la règle).</li></ul>"
+  },
+  {
+   "titre": "Les listes",
+   "html": "<p>Une <strong>liste à puces</strong> (•) présente des éléments sans ordre : le matériel à apporter. Une <strong>liste numérotée</strong> (1. 2. 3.) présente des étapes dans l'ordre : une recette, un mode d'emploi.</p><p>Sélectionne les paragraphes, puis clique sur Puces ou Numérotation. Entrée crée l'élément suivant ; deux fois Entrée termine la liste. Dans une liste, <strong>Tab</strong> décale l'élément.</p>"
+  }
+ ],
+ "demo": {
+  "type": "document",
+  "titre": "Centrer, justifier, faire une liste",
+  "depart": "<p>Sortie au planétarium</p><p>Le vendredi 14 mars, les élèves de 3e visiteront le planétarium. Le départ est prévu à 8 h 30 devant l'école ; le retour vers 16 h. Le repas de midi est à prévoir.</p><p>un pique-nique</p><p>une gourde</p><p>un carnet</p>",
+  "etapes": [
+   {
+    "texte": "Le curseur dans le titre, on clique sur Centrer.",
+    "action": "selectionner",
+    "valeur": "planétarium",
+    "pause": 1000
+   },
+   {
+    "texte": "Centrer (Ctrl+E).",
+    "action": "bouton",
+    "valeur": "centre"
+   },
+   {
+    "texte": "Le texte : justifié, aligné des deux côtés.",
+    "action": "selectionner",
+    "valeur": "Le vendredi",
+    "pause": 1000
+   },
+   {
+    "texte": "Justifier (Ctrl+J).",
+    "action": "bouton",
+    "valeur": "justifie"
+   },
+   {
+    "texte": "On sélectionne les trois éléments à apporter…",
+    "action": "selectionner",
+    "valeur": "un pique-nique",
+    "pause": 600
+   },
+   {
+    "texte": "… puis on clique sur Puces.",
+    "action": "bouton",
+    "valeur": "Puces",
+    "methode": "listeDe",
+    "args": [
+     [
+      "un pique-nique",
+      "une gourde",
+      "un carnet"
+     ],
+     "puces"
+    ]
+   }
+  ]
+ }
+}

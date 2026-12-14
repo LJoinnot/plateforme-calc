@@ -1,0 +1,31 @@
+{
+ "titre": "La rangée de repos",
+ "enonce": "<p>Pose tes doigts sur <strong>Q S D F</strong> et <strong>J K L M</strong>. Recopie les lignes en regardant l'écran ; la touche suivante s'allume en vert.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "f1",
+   "type": "frappe",
+   "consigne": "Les index et les majeurs.",
+   "modele": "ff jj ff jj dd kk dd kk fd jk fd jk",
+   "precision": 90,
+   "points": 2
+  },
+  {
+   "id": "f2",
+   "type": "frappe",
+   "consigne": "Toute la rangée de repos.",
+   "modele": "qsdf jklm qsdf jklm sdf lkj qsd mlk",
+   "precision": 90,
+   "points": 2
+  },
+  {
+   "id": "f3",
+   "type": "frappe",
+   "consigne": "Les index vont chercher G et H.",
+   "modele": "fgf jhj fgf jhj gh hg ghj fgh",
+   "precision": 90,
+   "points": 2
+  }
+ ]
+}

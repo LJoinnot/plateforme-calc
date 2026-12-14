@@ -1,0 +1,75 @@
+{
+ "titre": "Formatif : le clavier de la salle info",
+ "enonce": "<p>Le professeur a besoin d'aide pour expliquer le clavier aux nouveaux élèves. Réponds à chaque activité.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui passe au champ suivant dans un formulaire.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui donne le troisième caractère d'une touche (en bas à droite).",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "type": "touche",
+   "consigne": "Clique sur la touche qui active le pavé numérique.",
+   "points": 1
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces touches dans leur zone.",
+   "categories": [
+    "Lettres et signes",
+    "Fonction",
+    "Contrôle",
+    "Déplacement",
+    "Pavé numérique"
+   ],
+   "elements": [
+    "F12",
+    "Maj",
+    "Page suivante",
+    "ç",
+    "Tab",
+    "Début",
+    "+ (à droite)",
+    "Échap"
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le curseur est entre « ch » et « at » dans « chat ». Tu appuies une fois sur Suppr. Que reste-t-il ?",
+   "choix": [
+    "cat",
+    "cht",
+    "hat",
+    "chat"
+   ],
+   "points": 2,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelles touches sont des touches de modification ? (plusieurs réponses)",
+   "choix": [
+    "Ctrl",
+    "Alt Gr",
+    "Entrée",
+    "Maj",
+    "F5"
+   ],
+   "points": 2,
+   "multiple": true
+  }
+ ]
+}

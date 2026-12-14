@@ -1,4 +1,4 @@
-// theorie-contenus.test.js — Contenus publics des modules « Le matériel » et « Logiciels et systèmes ».
+// theorie-contenus.test.js — Contenus publics des modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte).
 // Chaque entraînement et chaque défi de carte est réussi par sa réponse parfaite (déduite des critères) et raté à vide ;
 // les schémas et démonstrations visent des éléments qui existent ; aucun nom de marque dans les cartes et simulateurs ;
 // aucune solution dans les énoncés publics des formatifs.
@@ -10,14 +10,15 @@ const E = require("../modules/theorie/js/moteur/theorie-engine.js");
 const { reponsesParfaites } = require("./aide-theorie.js");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 const racine = path.join(__dirname, "..");
-const MODULES = { materiel: "mat", logiciels: "log" };
+const MODULES = { materiel: "mat", logiciels: "log", clavier: "cla", "traitement-texte": "txt" };
 const lire = (d, id) => JSON.parse(fs.readFileSync(path.join(racine, "modules", d, "contenu", id + ".json"), "utf8"));
 const media = (d, f) => fs.readFileSync(path.join(racine, "modules", d, "contenu", f), "utf8");
 const idsDe = (texte) => new Set([...texte.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
 const selecteurExiste = (sel, texte) => sel.split(",").map((s) => s.trim()).every((s) => s.startsWith("#") ? idsDe(texte).has(s.slice(1)) : s.startsWith(".") ? texte.includes(s.slice(1)) : true);
 // Marques et noms réels interdits (règle du professeur) ; les leçons du chapitre « familles de systèmes » sont l'exception.
 const MARQUES = /\b(windows|macos|mac os|linux|android|ios|ipados|chromeos|apple|microsoft|google|intel|amd|nvidia|samsung|word|excel|powerpoint|chrome|firefox|edge|safari|photoshop|vlc|whatsapp|discord|youtube|steam|playstation|xbox|nintendo|usb\s*key)\b/i;
-const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-e1", "log-02-f1"]);
+// Théorie seulement (décision du professeur) : la touche du logo du système et les logiciels de traitement de texte connus.
+const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-e1", "log-02-f1", "cla-04-l1", "txt-01-l1"]);
 
 for (const [d, pre] of Object.entries(MODULES)) {
   const cat = lire(d, "catalogue");
@@ -74,16 +75,16 @@ for (const [d, pre] of Object.entries(MODULES)) {
 
 // ---------------------------------------------------------------------------- Cartes
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
-const cartes = ctx.CARTES.filter((c) => c.app === "mat" || c.app === "log");
+vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
+const APPS = Object.values(MODULES);
+const cartes = ctx.CARTES.filter((c) => APPS.includes(c.app));
 t("cartes : 24 par module, une légendaire par série", () => {
-  assert.strictEqual(cartes.filter((c) => c.app === "mat").length, 24);
-  assert.strictEqual(cartes.filter((c) => c.app === "log").length, 24);
-  ctx.SERIES_CARTES.filter((s) => s.app === "mat" || s.app === "log").forEach((s) => {
+  for (const a of APPS) assert.strictEqual(cartes.filter((c) => c.app === a).length, 24, a);
+  ctx.SERIES_CARTES.filter((s) => APPS.includes(s.app)).forEach((s) => {
     const l = cartes.find((c) => c.id === s.legendaire);
     assert.ok(l && l.rarete === "legendaire" && l.serie === s.id, s.id);
   });
-  assert.ok(ctx.MODULES_TOUJOURS_OUVERTS.includes("mat-01") && ctx.MODULES_TOUJOURS_OUVERTS.includes("log-01"));
+  for (const a of APPS) assert.ok(ctx.MODULES_TOUJOURS_OUVERTS.includes(a + "-01"), a);
 });
 for (const c of cartes) {
   t(`carte ${c.id} : défi réussi par sa réponse parfaite, raté à vide`, () => {
@@ -102,8 +103,8 @@ for (const c of cartes) {
 }
 // Simulateurs : aucun nom réel
 t("simulateurs sans marque", () => {
-  for (const f of ["explorateur.js", "processus.js", "activites.js", "demo.js"]) {
-    const m = MARQUES.exec(fs.readFileSync(path.join(racine, "modules/theorie/js", f), "utf8").replace(/\/\/.*$/gm, ""));
+  for (const f of ["theorie/js/explorateur.js", "theorie/js/processus.js", "theorie/js/activites.js", "theorie/js/demo.js", "clavier/js/clavier-virtuel.js", "clavier/js/activites-clavier.js", "traitement-texte/js/astrotexte.js"]) {
+    const m = MARQUES.exec(fs.readFileSync(path.join(racine, "modules", f), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""));
     assert.ok(!m, f + " : " + (m && m[0]));
   }
 });
@@ -121,4 +122,4 @@ t("crédit partiel des simulateurs", () => {
   assert.strictEqual(E.gradeTask(k, {}).score, 0);
   assert.strictEqual(E.gradeTask(k, { x: "x1" }).score, 1);
 });
-console.log(n + " tests contenus Matériel / Logiciels réussis");
+console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte réussis");

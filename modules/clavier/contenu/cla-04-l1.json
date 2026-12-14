@@ -1,0 +1,75 @@
+{
+ "titre": "Les raccourcis qui font gagner du temps",
+ "sections": [
+  {
+   "titre": "Qu'est-ce qu'un raccourci ?",
+   "html": "<p>Un <strong>raccourci clavier</strong> est une combinaison de touches qui fait une action sans passer par la souris ni par les menus. On garde enfoncée la (ou les) touche(s) de modification, <strong>Ctrl</strong> le plus souvent, puis on appuie brièvement sur la lettre.</p><p>On l'écrit avec un + : <strong>Ctrl+C</strong> veut dire « Ctrl enfoncée, puis C ».</p>"
+  },
+  {
+   "titre": "Les indispensables",
+   "html": "<table><tr><th>Raccourci</th><th>Action</th><th>Pour s'en souvenir</th></tr><tr><td><strong>Ctrl+C</strong></td><td>Copier</td><td>C comme Copier</td></tr><tr><td><strong>Ctrl+X</strong></td><td>Couper</td><td>X ressemble à des ciseaux</td></tr><tr><td><strong>Ctrl+V</strong></td><td>Coller</td><td>juste à côté de C</td></tr><tr><td><strong>Ctrl+Z</strong></td><td>Annuler la dernière action</td><td>le « Zut ! »</td></tr><tr><td><strong>Ctrl+Y</strong></td><td>Rétablir (refaire)</td><td></td></tr><tr><td><strong>Ctrl+A</strong></td><td>Tout sélectionner</td><td>A comme « All » (tout, en anglais)</td></tr><tr><td><strong>Ctrl+S</strong></td><td>Enregistrer</td><td>S comme « Save »</td></tr><tr><td><strong>Ctrl+P</strong></td><td>Imprimer</td><td>P comme « Print »</td></tr><tr><td><strong>Ctrl+F</strong></td><td>Rechercher dans la page</td><td>F comme « Find »</td></tr></table>"
+  },
+  {
+   "titre": "Fenêtres et système",
+   "html": "<table><tr><th>Raccourci</th><th>Action</th></tr><tr><td><strong>Alt+Tab</strong></td><td>passer d'une fenêtre ouverte à une autre</td></tr><tr><td><strong>Alt+F4</strong></td><td>fermer la fenêtre active</td></tr><tr><td><strong>Système+L</strong></td><td>verrouiller la session (quand tu quittes ton poste !)</td></tr><tr><td><strong>Système+D</strong></td><td>afficher le bureau</td></tr><tr><td><strong>Système+E</strong></td><td>ouvrir l'explorateur de fichiers</td></tr><tr><td><strong>Impr</strong></td><td>capture de l'écran</td></tr><tr><td><strong>F2</strong></td><td>renommer le fichier sélectionné</td></tr><tr><td><strong>F5</strong></td><td>actualiser la page</td></tr></table><p>« Système » = la touche avec le logo du système d'exploitation (sous Windows, la touche Windows).</p>"
+  },
+  {
+   "titre": "Se déplacer et sélectionner dans un texte",
+   "html": "<ul><li><strong>Début</strong> / <strong>Fin</strong> : au début / à la fin de la ligne.</li><li><strong>Ctrl+←</strong> / <strong>Ctrl+→</strong> : de mot en mot.</li><li><strong>Maj+flèche</strong> : sélectionner caractère par caractère.</li><li><strong>Ctrl+Maj+→</strong> : sélectionner mot par mot.</li><li><strong>Tab</strong> / <strong>Maj+Tab</strong> : champ suivant / précédent d'un formulaire.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "clavier",
+  "titre": "Copier-coller au clavier",
+  "pave": false,
+  "etapes": [
+   {
+    "texte": "Ctrl+A : tout sélectionner.",
+    "appuyer": [
+     "ControlLeft",
+     "KeyQ"
+    ],
+    "ecrire": "[tout le texte est sélectionné] "
+   },
+   {
+    "texte": "Ctrl+C : copier.",
+    "appuyer": [
+     "ControlLeft",
+     "KeyC"
+    ],
+    "ecrire": "[copié] "
+   },
+   {
+    "texte": "Ctrl+V : coller.",
+    "appuyer": [
+     "ControlLeft",
+     "KeyV"
+    ],
+    "ecrire": "[collé] "
+   },
+   {
+    "texte": "Oups ! Ctrl+Z : annuler.",
+    "appuyer": [
+     "ControlLeft",
+     "KeyW"
+    ],
+    "ecrire": "[annulé] "
+   },
+   {
+    "texte": "Ctrl+S : enregistrer, souvent !",
+    "appuyer": [
+     "ControlLeft",
+     "KeyS"
+    ],
+    "ecrire": "[enregistré ✔]"
+   },
+   {
+    "texte": "Système+L : je verrouille ma session avant de quitter mon poste.",
+    "appuyer": [
+     "MetaLeft",
+     "KeyL"
+    ]
+   }
+  ]
+ }
+}
