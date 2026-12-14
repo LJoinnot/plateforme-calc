@@ -3317,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-13.10";
+var VERSION_API = "2026-12-14.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -9639,6 +9639,100 @@ var THEORIE_ENTRAINEMENTS = {
     ],
     "bonnes": [
      1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "log-02-e3": {
+  "titre": "L'histoire des systèmes",
+  "module": "log-02",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Android",
+     "MS-DOS",
+     "Windows 95",
+     "Unix",
+     "Windows 11",
+     "Macintosh"
+    ],
+    "ordre": [
+     3,
+     1,
+     5,
+     2,
+     0,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Windows 95",
+     "Linux",
+     "Macintosh (1984)",
+     "Android",
+     "Windows 11"
+    ],
+    "droite": [
+     "le bouton Démarrer et la barre des tâches",
+     "un système libre, partagé gratuitement",
+     "la souris, les icônes et les fenêtres",
+     "le système de la plupart des smartphones",
+     "la barre des tâches centrée"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un étudiant finlandais, Linus Torvalds",
+     "Une grande entreprise américaine",
+     "Le fabricant des premiers smartphones",
+     "Personne : il s'est écrit tout seul"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "macOS",
+     "Windows 11",
+     "Linux avec GNOME"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Ses failles de sécurité ne sont plus corrigées",
+     "Il devient plus rapide",
+     "Il efface les fichiers",
+     "Il ne s'allume plus"
+    ],
+    "bonnes": [
+     0
     ],
     "points": 1
    }

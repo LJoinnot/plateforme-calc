@@ -11,7 +11,7 @@
   },
   {
    "titre": "L'interface graphique",
-   "html": "<p>Aujourd'hui, on utilise presque toujours une <strong>interface graphique</strong> : des <strong>fenêtres</strong>, des <strong>icônes</strong>, des <strong>menus</strong> et un <strong>pointeur</strong> qu'on déplace avec la souris (ou le doigt sur un écran tactile).</p><p>Sur un ordinateur, on retrouve partout : le <strong>bureau</strong>, la <strong>barre des tâches</strong> (ou le dock), le <strong>menu</strong> pour lancer les programmes, et des fenêtres qu'on peut réduire, agrandir ou fermer.</p>"
+   "html": "<p>Aujourd'hui, on utilise presque toujours une <strong>interface graphique</strong> : des <strong>fenêtres</strong>, des <strong>icônes</strong>, des <strong>menus</strong> et un <strong>pointeur</strong> qu'on déplace avec la souris (ou le doigt sur un écran tactile).</p><p>Sur un ordinateur, on retrouve partout : le <strong>bureau</strong>, la <strong>barre des tâches</strong> (ou le dock), le <strong>menu</strong> pour lancer les programmes, et des fenêtres qu'on peut réduire, agrandir ou fermer.</p><p class=\"encadre\">Dans la démonstration, tu verras les bureaux de <strong>Windows 11</strong>, de <strong>Linux</strong> (bureau GNOME, celui d'Ubuntu) et de <strong>macOS</strong>. Ce sont des <strong>reconstitutions dessinées</strong> fidèles (sans logo officiel) : la disposition est la même que sur le vrai écran. Les boutons d'une fenêtre ne sont pas toujours au même endroit : à droite sous Windows et Linux, à gauche sous macOS.</p>"
   },
   {
    "titre": "La ligne de commande",
@@ -20,12 +20,117 @@
  ],
  "demo": {
   "type": "schema",
-  "titre": "Deux façons de parler à l'ordinateur",
-  "fichier": "medias/interfaces.svg",
+  "titre": "Trois systèmes, trois bureaux",
+  "fichier": "medias/bureau-windows.svg",
   "etapes": [
    {
+    "texte": "Voici le bureau de Windows 11, le système le plus répandu sur les ordinateurs de l'école et de la maison.",
+    "pause": 3000
+   },
+   {
+    "texte": "En bas, la barre des tâches : ses icônes sont centrées. On y retrouve les programmes ouverts.",
+    "allumer": [
+     "#o-barre"
+    ]
+   },
+   {
+    "texte": "Le bouton Démarrer ouvre le menu Démarrer : on y cherche et lance les applications.",
+    "allumer": [
+     "#o-lanceur"
+    ]
+   },
+   {
+    "texte": "Le menu Démarrer : une barre de recherche, les applications épinglées et les fichiers récents.",
+    "montrer": [
+     "#o-menu"
+    ],
+    "allumer": [
+     "#o-menu"
+    ]
+   },
+   {
+    "texte": "On le referme. La fenêtre de l'Explorateur de fichiers montre le dossier Documents.",
+    "cacher": [
+     "#o-menu"
+    ],
+    "allumer": [
+     "#o-fichiers"
+    ]
+   },
+   {
+    "texte": "Sous Windows, les boutons Réduire, Agrandir et Fermer sont en haut à DROITE de chaque fenêtre.",
+    "allumer": [
+     "#o-boutons"
+    ]
+   },
+   {
+    "texte": "Voici maintenant Linux, avec le bureau GNOME (comme sur Ubuntu). Linux est libre et gratuit.",
+    "fichier": "medias/bureau-linux.svg",
+    "pause": 3000
+   },
+   {
+    "texte": "En haut, une barre avec le bouton Activités à gauche et l'heure au centre ; à gauche, le dock des applications favorites.",
+    "allumer": [
+     "#o-barre"
+    ]
+   },
+   {
+    "texte": "Activités (ou la grille de points en bas du dock) affiche toutes les applications.",
+    "montrer": [
+     "#o-vue-activites"
+    ],
+    "allumer": [
+     "#o-activites",
+     "#o-lanceur"
+    ]
+   },
+   {
+    "texte": "Le gestionnaire « Fichiers » montre le même dossier Documents, rangé de la même façon.",
+    "cacher": [
+     "#o-vue-activites"
+    ],
+    "allumer": [
+     "#o-fichiers"
+    ]
+   },
+   {
+    "texte": "Sous GNOME, une fenêtre n'a souvent qu'un bouton : Fermer, en haut à droite.",
+    "allumer": [
+     "#o-boutons"
+    ]
+   },
+   {
+    "texte": "Enfin macOS, le système des ordinateurs Apple (les Mac).",
+    "fichier": "medias/bureau-macos.svg",
+    "pause": 3000
+   },
+   {
+    "texte": "En haut, la barre des menus : ses menus changent selon l'application active (ici le Finder). En bas, le Dock.",
+    "allumer": [
+     "#o-menus",
+     "#o-barre"
+    ]
+   },
+   {
+    "texte": "Le Finder est le gestionnaire de fichiers de macOS : encore le dossier Documents.",
+    "allumer": [
+     "#o-fichiers"
+    ]
+   },
+   {
+    "texte": "Attention : sous macOS, les trois boutons ronds (fermer, réduire, agrandir) sont en haut à GAUCHE.",
+    "allumer": [
+     "#o-boutons"
+    ]
+   },
+   {
+    "texte": "Trois systèmes, les mêmes idées : fenêtres, icônes, menus, dossiers. Et il existe une autre façon de parler à l'ordinateur…",
+    "pause": 3200
+   },
+   {
     "texte": "On peut demander la même chose à l'ordinateur de deux façons : afficher le contenu du dossier Documents.",
-    "pause": 2400
+    "pause": 2400,
+    "fichier": "medias/interfaces.svg"
    },
    {
     "texte": "À gauche, l'INTERFACE GRAPHIQUE : des icônes sur le bureau…",

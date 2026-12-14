@@ -134,7 +134,7 @@ for (const idS of ["mat-eval-s1", "log-eval-s1"]) {
 // Téléphone
 const tel = await page(390);
 await login(tel, "DEMO-PROF-2026");
-for (const h of ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1"]) {
+for (const h of ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1", "#/logiciels/lecon/log-02-l2", "#/materiel/lecon/mat-04-l1"]) {
   await tel.goto(B + h); await wait(1800);
   const d = await tel.evaluate(verif); ok(d.length === 0, "390 px " + h + " : aucun débordement " + d.slice(0, 3).join(" | "));
   await capture(tel, "tel-" + h.replace(/[#/]+/g, "-"));

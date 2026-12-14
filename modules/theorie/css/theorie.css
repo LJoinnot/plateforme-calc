@@ -176,6 +176,10 @@ div.activite-etiqueter { display: grid; grid-template-columns: minmax(0, 3fr) mi
 .demo-cache { opacity: 0 !important; }
 .demo-scene [data-demo-cache] { transition: opacity .5s; }
 .demo-allume { filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 2px #facc15); }
+/* Schémas isométriques : les pièces glissent jusqu'à leur place (montage de la tour, câbles branchés) */
+.demo-scene .iso-piece { transition: opacity .6s, transform .9s cubic-bezier(.2, .8, .3, 1); }
+.demo-scene .iso-piece.demo-cache { transform: translate(var(--dx, -46px), var(--dy, 27px)); }
+@media (prefers-reduced-motion: reduce) { .demo-scene .iso-piece { transition: none; } }
 .demo-allume .s-contour, .demo-allume.s-contour { stroke: #facc15 !important; stroke-width: 3; }
 @media (prefers-reduced-motion: no-preference) {
   .demo-allume { animation: demo-pulse 1.2s ease-in-out infinite alternate; }

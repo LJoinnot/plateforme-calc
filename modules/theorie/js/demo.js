@@ -1,5 +1,6 @@
 // demo.js — Démonstrations animées des leçons des modules « Le matériel » et « Logiciels et systèmes ».
-//   schema      : un schéma (SVG ou fragment HTML du dépôt) dont les parties s'allument et apparaissent étape par étape ;
+//   schema      : un schéma (SVG ou fragment HTML du dépôt) dont les parties s'allument et apparaissent étape par étape
+//                 (une étape peut changer de schéma avec « fichier ») ;
 //   explorateur : l'explorateur de fichiers simulé joue une suite d'actions (créer, renommer, déplacer, corbeille…) ;
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué.
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
@@ -29,8 +30,7 @@ export class Demo {
     if (this.sim && this.sim.detruire) this.sim.detruire();
     this.sim = null;
     if (d.type === "schema") {
-      await insererSchema(this.scene, this.base + d.fichier);
-      this.scene.querySelectorAll("[data-demo-cache]").forEach((n) => n.classList.add("demo-cache"));
+      await this.chargerSchema(d.fichier);
     } else if (d.type === "explorateur") {
       this.sim = new Explorateur(this.scene, { depart: d.depart, extensions: !!d.extensions });
       this.sim.verrouiller(true);
@@ -38,6 +38,13 @@ export class Demo {
       this.sim = new Gestionnaire(this.scene, { processus: d.processus });
       this.sim.verrouiller(true);
     }
+  }
+
+  /** Charge un schéma ; ses pièces marquées data-demo-cache attendent leur étape pour apparaître. */
+  async chargerSchema(fichier) {
+    await insererSchema(this.scene, this.base + fichier);
+    this.scene.querySelectorAll("[data-demo-cache]").forEach((n) => n.classList.add("demo-cache"));
+    this.fichierCourant = fichier;
   }
 
   trouver(sel) { try { return [...this.scene.querySelectorAll(sel)]; } catch (e) { return []; } }
@@ -48,6 +55,7 @@ export class Demo {
       if (signal.annule) return;
       this.legende.textContent = pas.texte || "";
       if (this.demo.type === "schema") {
+        if (pas.fichier && pas.fichier !== this.fichierCourant) await this.chargerSchema(pas.fichier); // changement de schéma en cours de route
         this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
         (pas.montrer || []).forEach((s) => this.trouver(s).forEach((n) => n.classList.remove("demo-cache")));
         (pas.cacher || []).forEach((s) => this.trouver(s).forEach((n) => n.classList.add("demo-cache")));
