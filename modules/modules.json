@@ -99,6 +99,10 @@
    "dossier": "presentations",
    "onglets": "Diapo",
    "etat": "masque",
+   "catalogue": "modules/presentations/contenu/catalogue.json",
+   "entree": "#/presentations",
+   "apercu": "#/presentations",
+   "description": "Créer et présenter un diaporama.",
    "annee": "3e",
    "parent": "tableur"
   },

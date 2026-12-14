@@ -1,0 +1,141 @@
+{
+ "titre": "Puces et niveaux",
+ "enonce": "<p>Organise les idées avec les puces et leurs niveaux.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Fais de « Mercure », « Vénus », « Jupiter » et « Saturne » des sous-puces (niveau 2) avec la touche Tab.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Le système solaire",
+      "contenu": [
+       "Les planètes rocheuses",
+       "Mercure",
+       "Vénus",
+       "Les planètes gazeuses",
+       "Jupiter",
+       "Saturne"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "puce",
+     "message": "« Mercure » n'est pas une sous-puce.",
+     "texte": "Mercure",
+     "niv": 1
+    },
+    {
+     "type": "puce",
+     "message": "« Vénus » n'est pas une sous-puce.",
+     "texte": "Vénus",
+     "niv": 1
+    },
+    {
+     "type": "puce",
+     "message": "« Jupiter » n'est pas une sous-puce.",
+     "texte": "Jupiter",
+     "niv": 1
+    },
+    {
+     "type": "puce",
+     "message": "« Saturne » n'est pas une sous-puce.",
+     "texte": "Saturne",
+     "niv": 1
+    },
+    {
+     "type": "puce",
+     "message": "« Les planètes rocheuses » doit rester au premier niveau.",
+     "texte": "Les planètes rocheuses",
+     "niv": 0,
+     "garde": true
+    },
+    {
+     "type": "puce",
+     "message": "« Les planètes gazeuses » doit rester au premier niveau.",
+     "texte": "Les planètes gazeuses",
+     "niv": 0,
+     "garde": true
+    }
+   ],
+   "points": 4,
+   "astuce": "Clique au début de « Mercure » et appuie sur Tab (Maj+Tab pour remonter). Tu peux aussi utiliser le bouton ⇥ du groupe Paragraphe."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Écris trois puces dans la diapositive « Matériel » : « Un cahier », « Une latte », « Un bic ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Matériel"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Un cahier ».",
+     "texte": "Un cahier",
+     "niv": 0
+    },
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Une latte ».",
+     "texte": "Une latte",
+     "niv": 0
+    },
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Un bic ».",
+     "texte": "Un bic",
+     "niv": 0
+    },
+    {
+     "type": "nbPuces",
+     "message": "Il faut exactement trois puces.",
+     "titre": "Matériel",
+     "n": 3
+    }
+   ],
+   "points": 4,
+   "astuce": "Clique dans « Cliquez pour ajouter du texte » ; Entrée entre chaque puce."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle touche fait descendre une puce d'un niveau (sous-puce) ?",
+   "choix": [
+    "Tab",
+    "Entrée",
+    "Maj+Tab"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que fait Entrée à la fin d'une puce ?",
+   "choix": [
+    "Une nouvelle puce",
+    "Une nouvelle diapositive",
+    "Le diaporama démarre"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

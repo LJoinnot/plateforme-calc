@@ -1,0 +1,119 @@
+{
+ "titre": "L'écran du logiciel de présentation",
+ "sections": [
+  {
+   "titre": "À quoi sert un logiciel de présentation ?",
+   "html": "<p>Un <strong>logiciel de présentation</strong> sert à préparer des <strong>diapositives</strong> qu'on projette pendant un exposé oral : le public regarde l'écran, l'orateur parle. Les plus connus sont Microsoft PowerPoint, LibreOffice Impress, Google Slides et Keynote. Ils fonctionnent tous de la même façon : ce que tu apprends ici marche partout.</p><p>Sur la plateforme, tu t'entraînes dans <strong>AstroDiapo</strong>, un logiciel de présentation d'entraînement qui ressemble aux vrais.</p>"
+  },
+  {
+   "titre": "Les parties de l'écran",
+   "html": "<table><tr><th>Partie</th><th>Rôle</th></tr><tr><td><strong>Ruban</strong></td><td>les boutons, rangés par onglets : Accueil, Insertion, Création, Transitions, Animations, Diaporama</td></tr><tr><td><strong>Volet des miniatures</strong></td><td>à gauche : toutes les diapositives en petit ; un clic pour en ouvrir une, glisser pour changer l'ordre</td></tr><tr><td><strong>Diapositive</strong></td><td>au centre : la diapositive qu'on modifie</td></tr><tr><td><strong>Espaces réservés</strong></td><td>les cadres en pointillés « Cliquez pour ajouter un titre » : on clique dedans pour écrire</td></tr><tr><td><strong>Volet des notes</strong></td><td>sous la diapositive : ce que l'orateur veut dire (le public ne le voit pas)</td></tr><tr><td><strong>Barre d'état</strong></td><td>« Diapositive 2 sur 5 », les modes d'affichage (Normal, Trieuse, Diaporama)</td></tr></table>"
+  },
+  {
+   "titre": "Ajouter et ranger les diapositives",
+   "html": "<ul><li><strong>Nouvelle diapositive</strong> (Ctrl+M) : on choisit sa <strong>disposition</strong>.</li><li><strong>Dupliquer</strong> (Ctrl+D) : une copie juste après.</li><li><strong>Supprimer</strong> : clic droit sur la miniature, ou touche Suppr.</li><li><strong>Déplacer</strong> : glisser la miniature à sa nouvelle place (ou clic droit › Monter / Descendre).</li></ul><table><tr><th>Disposition</th><th>Pour quoi ?</th></tr><tr><td>Diapositive de titre</td><td>la première : le sujet et ton nom</td></tr><tr><td>Titre et contenu</td><td>la plus courante : un titre et des puces</td></tr><tr><td>Deux contenus</td><td>comparer deux choses côte à côte</td></tr><tr><td>Titre seul / Vide</td><td>pour une grande image, un schéma</td></tr><tr><td>En-tête de section</td><td>annoncer une nouvelle partie</td></tr></table>"
+  },
+  {
+   "titre": "Le mode diaporama",
+   "html": "<p>Le <strong>diaporama</strong> montre les diapositives en plein écran, comme devant la classe.</p><table><tr><th>Touche</th><th>Effet</th></tr><tr><td><strong>F5</strong></td><td>démarrer depuis la première diapositive</td></tr><tr><td><strong>Maj+F5</strong></td><td>démarrer depuis la diapositive affichée</td></tr><tr><td>Clic, Espace, →</td><td>avancer</td></tr><tr><td>←</td><td>revenir en arrière</td></tr><tr><td><strong>Échap</strong></td><td>quitter le diaporama</td></tr></table><p>Formats : <strong>.pptx</strong> (le plus répandu), <strong>.odp</strong> (format libre) et <strong>.pdf</strong> pour être sûr que la présentation s'ouvre partout, sans animations.</p>"
+  }
+ ],
+ "demo": {
+  "type": "diaporama",
+  "titre": "Créer ses premières diapositives",
+  "depart": {
+   "theme": "neutre",
+   "diapos": [
+    {
+     "disp": "titre"
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Un clic dans l'espace réservé du titre, puis on écrit.",
+    "action": "editer",
+    "valeur": "titre",
+    "pause": 1200
+   },
+   {
+    "texte": "Le titre de l'exposé…",
+    "action": "taper",
+    "valeur": "Mon exposé sur la Lune",
+    "pause": 900
+   },
+   {
+    "texte": "… et le sous-titre : son nom et sa classe.",
+    "action": "editer",
+    "valeur": "soustitre",
+    "pause": 900
+   },
+   {
+    "texte": "Le sous-titre",
+    "action": "taper",
+    "valeur": "Léa, 3e B",
+    "pause": 1200
+   },
+   {
+    "texte": "Accueil › Nouvelle diapositive : « Titre et contenu ».",
+    "action": "bouton",
+    "valeur": "nouvelle",
+    "methode": "nouvelleDiapo",
+    "args": [
+     "titre-contenu"
+    ],
+    "pause": 1800
+   },
+   {
+    "texte": "On écrit le titre…",
+    "action": "editer",
+    "valeur": "titre",
+    "pause": 600
+   },
+   {
+    "texte": "Titre",
+    "action": "taper",
+    "valeur": "Sommaire",
+    "pause": 700
+   },
+   {
+    "texte": "… puis les puces : Entrée crée une nouvelle puce.",
+    "action": "editer",
+    "valeur": "contenu",
+    "pause": 600
+   },
+   {
+    "texte": "Les puces",
+    "action": "taper",
+    "valeur": "Qu'est-ce que la Lune ?\nSes phases\nLes premiers pas",
+    "pause": 1600
+   },
+   {
+    "texte": "Dupliquer : une copie de la diapositive apparaît juste après (miniature 3).",
+    "action": "bouton",
+    "valeur": "dupliquer",
+    "pause": 2000
+   },
+   {
+    "texte": "La trieuse montre toutes les diapositives d'un coup d'œil.",
+    "action": "bouton",
+    "valeur": "vue-trieuse",
+    "methode": "vue",
+    "args": [
+     "trieuse"
+    ],
+    "pause": 2600
+   },
+   {
+    "texte": "Retour en mode Normal. F5 lancerait le diaporama !",
+    "action": "bouton",
+    "valeur": "vue-normal",
+    "methode": "vue",
+    "args": [
+     "normal"
+    ],
+    "pause": 2200
+   }
+  ]
+ }
+}

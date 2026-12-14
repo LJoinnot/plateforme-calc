@@ -1,0 +1,91 @@
+{
+ "titre": "Écrire pour être lu de loin",
+ "sections": [
+  {
+   "titre": "Titres, contenus et zones de texte",
+   "html": "<p>Chaque diapositive a un <strong>titre</strong> : il dit en quelques mots de quoi elle parle. Le <strong>contenu</strong> s'écrit dans l'espace réservé, sous forme de <strong>puces</strong>.</p><p>Pour écrire ailleurs : Insertion › <strong>Zone de texte</strong>. Un clic sur le bord d'une zone la sélectionne (pour la déplacer ou la mettre en forme toute entière) ; un clic dans le texte permet de l'écrire.</p>"
+  },
+  {
+   "titre": "Puces et niveaux",
+   "html": "<ul><li><strong>Entrée</strong> : une nouvelle puce.</li><li><strong>Tab</strong> (au début de la puce) : la puce descend d'un niveau, elle devient une <strong>sous-puce</strong>, plus petite et décalée.</li><li><strong>Maj+Tab</strong> : la puce remonte d'un niveau.</li><li>Le bouton <strong>Puces</strong> met ou enlève la puce d'un paragraphe.</li></ul><p>Les niveaux montrent l'organisation des idées : une idée principale, puis ses détails.</p>"
+  },
+  {
+   "titre": "Peu de mots : la règle du 6 × 6",
+   "html": "<p>Une diapositive n'est pas une page de cahier : le public ne peut pas lire et écouter en même temps.</p><ul><li><strong>6 puces maximum</strong> par diapositive, <strong>6 mots environ</strong> par puce.</li><li>Des <strong>mots-clés</strong>, pas des phrases : c'est toi qui expliques.</li><li><strong>Une idée</strong> par diapositive.</li></ul>"
+  },
+  {
+   "titre": "Lisible du fond de la classe",
+   "html": "<ul><li>Texte d'<strong>au moins 24 points</strong>, titres de 32 à 44 points.</li><li>Une police <strong>sans empattement</strong>, simple et bien lisible.</li><li>Pas de phrase entière en MAJUSCULES : c'est plus difficile à lire.</li><li>Le <strong>gras</strong> pour un mot-clé, pas pour tout.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "diaporama",
+  "titre": "Transformer une phrase en puces",
+  "depart": {
+   "theme": "neutre",
+   "diapos": [
+    {
+     "disp": "titre-contenu",
+     "titre": "Le volcan",
+     "contenu": [
+      "Un volcan est une montagne qui crache de la lave très chaude quand il entre en éruption."
+     ]
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Trop de mots : le public lit au lieu d'écouter. On sélectionne la phrase…",
+    "action": "selectionner",
+    "valeur": "Un volcan est une montagne qui crache de la lave très chaude quand il entre en éruption.",
+    "pause": 2000
+   },
+   {
+    "texte": "… et on la remplace par des mots-clés.",
+    "action": "taper",
+    "valeur": "Montagne qui crache de la lave",
+    "pause": 1000
+   },
+   {
+    "texte": "Entrée : une nouvelle puce.",
+    "action": "entree",
+    "pause": 800
+   },
+   {
+    "texte": "Deuxième idée",
+    "action": "taper",
+    "valeur": "L'éruption",
+    "pause": 900
+   },
+   {
+    "texte": "Entrée, puis Tab : la puce devient une sous-puce, plus petite et décalée.",
+    "action": "entree",
+    "pause": 600
+   },
+   {
+    "texte": "Tab",
+    "action": "tab",
+    "valeur": 1,
+    "pause": 1200
+   },
+   {
+    "texte": "Un détail de l'éruption",
+    "action": "taper",
+    "valeur": "Lave, cendres, gaz",
+    "pause": 1200
+   },
+   {
+    "texte": "Un mot-clé en gras : on le sélectionne…",
+    "action": "selectionner",
+    "valeur": "lave",
+    "pause": 1000
+   },
+   {
+    "texte": "… et on clique sur G.",
+    "action": "bouton",
+    "valeur": "gras",
+    "pause": 2000
+   }
+  ]
+ }
+}

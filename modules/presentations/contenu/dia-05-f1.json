@@ -1,0 +1,63 @@
+{
+ "titre": "Formatif : l'exposé sur les volcans",
+ "enonce": "<p>L'exposé de Noah est presque prêt. Termine-le.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Range les diapositives : « Les volcans » (titre), « Sommaire », « Les éruptions », « Conclusion ». Ajoute après « Conclusion » une diapositive « Sources » avec la puce « Atlas des volcans, 2023 ». Masque « Vidéo bonus ». Dans les notes de « Les éruptions », écris « Parler du Vésuve ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Les volcans",
+      "sousTitre": "Exposé de Noah, 3e"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Conclusion",
+      "contenu": [
+       "Les volcans façonnent la Terre"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Sommaire",
+      "contenu": [
+       "Les éruptions",
+       "Conclusion"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Les éruptions",
+      "contenu": [
+       "Lave",
+       "Cendres",
+       "Gaz"
+      ]
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Vidéo bonus"
+     }
+    ]
+   },
+   "points": 9
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Une diapositive masquée…",
+   "choix": [
+    "est supprimée du fichier",
+    "reste dans le fichier mais n'apparaît pas pendant le diaporama",
+    "s'affiche à la fin"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

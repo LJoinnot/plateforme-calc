@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu : AstroDiapo</title>
+<link rel="stylesheet" href="../noyau/css/base.css">
+<link rel="stylesheet" href="../noyau/css/theme.css">
+<link rel="stylesheet" href="../modules/presentations/css/astrodiapo.css">
+<base href="../">
+<style>body { padding: 1rem; } h1 { color: var(--texte, #e2e8f0); }</style>
+</head>
+<body>
+<h1>Aperçu (professeur) : AstroDiapo, l'outil du module « Présentations »</h1>
+<p class="petit">Page d'essai, sans enregistrement : rien n'est envoyé au classeur.</p>
+<div id="diapo"></div>
+<script type="module">
+import { AstroDiapo } from "./modules/presentations/js/astrodiapo.js";
+window.__astrodiapo = new AstroDiapo(document.getElementById("diapo"), { nom: "Essai", depart: { theme: "orbite", diapos: [
+  { disp: "titre", titre: "Le système solaire", sousTitre: "Exposé de sciences" },
+  { disp: "titre-contenu", titre: "Les planètes", contenu: ["Huit planètes", "\tQuatre rocheuses", "\tQuatre gazeuses", "Une étoile : le Soleil"], notes: "Parler lentement." },
+  { disp: "deux-contenus", titre: "Comparer", contenu: ["La Terre", "\tDe l'eau"], contenu2: ["Mars", "\tDu sable rouge"] },
+] } });
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "dia-01",
+   "titre": "Présentations 1 — Découvrir le logiciel de présentation",
+   "description": "L'écran, les diapositives, les dispositions, le mode diaporama.",
+   "etapes": [
+    {
+     "id": "dia-01-l1",
+     "type": "lecon",
+     "titre": "L'écran du logiciel de présentation"
+    },
+    {
+     "id": "dia-01-e1",
+     "type": "entrainement",
+     "titre": "Les parties de l'écran"
+    },
+    {
+     "id": "dia-01-e2",
+     "type": "entrainement",
+     "titre": "Gérer les diapositives"
+    },
+    {
+     "id": "dia-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : la présentation du club"
+    }
+   ]
+  },
+  {
+   "id": "dia-02",
+   "titre": "Présentations 2 — Le texte sur les diapositives",
+   "description": "Titres, puces et niveaux, peu de mots, une taille lisible de loin.",
+   "etapes": [
+    {
+     "id": "dia-02-l1",
+     "type": "lecon",
+     "titre": "Écrire pour être lu de loin"
+    },
+    {
+     "id": "dia-02-e1",
+     "type": "entrainement",
+     "titre": "Puces et niveaux"
+    },
+    {
+     "id": "dia-02-e2",
+     "type": "entrainement",
+     "titre": "Alléger une diapositive"
+    },
+    {
+     "id": "dia-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : les règles du laboratoire"
+    }
+   ]
+  },
+  {
+   "id": "dia-03",
+   "titre": "Présentations 3 — Concevoir de belles diapositives",
+   "description": "Thèmes, arrière-plan, images, formes et contraste.",
+   "etapes": [
+    {
+     "id": "dia-03-l1",
+     "type": "lecon",
+     "titre": "Thèmes, images et formes"
+    },
+    {
+     "id": "dia-03-e1",
+     "type": "entrainement",
+     "titre": "Thème, arrière-plan et contraste"
+    },
+    {
+     "id": "dia-03-e2",
+     "type": "entrainement",
+     "titre": "Images et formes"
+    },
+    {
+     "id": "dia-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : le voyage à la mer"
+    }
+   ]
+  },
+  {
+   "id": "dia-04",
+   "titre": "Présentations 4 — Transitions et animations",
+   "description": "Animer avec sobriété : transitions, animations, ordre et minutage.",
+   "etapes": [
+    {
+     "id": "dia-04-l1",
+     "type": "lecon",
+     "titre": "Faire bouger… sans exagérer"
+    },
+    {
+     "id": "dia-04-e1",
+     "type": "entrainement",
+     "titre": "Les transitions"
+    },
+    {
+     "id": "dia-04-e2",
+     "type": "entrainement",
+     "titre": "Les animations"
+    },
+    {
+     "id": "dia-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : le cycle de l'eau"
+    }
+   ]
+  },
+  {
+   "id": "dia-05",
+   "titre": "Présentations 5 — Présenter devant la classe",
+   "description": "La structure d'un exposé, les notes, la diapositive masquée, les sources.",
+   "etapes": [
+    {
+     "id": "dia-05-l1",
+     "type": "lecon",
+     "titre": "Préparer et présenter un exposé"
+    },
+    {
+     "id": "dia-05-e1",
+     "type": "entrainement",
+     "titre": "La structure d'un exposé"
+    },
+    {
+     "id": "dia-05-e2",
+     "type": "entrainement",
+     "titre": "Notes et diaporama"
+    },
+    {
+     "id": "dia-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'exposé sur les volcans"
+    }
+   ]
+  },
+  {
+   "id": "dia-eval",
+   "titre": "Évaluation — Présentations",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "dia-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : les présentations"
+    }
+   ]
+  }
+ ]
+}

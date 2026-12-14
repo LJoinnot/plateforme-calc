@@ -1,0 +1,111 @@
+{
+ "titre": "Alléger une diapositive",
+ "enonce": "<p>Une bonne diapositive : peu de mots, bien lisibles.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Remplace la longue phrase par trois puces courtes : « Fabriquent le miel », « Vivent dans la ruche », « Butinent les fleurs ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Les abeilles",
+      "contenu": [
+       "Les abeilles fabriquent le miel dans la ruche avec le nectar des fleurs qu'elles butinent toute la journée."
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Fabriquent le miel ».",
+     "texte": "Fabriquent le miel",
+     "niv": 0
+    },
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Vivent dans la ruche ».",
+     "texte": "Vivent dans la ruche",
+     "niv": 0
+    },
+    {
+     "type": "puce",
+     "message": "Il manque la puce « Butinent les fleurs ».",
+     "texte": "Butinent les fleurs",
+     "niv": 0
+    },
+    {
+     "type": "absent",
+     "message": "La longue phrase est encore là.",
+     "texte": "qu'elles butinent"
+    },
+    {
+     "type": "motsMax",
+     "message": "Une puce a plus de 6 mots.",
+     "titre": "Les abeilles",
+     "max": 6
+    }
+   ],
+   "points": 5,
+   "astuce": "Sélectionne toute la phrase et tape la première puce par-dessus ; Entrée pour la suivante."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Le texte est trop petit pour être lu du fond de la classe : mets tout le contenu en taille 28.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Consignes",
+      "contenu": [
+       "Ranger son bureau",
+       "Lever la main",
+       "Écouter les autres"
+      ],
+      "taille": 14
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "tailleMin",
+     "message": "Un texte de la diapositive fait moins de 28 points.",
+     "titre": "Consignes",
+     "valeur": 28
+    },
+    {
+     "type": "format",
+     "message": "« Écouter les autres » n'est pas en taille 28.",
+     "texte": "Écouter les autres",
+     "prop": "z",
+     "valeur": 28
+    }
+   ],
+   "points": 2,
+   "astuce": "Clic sur le bord de la zone (elle est sélectionnée toute entière), puis taille 28 dans le groupe Police."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Qu'est-ce qui rend une diapositive facile à lire ? (plusieurs réponses)",
+   "choix": [
+    "Des mots-clés plutôt que des phrases",
+    "Un texte d'au moins 24 points",
+    "Tout écrire en majuscules",
+    "Une seule idée par diapositive"
+   ],
+   "bonnes": [
+    0,
+    1,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

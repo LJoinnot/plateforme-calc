@@ -1,0 +1,54 @@
+{
+ "titre": "Formatif : le voyage à la mer",
+ "enonce": "<p>Rends la présentation du voyage plus belle, sans la rendre illisible.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Applique le thème « Lagon ». Sur « Le programme », insère l'image du soleil et une forme « Bulle » avec le texte « Prévoir un maillot ! », remplie en Bleu. Tout doit rester lisible et dans la diapositive.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Voyage à la mer",
+      "sousTitre": "Classe de 3e"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Le programme",
+      "contenu": [
+       "Lundi : la plage",
+       "Mardi : le phare",
+       "Mercredi : retour"
+      ]
+     }
+    ]
+   },
+   "points": 8
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Je veux utiliser une image trouvée sur internet. Que fais-je ?",
+   "choix": [
+    "Je la prends, tout ce qui est sur internet est gratuit",
+    "Je choisis une image libre de droits et je cite sa source"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Combien de thèmes pour une présentation ?",
+   "choix": [
+    "Un seul, pour toutes les diapositives",
+    "Un par diapositive"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

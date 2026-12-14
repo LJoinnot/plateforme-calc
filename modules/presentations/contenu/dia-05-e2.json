@@ -1,0 +1,126 @@
+{
+ "titre": "Notes et diaporama",
+ "enonce": "<p>Prépare le moment de l'exposé.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Dans les notes de la diapositive « L'éruption », écris : « Montrer la vidéo ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Les volcans"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "L'éruption",
+      "contenu": [
+       "Lave",
+       "Cendres"
+      ]
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Merci !"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "notes",
+     "message": "Les notes de « L'éruption » ne contiennent pas « Montrer la vidéo ».",
+     "titre": "L'éruption",
+     "texte": "Montrer la vidéo"
+    }
+   ],
+   "points": 1,
+   "astuce": "Affiche la diapositive, puis clique dans « Cliquez pour ajouter des notes »."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Masque la diapositive « Bonus » : elle ne doit pas apparaître pendant le diaporama.",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Introduction",
+      "contenu": [
+       "Le sujet"
+      ]
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Bonus"
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Merci !"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "masquee",
+     "message": "La diapositive « Bonus » n'est pas masquée.",
+     "titre": "Bonus",
+     "valeur": true
+    },
+    {
+     "type": "masquee",
+     "message": "« Introduction » ne doit pas être masquée.",
+     "titre": "Introduction",
+     "valeur": false,
+     "garde": true
+    }
+   ],
+   "points": 1,
+   "astuce": "Diaporama › Masquer la diapositive (ou clic droit sur la miniature)."
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Pendant le diaporama, quelle touche…",
+   "gauche": [
+    "F5",
+    "Maj+F5",
+    "Échap",
+    "←"
+   ],
+   "droite": [
+    "Démarrer depuis le début",
+    "Démarrer depuis la diapositive affichée",
+    "Quitter",
+    "Revenir à la diapositive précédente"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pendant l'exposé, je… (plusieurs réponses)",
+   "choix": [
+    "regarde le public",
+    "lis mes diapositives mot à mot, dos à la classe",
+    "parle fort et lentement",
+    "me suis entraîné avec un chronomètre"
+   ],
+   "bonnes": [
+    0,
+    2,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

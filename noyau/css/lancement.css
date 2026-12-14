@@ -98,4 +98,11 @@ a.planete-verrouillee .planete-sous { color: #fbbf24; }
 .lancement-page span { display: block; height: 5px; width: 0; border-radius: 2px; background: #64748b; animation: lancement-ecrire .35s ease-out forwards; animation-delay: calc(var(--i) * 230ms); }
 .lancement-page .lancement-titre-page { height: 8px; background: #1e3a8a; --l: 60%; }
 @keyframes lancement-ecrire { to { width: var(--l); } }
-@media (prefers-reduced-motion: reduce) { .lancement-touches span, .lancement-page span { animation-duration: 1ms; animation-delay: 0s; } }
+/* Scène présentations : des diapositives qui défilent sur un écran */
+.lancement-ecran { position: relative; width: 128px; height: 72px; margin: .5rem 0; border-radius: 3px; background: #1f2937; box-shadow: 0 0 18px rgba(248, 113, 113, .45); overflow: hidden; }
+.lancement-diapo { position: absolute; inset: 6px; display: grid; align-content: start; gap: 5px; padding: 6px; border-radius: 2px; background: #fef2f2; opacity: 0; animation: lancement-diapo .6s ease-out forwards; animation-delay: calc(var(--i) * 500ms); }
+.lancement-diapo i { display: block; height: 7px; width: 70%; border-radius: 2px; background: #b91c1c; }
+.lancement-diapo b { display: block; height: 4px; width: 85%; border-radius: 2px; background: #94a3b8; }
+.lancement-diapo b + b { width: 60%; }
+@keyframes lancement-diapo { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lancement-touches span, .lancement-page span, .lancement-diapo { animation-duration: 1ms; animation-delay: 0s; } }

@@ -1,0 +1,131 @@
+{
+ "titre": "Les parties de l'écran",
+ "enonce": "<p>Retrouve les parties de l'écran d'un logiciel de présentation et ses touches utiles.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Quel est le nom de chaque repère ?",
+   "schema": "medias/interface.svg",
+   "zones": [
+    {
+     "id": "titre",
+     "x": 70,
+     "y": 3
+    },
+    {
+     "id": "onglets",
+     "x": 31,
+     "y": 8.6
+    },
+    {
+     "id": "ruban",
+     "x": 62,
+     "y": 17
+    },
+    {
+     "id": "miniatures",
+     "x": 8,
+     "y": 70
+    },
+    {
+     "id": "diapo",
+     "x": 50,
+     "y": 75
+    },
+    {
+     "id": "espace",
+     "x": 55,
+     "y": 36
+    },
+    {
+     "id": "notes",
+     "x": 60,
+     "y": 88
+    },
+    {
+     "id": "etat",
+     "x": 15,
+     "y": 97.6
+    }
+   ],
+   "etiquettes": [
+    "Barre de titre",
+    "Onglets",
+    "Ruban",
+    "Volet des miniatures",
+    "Diapositive",
+    "Espace réservé",
+    "Volet des notes",
+    "Barre d'état",
+    "Règle"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "points": 3,
+   "astuce": "Les miniatures sont à gauche ; les notes juste sous la diapositive ; un espace réservé a un bord en pointillés."
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque touche à son effet.",
+   "gauche": [
+    "F5",
+    "Maj+F5",
+    "Échap",
+    "Ctrl+M"
+   ],
+   "droite": [
+    "Lancer le diaporama depuis le début",
+    "Lancer depuis la diapositive affichée",
+    "Quitter le diaporama",
+    "Ajouter une nouvelle diapositive"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Où change-t-on l'ordre des diapositives ?",
+   "choix": [
+    "Dans le volet des notes",
+    "Dans le volet des miniatures (en glissant)",
+    "Dans l'onglet Animations"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "On glisse la miniature à sa nouvelle place."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle disposition choisir pour comparer deux choses côte à côte ?",
+   "choix": [
+    "Titre seul",
+    "Deux contenus",
+    "Diapositive de titre"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

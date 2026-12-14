@@ -21,6 +21,7 @@
  *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
  *   touche        acceptes[] (codes de touches : « AltRight »…)       réponse : code de la touche cliquée
  *   document      depart (HTML du document de départ), verifs[]       réponse : modèle du document (voir « Document » plus bas)
+ *   diaporama     depart (plan de la présentation de départ), verifs[]  réponse : modèle de la présentation (voir « Diaporama » plus bas)
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -30,7 +31,7 @@
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, frappe: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -347,6 +348,142 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Diaporama (module Présentations, éditeur AstroDiapo). Le navigateur lit la présentation de l'élève et envoie son MODÈLE :
+  //   { theme, diapos: [diapo] }
+  //   diapo : { disp: "titre" | "titre-contenu" | "deux-contenus" | "titre-seul" | "section" | "vide", fond (couleur réelle affichée),
+  //             trans: "aucune" | "fondu" | "balayer" | "pousser" | "zoom", auto (secondes, 0 = au clic), masquee, notes, objets: [objet] }
+  //   objet : { t: "texte" | "forme" | "image", role: "titre" | "soustitre" | "contenu" | "libre", x, y, l, h (% de la diapo),
+  //             paras: [{ niv (0-4), puce, al, runs: [run] }] (texte et forme), forme, rempl (forme), src (image),
+  //             anim: { e: "apparaitre" | "fondu" | "entree" | "zoom", ordre, decl: "clic" | "avec" | "apres" } }
+  //   run : comme pour le document (x, g, i, s, b, p, z, c) : valeurs réelles, styles du thème compris.
+  // Une vérif vise une diapo par son numéro (diapo, à partir de 0), par le texte de son titre (titre) ou toutes (tous: true).
+  // ---------------------------------------------------------------------------
+  var DISPOSITIONS = { "titre": 1, "titre-contenu": 1, "deux-contenus": 1, "titre-seul": 1, "section": 1, "vide": 1 };
+  var TRANSITIONS = { aucune: 1, fondu: 1, balayer: 1, pousser: 1, zoom: 1 };
+  var EFFETS = { apparaitre: 1, fondu: 1, entree: 1, zoom: 1 };
+  var FORMES = { rect: 1, arrondi: 1, ellipse: 1, triangle: 1, fleche: 1, etoile: 1, bulle: 1 };
+  var ALIGNS = ["gauche", "centre", "droite", "justifie"];
+  function borne(v, min, max, defaut) { var n = Number(v); return isFinite(n) ? Math.max(min, Math.min(max, n)) : defaut; }
+  function nettoyerDiaporama(d) {
+    d = d && typeof d === "object" ? d : {};
+    var diapos = tableau(d.diapos).slice(0, 60).map(function (s) {
+      s = s && typeof s === "object" ? s : {};
+      var o = { disp: DISPOSITIONS[s.disp] ? s.disp : "vide", fond: couleur(s.fond) || "#ffffff", trans: TRANSITIONS[s.trans] ? s.trans : "aucune",
+        auto: Math.round(borne(s.auto, 0, 600, 0)), masquee: s.masquee ? 1 : 0, notes: String(s.notes == null ? "" : s.notes).slice(0, 3000) };
+      o.objets = tableau(s.objets).slice(0, 40).map(function (b) {
+        b = b && typeof b === "object" ? b : {};
+        var t = b.t === "forme" || b.t === "image" ? b.t : "texte";
+        var ob = { t: t, role: ["titre", "soustitre", "contenu", "libre"].indexOf(b.role) >= 0 ? b.role : "libre",
+          x: Math.round(borne(b.x, -50, 150, 0) * 10) / 10, y: Math.round(borne(b.y, -50, 150, 0) * 10) / 10,
+          l: Math.round(borne(b.l, 0, 200, 10) * 10) / 10, h: Math.round(borne(b.h, 0, 200, 10) * 10) / 10 };
+        if (t !== "image") ob.paras = tableau(b.paras).slice(0, 60).map(function (p) {
+          p = p && typeof p === "object" ? p : {};
+          return { niv: Math.round(borne(p.niv, 0, 4, 0)), puce: p.puce ? 1 : 0, al: ALIGNS.indexOf(p.al) >= 0 ? p.al : "gauche", runs: propreRuns(p.runs) };
+        });
+        if (t === "forme") { ob.forme = FORMES[b.forme] ? b.forme : "rect"; ob.rempl = couleur(b.rempl) || "#2563eb"; }
+        if (t === "image") ob.src = String(b.src || "").replace(/[^a-z-]/g, "").slice(0, 40);
+        if (b.anim && typeof b.anim === "object" && EFFETS[b.anim.e]) ob.anim = { e: b.anim.e, ordre: Math.round(borne(b.anim.ordre, 0, 99, 0)), decl: ["clic", "avec", "apres"].indexOf(b.anim.decl) >= 0 ? b.anim.decl : "clic" };
+        return ob;
+      });
+      return o;
+    });
+    return { theme: String(d.theme || "").replace(/[^a-z-]/g, "").slice(0, 30), diapos: diapos };
+  }
+  function texteParas(paras) { return tableau(paras).map(function (p) { return texteRuns(p.runs); }).join("\n"); }
+  function titreDe(s) {
+    var t = s.objets.filter(function (o) { return o.role === "titre"; })[0];
+    return t ? texteParas(t.paras) : "";
+  }
+  function diaposVisees(doc, v) {
+    if (v.tous) return doc.diapos;
+    if (v.diapo !== undefined && v.diapo !== null) return doc.diapos[v.diapo] ? [doc.diapos[v.diapo]] : [];
+    if (v.titre !== undefined) {
+      var c = texteDoc(v.titre).trim();
+      var s = doc.diapos.filter(function (x) { return texteDoc(titreDe(x)).indexOf(c) >= 0; })[0];
+      return s ? [s] : [];
+    }
+    return doc.diapos;
+  }
+  function objetsTexte(s) { return s.objets.filter(function (o) { return o.paras; }); }
+  function objetAvec(s, v) { // objet d'une diapo qui contient un texte, ou l'image demandée
+    return s.objets.filter(function (o) {
+      if (v.src) return o.t === "image" && o.src.indexOf(v.src) >= 0;
+      return o.paras && texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0;
+    })[0] || null;
+  }
+  function luminance(h) {
+    var c = couleur(h) || "#000000";
+    var f = function (k) { var x = parseInt(c.substr(k, 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5);
+  }
+  function contraste(a, b) { var x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function puceUtile(p) { return p.puce && texteRuns(p.runs).trim(); }
+  function mots(s) { return String(s).trim() ? String(s).trim().split(/\s+/).length : 0; }
+  function verifierDiaporama(v, doc) {
+    var ds = diaposVisees(doc, v), ok;
+    var chaque = function (f) { return ds.length > 0 && ds.every(f); };
+    switch (v.type) {
+      case "nbDiapos": { var n = doc.diapos.length; return v.n != null ? n === v.n : n >= (v.min || 1) && (!v.max || n <= v.max); }
+      case "titreDiapo": { var s0 = doc.diapos[v.diapo || 0]; return !!s0 && texteDoc(titreDe(s0)).indexOf(texteDoc(v.texte)) >= 0; }
+      case "ordreDiapos": {
+        var ia = -1, iz = -1;
+        doc.diapos.forEach(function (x, i) { var t = texteDoc(titreDe(x)); if (ia < 0 && t.indexOf(texteDoc(v.premier)) >= 0) ia = i; if (iz < 0 && t.indexOf(texteDoc(v.second)) >= 0) iz = i; });
+        return ia >= 0 && iz >= 0 && ia < iz;
+      }
+      case "disposition": return chaque(function (x) { return x.disp === v.valeur; });
+      case "theme": return doc.theme === v.valeur;
+      case "fond": return chaque(function (x) { return v.valeur === "different" ? true : x.fond === couleur(v.valeur); });
+      case "transition": return chaque(function (x) { return v.valeur === "une" ? x.trans !== "aucune" : x.trans === v.valeur; });
+      case "auto": return chaque(function (x) { return v.valeur ? x.auto === v.valeur : x.auto > 0; });
+      case "masquee": return chaque(function (x) { return !!x.masquee === !!v.valeur; });
+      case "notes": return chaque(function (x) { return texteDoc(x.notes).indexOf(texteDoc(v.texte)) >= 0; });
+      case "contient": return ds.some(function (x) { return objetsTexte(x).some(function (o) { return texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0; }); });
+      case "absent": return !doc.diapos.some(function (x) { return objetsTexte(x).some(function (o) { return texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0; }); });
+      case "format": { // toutes les occurrences d'un texte (dans les diapos visées) ont la propriété
+        var cs = [], cible = texteDoc(v.texte);
+        ds.forEach(function (x) { objetsTexte(x).forEach(function (o) { o.paras.forEach(function (p) {
+          var chars = [];
+          p.runs.forEach(function (r) { for (var k = 0; k < r.x.length; k++) chars.push({ ch: r.x.charAt(k), r: r }); });
+          var plat = chars.map(function (c) { return /[\s ]/.test(c.ch) ? " " : c.ch.replace("’", "'").toLowerCase(); }).join("");
+          var pos = plat.indexOf(cible);
+          while (pos >= 0 && cible) { for (var j = pos; j < pos + cible.length; j++) if (!/\s/.test(chars[j].ch)) cs.push(chars[j]); pos = plat.indexOf(cible, pos + 1); }
+        }); }); });
+        return cs.length > 0 && cs.every(function (c) { return egalProp(v.prop, c.r[v.prop], v.valeur); });
+      }
+      case "puce": { // le paragraphe qui contient « texte » est une puce de niveau « niv » (0 = premier niveau)
+        ok = false;
+        ds.forEach(function (x) { objetsTexte(x).forEach(function (o) { o.paras.forEach(function (p) {
+          if (texteDoc(texteRuns(p.runs)).indexOf(texteDoc(v.texte)) >= 0 && !!p.puce === (v.puce !== false) && (v.niv === undefined || p.niv === v.niv)) ok = true;
+        }); }); });
+        return ok;
+      }
+      case "nbPuces": return chaque(function (x) {
+        var n2 = 0; objetsTexte(x).forEach(function (o) { if (o.role !== "titre") o.paras.forEach(function (p) { if (puceUtile(p)) n2++; }); });
+        return v.n != null ? n2 === v.n : n2 >= (v.min || 0) && (v.max == null || n2 <= v.max);
+      });
+      case "motsMax": return chaque(function (x) { return objetsTexte(x).every(function (o) { return o.role === "titre" || o.paras.every(function (p) { return mots(texteRuns(p.runs)) <= v.max; }); }); });
+      case "tailleMin": return chaque(function (x) { return objetsTexte(x).every(function (o) { return o.paras.every(function (p) { return p.runs.every(function (r) { return !r.x.trim() || (Number(r.z) || 0) >= v.valeur - 0.25; }); }); }); });
+      case "contraste": return chaque(function (x) { return objetsTexte(x).every(function (o) {
+        var fond = o.t === "forme" ? o.rempl : x.fond;
+        return o.paras.every(function (p) { return p.runs.every(function (r) { return !r.x.trim() || contraste(r.c || "#000000", fond) >= (v.min || 3); }); });
+      }); });
+      case "objet": return ds.some(function (x) {
+        var n3 = x.objets.filter(function (o) { return o.t === v.objet && (!v.src || (o.src || "").indexOf(v.src) >= 0) && (!v.forme || o.forme === v.forme) &&
+          (!v.texte || (o.paras && texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0)) && (!v.rempl || o.rempl === couleur(v.rempl)); }).length;
+        return n3 >= (v.min || 1);
+      });
+      case "animation": return ds.some(function (x) { var o = objetAvec(x, v); return !!o && !!o.anim && (!v.effet || o.anim.e === v.effet) && (!v.decl || o.anim.decl === v.decl); });
+      case "sansAnimation": return chaque(function (x) { return !x.objets.some(function (o) { return o.anim; }); });
+      case "ordreAnim": return ds.some(function (x) {
+        var a = objetAvec(x, { texte: v.premier }), z = objetAvec(x, { texte: v.second });
+        return !!a && !!z && !!a.anim && !!z.anim && a.anim.ordre < z.anim.ordre;
+      });
+      case "dansDiapo": return chaque(function (x) { return x.objets.every(function (o) { return o.x >= -0.5 && o.y >= -0.5 && o.x + o.l <= 100.5 && o.y + o.h <= 100.5; }); });
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
   // Correction d'une tâche
   // ---------------------------------------------------------------------------
   function gradeTask(t, reponse, opts) {
@@ -467,20 +604,21 @@
         partiel = false;
         break;
       }
-      case "document": {
+      case "document": case "diaporama": {
         // Vérifs « garde » (ce qui ne doit PAS changer) : déjà vraies au départ, elles ne rapportent rien ;
         // les enfreindre coûte la moitié des points gagnés (comme les simulateurs).
-        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse), enfreint = 0;
-        var vide = !reponse || !tableau(reponse.blocs).length;
+        var estDiapo = t.type === "diaporama";
+        var dv = tableau(t.verifs), docu = estDiapo ? nettoyerDiaporama(reponse) : nettoyerDocument(reponse), enfreint = 0;
+        var vide = !reponse || !tableau(estDiapo ? reponse.diapos : reponse.blocs).length;
         dv.forEach(function (v) {
-          var vrai = !vide && verifierDocument(v, docu);
+          var vrai = !vide && (estDiapo ? verifierDiaporama(v, docu) : verifierDocument(v, docu));
           if (v.garde) { if (!vrai) { enfreint++; rates.push(v.message || "Une consigne « ne pas modifier » n'est pas respectée."); } return; }
           total++;
           if (vrai) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté.");
         });
         r.ok = total > 0 && bons === total && !enfreint;
         if (enfreint) bons = bons / 2;
-        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
+        if (!r.ok) r.message = vide ? (estDiapo ? "La présentation est vide." : "Le document est vide.") : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
         break;
       }
       default:
@@ -525,12 +663,13 @@
       } else if (t.type === "nombre" || t.type === "texte" || t.type === "raccourci" || t.type === "touche") propres[t.id] = String(v).slice(0, 200);
       else if (t.type === "frappe") propres[t.id] = { texte: String(v && typeof v === "object" ? v.texte || "" : v).slice(0, 5000), duree: Math.max(0, Math.min(36000, Number(v && v.duree) || 0)) };
       else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
+      else if (t.type === "diaporama") propres[t.id] = nettoyerDiaporama(v);
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -541,6 +680,9 @@
     nettoyerFichiers: nettoyerFichiers,
     nettoyerDocument: nettoyerDocument,
     verifierDocument: verifierDocument,
+    nettoyerDiaporama: nettoyerDiaporama,
+    verifierDiaporama: verifierDiaporama,
+    contraste: contraste,
     mesurerFrappe: mesurerFrappe,
     normaliserRaccourci: normaliserRaccourci,
     normaliser: normaliser,

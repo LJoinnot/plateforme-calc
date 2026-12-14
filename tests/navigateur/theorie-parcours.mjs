@@ -1,4 +1,4 @@
-// Modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte) dans le vrai site (mode démonstration) :
+// Modules théoriques (Matériel, Logiciels, Clavier, Traitement de texte, Présentations) dans le vrai site (mode démonstration) :
 // modules « actif » ouverts aux élèves, modules « masque » invisibles ; parcours complet du professeur (leçons animées, entraînements, formatifs corrigés par le serveur,
 // albums, sommatif), débordements à 1366 et 390 px. Corrigés privés : node tools/corriges-theorie.js <source privée>.
 // Lancer d'abord : node tools/dev-server.js   puis : node tests/navigateur/theorie-parcours.mjs
@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const E = require("../../modules/theorie/js/moteur/theorie-engine.js");
 const { reponsesParfaites } = require("../aide-theorie.js");
 const B = process.env.BASE || "http://localhost:8080/?demo";
-const SOURCES = (process.env.THEORIE_FORMATIFS || "/mnt/project-files/corriges/theorie-formatifs.json,/mnt/project-files/corriges/clavier-texte-formatifs.json").split(",");
+const SOURCES = (process.env.THEORIE_FORMATIFS || "/mnt/project-files/corriges/theorie-formatifs.json,/mnt/project-files/corriges/clavier-texte-formatifs.json,/mnt/project-files/corriges/presentations-formatifs.json").split(",");
 const CAPTURES = process.env.CAPTURES || "";
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/opt/pw-browsers/chromium", args: ["--no-sandbox"], protocolTimeout: 120000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,7 +37,7 @@ async function page(w = 1366) {
 }
 async function login(p, code) { await p.goto(B); await p.waitForSelector("#champCode"); await p.type("#champCode", code); await p.click("#boutonConnexion"); await p.waitForFunction(() => !document.querySelector("#champCode"), { timeout: 10000 }); await wait(500); }
 const capture = async (p, nom) => { if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${nom}.png` }); };
-const TOUS = [["materiel", "mat", "Le matériel"], ["logiciels", "log", "Logiciels"], ["clavier", "cla", "clavier"], ["traitement-texte", "txt", "Traitement de texte"]];
+const TOUS = [["materiel", "mat", "Le matériel"], ["logiciels", "log", "Logiciels"], ["clavier", "cla", "clavier"], ["traitement-texte", "txt", "Traitement de texte"], ["presentations", "dia", "Présentations"]];
 const FILTRE = (process.env.THEORIE_MODULES || "").split(",").filter(Boolean);
 const MODULES = TOUS.filter(([r, pre]) => !FILTRE.length || FILTRE.includes(r) || FILTRE.includes(pre));
 const ETATS = Object.fromEntries(JSON.parse(fs.readFileSync("modules/modules.json", "utf8")).modules.map((m) => [m.id, m.etat]));
@@ -115,7 +115,7 @@ for (const [route, pre, titre] of MODULES) {
 }
 
 // Sommatif : le professeur ouvre l'épreuve du matériel, un élève rend une copie parfaite
-const ONGLET_S = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte" };
+const ONGLET_S = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte", dia: "Diapo" };
 for (const idS of MODULES.map(([, pre]) => pre + "-eval-s1")) {
   await pr.goto(B + "#/prof"); await pr.waitForSelector("#boutonOuvrir, #boutonFermer");
   if (await pr.$("#boutonFermer")) { await pr.click("#boutonFermer"); await pr.waitForSelector("#boutonOuvrir", { timeout: 15000 }); }
@@ -152,7 +152,8 @@ const tel = await page(390);
 await login(tel, "DEMO-PROF-2026");
 const TEL = { mat: ["#/materiel", "#/materiel/lecon/mat-03-l1", "#/materiel/exercice/mat-03-e1", "#/materiel/exercice/mat-05-e2", "#/materiel/lecon/mat-04-l1"], log: ["#/logiciels/exercice/log-03-e1", "#/logiciels/exercice/log-05-e1", "#/logiciels/lecon/log-02-l1", "#/logiciels/lecon/log-02-l2"],
   cla: ["#/clavier", "#/clavier/lecon/cla-01-l1", "#/clavier/exercice/cla-01-e1", "#/clavier/exercice/cla-02-e1", "#/clavier/exercice/cla-04-e1"],
-  txt: ["#/traitement-texte", "#/traitement-texte/lecon/txt-02-l1", "#/traitement-texte/exercice/txt-02-e1", "#/traitement-texte/exercice/txt-04-e1"] };
+  txt: ["#/traitement-texte", "#/traitement-texte/lecon/txt-02-l1", "#/traitement-texte/exercice/txt-02-e1", "#/traitement-texte/exercice/txt-04-e1"],
+  dia: ["#/presentations", "#/presentations/lecon/dia-01-l1", "#/presentations/exercice/dia-02-e1", "#/presentations/exercice/dia-04-e1"] };
 for (const h of MODULES.flatMap(([, pre]) => TEL[pre])) {
   await tel.goto(B + h); await wait(1800);
   const d = await tel.evaluate(verif); ok(d.length === 0, "390 px " + h + " : aucun débordement " + d.slice(0, 3).join(" | "));

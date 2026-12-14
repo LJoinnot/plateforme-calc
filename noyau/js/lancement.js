@@ -43,6 +43,12 @@ const SCENES = {
     scene: "page",
     messages: ["Ouverture d'AstroTexte…", "Chargement des polices…", "Réglage des marges…", "Page blanche prête !"],
   },
+  presentations: {
+    titre: "Planète Diapo",
+    icone: "📽️",
+    scene: "ecran",
+    messages: ["Allumage du projecteur…", "Chargement des thèmes…", "Mise au point de l'écran…", "Diaporama prêt !"],
+  },
 };
 
 const DUREE_MS = 1800;
@@ -89,6 +95,12 @@ function scenePage() {
     el("span", { className: "lancement-titre-page", style: "--i:0" }), ...[1, 2, 3, 4, 5].map((i) => el("span", { style: `--i:${i};--l:${[92, 86, 95, 70, 55][i - 1]}%` })));
 }
 
+function sceneEcran() {
+  // Présentations : un écran de projection où défilent trois diapositives
+  return el("div", { className: "lancement-ecran", "aria-hidden": "true" },
+    ...[0, 1, 2].map((i) => el("span", { className: "lancement-diapo", style: `--i:${i}` }, el("i"), el("b"), el("b"))));
+}
+
 function sceneOrbite() {
   return el("div", { className: "lancement-orbite", "aria-hidden": "true" }, el("span", { className: "lancement-satellite" }));
 }
@@ -103,7 +115,7 @@ export function afficherLancement(idModule) {
   const duree = reduit ? DUREE_REDUITE_MS : DUREE_MS;
   const message = el("p", { className: "lancement-message", role: "status" }, conf.messages[0]);
   const remplissage = el("span", { className: "lancement-barre-remplie", style: `animation-duration:${duree}ms` });
-  const scene = conf.scene === "grille" ? sceneGrille() : conf.scene === "code" ? sceneCode() : conf.scene === "puce" ? scenePuce() : conf.scene === "demarrage" ? sceneDemarrage() : conf.scene === "touches" ? sceneTouches() : conf.scene === "page" ? scenePage() : sceneOrbite();
+  const scene = conf.scene === "grille" ? sceneGrille() : conf.scene === "code" ? sceneCode() : conf.scene === "puce" ? scenePuce() : conf.scene === "demarrage" ? sceneDemarrage() : conf.scene === "touches" ? sceneTouches() : conf.scene === "page" ? scenePage() : conf.scene === "ecran" ? sceneEcran() : sceneOrbite();
   const fond = el("div", { className: "lancement-fond" + (reduit ? " lancement-reduit" : ""), id: "ecranLancement", title: "Clique pour passer" },
     el("div", { className: "lancement-etoiles", "aria-hidden": "true" }),
     el("div", { className: "lancement-etoiles lancement-etoiles-proches", "aria-hidden": "true" }),

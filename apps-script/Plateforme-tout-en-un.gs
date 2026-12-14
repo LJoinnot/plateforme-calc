@@ -1,5 +1,5 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte) (jamais ici) :
+// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo) (jamais ici) :
 // ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
@@ -3317,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-14.3";
+var VERSION_API = "2026-12-14.4";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -3370,6 +3370,13 @@ var ONGLETS = {
   TXT_SOMMATIF: "Texte - Sommatif",
   TXT_BROUILLONS: "Texte - Brouillons",
   TXT_CONNEXIONS: "Texte - Connexions sommatif",
+  // Module « Présentations » (dia-…, AstroDiapo) : même serveur (Theorie.gs), mêmes colonnes
+  DIA_FORMATIF: "Diapo - Formatif",
+  DIA_PROGRESSION: "Diapo - Progression",
+  DIA_CORRIGES: "Diapo - Corrigés",
+  DIA_SOMMATIF: "Diapo - Sommatif",
+  DIA_BROUILLONS: "Diapo - Brouillons",
+  DIA_CONNEXIONS: "Diapo - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -3391,7 +3398,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG", "CLA", "TXT"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT", "DIA"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -3406,6 +3413,7 @@ var ONGLETS_MODULES = {
   mat: { formatif: ONGLETS.MAT_FORMATIF, progression: ONGLETS.MAT_PROGRESSION, corriges: ONGLETS.MAT_CORRIGES, sommatif: ONGLETS.MAT_SOMMATIF, brouillons: ONGLETS.MAT_BROUILLONS, connexions: ONGLETS.MAT_CONNEXIONS },
   log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
   cla: { formatif: ONGLETS.CLA_FORMATIF, progression: ONGLETS.CLA_PROGRESSION, corriges: ONGLETS.CLA_CORRIGES, sommatif: ONGLETS.CLA_SOMMATIF, brouillons: ONGLETS.CLA_BROUILLONS, connexions: ONGLETS.CLA_CONNEXIONS },
+  dia: { formatif: ONGLETS.DIA_FORMATIF, progression: ONGLETS.DIA_PROGRESSION, corriges: ONGLETS.DIA_CORRIGES, sommatif: ONGLETS.DIA_SOMMATIF, brouillons: ONGLETS.DIA_BROUILLONS, connexions: ONGLETS.DIA_CONNEXIONS },
   txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
@@ -3599,6 +3607,8 @@ ONGLETS_INDEXES[ONGLETS.CLA_FORMATIF] = "kf";
 ONGLETS_INDEXES[ONGLETS.CLA_PROGRESSION] = "kp";
 ONGLETS_INDEXES[ONGLETS.TXT_FORMATIF] = "tf";
 ONGLETS_INDEXES[ONGLETS.TXT_PROGRESSION] = "tp";
+ONGLETS_INDEXES[ONGLETS.DIA_FORMATIF] = "df";
+ONGLETS_INDEXES[ONGLETS.DIA_PROGRESSION] = "dp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -4867,7 +4877,7 @@ function formatifConnu(exId) {
   return !!(FORMATIFS[exId] || (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]));
 }
 function tousLesFormatifs() {
-  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte" };
+  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations" };
   var sources = [FORMATIFS, typeof WEB_FORMATIFS !== "undefined" ? WEB_FORMATIFS : {}, typeof THEORIE_FORMATIFS !== "undefined" ? THEORIE_FORMATIFS : {}];
   var liste = [];
   sources.forEach(function (src) {
@@ -5504,7 +5514,7 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  var a = /^(web|mat|log|cla|txt)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt):/.exec(source);
+  var a = /^(web|mat|log|cla|txt|dia)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt|dia):/.exec(source);
   if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
@@ -6606,10 +6616,10 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = []; // Matériel et Logiciels ouverts le 13/12, Clavier et Traitement de texte le 14/12 : tous les albums comptent
+var ALBUMS_HORS_PARCHEMIN = ["dia"]; // Présentations encore masqué : son album ne compte pas tant que le module n'est pas ouvert
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -8382,6 +8392,7 @@ function projetPourCellule(projet) {
  *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
  *   touche        acceptes[] (codes de touches : « AltRight »…)       réponse : code de la touche cliquée
  *   document      depart (HTML du document de départ), verifs[]       réponse : modèle du document (voir « Document » plus bas)
+ *   diaporama     depart (plan de la présentation de départ), verifs[]  réponse : modèle de la présentation (voir « Diaporama » plus bas)
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -8391,7 +8402,7 @@ function projetPourCellule(projet) {
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, frappe: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -8708,6 +8719,142 @@ function projetPourCellule(projet) {
   }
 
   // ---------------------------------------------------------------------------
+  // Diaporama (module Présentations, éditeur AstroDiapo). Le navigateur lit la présentation de l'élève et envoie son MODÈLE :
+  //   { theme, diapos: [diapo] }
+  //   diapo : { disp: "titre" | "titre-contenu" | "deux-contenus" | "titre-seul" | "section" | "vide", fond (couleur réelle affichée),
+  //             trans: "aucune" | "fondu" | "balayer" | "pousser" | "zoom", auto (secondes, 0 = au clic), masquee, notes, objets: [objet] }
+  //   objet : { t: "texte" | "forme" | "image", role: "titre" | "soustitre" | "contenu" | "libre", x, y, l, h (% de la diapo),
+  //             paras: [{ niv (0-4), puce, al, runs: [run] }] (texte et forme), forme, rempl (forme), src (image),
+  //             anim: { e: "apparaitre" | "fondu" | "entree" | "zoom", ordre, decl: "clic" | "avec" | "apres" } }
+  //   run : comme pour le document (x, g, i, s, b, p, z, c) : valeurs réelles, styles du thème compris.
+  // Une vérif vise une diapo par son numéro (diapo, à partir de 0), par le texte de son titre (titre) ou toutes (tous: true).
+  // ---------------------------------------------------------------------------
+  var DISPOSITIONS = { "titre": 1, "titre-contenu": 1, "deux-contenus": 1, "titre-seul": 1, "section": 1, "vide": 1 };
+  var TRANSITIONS = { aucune: 1, fondu: 1, balayer: 1, pousser: 1, zoom: 1 };
+  var EFFETS = { apparaitre: 1, fondu: 1, entree: 1, zoom: 1 };
+  var FORMES = { rect: 1, arrondi: 1, ellipse: 1, triangle: 1, fleche: 1, etoile: 1, bulle: 1 };
+  var ALIGNS = ["gauche", "centre", "droite", "justifie"];
+  function borne(v, min, max, defaut) { var n = Number(v); return isFinite(n) ? Math.max(min, Math.min(max, n)) : defaut; }
+  function nettoyerDiaporama(d) {
+    d = d && typeof d === "object" ? d : {};
+    var diapos = tableau(d.diapos).slice(0, 60).map(function (s) {
+      s = s && typeof s === "object" ? s : {};
+      var o = { disp: DISPOSITIONS[s.disp] ? s.disp : "vide", fond: couleur(s.fond) || "#ffffff", trans: TRANSITIONS[s.trans] ? s.trans : "aucune",
+        auto: Math.round(borne(s.auto, 0, 600, 0)), masquee: s.masquee ? 1 : 0, notes: String(s.notes == null ? "" : s.notes).slice(0, 3000) };
+      o.objets = tableau(s.objets).slice(0, 40).map(function (b) {
+        b = b && typeof b === "object" ? b : {};
+        var t = b.t === "forme" || b.t === "image" ? b.t : "texte";
+        var ob = { t: t, role: ["titre", "soustitre", "contenu", "libre"].indexOf(b.role) >= 0 ? b.role : "libre",
+          x: Math.round(borne(b.x, -50, 150, 0) * 10) / 10, y: Math.round(borne(b.y, -50, 150, 0) * 10) / 10,
+          l: Math.round(borne(b.l, 0, 200, 10) * 10) / 10, h: Math.round(borne(b.h, 0, 200, 10) * 10) / 10 };
+        if (t !== "image") ob.paras = tableau(b.paras).slice(0, 60).map(function (p) {
+          p = p && typeof p === "object" ? p : {};
+          return { niv: Math.round(borne(p.niv, 0, 4, 0)), puce: p.puce ? 1 : 0, al: ALIGNS.indexOf(p.al) >= 0 ? p.al : "gauche", runs: propreRuns(p.runs) };
+        });
+        if (t === "forme") { ob.forme = FORMES[b.forme] ? b.forme : "rect"; ob.rempl = couleur(b.rempl) || "#2563eb"; }
+        if (t === "image") ob.src = String(b.src || "").replace(/[^a-z-]/g, "").slice(0, 40);
+        if (b.anim && typeof b.anim === "object" && EFFETS[b.anim.e]) ob.anim = { e: b.anim.e, ordre: Math.round(borne(b.anim.ordre, 0, 99, 0)), decl: ["clic", "avec", "apres"].indexOf(b.anim.decl) >= 0 ? b.anim.decl : "clic" };
+        return ob;
+      });
+      return o;
+    });
+    return { theme: String(d.theme || "").replace(/[^a-z-]/g, "").slice(0, 30), diapos: diapos };
+  }
+  function texteParas(paras) { return tableau(paras).map(function (p) { return texteRuns(p.runs); }).join("\n"); }
+  function titreDe(s) {
+    var t = s.objets.filter(function (o) { return o.role === "titre"; })[0];
+    return t ? texteParas(t.paras) : "";
+  }
+  function diaposVisees(doc, v) {
+    if (v.tous) return doc.diapos;
+    if (v.diapo !== undefined && v.diapo !== null) return doc.diapos[v.diapo] ? [doc.diapos[v.diapo]] : [];
+    if (v.titre !== undefined) {
+      var c = texteDoc(v.titre).trim();
+      var s = doc.diapos.filter(function (x) { return texteDoc(titreDe(x)).indexOf(c) >= 0; })[0];
+      return s ? [s] : [];
+    }
+    return doc.diapos;
+  }
+  function objetsTexte(s) { return s.objets.filter(function (o) { return o.paras; }); }
+  function objetAvec(s, v) { // objet d'une diapo qui contient un texte, ou l'image demandée
+    return s.objets.filter(function (o) {
+      if (v.src) return o.t === "image" && o.src.indexOf(v.src) >= 0;
+      return o.paras && texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0;
+    })[0] || null;
+  }
+  function luminance(h) {
+    var c = couleur(h) || "#000000";
+    var f = function (k) { var x = parseInt(c.substr(k, 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5);
+  }
+  function contraste(a, b) { var x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function puceUtile(p) { return p.puce && texteRuns(p.runs).trim(); }
+  function mots(s) { return String(s).trim() ? String(s).trim().split(/\s+/).length : 0; }
+  function verifierDiaporama(v, doc) {
+    var ds = diaposVisees(doc, v), ok;
+    var chaque = function (f) { return ds.length > 0 && ds.every(f); };
+    switch (v.type) {
+      case "nbDiapos": { var n = doc.diapos.length; return v.n != null ? n === v.n : n >= (v.min || 1) && (!v.max || n <= v.max); }
+      case "titreDiapo": { var s0 = doc.diapos[v.diapo || 0]; return !!s0 && texteDoc(titreDe(s0)).indexOf(texteDoc(v.texte)) >= 0; }
+      case "ordreDiapos": {
+        var ia = -1, iz = -1;
+        doc.diapos.forEach(function (x, i) { var t = texteDoc(titreDe(x)); if (ia < 0 && t.indexOf(texteDoc(v.premier)) >= 0) ia = i; if (iz < 0 && t.indexOf(texteDoc(v.second)) >= 0) iz = i; });
+        return ia >= 0 && iz >= 0 && ia < iz;
+      }
+      case "disposition": return chaque(function (x) { return x.disp === v.valeur; });
+      case "theme": return doc.theme === v.valeur;
+      case "fond": return chaque(function (x) { return v.valeur === "different" ? true : x.fond === couleur(v.valeur); });
+      case "transition": return chaque(function (x) { return v.valeur === "une" ? x.trans !== "aucune" : x.trans === v.valeur; });
+      case "auto": return chaque(function (x) { return v.valeur ? x.auto === v.valeur : x.auto > 0; });
+      case "masquee": return chaque(function (x) { return !!x.masquee === !!v.valeur; });
+      case "notes": return chaque(function (x) { return texteDoc(x.notes).indexOf(texteDoc(v.texte)) >= 0; });
+      case "contient": return ds.some(function (x) { return objetsTexte(x).some(function (o) { return texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0; }); });
+      case "absent": return !doc.diapos.some(function (x) { return objetsTexte(x).some(function (o) { return texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0; }); });
+      case "format": { // toutes les occurrences d'un texte (dans les diapos visées) ont la propriété
+        var cs = [], cible = texteDoc(v.texte);
+        ds.forEach(function (x) { objetsTexte(x).forEach(function (o) { o.paras.forEach(function (p) {
+          var chars = [];
+          p.runs.forEach(function (r) { for (var k = 0; k < r.x.length; k++) chars.push({ ch: r.x.charAt(k), r: r }); });
+          var plat = chars.map(function (c) { return /[\s ]/.test(c.ch) ? " " : c.ch.replace("’", "'").toLowerCase(); }).join("");
+          var pos = plat.indexOf(cible);
+          while (pos >= 0 && cible) { for (var j = pos; j < pos + cible.length; j++) if (!/\s/.test(chars[j].ch)) cs.push(chars[j]); pos = plat.indexOf(cible, pos + 1); }
+        }); }); });
+        return cs.length > 0 && cs.every(function (c) { return egalProp(v.prop, c.r[v.prop], v.valeur); });
+      }
+      case "puce": { // le paragraphe qui contient « texte » est une puce de niveau « niv » (0 = premier niveau)
+        ok = false;
+        ds.forEach(function (x) { objetsTexte(x).forEach(function (o) { o.paras.forEach(function (p) {
+          if (texteDoc(texteRuns(p.runs)).indexOf(texteDoc(v.texte)) >= 0 && !!p.puce === (v.puce !== false) && (v.niv === undefined || p.niv === v.niv)) ok = true;
+        }); }); });
+        return ok;
+      }
+      case "nbPuces": return chaque(function (x) {
+        var n2 = 0; objetsTexte(x).forEach(function (o) { if (o.role !== "titre") o.paras.forEach(function (p) { if (puceUtile(p)) n2++; }); });
+        return v.n != null ? n2 === v.n : n2 >= (v.min || 0) && (v.max == null || n2 <= v.max);
+      });
+      case "motsMax": return chaque(function (x) { return objetsTexte(x).every(function (o) { return o.role === "titre" || o.paras.every(function (p) { return mots(texteRuns(p.runs)) <= v.max; }); }); });
+      case "tailleMin": return chaque(function (x) { return objetsTexte(x).every(function (o) { return o.paras.every(function (p) { return p.runs.every(function (r) { return !r.x.trim() || (Number(r.z) || 0) >= v.valeur - 0.25; }); }); }); });
+      case "contraste": return chaque(function (x) { return objetsTexte(x).every(function (o) {
+        var fond = o.t === "forme" ? o.rempl : x.fond;
+        return o.paras.every(function (p) { return p.runs.every(function (r) { return !r.x.trim() || contraste(r.c || "#000000", fond) >= (v.min || 3); }); });
+      }); });
+      case "objet": return ds.some(function (x) {
+        var n3 = x.objets.filter(function (o) { return o.t === v.objet && (!v.src || (o.src || "").indexOf(v.src) >= 0) && (!v.forme || o.forme === v.forme) &&
+          (!v.texte || (o.paras && texteDoc(texteParas(o.paras)).indexOf(texteDoc(v.texte)) >= 0)) && (!v.rempl || o.rempl === couleur(v.rempl)); }).length;
+        return n3 >= (v.min || 1);
+      });
+      case "animation": return ds.some(function (x) { var o = objetAvec(x, v); return !!o && !!o.anim && (!v.effet || o.anim.e === v.effet) && (!v.decl || o.anim.decl === v.decl); });
+      case "sansAnimation": return chaque(function (x) { return !x.objets.some(function (o) { return o.anim; }); });
+      case "ordreAnim": return ds.some(function (x) {
+        var a = objetAvec(x, { texte: v.premier }), z = objetAvec(x, { texte: v.second });
+        return !!a && !!z && !!a.anim && !!z.anim && a.anim.ordre < z.anim.ordre;
+      });
+      case "dansDiapo": return chaque(function (x) { return x.objets.every(function (o) { return o.x >= -0.5 && o.y >= -0.5 && o.x + o.l <= 100.5 && o.y + o.h <= 100.5; }); });
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
   // Correction d'une tâche
   // ---------------------------------------------------------------------------
   function gradeTask(t, reponse, opts) {
@@ -8828,20 +8975,21 @@ function projetPourCellule(projet) {
         partiel = false;
         break;
       }
-      case "document": {
+      case "document": case "diaporama": {
         // Vérifs « garde » (ce qui ne doit PAS changer) : déjà vraies au départ, elles ne rapportent rien ;
         // les enfreindre coûte la moitié des points gagnés (comme les simulateurs).
-        var dv = tableau(t.verifs), docu = nettoyerDocument(reponse), enfreint = 0;
-        var vide = !reponse || !tableau(reponse.blocs).length;
+        var estDiapo = t.type === "diaporama";
+        var dv = tableau(t.verifs), docu = estDiapo ? nettoyerDiaporama(reponse) : nettoyerDocument(reponse), enfreint = 0;
+        var vide = !reponse || !tableau(estDiapo ? reponse.diapos : reponse.blocs).length;
         dv.forEach(function (v) {
-          var vrai = !vide && verifierDocument(v, docu);
+          var vrai = !vide && (estDiapo ? verifierDiaporama(v, docu) : verifierDocument(v, docu));
           if (v.garde) { if (!vrai) { enfreint++; rates.push(v.message || "Une consigne « ne pas modifier » n'est pas respectée."); } return; }
           total++;
           if (vrai) bons++; else rates.push(v.message || "Un point de la consigne n'est pas respecté.");
         });
         r.ok = total > 0 && bons === total && !enfreint;
         if (enfreint) bons = bons / 2;
-        if (!r.ok) r.message = vide ? "Le document est vide." : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
+        if (!r.ok) r.message = vide ? (estDiapo ? "La présentation est vide." : "Le document est vide.") : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
         break;
       }
       default:
@@ -8886,12 +9034,13 @@ function projetPourCellule(projet) {
       } else if (t.type === "nombre" || t.type === "texte" || t.type === "raccourci" || t.type === "touche") propres[t.id] = String(v).slice(0, 200);
       else if (t.type === "frappe") propres[t.id] = { texte: String(v && typeof v === "object" ? v.texte || "" : v).slice(0, 5000), duree: Math.max(0, Math.min(36000, Number(v && v.duree) || 0)) };
       else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
+      else if (t.type === "diaporama") propres[t.id] = nettoyerDiaporama(v);
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -8902,6 +9051,9 @@ function projetPourCellule(projet) {
     nettoyerFichiers: nettoyerFichiers,
     nettoyerDocument: nettoyerDocument,
     verifierDocument: verifierDocument,
+    nettoyerDiaporama: nettoyerDiaporama,
+    verifierDiaporama: verifierDiaporama,
+    contraste: contraste,
     mesurerFrappe: mesurerFrappe,
     normaliserRaccourci: normaliserRaccourci,
     normaliser: normaliser,
@@ -11453,6 +11605,1295 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 3
    }
   ]
+ },
+ "dia-01-e1": {
+  "titre": "Les parties de l'écran",
+  "module": "dia-01",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/interface.svg",
+    "zones": [
+     {
+      "id": "titre",
+      "x": 70,
+      "y": 3
+     },
+     {
+      "id": "onglets",
+      "x": 31,
+      "y": 8.6
+     },
+     {
+      "id": "ruban",
+      "x": 62,
+      "y": 17
+     },
+     {
+      "id": "miniatures",
+      "x": 8,
+      "y": 70
+     },
+     {
+      "id": "diapo",
+      "x": 50,
+      "y": 75
+     },
+     {
+      "id": "espace",
+      "x": 55,
+      "y": 36
+     },
+     {
+      "id": "notes",
+      "x": 60,
+      "y": 88
+     },
+     {
+      "id": "etat",
+      "x": 15,
+      "y": 97.6
+     }
+    ],
+    "etiquettes": [
+     "Barre de titre",
+     "Onglets",
+     "Ruban",
+     "Volet des miniatures",
+     "Diapositive",
+     "Espace réservé",
+     "Volet des notes",
+     "Barre d'état",
+     "Règle"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "points": 3
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "F5",
+     "Maj+F5",
+     "Échap",
+     "Ctrl+M"
+    ],
+    "droite": [
+     "Lancer le diaporama depuis le début",
+     "Lancer depuis la diapositive affichée",
+     "Quitter le diaporama",
+     "Ajouter une nouvelle diapositive"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Dans le volet des notes",
+     "Dans le volet des miniatures (en glissant)",
+     "Dans l'onglet Animations"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Titre seul",
+     "Deux contenus",
+     "Diapositive de titre"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-01-e2": {
+  "titre": "Gérer les diapositives",
+  "module": "dia-01",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Le club d'astronomie",
+       "sousTitre": "Présentation 2026"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "nbDiapos",
+      "message": "Il faut exactement deux diapositives.",
+      "n": 2
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La deuxième diapositive n'a pas le titre « Nos activités ».",
+      "diapo": 1,
+      "texte": "Nos activités"
+     },
+     {
+      "type": "disposition",
+      "message": "La diapositive « Nos activités » n'a pas la disposition « Titre et contenu ».",
+      "titre": "Nos activités",
+      "valeur": "titre-contenu"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La première diapositive doit garder son titre.",
+      "diapo": 0,
+      "texte": "Le club d'astronomie",
+      "garde": true
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Les planètes",
+       "contenu": [
+        "Huit planètes"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Notre système solaire"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "Une étoile et huit planètes"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Le Soleil",
+       "contenu": [
+        "Une étoile"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 1 doit être « Introduction ».",
+      "diapo": 0,
+      "texte": "Introduction"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 2 doit être « Le Soleil ».",
+      "diapo": 1,
+      "texte": "Le Soleil"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 3 doit être « Les planètes ».",
+      "diapo": 2,
+      "texte": "Les planètes"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 4 doit être « Conclusion ».",
+      "diapo": 3,
+      "texte": "Conclusion"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Ne supprime aucune diapositive : il en faut quatre.",
+      "n": 4,
+      "garde": true
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Bienvenue"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Nos horaires",
+       "contenu": [
+        "Mercredi : 13 h",
+        "Vendredi : 16 h"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Brouillon",
+       "contenu": [
+        "Texte brouillon à effacer"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "absent",
+      "message": "La diapositive « Brouillon » est toujours là.",
+      "texte": "brouillon à effacer"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Il doit rester trois diapositives.",
+      "n": 3
+     },
+     {
+      "type": "disposition",
+      "message": "« Nos horaires » n'a pas la disposition « Deux contenus ».",
+      "titre": "Nos horaires",
+      "valeur": "deux-contenus"
+     }
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "dia-02-e1": {
+  "titre": "Puces et niveaux",
+  "module": "dia-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Le système solaire",
+       "contenu": [
+        "Les planètes rocheuses",
+        "Mercure",
+        "Vénus",
+        "Les planètes gazeuses",
+        "Jupiter",
+        "Saturne"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "« Mercure » n'est pas une sous-puce.",
+      "texte": "Mercure",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Vénus » n'est pas une sous-puce.",
+      "texte": "Vénus",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Jupiter » n'est pas une sous-puce.",
+      "texte": "Jupiter",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Saturne » n'est pas une sous-puce.",
+      "texte": "Saturne",
+      "niv": 1
+     },
+     {
+      "type": "puce",
+      "message": "« Les planètes rocheuses » doit rester au premier niveau.",
+      "texte": "Les planètes rocheuses",
+      "niv": 0,
+      "garde": true
+     },
+     {
+      "type": "puce",
+      "message": "« Les planètes gazeuses » doit rester au premier niveau.",
+      "texte": "Les planètes gazeuses",
+      "niv": 0,
+      "garde": true
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Matériel"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Un cahier ».",
+      "texte": "Un cahier",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Une latte ».",
+      "texte": "Une latte",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Un bic ».",
+      "texte": "Un bic",
+      "niv": 0
+     },
+     {
+      "type": "nbPuces",
+      "message": "Il faut exactement trois puces.",
+      "titre": "Matériel",
+      "n": 3
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Tab",
+     "Entrée",
+     "Maj+Tab"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Une nouvelle puce",
+     "Une nouvelle diapositive",
+     "Le diaporama démarre"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-02-e2": {
+  "titre": "Alléger une diapositive",
+  "module": "dia-02",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Les abeilles",
+       "contenu": [
+        "Les abeilles fabriquent le miel dans la ruche avec le nectar des fleurs qu'elles butinent toute la journée."
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Fabriquent le miel ».",
+      "texte": "Fabriquent le miel",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Vivent dans la ruche ».",
+      "texte": "Vivent dans la ruche",
+      "niv": 0
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Butinent les fleurs ».",
+      "texte": "Butinent les fleurs",
+      "niv": 0
+     },
+     {
+      "type": "absent",
+      "message": "La longue phrase est encore là.",
+      "texte": "qu'elles butinent"
+     },
+     {
+      "type": "motsMax",
+      "message": "Une puce a plus de 6 mots.",
+      "titre": "Les abeilles",
+      "max": 6
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Consignes",
+       "contenu": [
+        "Ranger son bureau",
+        "Lever la main",
+        "Écouter les autres"
+       ],
+       "taille": 14
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "tailleMin",
+      "message": "Un texte de la diapositive fait moins de 28 points.",
+      "titre": "Consignes",
+      "valeur": 28
+     },
+     {
+      "type": "format",
+      "message": "« Écouter les autres » n'est pas en taille 28.",
+      "texte": "Écouter les autres",
+      "prop": "z",
+      "valeur": 28
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Des mots-clés plutôt que des phrases",
+     "Un texte d'au moins 24 points",
+     "Tout écrire en majuscules",
+     "Une seule idée par diapositive"
+    ],
+    "bonnes": [
+     0,
+     1,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "dia-03-e1": {
+  "titre": "Thème, arrière-plan et contraste",
+  "module": "dia-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "La forêt",
+       "sousTitre": "Exposé de sciences"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Les arbres",
+       "contenu": [
+        "Le chêne",
+        "Le hêtre"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Les animaux",
+       "contenu": [
+        "Le cerf",
+        "Le renard"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "theme",
+      "message": "Le thème « Canopée » n'est pas appliqué.",
+      "valeur": "canopee"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Ne supprime aucune diapositive.",
+      "n": 3,
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Le sujet"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Questions ?"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "fond",
+      "message": "La diapositive « Questions ? » n'a pas l'arrière-plan Bleu pâle.",
+      "titre": "Questions",
+      "valeur": "#e0f2fe"
+     },
+     {
+      "type": "fond",
+      "message": "La diapositive « Introduction » doit garder son arrière-plan blanc.",
+      "titre": "Introduction",
+      "valeur": "#ffffff",
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Nos sorties",
+       "contenu": [
+        "Le musée",
+        "La piscine"
+       ],
+       "fond": "#1e293b"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "contraste",
+      "message": "Un texte ne se lit pas bien sur son fond.",
+      "titre": "Nos sorties",
+      "min": 4.5
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Jaune",
+     "Bleu marine",
+     "Gris très clair"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-03-e2": {
+  "titre": "Images et formes",
+  "module": "dia-03",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Notre école",
+       "contenu": [
+        "Plus de 500 élèves",
+        "Un grand jardin"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "Il n'y a pas d'image de l'école.",
+      "titre": "Notre école",
+      "objet": "image",
+      "src": "ecole"
+     },
+     {
+      "type": "dansDiapo",
+      "message": "Un objet dépasse de la diapositive.",
+      "titre": "Notre école"
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Le club photo",
+       "contenu": [
+        "Le mardi à midi",
+        "Local 12"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "Il n'y a pas d'étoile avec le texte « Nouveau ! ».",
+      "titre": "Le club photo",
+      "objet": "forme",
+      "forme": "etoile",
+      "texte": "Nouveau"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-seul",
+       "titre": "Par ici !",
+       "objets": [
+        {
+         "t": "forme",
+         "forme": "fleche",
+         "texte": "Suite",
+         "x": 30,
+         "y": 40,
+         "l": 40,
+         "h": 30
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "objet",
+      "message": "La flèche n'est pas verte.",
+      "titre": "Par ici",
+      "objet": "forme",
+      "forme": "fleche",
+      "rempl": "#00b050"
+     },
+     {
+      "type": "objet",
+      "message": "La flèche doit garder son texte « Suite ».",
+      "titre": "Par ici",
+      "objet": "forme",
+      "forme": "fleche",
+      "texte": "Suite",
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Mettre au premier plan",
+     "Mettre à l'arrière-plan",
+     "Supprimer l'image"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-04-e1": {
+  "titre": "Les transitions",
+  "module": "dia-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les saisons"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Le printemps",
+       "contenu": [
+        "Les fleurs"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "L'été",
+       "contenu": [
+        "Le soleil"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "transition",
+      "message": "Toutes les diapositives n'ont pas la transition « Fondu ».",
+      "tous": true,
+      "valeur": "fondu"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Bienvenue",
+       "sousTitre": "Journée portes ouvertes"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Au programme",
+       "contenu": [
+        "Visite",
+        "Ateliers"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "auto",
+      "message": "« Bienvenue » ne passe pas seule après 5 secondes.",
+      "titre": "Bienvenue",
+      "valeur": 5
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Transition",
+     "Animation",
+     "Aperçu",
+     "Appliquer partout"
+    ],
+    "droite": [
+     "Effet entre deux diapositives",
+     "Effet sur un objet d'une diapositive",
+     "Voir l'effet sans lancer le diaporama",
+     "Même effet pour toutes les diapositives"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "dia-04-e2": {
+  "titre": "Les animations",
+  "module": "dia-04",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Devinette",
+       "contenu": [
+        "Qu'est-ce qui a des dents mais ne mord pas ?"
+       ],
+       "objets": [
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Un peigne !",
+         "x": 30,
+         "y": 75,
+         "l": 40,
+         "h": 14
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "animation",
+      "message": "« Un peigne ! » n'a pas l'animation « Zoom » au clic.",
+      "titre": "Devinette",
+      "texte": "Un peigne",
+      "effet": "zoom",
+      "decl": "clic"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-seul",
+       "titre": "Les trois états de l'eau",
+       "objets": [
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Gazeux",
+         "x": 68,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        },
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Solide",
+         "x": 8,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        },
+        {
+         "t": "texte",
+         "role": "libre",
+         "texte": "Liquide",
+         "x": 38,
+         "y": 45,
+         "l": 24,
+         "h": 12
+        }
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "animation",
+      "message": "« Solide » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Solide",
+      "effet": "entree"
+     },
+     {
+      "type": "animation",
+      "message": "« Liquide » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Liquide",
+      "effet": "entree"
+     },
+     {
+      "type": "animation",
+      "message": "« Gazeux » n'a pas l'animation « Entrée ».",
+      "titre": "états",
+      "texte": "Gazeux",
+      "effet": "entree"
+     },
+     {
+      "type": "ordreAnim",
+      "message": "« Solide » doit apparaître avant « Liquide ».",
+      "titre": "états",
+      "premier": "Solide",
+      "second": "Liquide"
+     },
+     {
+      "type": "ordreAnim",
+      "message": "« Liquide » doit apparaître avant « Gazeux ».",
+      "titre": "états",
+      "premier": "Liquide",
+      "second": "Gazeux"
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "quand je clique",
+     "toute seule, juste après l'animation d'avant",
+     "en même temps que l'animation d'avant"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-05-e1": {
+  "titre": "La structure d'un exposé",
+  "module": "dia-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Conclusion",
+     "Diapositive de titre",
+     "Merci ! Des questions ?",
+     "Développement (une diapositive par idée)",
+     "Sources",
+     "Sommaire"
+    ],
+    "ordre": [
+     1,
+     5,
+     3,
+     0,
+     4,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "Des reptiles géants"
+       ]
+      },
+      {
+       "disp": "titre",
+       "titre": "Les dinosaures",
+       "sousTitre": "Exposé d'histoire"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Sources",
+       "contenu": [
+        "Le grand livre des dinosaures"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Sommaire",
+       "contenu": [
+        "Leur disparition",
+        "Conclusion"
+       ]
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Leur disparition",
+       "contenu": [
+        "Une météorite"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 1 doit être celle du titre « Les dinosaures ».",
+      "diapo": 0,
+      "texte": "Les dinosaures"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 2 doit être « Sommaire ».",
+      "diapo": 1,
+      "texte": "Sommaire"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 3 doit être « Leur disparition ».",
+      "diapo": 2,
+      "texte": "Leur disparition"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 4 doit être « Conclusion ».",
+      "diapo": 3,
+      "texte": "Conclusion"
+     },
+     {
+      "type": "titreDiapo",
+      "message": "La diapositive 5 doit être « Sources ».",
+      "diapo": 4,
+      "texte": "Sources"
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les volcans"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "Conclusion",
+       "contenu": [
+        "La Terre est vivante"
+       ]
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "titreDiapo",
+      "message": "La troisième diapositive doit s'appeler « Sources ».",
+      "diapo": 2,
+      "texte": "Sources"
+     },
+     {
+      "type": "puce",
+      "message": "Il manque la puce « Encyclopédie des volcans, 2024 ».",
+      "texte": "Encyclopédie des volcans",
+      "niv": 0,
+      "titre": "Sources"
+     },
+     {
+      "type": "nbDiapos",
+      "message": "Il faut trois diapositives.",
+      "n": 3
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Dans les notes du présentateur",
+     "Sur la diapositive, en tout petit",
+     "Dans le titre"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "dia-05-e2": {
+  "titre": "Notes et diaporama",
+  "module": "dia-05",
+  "taches": [
+   {
+    "id": "d1",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre",
+       "titre": "Les volcans"
+      },
+      {
+       "disp": "titre-contenu",
+       "titre": "L'éruption",
+       "contenu": [
+        "Lave",
+        "Cendres"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "notes",
+      "message": "Les notes de « L'éruption » ne contiennent pas « Montrer la vidéo ».",
+      "titre": "L'éruption",
+      "texte": "Montrer la vidéo"
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "type": "diaporama",
+    "depart": {
+     "theme": "neutre",
+     "diapos": [
+      {
+       "disp": "titre-contenu",
+       "titre": "Introduction",
+       "contenu": [
+        "Le sujet"
+       ]
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Bonus"
+      },
+      {
+       "disp": "titre-seul",
+       "titre": "Merci !"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "masquee",
+      "message": "La diapositive « Bonus » n'est pas masquée.",
+      "titre": "Bonus",
+      "valeur": true
+     },
+     {
+      "type": "masquee",
+      "message": "« Introduction » ne doit pas être masquée.",
+      "titre": "Introduction",
+      "valeur": false,
+      "garde": true
+     }
+    ],
+    "points": 1
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "F5",
+     "Maj+F5",
+     "Échap",
+     "←"
+    ],
+    "droite": [
+     "Démarrer depuis le début",
+     "Démarrer depuis la diapositive affichée",
+     "Quitter",
+     "Revenir à la diapositive précédente"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "regarde le public",
+     "lis mes diapositives mot à mot, dos à la classe",
+     "parle fort et lentement",
+     "me suis entraîné avec un chronomètre"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
  }
 };
 
@@ -11958,9 +13399,151 @@ CARTES.push(
 );
 
 
+// ===== CartesPresentations.gs =====
+/**
+ * CartesPresentations.gs — Album du module « Présentations » (app "dia", logiciel AstroDiapo).
+ * Même principe que CartesTheorie.gs : une carte = un morceau de matière et un défi corrigé par le serveur (TheorieEngine) ;
+ * réussir le défi rend la carte SHINY. Les défis peuvent utiliser une petite présentation dans AstroDiapo.
+ * Aucun nom réel de marque, de logiciel ou de police ici.
+ * À charger APRÈS CartesTheorie.gs (réutilise ses fonctions tQcm_, tClasser_, tAssocier_, tOrdonner_, defiTheorie_).
+ */
+MODULES_TOUJOURS_OUVERTS.push("dia-01");
+
+var SCHEMA_DIA_ = "modules/presentations/contenu/medias/interface.svg";
+function tDia_(consigne, depart, verifs) { return { type: "diaporama", consigne: consigne, depart: depart, verifs: verifs }; }
+function planDia_(diapos, theme) { return { theme: theme || "neutre", diapos: diapos }; }
+
+SERIES_CARTES.push(
+  { id: "dia-ecran", app: "dia", module: "dia-01", nom: "L'écran et les diapositives", icone: "🗔", legendaire: "dia-lanterne" },
+  { id: "dia-texte", app: "dia", module: "dia-02", nom: "Le texte qui se lit", icone: "🔠", legendaire: "dia-six" },
+  { id: "dia-design", app: "dia", module: "dia-03", nom: "Couleurs, images et mouvements", icone: "🎨", legendaire: "dia-contraste" },
+  { id: "dia-scene", app: "dia", module: "dia-05", nom: "En scène !", icone: "🎤", legendaire: "dia-trac" }
+);
+CARTES.push(
+  // ---------------------------------------------------------------- L'écran et les diapositives
+  { id: "dia-miniatures", app: "dia", serie: "dia-ecran", rarete: "commune", nom: "Le volet des miniatures", icone: "🎞️",
+    theorie: "À gauche, toutes les diapositives en petit. Un clic en ouvre une ; on les glisse pour changer leur ordre ; clic droit pour dupliquer, supprimer ou masquer.",
+    exemple: { schema: SCHEMA_DIA_, allumer: "#miniatures", etapes: ["Clic : ouvrir", "Glisser : déplacer", "Clic droit : dupliquer, supprimer"] },
+    defi: defiTheorie_("Range-les.", [tDia_("Mets « Introduction » en première position.", planDia_([{ disp: "titre-contenu", titre: "Conclusion" }, { disp: "titre-contenu", titre: "Introduction" }]),
+      [{ type: "titreDiapo", diapo: 0, texte: "Introduction", message: "« Introduction » n'est pas la première diapositive." }])]) },
+  { id: "dia-espace", app: "dia", serie: "dia-ecran", rarete: "commune", nom: "L'espace réservé", icone: "⬚",
+    theorie: "Un cadre en pointillés « Cliquez pour ajouter un titre » attend ton texte. Un clic dedans pour écrire ; vide, il n'apparaît pas pendant le diaporama.",
+    exemple: { schema: SCHEMA_DIA_, allumer: "#espace-titre", etapes: ["Clic dans le cadre", "J'écris", "Vide : invisible en diaporama"] },
+    defi: defiTheorie_("Écris le titre.", [tDia_("Écris le titre « Mon exposé » sur la diapositive.", planDia_([{ disp: "titre" }]),
+      [{ type: "titreDiapo", diapo: 0, texte: "Mon exposé", message: "Le titre n'est pas « Mon exposé »." }])]) },
+  { id: "dia-disposition", app: "dia", serie: "dia-ecran", rarete: "peu-commune", nom: "Les dispositions", icone: "▦",
+    theorie: "La disposition place les cadres de la diapositive : titre, titre et contenu, deux contenus, titre seul, en-tête de section ou vide. On la change avec Accueil › Disposition.",
+    exemple: { etapes: ["Titre : la première diapositive", "Titre et contenu : la plus courante", "Deux contenus : comparer"] },
+    defi: defiTheorie_("Change la disposition.", [tDia_("Donne à cette diapositive la disposition « Deux contenus ».", planDia_([{ disp: "titre-contenu", titre: "Chat ou chien ?" }]),
+      [{ type: "disposition", diapo: 0, valeur: "deux-contenus", message: "La disposition n'est pas « Deux contenus »." }])]) },
+  { id: "dia-f5", app: "dia", serie: "dia-ecran", rarete: "rare", nom: "F5 et Échap", icone: "▶",
+    theorie: "F5 lance le diaporama depuis la première diapositive, Maj+F5 depuis celle qui est affichée. Clic, Espace ou → pour avancer, ← pour revenir, Échap pour quitter.",
+    exemple: { etapes: ["F5 : depuis le début", "Maj+F5 : depuis ici", "Échap : je quitte"] },
+    defi: defiTheorie_("Quelle touche ?", [tAssocier_("Associe.", [["F5", "Depuis le début"], ["Maj+F5", "Depuis la diapositive affichée"], ["Échap", "Quitter le diaporama"]])]) },
+  { id: "dia-formats", app: "dia", serie: "dia-ecran", rarete: "epique", nom: "Pptx, odp ou pdf ?", icone: "🗂️",
+    theorie: "On travaille dans le format du logiciel de présentation (.pptx ou .odp, le format libre). Le .pdf s'ouvre partout, mais sans animations ni transitions : c'est la copie de secours.",
+    exemple: { etapes: [".pptx / .odp : je modifie", ".pdf : copie de secours, sans animations"] },
+    defi: defiTheorie_("Le bon format.", [tClasser_("Quel format ?", ["Pour continuer à la modifier", "Copie de secours qui s'ouvre partout"], [["Mon exposé pas fini", 0], ["La version à garder sur une clé, au cas où", 1], ["Le brouillon à montrer au professeur", 0]])]) },
+  { id: "dia-lanterne", app: "dia", serie: "dia-ecran", rarete: "legendaire", nom: "La lanterne magique", icone: "🏮",
+    theorie: "Dès le XVIIe siècle, la lanterne magique projette des images peintes sur verre. Puis viennent les diapositives photo, le rétroprojecteur et ses transparents, et enfin les logiciels de présentation des années 1980.",
+    exemple: { etapes: ["Lanterne magique : images sur verre", "Diapositives photo", "Rétroprojecteur", "Logiciel de présentation"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets ces inventions dans l'ordre.", ["Lanterne magique", "Diapositives photo", "Rétroprojecteur", "Logiciel de présentation"], [2, 0, 3, 1])]) },
+
+  // ---------------------------------------------------------------- Le texte qui se lit
+  { id: "dia-puces", app: "dia", serie: "dia-texte", rarete: "commune", nom: "Les puces", icone: "•",
+    theorie: "Dans le contenu, chaque Entrée crée une nouvelle puce. Une puce = une idée, en quelques mots-clés.",
+    exemple: { etapes: ["J'écris une idée", "Entrée : nouvelle puce", "Quelques mots, pas des phrases"] },
+    defi: defiTheorie_("Écris deux puces.", [tDia_("Écris les puces « Le Soleil » et « La Lune ».", planDia_([{ disp: "titre-contenu", titre: "Le ciel" }]),
+      [{ type: "puce", texte: "Le Soleil", niv: 0, message: "Il manque la puce « Le Soleil »." }, { type: "puce", texte: "La Lune", niv: 0, message: "Il manque la puce « La Lune »." }])]) },
+  { id: "dia-niveaux", app: "dia", serie: "dia-texte", rarete: "commune", nom: "Tab et Maj+Tab", icone: "⇥",
+    theorie: "Tab au début d'une puce la fait descendre d'un niveau : elle devient une sous-puce, plus petite et décalée. Maj+Tab la fait remonter.",
+    exemple: { etapes: ["Fruits", "  Tab → – Pomme", "  Maj+Tab → retour au niveau 1"] },
+    defi: defiTheorie_("Une sous-puce.", [tDia_("Fais de « Pomme » une sous-puce de « Fruits ».", planDia_([{ disp: "titre-contenu", titre: "Mon goûter", contenu: ["Fruits", "Pomme"] }]),
+      [{ type: "puce", texte: "Pomme", niv: 1, message: "« Pomme » n'est pas une sous-puce." }, { type: "puce", texte: "Fruits", niv: 0, garde: true, message: "« Fruits » doit rester au premier niveau." }])]) },
+  { id: "dia-taille", app: "dia", serie: "dia-texte", rarete: "peu-commune", nom: "24 points minimum", icone: "🔍",
+    theorie: "Pour être lu du fond de la classe, le texte fait au moins 24 points, les titres 32 à 44. Si tout ne rentre pas, il y a trop de texte : on coupe, on ne rétrécit pas !",
+    exemple: { etapes: ["Texte : 24 pt ou plus", "Titres : 32 à 44 pt", "Trop long ? On coupe"] },
+    defi: defiTheorie_("Agrandis.", [tDia_("Mets tout le contenu en taille 28.", planDia_([{ disp: "titre-contenu", titre: "Horaire", contenu: ["Lundi : piscine", "Mardi : musée"], taille: 12 }]),
+      [{ type: "tailleMin", titre: "Horaire", valeur: 28, message: "Un texte fait moins de 28 points." }])]) },
+  { id: "dia-motscles", app: "dia", serie: "dia-texte", rarete: "rare", nom: "Des mots-clés", icone: "🗝️",
+    theorie: "Le public ne peut pas lire une longue phrase et t'écouter en même temps. Sur la diapositive : des mots-clés. Les explications, c'est toi qui les dis.",
+    exemple: { etapes: ["Avant : « Les abeilles fabriquent le miel dans la ruche… »", "Après : « Fabriquent le miel »"] },
+    defi: defiTheorie_("Lequel est le mieux ?", [tQcm_("Quelle puce est la meilleure ?", ["Les baleines sont des mammifères qui vivent dans l'océan et respirent de l'air", "Mammifères marins", "BALEINES = MAMMIFÈRES QUI VIVENT DANS L'OCÉAN"], [1])]) },
+  { id: "dia-majuscules", app: "dia", serie: "dia-texte", rarete: "epique", nom: "Pas tout en majuscules", icone: "🔡",
+    theorie: "Une phrase en MAJUSCULES se lit plus lentement : toutes les lettres ont la même hauteur, l'œil ne reconnaît plus la forme des mots. Pour faire ressortir un mot, le gras suffit.",
+    exemple: { etapes: ["DIFFICILE À LIRE", "Facile à lire", "Un mot important en gras"] },
+    defi: defiTheorie_("Fais ressortir.", [tDia_("Mets « interdit » en gras.", planDia_([{ disp: "titre-contenu", titre: "Sécurité", contenu: ["Courir est interdit"] }]),
+      [{ type: "format", texte: "interdit", prop: "g", valeur: true, message: "« interdit » n'est pas en gras." }])]) },
+  { id: "dia-six", app: "dia", serie: "dia-texte", rarete: "legendaire", nom: "La règle du 6 × 6", icone: "6️⃣",
+    theorie: "Six puces au maximum par diapositive, environ six mots par puce. Une diapositive trop chargée est une diapositive que personne ne lit. Une idée par diapositive !",
+    exemple: { etapes: ["6 puces maximum", "6 mots environ par puce", "1 idée par diapositive"] },
+    defi: defiTheorie_("Allège.", [tDia_("Supprime des puces pour qu'il en reste six au maximum.", planDia_([{ disp: "titre-contenu", titre: "Mes loisirs", contenu: ["Football", "Lecture", "Dessin", "Piano", "Jeux de société", "Natation", "Cuisine", "Randonnée"] }]),
+      [{ type: "nbPuces", titre: "Mes loisirs", max: 6, min: 1, message: "Il y a plus de six puces." }])]) },
+
+  // ---------------------------------------------------------------- Couleurs, images et mouvements
+  { id: "dia-theme", app: "dia", serie: "dia-design", rarete: "commune", nom: "Le thème", icone: "🎨",
+    theorie: "Création › Thèmes : les mêmes couleurs, polices et décor sur toutes les diapositives. Un seul thème pour toute la présentation, c'est plus professionnel.",
+    exemple: { etapes: ["Création › galerie des thèmes", "Un clic : tout change", "Un seul thème"] },
+    defi: defiTheorie_("Applique un thème.", [tDia_("Applique le thème « Aurore ».", planDia_([{ disp: "titre", titre: "Le désert" }]),
+      [{ type: "theme", valeur: "aurore", message: "Le thème « Aurore » n'est pas appliqué." }])]) },
+  { id: "dia-image", app: "dia", serie: "dia-design", rarete: "commune", nom: "L'image qui explique", icone: "🖼️",
+    theorie: "Une photo, un schéma ou une carte expliquent mieux qu'un long texte. On évite l'image « pour faire joli » qui distrait le public.",
+    exemple: { etapes: ["Insertion › Images", "Glisser pour placer", "Poignées pour la taille"] },
+    defi: defiTheorie_("Illustre.", [tDia_("Insère l'image de la planète.", planDia_([{ disp: "titre-contenu", titre: "Saturne", contenu: ["Des anneaux de glace"] }]),
+      [{ type: "objet", objet: "image", src: "planete", message: "Il n'y a pas d'image de planète." }])]) },
+  { id: "dia-transition", app: "dia", serie: "dia-design", rarete: "peu-commune", nom: "Une seule transition", icone: "◐",
+    theorie: "Une transition fait passer d'une diapositive à l'autre. On en choisit une, sobre, et on l'applique partout : le public regarde le contenu, pas les effets.",
+    exemple: { etapes: ["Transitions › Fondu", "Appliquer partout", "★ à côté des miniatures"] },
+    defi: defiTheorie_("Partout pareil.", [tDia_("Donne la transition « Fondu » à toutes les diapositives.", planDia_([{ disp: "titre", titre: "Les oiseaux" }, { disp: "titre-contenu", titre: "Le merle" }]),
+      [{ type: "transition", tous: true, valeur: "fondu", message: "Toutes les diapositives n'ont pas la transition « Fondu »." }])]) },
+  { id: "dia-animation", app: "dia", serie: "dia-design", rarete: "rare", nom: "L'animation qui révèle", icone: "✨",
+    theorie: "Une animation fait apparaître un objet au bon moment : la réponse d'une devinette, l'étape suivante d'un schéma. Le numéro à côté de l'objet donne son ordre.",
+    exemple: { etapes: ["Sélectionner l'objet", "Animations › Fondu", "Numéro 1 : il apparaît au premier clic"] },
+    defi: defiTheorie_("Le suspense.", [tDia_("Anime la réponse « 42 » avec l'effet « Fondu ».", planDia_([{ disp: "titre-contenu", titre: "Devinette", contenu: ["6 × 7 = ?"], objets: [{ t: "texte", role: "libre", texte: "42", x: 40, y: 70, l: 20, h: 14 }] }]),
+      [{ type: "animation", texte: "42", effet: "fondu", message: "« 42 » n'a pas l'animation « Fondu »." }])]) },
+  { id: "dia-droits", app: "dia", serie: "dia-design", rarete: "epique", nom: "Les droits de l'image", icone: "©️",
+    theorie: "Une image trouvée en ligne a un auteur. On choisit des images libres de droits (ou ses propres photos) et on cite la source sur la diapositive « Sources ».",
+    exemple: { etapes: ["Image libre de droits", "ou ma propre photo", "Source citée à la fin"] },
+    defi: defiTheorie_("Que faire ?", [tQcm_("Tu as trouvé une belle photo sur un site. Tu…", ["la copies sans rien dire", "vérifies qu'elle est libre de droits et cites la source", "la recadres pour qu'on ne la reconnaisse pas"], [1])]) },
+  { id: "dia-contraste", app: "dia", serie: "dia-design", rarete: "legendaire", nom: "Le contraste", icone: "🌓",
+    theorie: "Le texte doit trancher sur le fond : foncé sur clair, ou clair sur foncé. Jaune sur blanc ou rouge sur vert, c'est illisible… surtout avec un projecteur qui pâlit les couleurs.",
+    exemple: { etapes: ["Bleu marine sur blanc : lisible", "Blanc sur ardoise : lisible", "Jaune sur blanc : illisible"] },
+    defi: defiTheorie_("Rends lisible.", [tDia_("Le texte disparaît dans le fond : rends tout le texte lisible.", planDia_([{ disp: "titre-contenu", titre: "La nuit", contenu: ["Les étoiles", "La Lune"], fond: "#1f2937" }]),
+      [{ type: "contraste", titre: "La nuit", min: 4.5, message: "Un texte ne se lit pas bien sur le fond." }])]) },
+
+  // ---------------------------------------------------------------- En scène !
+  { id: "dia-structure", app: "dia", serie: "dia-scene", rarete: "commune", nom: "Le plan de l'exposé", icone: "🧭",
+    theorie: "Titre, sommaire, une diapositive par idée, conclusion, sources, « Merci ! Des questions ? ». Le public sait toujours où il en est.",
+    exemple: { etapes: ["Titre", "Sommaire", "Développement", "Conclusion", "Sources"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets les parties dans l'ordre.", ["Titre", "Sommaire", "Développement", "Conclusion", "Sources"], [3, 1, 4, 0, 2])]) },
+  { id: "dia-notes", app: "dia", serie: "dia-scene", rarete: "commune", nom: "Les notes", icone: "📝",
+    theorie: "Sous la diapositive, le volet des notes garde ce que tu vas dire : explications, chiffres, transitions. Le public ne les voit pas.",
+    exemple: { schema: SCHEMA_DIA_, allumer: "#notes", etapes: ["Clic dans « Cliquez pour ajouter des notes »", "J'écris mes idées", "Le public ne les voit pas"] },
+    defi: defiTheorie_("Prépare ta phrase.", [tDia_("Dans les notes, écris « Saluer la classe ».", planDia_([{ disp: "titre", titre: "Mon exposé" }]),
+      [{ type: "notes", diapo: 0, texte: "Saluer la classe", message: "Les notes ne contiennent pas « Saluer la classe »." }])]) },
+  { id: "dia-masquer", app: "dia", serie: "dia-scene", rarete: "peu-commune", nom: "La diapositive masquée", icone: "🚫",
+    theorie: "Une diapositive masquée reste dans le fichier, mais le diaporama la saute. Idéal pour un « bonus » qu'on montre seulement s'il reste du temps.",
+    exemple: { etapes: ["Diaporama › Masquer la diapositive", "Miniature grisée, numéro barré", "Le diaporama la saute"] },
+    defi: defiTheorie_("Cache le bonus.", [tDia_("Masque la diapositive « Bonus ».", planDia_([{ disp: "titre", titre: "Les requins" }, { disp: "titre-seul", titre: "Bonus" }]),
+      [{ type: "masquee", titre: "Bonus", valeur: true, message: "« Bonus » n'est pas masquée." }])]) },
+  { id: "dia-minute", app: "dia", serie: "dia-scene", rarete: "rare", nom: "Une minute par diapositive", icone: "⏱️",
+    theorie: "Compte environ une minute par diapositive. Pour un exposé de 5 minutes : 5 ou 6 diapositives, pas 20. Entraîne-toi avec un chronomètre.",
+    exemple: { etapes: ["5 minutes d'exposé", "≈ 5 à 6 diapositives", "Entraînement chronométré"] },
+    defi: defiTheorie_("Combien ?", [tQcm_("Ton exposé dure 6 minutes. Combien de diapositives environ ?", ["2", "6", "25"], [1])]) },
+  { id: "dia-regard", app: "dia", serie: "dia-scene", rarete: "epique", nom: "Regarder le public", icone: "👀",
+    theorie: "On ne lit pas ses diapositives dos à la classe : on regarde le public, on parle fort et lentement. Les diapositives aident le public, les notes t'aident toi.",
+    exemple: { etapes: ["Face au public", "Voix forte et lente", "Un coup d'œil aux notes si besoin"] },
+    defi: defiTheorie_("Bonne attitude ?", [tClasser_("Classe ces attitudes.", ["À faire", "À éviter"], [["Regarder la classe", 0], ["Lire l'écran, dos au public", 1], ["Parler lentement", 0], ["Mâcher un chewing-gum", 1]])]) },
+  { id: "dia-trac", app: "dia", serie: "dia-scene", rarete: "legendaire", nom: "Dompter le trac", icone: "🎤",
+    theorie: "Le trac est normal : même les grands orateurs l'ont. Il diminue quand on s'est entraîné à voix haute, qu'on connaît sa première phrase par cœur et qu'on respire calmement avant de commencer.",
+    exemple: { etapes: ["S'entraîner à voix haute", "Connaître sa première phrase", "Respirer avant de commencer"] },
+    defi: defiTheorie_("Contre le trac.", [tQcm_("Qu'est-ce qui aide le plus contre le trac ?", ["S'être entraîné à voix haute", "Écrire tout son texte sur les diapositives", "Parler très vite pour finir plus tôt"], [0])]) }
+);
+
+
 // ===== Theorie.gs =====
 // Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
-// et « Traitement de texte » (txt-…) : correction côté serveur.
+// « Traitement de texte » (txt-…) et « Présentations » (dia-…) : correction côté serveur.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -11973,8 +13556,8 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-var APPS_THEORIE = ["mat", "log", "cla", "txt"];
-function estExerciceTheorie(exId) { return /^(mat|log|cla|txt)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia)-/.test(String(exId || "")); }
 function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
@@ -12019,7 +13602,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-… ou txt-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-… ou dia-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];

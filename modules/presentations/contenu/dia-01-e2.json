@@ -1,0 +1,175 @@
+{
+ "titre": "Gérer les diapositives",
+ "enonce": "<p>Ajoute, range et supprime des diapositives dans AstroDiapo.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "d1",
+   "type": "diaporama",
+   "consigne": "Ajoute une deuxième diapositive avec la disposition « Titre et contenu » et écris son titre : « Nos activités ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Le club d'astronomie",
+      "sousTitre": "Présentation 2026"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "nbDiapos",
+     "message": "Il faut exactement deux diapositives.",
+     "n": 2
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La deuxième diapositive n'a pas le titre « Nos activités ».",
+     "diapo": 1,
+     "texte": "Nos activités"
+    },
+    {
+     "type": "disposition",
+     "message": "La diapositive « Nos activités » n'a pas la disposition « Titre et contenu ».",
+     "titre": "Nos activités",
+     "valeur": "titre-contenu"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La première diapositive doit garder son titre.",
+     "diapo": 0,
+     "texte": "Le club d'astronomie",
+     "garde": true
+    }
+   ],
+   "points": 3,
+   "astuce": "Accueil › Nouvelle diapositive (Ctrl+M), puis un clic dans « Cliquez pour ajouter un titre »."
+  },
+  {
+   "id": "d2",
+   "type": "diaporama",
+   "consigne": "Remets les diapositives dans l'ordre : « Introduction », « Le Soleil », « Les planètes », « Conclusion ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre-contenu",
+      "titre": "Les planètes",
+      "contenu": [
+       "Huit planètes"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Introduction",
+      "contenu": [
+       "Notre système solaire"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Conclusion",
+      "contenu": [
+       "Une étoile et huit planètes"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Le Soleil",
+      "contenu": [
+       "Une étoile"
+      ]
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 1 doit être « Introduction ».",
+     "diapo": 0,
+     "texte": "Introduction"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 2 doit être « Le Soleil ».",
+     "diapo": 1,
+     "texte": "Le Soleil"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 3 doit être « Les planètes ».",
+     "diapo": 2,
+     "texte": "Les planètes"
+    },
+    {
+     "type": "titreDiapo",
+     "message": "La diapositive 4 doit être « Conclusion ».",
+     "diapo": 3,
+     "texte": "Conclusion"
+    },
+    {
+     "type": "nbDiapos",
+     "message": "Ne supprime aucune diapositive : il en faut quatre.",
+     "n": 4,
+     "garde": true
+    }
+   ],
+   "points": 4,
+   "astuce": "Glisse les miniatures, ou clic droit › Monter / Descendre."
+  },
+  {
+   "id": "d3",
+   "type": "diaporama",
+   "consigne": "Supprime la diapositive « Brouillon » et donne à « Nos horaires » la disposition « Deux contenus ».",
+   "depart": {
+    "theme": "neutre",
+    "diapos": [
+     {
+      "disp": "titre",
+      "titre": "Bienvenue"
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Nos horaires",
+      "contenu": [
+       "Mercredi : 13 h",
+       "Vendredi : 16 h"
+      ]
+     },
+     {
+      "disp": "titre-contenu",
+      "titre": "Brouillon",
+      "contenu": [
+       "Texte brouillon à effacer"
+      ]
+     },
+     {
+      "disp": "titre-seul",
+      "titre": "Merci !"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "absent",
+     "message": "La diapositive « Brouillon » est toujours là.",
+     "texte": "brouillon à effacer"
+    },
+    {
+     "type": "nbDiapos",
+     "message": "Il doit rester trois diapositives.",
+     "n": 3
+    },
+    {
+     "type": "disposition",
+     "message": "« Nos horaires » n'a pas la disposition « Deux contenus ».",
+     "titre": "Nos horaires",
+     "valeur": "deux-contenus"
+    }
+   ],
+   "points": 3,
+   "astuce": "Clic droit sur la miniature › Supprimer ; Accueil › Disposition."
+  }
+ ]
+}
