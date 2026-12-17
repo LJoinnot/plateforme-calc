@@ -1,0 +1,137 @@
+{
+ "titre": "Figer le taux avec $",
+ "consigne": "<p>Le taux de TVA est rangé dans la cellule de paramètre <strong>F1</strong> ({{F1|%}}).</p><ul><li>En <strong>C2</strong>, calcule la TVA de l'article : prix × taux, avec la référence <strong>absolue</strong> <code>$F$1</code> ;</li><li><strong>recopie</strong> C2 jusqu'en C5 avec la poignée de recopie ;</li><li>en <strong>D2</strong>, calcule le prix TTC (prix + TVA), puis recopie jusqu'en D5.</li></ul><p>Astuce : dans la ligne de saisie, place le curseur sur F1 et appuie sur <kbd>Maj</kbd>+<kbd>F4</kbd> pour ajouter les dollars.</p>",
+ "grille": [
+  [
+   "Article",
+   "Prix HT (€)",
+   "TVA (€)",
+   "Prix TTC (€)",
+   "Taux de TVA",
+   0.21
+  ],
+  [
+   "Casque audio",
+   40,
+   "",
+   ""
+  ],
+  [
+   "Webcam",
+   55,
+   "",
+   ""
+  ],
+  [
+   "Clé USB",
+   12,
+   "",
+   ""
+  ],
+  [
+   "Imprimante",
+   130,
+   "",
+   ""
+  ]
+ ],
+ "variables": [
+  {
+   "plage": "B2:B5",
+   "min": 8,
+   "max": 180,
+   "pas": 1
+  },
+  {
+   "plage": "F1",
+   "liste": [
+    0.06,
+    0.12,
+    0.21
+   ]
+  }
+ ],
+ "largeurs": {
+  "A": 120,
+  "B": 100,
+  "C": 90,
+  "D": 110,
+  "E": 100
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:E1"
+  ],
+  "pourcent": [
+   "F1"
+  ]
+ },
+ "taches": [
+  {
+   "id": "c2",
+   "cell": "C2",
+   "consigne": "TVA de l'article (prix × $F$1).",
+   "ref": "=B2*$F$1",
+   "points": 1,
+   "astuce": "=B2*$F$1 : B2 bouge à la recopie, $F$1 reste fixe."
+  },
+  {
+   "id": "c3",
+   "cell": "C3",
+   "ref": "=B3*$F$1",
+   "points": 1,
+   "astuce": "Si C3 vaut 0, c'est que F1 est devenu F2 à la recopie : il manque les $ dans C2."
+  },
+  {
+   "id": "c4",
+   "cell": "C4",
+   "ref": "=B4*$F$1",
+   "points": 1,
+   "astuce": "Recopie la formule de C2 vers le bas (avec $F$1)."
+  },
+  {
+   "id": "c5",
+   "cell": "C5",
+   "ref": "=B5*$F$1",
+   "points": 1,
+   "astuce": "Recopie la formule de C2 vers le bas (avec $F$1)."
+  },
+  {
+   "id": "recopie",
+   "type": "recopie",
+   "plage": "C2:C5",
+   "consigne": "La formule de C2 recopiée jusqu'en C5.",
+   "points": 1,
+   "astuce": "Sélectionne C2, puis tire le petit carré en bas à droite jusqu'en C5."
+  },
+  {
+   "id": "d2",
+   "cell": "D2",
+   "consigne": "Prix TTC (prix + TVA).",
+   "ref": "=B2+C2",
+   "points": 1,
+   "astuce": "=B2+C2"
+  },
+  {
+   "id": "d3",
+   "cell": "D3",
+   "ref": "=B3+C3",
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  },
+  {
+   "id": "d4",
+   "cell": "D4",
+   "ref": "=B4+C4",
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  },
+  {
+   "id": "d5",
+   "cell": "D5",
+   "ref": "=B5+C5",
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  }
+ ]
+}

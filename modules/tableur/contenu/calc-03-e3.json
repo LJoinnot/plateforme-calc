@@ -1,0 +1,191 @@
+{
+ "titre": "Badges avec CONCATENER",
+ "consigne": "<p>Prépare les badges du tournoi d'échecs :</p><ul><li>en <strong>D2</strong>, avec <code>CONCATENER</code>, assemble le prénom et le nom séparés par une espace : <strong>{{A2}} {{B2}}</strong> ; recopie jusqu'en D5 ;</li><li>en <strong>E2</strong>, avec <code>CONCATENER</code>, écris <strong>Table {{C2}}</strong> (le mot Table, une espace, puis le numéro) ; recopie jusqu'en E5.</li></ul>",
+ "grille": [
+  [
+   "Prénom",
+   "Nom",
+   "Table",
+   "Badge",
+   "Place"
+  ],
+  [
+   "Léa",
+   "Dubois",
+   3,
+   "",
+   ""
+  ],
+  [
+   "Noah",
+   "Lejeune",
+   7,
+   "",
+   ""
+  ],
+  [
+   "Emma",
+   "Collin",
+   1,
+   "",
+   ""
+  ],
+  [
+   "Lucas",
+   "Renard",
+   12,
+   "",
+   ""
+  ]
+ ],
+ "variables": [
+  {
+   "plage": "A2:A5",
+   "liste": [
+    "Alex",
+    "Bilal",
+    "Chloé",
+    "Dylan",
+    "Emma",
+    "Farid",
+    "Inès",
+    "Jules",
+    "Lina",
+    "Maël",
+    "Nora",
+    "Oscar",
+    "Sarah",
+    "Tom",
+    "Yasmine",
+    "Zoé"
+   ],
+   "unique": true
+  },
+  {
+   "plage": "B2:B5",
+   "liste": [
+    "Dubois",
+    "Lejeune",
+    "Collin",
+    "Renard",
+    "Lambert",
+    "Martin",
+    "Simon",
+    "Laurent",
+    "Dupont",
+    "Fontaine"
+   ],
+   "unique": true
+  },
+  {
+   "plage": "C2:C5",
+   "min": 1,
+   "max": 20,
+   "pas": 1
+  }
+ ],
+ "largeurs": {
+  "A": 100,
+  "B": 100,
+  "C": 70,
+  "D": 170,
+  "E": 100
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:E1"
+  ]
+ },
+ "taches": [
+  {
+   "id": "d2",
+   "cell": "D2",
+   "consigne": "Badge : « {{A2}} {{B2}} » avec CONCATENER.",
+   "ref": "=CONCATENER(A2;\" \";B2)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "=CONCATENER(A2;\" \";B2) : l'espace est un texte, entre guillemets."
+  },
+  {
+   "id": "d3",
+   "cell": "D3",
+   "ref": "=CONCATENER(A3;\" \";B3)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  },
+  {
+   "id": "d4",
+   "cell": "D4",
+   "ref": "=CONCATENER(A4;\" \";B4)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  },
+  {
+   "id": "d5",
+   "cell": "D5",
+   "ref": "=CONCATENER(A5;\" \";B5)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie D2 vers le bas."
+  },
+  {
+   "id": "recopieD",
+   "type": "recopie",
+   "plage": "D2:D5",
+   "consigne": "La formule de D2 recopiée jusqu'en D5.",
+   "points": 1,
+   "astuce": "Sélectionne D2, puis tire la poignée de recopie jusqu'en D5."
+  },
+  {
+   "id": "e2",
+   "cell": "E2",
+   "consigne": "Place : « Table {{C2}} » avec CONCATENER.",
+   "ref": "=CONCATENER(\"Table \";C2)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "=CONCATENER(\"Table \";C2) : l'espace est à l'intérieur des guillemets, après Table."
+  },
+  {
+   "id": "e3",
+   "cell": "E3",
+   "ref": "=CONCATENER(\"Table \";C3)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie E2 vers le bas."
+  },
+  {
+   "id": "e4",
+   "cell": "E4",
+   "ref": "=CONCATENER(\"Table \";C4)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie E2 vers le bas."
+  },
+  {
+   "id": "e5",
+   "cell": "E5",
+   "ref": "=CONCATENER(\"Table \";C5)",
+   "mustUse": [
+    "CONCATENER"
+   ],
+   "points": 1,
+   "astuce": "Recopie E2 vers le bas."
+  }
+ ]
+}

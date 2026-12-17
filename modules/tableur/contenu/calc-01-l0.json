@@ -1,0 +1,100 @@
+{
+ "titre": "L'écran du tableur",
+ "sections": [
+  {
+   "titre": "Classeur, feuilles et cellules",
+   "html": "<p>Un fichier de tableur s'appelle un <strong>classeur</strong>. Il contient une ou plusieurs <strong>feuilles</strong>, dont les onglets sont en bas de l'écran (<em>Feuille1</em>…).</p><p>Chaque feuille est une grille : les <strong>colonnes</strong> sont repérées par des <strong>lettres</strong> (A, B, C…) et les <strong>lignes</strong> par des <strong>numéros</strong> (1, 2, 3…). La case à leur croisement est une <strong>cellule</strong>. Son <strong>adresse</strong> (on dit aussi sa <em>référence</em>) donne d'abord la lettre, puis le numéro :</p><p class=\"syntaxe\"><code>B3</code> = colonne B, ligne 3</p><p class=\"piege\">On écrit toujours la lettre en premier : <code>B3</code>, jamais <code>3B</code>.</p>"
+  },
+  {
+   "titre": "Les zones de l'écran",
+   "html": "<table class=\"tableau-lecon\"><tr><th>Zone</th><th>À quoi elle sert</th></tr><tr><td>Barre de menus</td><td>Toutes les commandes : Fichier, Édition, Format…</td></tr><tr><td>Barre d'outils</td><td>Les boutons les plus utilisés : police, gras, alignement, €, %, bordures…</td></tr><tr><td>Zone de nom</td><td>À gauche, au-dessus de la grille : l'adresse de la cellule sélectionnée. Tape une adresse puis Entrée pour y aller.</td></tr><tr><td>Ligne de saisie</td><td>Le <strong>contenu réel</strong> de la cellule : le texte, le nombre ou la formule.</td></tr><tr><td>Barre d'état</td><td>Tout en bas : la <strong>somme</strong> et la <strong>moyenne</strong> des cellules sélectionnées, et le zoom.</td></tr></table>"
+  },
+  {
+   "titre": "Saisir, valider, corriger",
+   "html": "<ol><li>Clique sur une cellule (ou déplace-toi avec les <kbd>flèches</kbd>) ;</li><li>tape la donnée ;</li><li>valide avec <kbd>Entrée</kbd> (on descend d'une cellule) ou <kbd>Tab</kbd> (on va à droite).</li></ol><p><kbd>Échap</kbd> annule la saisie en cours. Pour corriger une cellule déjà remplie, appuie sur <kbd>F2</kbd> (ou double-clique) ; <kbd>Suppr</kbd> efface son contenu ; <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule la dernière action.</p>"
+  },
+  {
+   "titre": "Textes et nombres",
+   "html": "<p>Par défaut, le tableur aligne les <strong>textes à gauche</strong> et les <strong>nombres à droite</strong>. C'est un bon moyen de vérifier qu'un nombre a bien été compris comme un nombre.</p><p>En français, les décimales s'écrivent avec une <strong>virgule</strong> : <code>12,5</code>. On ne tape <strong>pas d'unité</strong> (€, kg, %) dans la cellule : elle s'ajoute plus tard avec le format de nombre.</p><p class=\"piege\">Avec un point (<code>12.5</code>) ou une unité (<code>12,5 €</code>), le tableur ne comprend pas le nombre 12,5 : il affiche autre chose (125, un texte…) et les calculs deviennent faux.</p>"
+  }
+ ],
+ "demo": {
+  "titre": "Démonstration : se repérer et remplir un tableau",
+  "grille": [
+   [
+    "Article",
+    "Quantité",
+    "Prix (€)"
+   ],
+   [
+    "Cahiers",
+    3,
+    2.4
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "largeurs": {
+   "A": 110,
+   "B": 90,
+   "C": 90
+  },
+  "etapes": [
+   {
+    "action": "surligner",
+    "plage": "A1:C1",
+    "texte": "La ligne 1 contient les titres des colonnes : Article, Quantité, Prix."
+   },
+   {
+    "action": "surligner",
+    "plage": "B1:B3",
+    "texte": "Les colonnes sont repérées par des lettres : voici la colonne B."
+   },
+   {
+    "action": "selectionner",
+    "cellule": "A3",
+    "texte": "On clique sur la cellule A3 : colonne A, ligne 3. Son adresse s'affiche dans la zone de nom."
+   },
+   {
+    "action": "taper",
+    "texte": "Stylos",
+    "explication": "On tape un texte : il apparaît aussi dans la ligne de saisie."
+   },
+   {
+    "action": "valider",
+    "texte": "Entrée valide la saisie. Le texte se place à gauche de la cellule."
+   },
+   {
+    "action": "selectionner",
+    "cellule": "B3",
+    "texte": "On passe à B3 pour la quantité."
+   },
+   {
+    "action": "taper",
+    "texte": "5",
+    "explication": "Un nombre, sans unité."
+   },
+   {
+    "action": "valider",
+    "texte": "Le nombre se place à droite : le tableur l'a bien compris comme un nombre."
+   },
+   {
+    "action": "selectionner",
+    "cellule": "C3",
+    "texte": "Le prix va en C3."
+   },
+   {
+    "action": "taper",
+    "texte": "1,2",
+    "explication": "Les décimales s'écrivent avec une virgule, sans le symbole €."
+   },
+   {
+    "action": "valider",
+    "texte": "Le tableau est rempli. Le symbole € s'ajoutera plus tard, avec le format monétaire."
+   }
+  ]
+ }
+}

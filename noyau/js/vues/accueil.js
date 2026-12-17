@@ -49,8 +49,13 @@ export async function vueAccueil(ctx, opts = {}) {
     const panneau = panneauRemediation(remediation.liste(), { naviguer: ctx.naviguer });
     if (panneau) noeud.append(panneau);
   }
+  // Progression : barre par chapitre, « prochaine étape » mise en avant, chapitre terminé (élèves seulement)
+  const eleve = u.role === "eleve";
+  let prochaineTrouvee = false, totalFaits = 0, totalEtapes = 0;
+  const sections = [];
   cat.modules.forEach((m) => {
     const liste = el("ol", { className: "etapes" });
+    let faits = 0, comptees = 0;
     m.etapes.forEach((e) => {
       let etat = "", classe = "";
       if (e.type === "formatif" && prog[e.id]) {
@@ -62,14 +67,38 @@ export async function vueAccueil(ctx, opts = {}) {
         if (p.etat === "reussi" || p.etat === "vue") { etat = e.type === "lecon" ? "Vue" : "Réussi"; classe = "fait"; }
         if (p.attente) { etat = "⏳ En attente d'enregistrement"; classe = "en-cours"; }
       }
+      if (e.type !== "sommatif") { comptees++; if (classe === "fait") faits++; }
+      let prochaine = false;
+      if (eleve && !prochaineTrouvee && e.type !== "sommatif" && classe !== "fait") { prochaine = true; prochaineTrouvee = true; }
       const lien = opts.lien ? opts.lien(e) : e.type === "lecon" ? `#/lecon/${e.id}` : e.type === "sommatif" ? "#/sommatif" : `#/exercice/${e.id}`;
-      liste.append(el("li", { className: `etape etape-${e.type} ${classe}`, dataset: { etape: e.id } },
-        el("a", { href: lien },
+      liste.append(el("li", { className: `etape etape-${e.type} ${classe}${prochaine ? " prochaine" : ""}`, dataset: { etape: e.id } },
+        el("a", { href: lien, id: prochaine ? "etapeProchaine" : undefined },
           el("span", { className: "etape-icone", "aria-hidden": "true" }, ICONES[e.type]),
           el("span", { className: "etape-texte" }, el("strong", {}, e.titre), el("small", {}, LIBELLES[e.type])),
-          el("span", { className: "etape-etat" }, etat))));
+          el("span", { className: "etape-etat" }, etat || (prochaine ? "▶ À faire maintenant" : "")))));
     });
-    noeud.append(el("section", { className: "carte module" }, el("h2", {}, m.titre), el("p", {}, m.description), liste));
+    totalFaits += faits; totalEtapes += comptees;
+    const termine = comptees > 0 && faits === comptees;
+    const entete = el("div", { className: "module-entete" }, el("h2", {}, m.titre));
+    if (eleve && comptees > 0) {
+      const pc = Math.round((faits / comptees) * 100);
+      entete.append(termine
+        ? el("span", { className: "module-badge", title: "Toutes les étapes de ce chapitre sont faites" }, "🏅 Chapitre terminé")
+        : el("span", { className: "module-compte" }, `${faits} / ${comptees} étapes`));
+      sections.push(el("section", { className: "carte module" + (termine ? " module-termine" : ""), dataset: { module: m.id } }, entete,
+        el("div", { className: "jauge", role: "progressbar", "aria-label": `Avancement du chapitre ${m.titre}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pc) }, el("span", { style: `width:${pc}%` })),
+        el("p", {}, m.description), liste));
+    } else sections.push(el("section", { className: "carte module", dataset: { module: m.id } }, entete, el("p", {}, m.description), liste));
   });
+  if (eleve && totalEtapes > 0) {
+    const pc = Math.round((totalFaits / totalEtapes) * 100);
+    noeud.append(el("div", { className: "carte mission", id: "missionModule" },
+      el("div", { className: "mission-texte" },
+        el("strong", {}, pc === 100 ? "🚀 Mission accomplie !" : "🛰️ Ta mission"),
+        el("span", {}, pc === 100 ? `Toutes les étapes sont faites (${totalEtapes}). Bravo, pilote !` : `${totalFaits} étape(s) faite(s) sur ${totalEtapes} · ${pc} %`)),
+      el("div", { className: "jauge jauge-mission", role: "progressbar", "aria-label": "Avancement du module", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pc) }, el("span", { style: `width:${pc}%` })),
+      prochaineTrouvee ? el("a", { className: "bouton mission-suite", href: "#", onclick: (ev) => { ev.preventDefault(); const a = noeud.querySelector("#etapeProchaine"); if (a) { a.scrollIntoView({ block: "center", behavior: "smooth" }); a.focus({ preventScroll: true }); } } }, "Reprendre là où j'en étais") : null));
+  }
+  sections.forEach((x) => noeud.append(x));
   return { noeud };
 }

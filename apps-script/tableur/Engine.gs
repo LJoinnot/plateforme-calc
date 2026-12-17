@@ -1367,11 +1367,58 @@
     return { id: t.id, type: "recopie", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["RECOPIE"], conseils: conseils, resume: t.consigne || "Recopie vers le bas", value: ok ? "✔" : "✘" };
   }
 
+  // Saisie (tâche type "saisie", cell "B2", attendu: "Lundi" ou 12,5) : l'élève tape une donnée, pas une formule.
+  // Texte : comparé sans tenir compte des majuscules ni des espaces autour. Nombre : la virgule décimale est acceptée.
+  function noterSaisie(t, answers) {
+    var pts = t.points === undefined ? 1 : t.points;
+    var brut = answers[t.cell] === undefined || answers[t.cell] === null ? "" : String(answers[t.cell]).trim();
+    var attendu = t.attendu, conseils = [], ok = false;
+    if (brut === "") conseils.push("La cellule " + t.cell + " est vide : clique dessus, tape la donnée puis appuie sur Entrée.");
+    else if (brut.charAt(0) === "=") conseils.push("En " + t.cell + ", on attend une donnée tapée telle quelle, pas une formule : n'écris pas de signe =.");
+    else if (typeof attendu === "number") {
+      var n = /\./.test(brut) ? NaN : Number(brut.replace(/\s/g, "").replace(",", "."));
+      ok = !isNaN(n) && Math.abs(n - attendu) < 1e-9;
+      if (!ok) conseils.push(/\./.test(brut) ? "En " + t.cell + ", tu as écrit un point : en français, les décimales s'écrivent avec une virgule (12,5), sinon le tableur ne reconnaît pas un nombre." : isNaN(n) ? "En " + t.cell + ", on attend un nombre. Les nombres décimaux s'écrivent avec une virgule (12,5), sans unité." : "En " + t.cell + ", le nombre tapé (" + brut + ") n'est pas le bon. Relis la consigne et vérifie la virgule décimale (12,5 et non 12.5).");
+    } else {
+      ok = brut.toLowerCase() === String(attendu).trim().toLowerCase();
+      if (!ok) conseils.push("En " + t.cell + ", le texte tapé (« " + brut + " ») n'est pas celui demandé. Vérifie l'orthographe et les accents.");
+    }
+    return { id: t.id, type: "saisie", cell: t.cell, formula: brut, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["SAISIE"], conseils: conseils, resume: t.consigne || "Saisie", value: brut };
+  }
+
+  // Maj+F4 (comme dans Calc) : fait tourner la référence sous le curseur entre A1 → $A$1 → A$1 → $A1 → A1.
+  // Sur une plage (B2:B5), les deux bouts changent ensemble. Les textes entre guillemets sont ignorés.
+  // Renvoie { texte, pos } (pos = curseur placé juste après la référence modifiée), ou null s'il n'y a pas de référence.
+  function basculerAbsolu(texte, pos) {
+    texte = String(texte || "");
+    if (pos === undefined || pos === null) pos = texte.length;
+    var re = /(\$?)([A-Z]{1,3})(\$?)([0-9]+)(?::(\$?)([A-Z]{1,3})(\$?)([0-9]+))?/gi, m, choisie = null, derniere = null;
+    var dansTexte = function (i) { return (texte.slice(0, i).split('"').length - 1) % 2 === 1; };
+    while ((m = re.exec(texte))) {
+      var avant = m.index > 0 ? texte.charAt(m.index - 1) : "";
+      if (/[A-Za-z0-9_.À-ÿ]/.test(avant) || dansTexte(m.index)) continue;
+      var apres = texte.charAt(m.index + m[0].length);
+      if (apres === "(" || /[A-Za-z0-9_À-ÿ]/.test(apres)) continue; // un nom de fonction, pas une référence
+      if (m.index <= pos) derniere = m;
+      if (m.index <= pos && pos <= m.index + m[0].length) { choisie = m; break; }
+    }
+    m = choisie || derniere;
+    if (!m) return null;
+    var etat = (m[1] ? 1 : 0) * 2 + (m[3] ? 1 : 0); // 0 = A1, 3 = $A$1, 1 = A$1, 2 = $A1
+    var suivant = { 0: 3, 3: 1, 1: 2, 2: 0 }[etat];
+    var col = suivant >= 2 ? "$" : "", lig = suivant % 2 ? "$" : "";
+    var ref = col + m[2].toUpperCase() + lig + m[4];
+    if (m[6]) ref += ":" + col + m[6].toUpperCase() + lig + m[8];
+    var nouveau = texte.slice(0, m.index) + ref + texte.slice(m.index + m[0].length);
+    return { texte: nouveau, pos: m.index + ref.length };
+  }
+
   function gradeAll(tasks, answers, baseGrid, options) {
     options = options || {};
     var ordre = tasks; // résultats rendus dans l'ordre des tâches
     var recopies = tasks.filter(function (t) { return t.type === "recopie"; });
-    var formules = tasks.filter(function (t) { return t.type !== "format" && t.type !== "recopie"; });
+    var saisies = tasks.filter(function (t) { return t.type === "saisie"; });
+    var formules = tasks.filter(function (t) { return t.type !== "format" && t.type !== "recopie" && t.type !== "saisie"; });
     var formats = tasks.filter(function (t) { return t.type === "format"; });
     var gf = gradeTasks(formules, answers || {}, baseGrid, options);
     var parId = {};
@@ -1394,6 +1441,11 @@
       if (ok) total += pts;
       parId[t.id] = { id: t.id, type: "format", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["MISE_EN_FORME"], conseils: pb, resume: t.consigne || "Mise en forme", value: ok ? "✔" : "✘" };
     });
+    saisies.forEach(function (t) {
+      var r = noterSaisie(t, answers || {});
+      max += r.max; total += r.points;
+      parId[t.id] = r;
+    });
     recopies.forEach(function (t) {
       var r = noterRecopie(t, answers || {});
       max += r.max; total += r.points;
@@ -1408,6 +1460,7 @@
     if (!t) return "Calculs";
     if (t.competence) return String(t.competence);
     if (t.type === "recopie") return "Recopie";
+    if (t.type === "saisie") return "Saisie des données";
     if (t.type === "format") {
       var a = t.attendu || {};
       if (a.mfc) return "Mise en forme conditionnelle";
@@ -1520,6 +1573,7 @@
     functionsUsed: functionsUsed,
     gradeTasks: gradeTasks,
     gradeAll: gradeAll,
+    basculerAbsolu: basculerAbsolu,
     decalerFormule: decalerFormule,
     checkFormat: checkFormat,
     classerFormat: classerFormat,

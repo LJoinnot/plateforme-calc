@@ -1,0 +1,125 @@
+{
+ "titre": "Remplir un tableau",
+ "consigne": "<p>Complète la liste de matériel du club photo. Tape chaque donnée <strong>telle quelle</strong>, sans signe = et sans unité :</p><ul><li>en <strong>A4</strong> : <code>Trépied</code> ;</li><li>en <strong>B4</strong> : la quantité <code>2</code> ;</li><li>en <strong>C4</strong> : le prix <code>24,9</code> (virgule décimale) ;</li><li>en <strong>A5</strong> : <code>Carte mémoire</code> ;</li><li>en <strong>B5</strong> : <code>6</code> et en <strong>C5</strong> : <code>12,5</code>.</li></ul><p>Astuce : après avoir tapé A4, appuie sur <kbd>Tab</kbd> pour passer directement en B4.</p>",
+ "grille": [
+  [
+   "Article",
+   "Quantité",
+   "Prix (€)"
+  ],
+  [
+   "Appareil photo",
+   1,
+   189
+  ],
+  [
+   "Sac de transport",
+   1,
+   35.5
+  ],
+  [
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   ""
+  ]
+ ],
+ "largeurs": {
+  "A": 140,
+  "B": 90,
+  "C": 90
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:C1"
+  ]
+ },
+ "taches": [
+  {
+   "id": "a4",
+   "type": "saisie",
+   "cell": "A4",
+   "attendu": "Trépied",
+   "consigne": "Texte « Trépied ».",
+   "points": 1,
+   "astuce": "Clique sur A4, tape Trépied (avec l'accent) puis Entrée."
+  },
+  {
+   "id": "b4",
+   "type": "saisie",
+   "cell": "B4",
+   "attendu": 2,
+   "consigne": "Quantité : 2.",
+   "points": 1,
+   "astuce": "Clique sur B4, tape 2 puis Entrée. Pas de signe = pour une simple donnée."
+  },
+  {
+   "id": "c4",
+   "type": "saisie",
+   "cell": "C4",
+   "attendu": 24.9,
+   "consigne": "Prix : 24,9.",
+   "points": 1,
+   "astuce": "Tape 24,9 avec une virgule et sans le symbole €."
+  },
+  {
+   "id": "a5",
+   "type": "saisie",
+   "cell": "A5",
+   "attendu": "Carte mémoire",
+   "consigne": "Texte « Carte mémoire ».",
+   "points": 1,
+   "astuce": "Attention à l'accent sur le é de mémoire."
+  },
+  {
+   "id": "b5",
+   "type": "saisie",
+   "cell": "B5",
+   "attendu": 6,
+   "consigne": "Quantité : 6.",
+   "points": 1,
+   "astuce": "Clique sur B5, tape 6 puis Entrée."
+  },
+  {
+   "id": "c5",
+   "type": "saisie",
+   "cell": "C5",
+   "attendu": 12.5,
+   "consigne": "Prix : 12,5.",
+   "points": 1,
+   "astuce": "Tape 12,5 avec une virgule et sans le symbole €."
+  }
+ ],
+ "variables": [
+  {
+   "plage": "A2:A3",
+   "liste": [
+    "Appareil photo",
+    "Sac de transport",
+    "Flash",
+    "Objectif zoom",
+    "Batterie",
+    "Lampe LED",
+    "Filtre",
+    "Chargeur"
+   ],
+   "unique": true
+  },
+  {
+   "plage": "B2:B3",
+   "min": 1,
+   "max": 4,
+   "pas": 1
+  },
+  {
+   "plage": "C2:C3",
+   "min": 5,
+   "max": 220,
+   "pas": 0.5
+  }
+ ]
+}

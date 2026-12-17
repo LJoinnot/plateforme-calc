@@ -132,7 +132,8 @@ export class Tableur {
       el("span", { className: "tableur-onglet actif", role: "tab", "aria-selected": "true" }, "Feuille1"));
     this.statut = el("div", { className: "tableur-statut", id: "barreEtat" },
       el("span", { id: "etatFeuille" }, "Feuille 1 sur 1"), el("span", {}, "Par défaut"), el("span", {}, "Français (Belgique)"),
-      el("span", { id: "etatSelection", className: "tableur-statut-calcul" }, "Moyenne : ; Somme : 0"));
+      el("span", { id: "etatSelection", className: "tableur-statut-calcul" }, "Moyenne : ; Somme : 0"),
+      this.construireZoom());
     this.hote.append(this.titre, this.menus, this.barreOutils, this.barre, this.zone, this.onglets, this.statut);
     this.hote.classList.add("barre-integree");
 
@@ -161,6 +162,9 @@ export class Tableur {
     this.brancherEvenements();
     this.garderFenetresDansEcran();
     this.selectionner(this.options.cibles && this.options.cibles[0] || "A1");
+    // La barre d'outils affiche dès l'ouverture la police de la cellule (Liberation Sans 10), comme Calc
+    this.majOutils();
+    setTimeout(() => { if (!this.detruit) this.majOutils(); }, 0);
     if (this.options.lectureSeule) this.verrouiller(true);
     return this;
   }
@@ -191,7 +195,7 @@ export class Tableur {
     const menus = {
       "Fichier": [grise("Nouveau"), grise("Ouvrir…"), grise("Enregistrer"), action("Aperçu", "Ctrl+Maj+O", () => F.apercu(this)), action("Imprimer…", "Ctrl+P", () => F.apercu(this, true)), grise("Exporter au format PDF…")],
       "Édition": [action("Annuler", "Ctrl+Z", () => this.api.undo()), action("Rétablir", "Ctrl+Y", () => this.api.redo()), action("Couper", "Ctrl+X", () => this.presse("cut")), action("Copier", "Ctrl+C", () => this.presse("copy")), action("Coller", "Ctrl+V", () => this.presse("paste")), action("Supprimer le contenu", "Suppr", () => this.effacerSelection()), grise("Rechercher et remplacer…")],
-      "Affichage": [action("Grille sombre ou claire", "", () => this.basculerGrille()), grise("Barre d'outils"), grise("Ligne de saisie"), grise("Zoom…")],
+      "Affichage": [action("Grille sombre ou claire", "", () => this.basculerGrille()), action("Zoom avant", "Ctrl+molette", () => this.changerZoom(+0.1)), action("Zoom arrière", "Ctrl+molette", () => this.changerZoom(-0.1)), action("Zoom 100 %", "", () => this.definirZoom(1)), grise("Barre d'outils"), grise("Ligne de saisie")],
       "Insertion": [action("Fonction…", "Ctrl+F2", () => this.ouvrirAssistant()), grise("Diagramme…"), grise("Image…"), grise("Commentaire")],
       "Format": [
         action("Cellules…", "Ctrl+1", () => F.dialogueFormatCellules(this)),
@@ -350,6 +354,11 @@ export class Tableur {
         if (typeof txt === "string") this.saisie.value = txt.replace(/\r?\n$/, "").replace(/\r/g, "");
       } catch (e) { /* aperçu facultatif */ }
     });
+    if (ev.SheetZoomChanged) on(ev.SheetZoomChanged, (p) => {
+      const r = Math.round(((p && p.zoom) || 1) * 10) / 10;
+      if (r !== this.zoom) { this.zoom = r; if (this.curseurZoom) { this.curseurZoom.value = String(Math.round(r * 100)); this.libelleZoom.textContent = Math.round(r * 100) + " %"; } }
+    });
+    on(ev.SheetEditStarted, (p) => { this.enEdition = E.refName(p.row, p.column); });
     on(ev.BeforeSheetEditStart, (p) => {
       // F2 ou double-clic sur une formule : on met la formule en français dans la cellule avant l'ouverture
       // de l'éditeur, pour que l'élève la modifie en français (elle est retraduite à la validation).
@@ -362,6 +371,7 @@ export class Tableur {
       }
     });
     on(ev.SheetEditEnded, (p) => {
+      this.enEdition = null;
       const ref = E.refName(p.row, p.column);
       setTimeout(() => this.normaliser(ref), 0);
       if (this.enEditionFr && this.enEditionFr !== ref) setTimeout(() => this.normaliser(this.enEditionFr), 0);
@@ -403,6 +413,11 @@ export class Tableur {
         this.saisie.blur();
       } else if (e.key === "F2" && e.ctrlKey) {
         e.preventDefault(); this.ouvrirAssistant();
+      } else if (e.key === "F4" && !e.ctrlKey && !e.altKey) {
+        // Maj+F4 (Calc) ou F4 (autres tableurs) : $ sur la référence sous le curseur
+        e.preventDefault();
+        const r = E.basculerAbsolu(this.saisie.value, this.saisie.selectionStart);
+        if (r) { this.saisie.value = r.texte; this.saisie.setSelectionRange(r.pos, r.pos); this.majAide(); }
       }
     });
     this.saisie.addEventListener("input", () => this.majAide());
@@ -415,7 +430,18 @@ export class Tableur {
       const ref = this.zoneNom.value.trim().toUpperCase().split(":")[0];
       if (E.parseRef(ref)) this.selectionner(ref);
     });
+    this.zone.addEventListener("wheel", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || this.hote.classList.contains("tableur-verrouille")) return;
+      e.preventDefault(); e.stopPropagation();
+      this.changerZoom(e.deltaY < 0 ? 0.1 : -0.1);
+    }, { capture: true, passive: false });
     this._raccourcis = (e) => {
+      // Maj+F4 pendant la saisie DANS la cellule : la formule passe dans la ligne de saisie avec les $ ajoutés
+      if (e.key === "F4" && !e.ctrlKey && !e.altKey && this.enEdition && this.zone.contains(document.activeElement)) {
+        e.preventDefault(); e.stopPropagation();
+        this.basculerAbsoluEnCellule();
+        return;
+      }
       if (e.ctrlKey && e.key === "F2" && this.hote.contains(document.activeElement || document.body)) { e.preventDefault(); this.ouvrirAssistant(); }
       // Ctrl+P / Ctrl+Maj+O : aperçu de la feuille (et non impression de toute la page web)
       if ((e.ctrlKey || e.metaKey) && !e.altKey && this.hote.contains(document.activeElement) && !this.hote.classList.contains("tableur-verrouille")) {
@@ -432,6 +458,45 @@ export class Tableur {
       }
     };
     document.addEventListener("keydown", this._raccourcis, true);
+  }
+
+  // ------------------------------------------------------------------ zoom (barre d'état, menu Affichage, Ctrl+molette)
+  construireZoom() {
+    const moins = el("button", { type: "button", className: "tableur-zoom-bouton", id: "zoomMoins", title: "Zoom arrière", "aria-label": "Zoom arrière" }, "−");
+    const plus = el("button", { type: "button", className: "tableur-zoom-bouton", id: "zoomPlus", title: "Zoom avant", "aria-label": "Zoom avant" }, "+");
+    this.curseurZoom = el("input", { type: "range", min: "50", max: "200", step: "10", value: "100", id: "curseurZoom", className: "tableur-zoom-curseur", "aria-label": "Facteur de zoom" });
+    this.libelleZoom = el("button", { type: "button", className: "tableur-zoom-valeur", id: "valeurZoom", title: "Revenir à 100 %" }, "100 %");
+    moins.addEventListener("click", () => this.changerZoom(-0.1));
+    plus.addEventListener("click", () => this.changerZoom(+0.1));
+    this.curseurZoom.addEventListener("input", () => this.definirZoom(Number(this.curseurZoom.value) / 100));
+    this.libelleZoom.addEventListener("click", () => this.definirZoom(1));
+    return el("span", { className: "tableur-zoom", id: "barreZoom" }, moins, this.curseurZoom, plus, this.libelleZoom);
+  }
+  lireZoom() { return this.zoom || 1; }
+  definirZoom(ratio) {
+    const r = Math.min(2, Math.max(0.5, Math.round(ratio * 10) / 10));
+    this.zoom = r;
+    try { this.feuille.zoom(r); } catch (e) { /* version d'Univer sans zoom */ }
+    if (this.curseurZoom) this.curseurZoom.value = String(Math.round(r * 100));
+    if (this.libelleZoom) this.libelleZoom.textContent = Math.round(r * 100) + " %";
+  }
+  changerZoom(delta) { this.definirZoom(this.lireZoom() + delta); }
+
+  // Maj+F4 pendant l'édition dans la cellule : la saisie continue dans la ligne de saisie, référence basculée
+  basculerAbsoluEnCellule() {
+    const ref = this.enEdition, texte = this.saisie.value;
+    const r = E.basculerAbsolu(texte, texte.length);
+    if (!r) return;
+    try { this.classeur.abortEditingAsync(); } catch (e) { /* ignore */ }
+    this.enEdition = null;
+    setTimeout(() => {
+      if (this.detruit) return;
+      if (ref && ref !== this.cellule) this.selectionner(ref);
+      this.saisie.value = r.texte;
+      this.saisie.focus();
+      this.saisie.setSelectionRange(r.pos, r.pos);
+      this.majAide();
+    }, 30);
   }
 
   // ------------------------------------------------------------------ aide à la saisie (ligne de saisie)

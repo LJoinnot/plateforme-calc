@@ -67,6 +67,10 @@ body.theme-astro {
 .theme-astro .modale-fond { background: rgba(2, 4, 12, .7); }
 .theme-astro .etape a { background: #0e1628; }
 .theme-astro .etape a:hover { border-color: #7dd3fc; box-shadow: 0 0 0 1px #7dd3fc inset; }
+.theme-astro .etape.prochaine a { border-color: #7dd3fc; box-shadow: 0 0 0 2px #7dd3fc inset; }
+.theme-astro .etape.prochaine .etape-etat { color: #7dd3fc; }
+.theme-astro .jauge { background: #1e293b; }
+.theme-astro .module-badge { color: #fde68a; background: rgba(245, 158, 11, .15); }
 .theme-astro .compte-a-rebours.urgent { color: #1b0507; }
 .theme-astro .niveau.acquis { background: #0f2e1c; }
 .theme-astro .niveau.en-cours { background: #33260a; }
