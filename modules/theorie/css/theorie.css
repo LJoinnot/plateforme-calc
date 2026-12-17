@@ -4,7 +4,7 @@
 .exercice-theorie, .lecon-theorie, .sommatif-theorie { max-width: 70rem; margin: 0 auto; }
 .exercice-theorie .activites, .sommatif-theorie .activites { display: grid; gap: 1rem; margin: 1rem 0; }
 .activites > *, .exercice-theorie > *, .sommatif-theorie > * { min-width: 0; }
-.consigne-theorie { overflow-wrap: anywhere; }
+.consigne-theorie { overflow-wrap: anywhere; z-index: 4; } /* la consigne collante reste au-dessus des claviers dessinés (touches en position: relative) */
 .consigne-theorie p:first-child { margin-top: 0; }
 .barre-verifier { position: sticky; bottom: .5rem; z-index: 5; }
 .barre-verifier .actions { flex-wrap: wrap; }

@@ -31,9 +31,12 @@ export async function vueAlbum(ctx, { app = "calc" } = {}) {
   function lancerDefi(c) { ctx.naviguer(mod.defi(c.id)); }
 
   function ouvrirPremier() {
+    // Toujours repartir de l'état renvoyé par le serveur après la dernière ouverture : sinon « Ouvrir le suivant »
+    // reprenait le booster qu'on venait d'ouvrir (déjà OUVERT, ses cartes réaffichées) et proposait sans fin « (1) ».
+    etat = filtrer(album.etat()) || etat;
     const b = etat.boosters[0];
-    if (!b) return;
-    ouvrirBooster(b, { surFin: (e) => { etat = filtrer(e) || etat; dessiner(); }, surSuivant: () => ouvrirPremier() });
+    if (!b) { dessiner(); return; }
+    ouvrirBooster(b, { surFin: (e) => { etat = filtrer(e) || etat; dessiner(); }, surSuivant: () => { dessiner(); ouvrirPremier(); } });
   }
 
   async function echanger(c) {

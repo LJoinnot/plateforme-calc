@@ -79,6 +79,31 @@ const possedees = await p.$$eval(".album-case:not(.vide)", (x) => x.length);
 ok(possedees >= 4, `album : ${possedees} cartes possédées`);
 ok(await p.$eval("#badgeBoosters", (x) => x.hidden), "badge remis à zéro après ouverture");
 
+// « Ouvrir le suivant » : jamais plus d'ouvertures que de boosters gagnés (avant : le booster déjà ouvert était repris sans fin, « (1) »).
+// On ajoute dans le classeur de démonstration 2 boosters fermés copiés sur celui qu'on vient d'ouvrir (colonnes : COL_BOOSTERS de Boosters.gs).
+await p.evaluate(() => {
+  const CLE = "plateforme-calc:demo:classeur";
+  const c = JSON.parse(localStorage.getItem(CLE)); const f = c.feuilles["Cartes - Boosters"];
+  const modele = f.slice(1).find((l) => String(l[1]).replace(/-/g, "") === "DEMOELV1" && l[9] === "OUVERT");
+  ["BTEST-A", "BTEST-B"].forEach((id) => { const l = modele.slice(); l[5] = id; l[9] = "FERME"; l[11] = ""; f.push(l); });
+  localStorage.setItem(CLE, JSON.stringify(c));
+});
+await p.goto(B + "#/tableur"); await p.goto(B + "#/album"); await p.waitForSelector("#boutonOuvrirBooster");
+ok(await p.$eval("#boutonOuvrirBooster", (x) => x.textContent.includes("(2)")), "2 boosters à ouvrir");
+const ouverts = [];
+for (let n = 0; n < 4; n++) {
+  if (n === 0) await p.click("#boutonOuvrirBooster");
+  else { if (!(await p.$("#boosterSuivant"))) break; await p.click("#boosterSuivant"); }
+  await p.waitForSelector("#passerAnimation:not([disabled])"); await p.click("#passerAnimation");
+  await p.waitForSelector("#fermerOuverture", { timeout: 10000 });
+  ouverts.push(await p.$eval("#boosterSuivant", (x) => x.textContent).catch(() => "aucun"));
+}
+ok(ouverts.length === 2, `exactement 2 ouvertures (${ouverts.join(" puis ")})`);
+ok(ouverts[0].includes("(1)") && ouverts[1] === "aucun", "« Ouvrir le suivant (1) » puis plus de bouton");
+await p.click("#fermerOuverture"); await wait(600);
+ok(!(await p.$("#boutonOuvrirBooster")), "album : plus aucun booster à ouvrir");
+ok(await p.evaluate(() => JSON.parse(localStorage.getItem("plateforme-calc:demo:classeur")).feuilles["Cartes - Boosters"].filter((l) => /^BTEST-/.test(l[5]) && l[9] === "OUVERT").length === 2), "les 2 boosters sont OUVERTS dans le classeur");
+
 // Fiche d'une carte non shiny avec un défi de formule
 const cible = await p.evaluate(() => {
   const e = [...document.querySelectorAll(".album-case:not(.vide) .carte-collection:not(.shiny)")].map((n) => n.dataset.carte);

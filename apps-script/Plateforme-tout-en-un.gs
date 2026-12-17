@@ -3317,7 +3317,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-14.5";
+var VERSION_API = "2026-12-17.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -13198,9 +13198,9 @@ CARTES.push(
     exemple: { etapes: ["Verr Num allumé : 7 8 9", "Verr Num éteint : Début ↑ Pg préc"] },
     defi: defiTheorie_("Allume le pavé.", [tTouche_("Clique sur la touche qui active le pavé numérique.", ["NumLock"])]) },
   { id: "cla-echap", app: "cla", serie: "cla-zones", rarete: "epique", nom: "Échap, la sortie de secours", icone: "🚪",
-    theorie: "Échap (en haut à gauche) annule ou referme : un menu ouvert, une fenêtre de dialogue, le plein écran d'une vidéo, une sélection. En cas de doute : Échap !",
+    theorie: "Échap (en haut à gauche) annule ou referme : un menu ouvert, une fenêtre de dialogue, le plein écran d'une vidéo, une sélection. Pour sortir du plein écran, F11 marche aussi (c'est elle qui met le navigateur en plein écran). En cas de doute : Échap !",
     exemple: { etapes: ["Un menu s'ouvre par erreur", "Échap", "Le menu se referme"] },
-    defi: defiTheorie_("Sors de là !", [tTouche_("Une vidéo est en plein écran : clique sur la touche qui en sort.", ["Escape"])]) },
+    defi: defiTheorie_("Sors de là !", [tTouche_("Une vidéo est en plein écran : clique sur une touche qui en sort.", ["Escape", "F11"])]) },
   { id: "cla-machine-1870", app: "cla", serie: "cla-zones", rarete: "legendaire", nom: "La machine à écrire", icone: "🗜️",
     theorie: "Les dispositions QWERTY puis AZERTY viennent des machines à écrire du XIXe siècle : les lettres fréquentes étaient écartées pour que les tiges de métal ne se bloquent pas. Nos claviers ont gardé cet ordre.",
     exemple: { etapes: ["Années 1870 : machines à écrire à tiges", "Les lettres fréquentes sont écartées", "Ordinateurs : on garde la même disposition"] },
