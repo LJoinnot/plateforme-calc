@@ -1373,11 +1373,58 @@
     return { id: t.id, type: "recopie", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["RECOPIE"], conseils: conseils, resume: t.consigne || "Recopie vers le bas", value: ok ? "✔" : "✘" };
   }
 
+  // Saisie (tâche type "saisie", cell "B2", attendu: "Lundi" ou 12,5) : l'élève tape une donnée, pas une formule.
+  // Texte : comparé sans tenir compte des majuscules ni des espaces autour. Nombre : la virgule décimale est acceptée.
+  function noterSaisie(t, answers) {
+    var pts = t.points === undefined ? 1 : t.points;
+    var brut = answers[t.cell] === undefined || answers[t.cell] === null ? "" : String(answers[t.cell]).trim();
+    var attendu = t.attendu, conseils = [], ok = false;
+    if (brut === "") conseils.push("La cellule " + t.cell + " est vide : clique dessus, tape la donnée puis appuie sur Entrée.");
+    else if (brut.charAt(0) === "=") conseils.push("En " + t.cell + ", on attend une donnée tapée telle quelle, pas une formule : n'écris pas de signe =.");
+    else if (typeof attendu === "number") {
+      var n = /\./.test(brut) ? NaN : Number(brut.replace(/\s/g, "").replace(",", "."));
+      ok = !isNaN(n) && Math.abs(n - attendu) < 1e-9;
+      if (!ok) conseils.push(/\./.test(brut) ? "En " + t.cell + ", tu as écrit un point : en français, les décimales s'écrivent avec une virgule (12,5), sinon le tableur ne reconnaît pas un nombre." : isNaN(n) ? "En " + t.cell + ", on attend un nombre. Les nombres décimaux s'écrivent avec une virgule (12,5), sans unité." : "En " + t.cell + ", le nombre tapé (" + brut + ") n'est pas le bon. Relis la consigne et vérifie la virgule décimale (12,5 et non 12.5).");
+    } else {
+      ok = brut.toLowerCase() === String(attendu).trim().toLowerCase();
+      if (!ok) conseils.push("En " + t.cell + ", le texte tapé (« " + brut + " ») n'est pas celui demandé. Vérifie l'orthographe et les accents.");
+    }
+    return { id: t.id, type: "saisie", cell: t.cell, formula: brut, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["SAISIE"], conseils: conseils, resume: t.consigne || "Saisie", value: brut };
+  }
+
+  // Maj+F4 (comme dans Calc) : fait tourner la référence sous le curseur entre A1 → $A$1 → A$1 → $A1 → A1.
+  // Sur une plage (B2:B5), les deux bouts changent ensemble. Les textes entre guillemets sont ignorés.
+  // Renvoie { texte, pos } (pos = curseur placé juste après la référence modifiée), ou null s'il n'y a pas de référence.
+  function basculerAbsolu(texte, pos) {
+    texte = String(texte || "");
+    if (pos === undefined || pos === null) pos = texte.length;
+    var re = /(\$?)([A-Z]{1,3})(\$?)([0-9]+)(?::(\$?)([A-Z]{1,3})(\$?)([0-9]+))?/gi, m, choisie = null, derniere = null;
+    var dansTexte = function (i) { return (texte.slice(0, i).split('"').length - 1) % 2 === 1; };
+    while ((m = re.exec(texte))) {
+      var avant = m.index > 0 ? texte.charAt(m.index - 1) : "";
+      if (/[A-Za-z0-9_.À-ÿ]/.test(avant) || dansTexte(m.index)) continue;
+      var apres = texte.charAt(m.index + m[0].length);
+      if (apres === "(" || /[A-Za-z0-9_À-ÿ]/.test(apres)) continue; // un nom de fonction, pas une référence
+      if (m.index <= pos) derniere = m;
+      if (m.index <= pos && pos <= m.index + m[0].length) { choisie = m; break; }
+    }
+    m = choisie || derniere;
+    if (!m) return null;
+    var etat = (m[1] ? 1 : 0) * 2 + (m[3] ? 1 : 0); // 0 = A1, 3 = $A$1, 1 = A$1, 2 = $A1
+    var suivant = { 0: 3, 3: 1, 1: 2, 2: 0 }[etat];
+    var col = suivant >= 2 ? "$" : "", lig = suivant % 2 ? "$" : "";
+    var ref = col + m[2].toUpperCase() + lig + m[4];
+    if (m[6]) ref += ":" + col + m[6].toUpperCase() + lig + m[8];
+    var nouveau = texte.slice(0, m.index) + ref + texte.slice(m.index + m[0].length);
+    return { texte: nouveau, pos: m.index + ref.length };
+  }
+
   function gradeAll(tasks, answers, baseGrid, options) {
     options = options || {};
     var ordre = tasks; // résultats rendus dans l'ordre des tâches
     var recopies = tasks.filter(function (t) { return t.type === "recopie"; });
-    var formules = tasks.filter(function (t) { return t.type !== "format" && t.type !== "recopie"; });
+    var saisies = tasks.filter(function (t) { return t.type === "saisie"; });
+    var formules = tasks.filter(function (t) { return t.type !== "format" && t.type !== "recopie" && t.type !== "saisie"; });
     var formats = tasks.filter(function (t) { return t.type === "format"; });
     var gf = gradeTasks(formules, answers || {}, baseGrid, options);
     var parId = {};
@@ -1400,6 +1447,11 @@
       if (ok) total += pts;
       parId[t.id] = { id: t.id, type: "format", cell: t.plage, ok: ok, points: ok ? pts : 0, max: pts, reasons: ok ? [] : ["MISE_EN_FORME"], conseils: pb, resume: t.consigne || "Mise en forme", value: ok ? "✔" : "✘" };
     });
+    saisies.forEach(function (t) {
+      var r = noterSaisie(t, answers || {});
+      max += r.max; total += r.points;
+      parId[t.id] = r;
+    });
     recopies.forEach(function (t) {
       var r = noterRecopie(t, answers || {});
       max += r.max; total += r.points;
@@ -1414,6 +1466,7 @@
     if (!t) return "Calculs";
     if (t.competence) return String(t.competence);
     if (t.type === "recopie") return "Recopie";
+    if (t.type === "saisie") return "Saisie des données";
     if (t.type === "format") {
       var a = t.attendu || {};
       if (a.mfc) return "Mise en forme conditionnelle";
@@ -1526,6 +1579,7 @@
     functionsUsed: functionsUsed,
     gradeTasks: gradeTasks,
     gradeAll: gradeAll,
+    basculerAbsolu: basculerAbsolu,
     decalerFormule: decalerFormule,
     checkFormat: checkFormat,
     classerFormat: classerFormat,
@@ -1581,6 +1635,110 @@ var SOMMATIFS = {
 // Entrainements.gs — COPIE AUTOMATIQUE des entraînements publics (modules/tableur/contenu). Ne pas modifier : lancer node tools/sync-engine.js
 // Le serveur les recorrige pour décider qu'un entraînement est réussi (et donc qu'il rapporte un booster).
 var ENTRAINEMENTS = {
+ "calc-01-e0": {
+  "titre": "Remplir un tableau",
+  "module": "calc-01",
+  "grille": [
+   [
+    "Article",
+    "Quantité",
+    "Prix (€)"
+   ],
+   [
+    "Appareil photo",
+    1,
+    189
+   ],
+   [
+    "Sac de transport",
+    1,
+    35.5
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A3",
+    "liste": [
+     "Appareil photo",
+     "Sac de transport",
+     "Flash",
+     "Objectif zoom",
+     "Batterie",
+     "Lampe LED",
+     "Filtre",
+     "Chargeur"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B3",
+    "min": 1,
+    "max": 4,
+    "pas": 1
+   },
+   {
+    "plage": "C2:C3",
+    "min": 5,
+    "max": 220,
+    "pas": 0.5
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "a4",
+    "type": "saisie",
+    "cell": "A4",
+    "attendu": "Trépied",
+    "points": 1
+   },
+   {
+    "id": "b4",
+    "type": "saisie",
+    "cell": "B4",
+    "attendu": 2,
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "type": "saisie",
+    "cell": "C4",
+    "attendu": 24.9,
+    "points": 1
+   },
+   {
+    "id": "a5",
+    "type": "saisie",
+    "cell": "A5",
+    "attendu": "Carte mémoire",
+    "points": 1
+   },
+   {
+    "id": "b5",
+    "type": "saisie",
+    "cell": "B5",
+    "attendu": 6,
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "type": "saisie",
+    "cell": "C5",
+    "attendu": 12.5,
+    "points": 1
+   }
+  ]
+ },
  "calc-01-e1": {
   "titre": "Le total des ventes",
   "module": "calc-01",
@@ -2125,6 +2283,239 @@ var ENTRAINEMENTS = {
    }
   ]
  },
+ "calc-01-e6": {
+  "titre": "Figer le taux avec $",
+  "module": "calc-01",
+  "grille": [
+   [
+    "Article",
+    "Prix HT (€)",
+    "TVA (€)",
+    "Prix TTC (€)",
+    "Taux de TVA",
+    0.21
+   ],
+   [
+    "Casque audio",
+    40,
+    "",
+    ""
+   ],
+   [
+    "Webcam",
+    55,
+    "",
+    ""
+   ],
+   [
+    "Clé USB",
+    12,
+    "",
+    ""
+   ],
+   [
+    "Imprimante",
+    130,
+    "",
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "B2:B5",
+    "min": 8,
+    "max": 180,
+    "pas": 1
+   },
+   {
+    "plage": "F1",
+    "liste": [
+     0.06,
+     0.12,
+     0.21
+    ]
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=B2*$F$1",
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=B3*$F$1",
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=B4*$F$1",
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=B5*$F$1",
+    "points": 1
+   },
+   {
+    "id": "recopie",
+    "type": "recopie",
+    "plage": "C2:C5",
+    "points": 1
+   },
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=B2+C2",
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=B3+C3",
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=B4+C4",
+    "points": 1
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=B5+C5",
+    "points": 1
+   }
+  ]
+ },
+ "calc-02-e4": {
+  "titre": "Les formats de nombre",
+  "module": "calc-02",
+  "grille": [
+   [
+    "Article",
+    "Prix",
+    "Remise",
+    "Poids (kg)"
+   ],
+   [
+    "Ordinateur portable",
+    649,
+    0.1,
+    1.8
+   ],
+   [
+    "Tablette",
+    299.9,
+    0.15,
+    0.47
+   ],
+   [
+    "Écran 24 pouces",
+    159,
+    0.05,
+    3.25
+   ],
+   [
+    "Imprimante",
+    89.5,
+    0.2,
+    4.6
+   ],
+   [
+    "Routeur",
+    59.99,
+    0,
+    0.35
+   ],
+   [
+    "Total",
+    "",
+    "",
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "B2:B6",
+    "min": 20,
+    "max": 900,
+    "pas": 0.01
+   },
+   {
+    "plage": "C2:C6",
+    "liste": [
+     0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25
+    ]
+   },
+   {
+    "plage": "D2:D6",
+    "min": 0.2,
+    "max": 6,
+    "pas": 0.05
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "prix",
+    "type": "format",
+    "plage": "B2:B6",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   },
+   {
+    "id": "remises",
+    "type": "format",
+    "plage": "C2:C6",
+    "attendu": {
+     "format": "pourcent"
+    },
+    "points": 1
+   },
+   {
+    "id": "poids",
+    "type": "format",
+    "plage": "D2:D6",
+    "attendu": {
+     "format": "decimal",
+     "decimales": 2
+    },
+    "points": 1
+   },
+   {
+    "id": "b7",
+    "cell": "B7",
+    "ref": "=SOMME(B2:B6)",
+    "mustUse": [
+     "SOMME"
+    ],
+    "points": 1
+   },
+   {
+    "id": "total",
+    "type": "format",
+    "plage": "B7",
+    "attendu": {
+     "format": "monetaire"
+    },
+    "points": 1
+   }
+  ]
+ },
  "calc-02-e1": {
   "titre": "Mettre en page une facture",
   "module": "calc-02",
@@ -2504,6 +2895,174 @@ var ENTRAINEMENTS = {
    }
   ]
  },
+ "calc-03-e3": {
+  "titre": "Badges avec CONCATENER",
+  "module": "calc-03",
+  "grille": [
+   [
+    "Prénom",
+    "Nom",
+    "Table",
+    "Badge",
+    "Place"
+   ],
+   [
+    "Léa",
+    "Dubois",
+    3,
+    "",
+    ""
+   ],
+   [
+    "Noah",
+    "Lejeune",
+    7,
+    "",
+    ""
+   ],
+   [
+    "Emma",
+    "Collin",
+    1,
+    "",
+    ""
+   ],
+   [
+    "Lucas",
+    "Renard",
+    12,
+    "",
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A5",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B5",
+    "liste": [
+     "Dubois",
+     "Lejeune",
+     "Collin",
+     "Renard",
+     "Lambert",
+     "Martin",
+     "Simon",
+     "Laurent",
+     "Dupont",
+     "Fontaine"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "C2:C5",
+    "min": 1,
+    "max": 20,
+    "pas": 1
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "d2",
+    "cell": "D2",
+    "ref": "=CONCATENER(A2;\" \";B2)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "d3",
+    "cell": "D3",
+    "ref": "=CONCATENER(A3;\" \";B3)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "d4",
+    "cell": "D4",
+    "ref": "=CONCATENER(A4;\" \";B4)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "d5",
+    "cell": "D5",
+    "ref": "=CONCATENER(A5;\" \";B5)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "recopieD",
+    "type": "recopie",
+    "plage": "D2:D5",
+    "points": 1
+   },
+   {
+    "id": "e2",
+    "cell": "E2",
+    "ref": "=CONCATENER(\"Table \";C2)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "e3",
+    "cell": "E3",
+    "ref": "=CONCATENER(\"Table \";C3)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "e4",
+    "cell": "E4",
+    "ref": "=CONCATENER(\"Table \";C4)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   },
+   {
+    "id": "e5",
+    "cell": "E5",
+    "ref": "=CONCATENER(\"Table \";C5)",
+    "mustUse": [
+     "CONCATENER"
+    ],
+    "points": 1
+   }
+  ]
+ },
  "calc-03-e1": {
   "titre": "Étiquettes de colis",
   "module": "calc-03",
@@ -2652,6 +3211,200 @@ var ENTRAINEMENTS = {
      }
     },
     "points": 2
+   }
+  ]
+ },
+ "calc-03-e2": {
+  "titre": "Les couleurs du bulletin",
+  "module": "calc-03",
+  "grille": [
+   [
+    "Élève",
+    "Note /20",
+    "Résultat"
+   ],
+   [
+    "Alex",
+    14,
+    ""
+   ],
+   [
+    "Bilal",
+    8,
+    ""
+   ],
+   [
+    "Chloé",
+    17.5,
+    ""
+   ],
+   [
+    "Dylan",
+    9.5,
+    ""
+   ],
+   [
+    "Emma",
+    10,
+    ""
+   ],
+   [
+    "Farid",
+    16,
+    ""
+   ]
+  ],
+  "variables": [
+   {
+    "plage": "A2:A7",
+    "liste": [
+     "Alex",
+     "Bilal",
+     "Chloé",
+     "Dylan",
+     "Emma",
+     "Farid",
+     "Inès",
+     "Jules",
+     "Lina",
+     "Maël",
+     "Nora",
+     "Oscar",
+     "Sarah",
+     "Tom",
+     "Yasmine",
+     "Zoé"
+    ],
+    "unique": true
+   },
+   {
+    "plage": "B2:B3",
+    "min": 3,
+    "max": 9.5,
+    "pas": 0.5
+   },
+   {
+    "plage": "B4:B5",
+    "min": 10,
+    "max": 15.5,
+    "pas": 0.5
+   },
+   {
+    "plage": "B6:B7",
+    "min": 16,
+    "max": 20,
+    "pas": 0.5
+   }
+  ],
+  "origine": "A1",
+  "taches": [
+   {
+    "id": "c2",
+    "cell": "C2",
+    "ref": "=SI(B2>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c3",
+    "cell": "C3",
+    "ref": "=SI(B3>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c4",
+    "cell": "C4",
+    "ref": "=SI(B4>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c5",
+    "cell": "C5",
+    "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c6",
+    "cell": "C6",
+    "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "c7",
+    "cell": "C7",
+    "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")",
+    "mustUse": [
+     "SI"
+    ],
+    "points": 1
+   },
+   {
+    "id": "rouge",
+    "type": "format",
+    "plage": "B2:B7",
+    "attendu": {
+     "mfc": {
+      "condition": {
+       "type": "nombre",
+       "op": "inferieur",
+       "valeurs": [
+        10
+       ]
+      },
+      "couleur": "rouge"
+     }
+    },
+    "points": 1
+   },
+   {
+    "id": "vert",
+    "type": "format",
+    "plage": "B2:B7",
+    "attendu": {
+     "mfc": {
+      "condition": {
+       "type": "nombre",
+       "op": "superieurEgal",
+       "valeurs": [
+        16
+       ]
+      },
+      "couleur": "vert"
+     }
+    },
+    "points": 1
+   },
+   {
+    "id": "echec",
+    "type": "format",
+    "plage": "C2:C7",
+    "attendu": {
+     "mfc": {
+      "condition": {
+       "type": "texte",
+       "op": "contient",
+       "valeurs": [
+        "Échec"
+       ]
+      },
+      "couleur": "rouge"
+     }
+    },
+    "points": 1
    }
   ]
  }
@@ -3317,7 +4070,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-17.1";
+var VERSION_API = "2026-12-17.2";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.

@@ -1,0 +1,143 @@
+{
+ "titre": "Les formats de nombre",
+ "consigne": "<p>Les données sont justes, mais illisibles. Donne à chaque colonne le bon <strong>format de nombre</strong> (Format › Cellules… ou les boutons de la barre d'outils) :</p><ul><li><strong>B2:B6</strong> (prix) : format <strong>monétaire</strong> (€) ;</li><li><strong>C2:C6</strong> (remises) : format <strong>pourcentage</strong> ;</li><li><strong>D2:D6</strong> (poids) : nombre avec <strong>2 décimales</strong> ;</li><li>en <strong>B7</strong>, calcule le total des prix avec <code>SOMME</code> et mets-le aussi au format monétaire.</li></ul><p class=\"petit\">Rappel : le format change seulement l'<em>affichage</em>. La valeur, elle, ne bouge pas.</p>",
+ "grille": [
+  [
+   "Article",
+   "Prix",
+   "Remise",
+   "Poids (kg)"
+  ],
+  [
+   "Ordinateur portable",
+   649,
+   0.1,
+   1.8
+  ],
+  [
+   "Tablette",
+   299.9,
+   0.15,
+   0.47
+  ],
+  [
+   "Écran 24 pouces",
+   159,
+   0.05,
+   3.25
+  ],
+  [
+   "Imprimante",
+   89.5,
+   0.2,
+   4.6
+  ],
+  [
+   "Routeur",
+   59.99,
+   0,
+   0.35
+  ],
+  [
+   "Total",
+   "",
+   "",
+   ""
+  ]
+ ],
+ "variables": [
+  {
+   "plage": "B2:B6",
+   "min": 20,
+   "max": 900,
+   "pas": 0.01
+  },
+  {
+   "plage": "C2:C6",
+   "liste": [
+    0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ]
+  },
+  {
+   "plage": "D2:D6",
+   "min": 0.2,
+   "max": 6,
+   "pas": 0.05
+  }
+ ],
+ "largeurs": {
+  "A": 160,
+  "B": 100,
+  "C": 90,
+  "D": 100
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:D1",
+   "A7"
+  ]
+ },
+ "taches": [
+  {
+   "id": "prix",
+   "type": "format",
+   "plage": "B2:B6",
+   "attendu": {
+    "format": "monetaire"
+   },
+   "consigne": "Prix au format monétaire.",
+   "points": 1,
+   "astuce": "Sélectionne B2:B6 puis le bouton € de la barre d'outils."
+  },
+  {
+   "id": "remises",
+   "type": "format",
+   "plage": "C2:C6",
+   "attendu": {
+    "format": "pourcent"
+   },
+   "consigne": "Remises au format pourcentage.",
+   "points": 1,
+   "astuce": "Sélectionne C2:C6 puis le bouton % : 0,1 s'affiche 10 %."
+  },
+  {
+   "id": "poids",
+   "type": "format",
+   "plage": "D2:D6",
+   "attendu": {
+    "format": "decimal",
+    "decimales": 2
+   },
+   "consigne": "Poids avec 2 décimales.",
+   "points": 1,
+   "astuce": "Sélectionne D2:D6, puis Format › Cellules… › Nombre avec 2 décimales (ou le bouton « 0,0 » puis « .0+ »)."
+  },
+  {
+   "id": "b7",
+   "cell": "B7",
+   "consigne": "Total des prix (SOMME).",
+   "ref": "=SOMME(B2:B6)",
+   "mustUse": [
+    "SOMME"
+   ],
+   "points": 1,
+   "astuce": "=SOMME(B2:B6)"
+  },
+  {
+   "id": "total",
+   "type": "format",
+   "plage": "B7",
+   "attendu": {
+    "format": "monetaire"
+   },
+   "consigne": "Total au format monétaire.",
+   "points": 1,
+   "astuce": "Sélectionne B7 puis le bouton €."
+  }
+ ]
+}

@@ -38,7 +38,7 @@ t("les règles sont respectées (bornes, pas, listes sans doublon, égalité)", 
 t("pour 40 tirages : la référence est juste, une feuille vide est fausse", () => entrainements.forEach(([id, ex]) => {
   const formules = ex.taches.filter((x) => x.type !== "format");
   if (!formules.length) return;
-  const rep = {}; formules.forEach((x) => { rep[x.cell] = x.ref; });
+  const rep = {}; formules.forEach((x) => { rep[x.cell] = x.type === "saisie" ? String(x.attendu).replace(".", ",") : x.ref; });
   for (let g = 1; g <= 40; g++) {
     const grille = E.gridFromRows(E.genererGrille(ex, g * 15485863), ex.origine || "A1");
     const r = E.gradeAll(formules, rep, grille, { variants: 3 });

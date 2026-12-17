@@ -1,0 +1,216 @@
+{
+ "titre": "Les couleurs du bulletin",
+ "consigne": "<ul><li>En <strong>C2</strong>, affiche « Réussi » si la note est d'au moins 10, sinon « Échec », puis recopie jusqu'en C7 ;</li><li>sur <strong>B2:B7</strong>, ajoute <strong>deux règles</strong> de mise en forme conditionnelle : notes <strong>inférieures à 10</strong> en rouge (style « Mauvais ») et notes d'<strong>au moins 16</strong> en vert (style « Bon ») ;</li><li>sur <strong>C2:C7</strong>, une règle qui colore en rouge (« Mauvais ») les cellules qui <strong>contiennent</strong> « Échec ».</li></ul>",
+ "grille": [
+  [
+   "Élève",
+   "Note /20",
+   "Résultat"
+  ],
+  [
+   "Alex",
+   14,
+   ""
+  ],
+  [
+   "Bilal",
+   8,
+   ""
+  ],
+  [
+   "Chloé",
+   17.5,
+   ""
+  ],
+  [
+   "Dylan",
+   9.5,
+   ""
+  ],
+  [
+   "Emma",
+   10,
+   ""
+  ],
+  [
+   "Farid",
+   16,
+   ""
+  ]
+ ],
+ "variables": [
+  {
+   "plage": "A2:A7",
+   "liste": [
+    "Alex",
+    "Bilal",
+    "Chloé",
+    "Dylan",
+    "Emma",
+    "Farid",
+    "Inès",
+    "Jules",
+    "Lina",
+    "Maël",
+    "Nora",
+    "Oscar",
+    "Sarah",
+    "Tom",
+    "Yasmine",
+    "Zoé"
+   ],
+   "unique": true
+  },
+  {
+   "plage": "B2:B3",
+   "min": 3,
+   "max": 9.5,
+   "pas": 0.5
+  },
+  {
+   "plage": "B4:B5",
+   "min": 10,
+   "max": 15.5,
+   "pas": 0.5
+  },
+  {
+   "plage": "B6:B7",
+   "min": 16,
+   "max": 20,
+   "pas": 0.5
+  }
+ ],
+ "largeurs": {
+  "A": 120,
+  "B": 90,
+  "C": 110
+ },
+ "mise_en_forme": {
+  "gras": [
+   "A1:C1"
+  ]
+ },
+ "taches": [
+  {
+   "id": "c2",
+   "cell": "C2",
+   "consigne": "Réussi ou Échec.",
+   "ref": "=SI(B2>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "=SI(B2>=10;\"Réussi\";\"Échec\")"
+  },
+  {
+   "id": "c3",
+   "cell": "C3",
+   "ref": "=SI(B3>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie C2 vers le bas."
+  },
+  {
+   "id": "c4",
+   "cell": "C4",
+   "ref": "=SI(B4>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie C2 vers le bas."
+  },
+  {
+   "id": "c5",
+   "cell": "C5",
+   "ref": "=SI(B5>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie C2 vers le bas."
+  },
+  {
+   "id": "c6",
+   "cell": "C6",
+   "ref": "=SI(B6>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie C2 vers le bas."
+  },
+  {
+   "id": "c7",
+   "cell": "C7",
+   "ref": "=SI(B7>=10;\"Réussi\";\"Échec\")",
+   "mustUse": [
+    "SI"
+   ],
+   "points": 1,
+   "astuce": "Recopie C2 vers le bas."
+  },
+  {
+   "id": "rouge",
+   "type": "format",
+   "plage": "B2:B7",
+   "attendu": {
+    "mfc": {
+     "condition": {
+      "type": "nombre",
+      "op": "inferieur",
+      "valeurs": [
+       10
+      ]
+     },
+     "couleur": "rouge"
+    }
+   },
+   "consigne": "Notes inférieures à 10 en rouge (style « Mauvais »).",
+   "points": 1,
+   "astuce": "Sélectionne B2:B7, Format › Conditionnel › Condition…, « inférieure à » 10, style Mauvais."
+  },
+  {
+   "id": "vert",
+   "type": "format",
+   "plage": "B2:B7",
+   "attendu": {
+    "mfc": {
+     "condition": {
+      "type": "nombre",
+      "op": "superieurEgal",
+      "valeurs": [
+       16
+      ]
+     },
+     "couleur": "vert"
+    }
+   },
+   "consigne": "Notes d'au moins 16 en vert (style « Bon »).",
+   "points": 1,
+   "astuce": "Deuxième règle sur B2:B7 : « supérieure ou égale à » 16, style Bon. « Supérieure à » oublierait le 16 tout rond."
+  },
+  {
+   "id": "echec",
+   "type": "format",
+   "plage": "C2:C7",
+   "attendu": {
+    "mfc": {
+     "condition": {
+      "type": "texte",
+      "op": "contient",
+      "valeurs": [
+       "Échec"
+      ]
+     },
+     "couleur": "rouge"
+    }
+   },
+   "consigne": "« Échec » en rouge (règle « contient »).",
+   "points": 1,
+   "astuce": "Sélectionne C2:C7, Format › Conditionnel › Condition…, « contient » Échec, style Mauvais."
+  }
+ ]
+}

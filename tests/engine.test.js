@@ -85,7 +85,7 @@ const parfait = require("./aide-format.js");
 for (const f of fs.readdirSync(path.join(__dirname, "..", "modules", "tableur", "contenu")).filter(f => /-e\d+\.json$/.test(f))) {
   const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", f), "utf8"));
   const grille = E.gridFromRows(ex.grille, ex.origine || "A1");
-  const ref = Object.fromEntries(ex.taches.filter(t => t.cell).map(t => [t.cell, t.ref]));
+  const ref = Object.fromEntries(ex.taches.filter(t => t.cell).map(t => [t.cell, t.type === "saisie" ? String(t.attendu).replace(".", ",") : t.ref]));
   t("contenu " + f, () => {
     const r = E.gradeAll(ex.taches, ref, grille, { format: parfait(ex.taches) });
     assert.strictEqual(r.total, r.max, r.results.filter(x => !x.ok).map(x => x.cell + " " + x.conseils.join(" ")).join(" | "));
@@ -138,5 +138,27 @@ t("compétences déduites des tâches", () => {
   assert.strictEqual(E.competence({ type: "format", attendu: { page: { orientation: "paysage" } } }), "Mise en page");
   assert.strictEqual(E.competence({ type: "format", attendu: { mfc: {} } }), "Mise en forme conditionnelle");
   assert.strictEqual(E.competence({ competence: "Perso", ref: "=SOMME(A1)" }), "Perso");
+});
+t("saisie d'une donnée (texte, nombre à virgule, pas de formule)", () => {
+  const g = E.gridFromRows([["", ""]]);
+  const taches = [{ id: "a", type: "saisie", cell: "A1", attendu: "Trépied" }, { id: "b", type: "saisie", cell: "B1", attendu: 24.9 }];
+  assert.strictEqual(E.gradeAll(taches, { A1: " trépied ", B1: "24,9" }, g).total, 2);
+  const r = E.gradeAll(taches, { A1: "Trepied", B1: "=24,9" }, g);
+  assert.strictEqual(r.total, 0); assert.match(r.results[0].conseils[0], /accents/); assert.match(r.results[1].conseils[0], /pas une formule/);
+  assert.strictEqual(E.gradeAll(taches, { A1: "Trépied", B1: "24,9 €" }, g).total, 1, "unité refusée");
+  assert.strictEqual(E.gradeAll(taches, { A1: "Trépied", B1: "24.9" }, g).total, 1, "point décimal refusé");
+  assert.strictEqual(E.competence(taches[0]), "Saisie des données");
+});
+t("Maj+F4 : références absolues et mixtes", () => {
+  const b = (x, p) => E.basculerAbsolu(x, p);
+  assert.deepStrictEqual(b("=B2*F1"), { texte: "=B2*$F$1", pos: 8 });
+  assert.strictEqual(b("=B2*$F$1").texte, "=B2*F$1");
+  assert.strictEqual(b("=B2*F$1").texte, "=B2*$F1");
+  assert.strictEqual(b("=B2*$F1").texte, "=B2*F1");
+  assert.strictEqual(b("=B2*F1", 2).texte, "=$B$2*F1", "référence sous le curseur");
+  assert.strictEqual(b("=SOMME(B2:B5)", 9).texte, "=SOMME($B$2:$B$5)");
+  assert.strictEqual(b('=A1&"B2"').texte, '=$A$1&"B2"', "texte entre guillemets ignoré");
+  assert.strictEqual(b("=SOMME("), null);
+  assert.strictEqual(b("=log10(A1)", 4), null, "nom de fonction ignoré");
 });
 console.log(n + " tests (avec contenus) réussis");
