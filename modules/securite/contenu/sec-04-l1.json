@@ -1,0 +1,59 @@
+{
+ "titre": "Protéger ses fichiers",
+ "sections": [
+  {
+   "titre": "Les extensions trompeuses",
+   "html": "<p>L'<strong>extension</strong> (les lettres après le dernier point) dit quel genre de fichier c'est : <code>.jpg</code> image, <code>.pdf</code> document, <code>.exe</code> programme. Par défaut, le système <strong>cache</strong> souvent les extensions : <code>vacances.jpg.exe</code> s'affiche alors « vacances.jpg »… alors que c'est un <strong>programme</strong> ! Affiche toujours les extensions, et méfie-toi des <strong>doubles extensions</strong>.</p><p>Fichiers qui peuvent lancer du code : <code>.exe</code>, <code>.msi</code>, <code>.bat</code>, <code>.cmd</code>, <code>.scr</code>, <code>.js</code>, <code>.vbs</code>, les documents « à macros » (<code>.docm</code>, <code>.xlsm</code>)…</p>"
+  },
+  {
+   "titre": "Les droits d'accès",
+   "html": "<p>Sur un ordinateur ou dans le nuage, chaque fichier a des <strong>droits</strong> : qui peut le <strong>lire</strong>, le <strong>modifier</strong>, le <strong>supprimer</strong>. Quand tu <strong>partages</strong> un document :</p><ul><li>« lecture seule » si l'autre doit seulement le voir ;</li><li>« modification » seulement aux personnes qui travaillent avec toi ;</li><li>méfie-toi du partage « <strong>toute personne disposant du lien</strong> » : le lien peut circuler partout.</li></ul><p>Le <strong>principe du moindre privilège</strong> : chacun reçoit seulement les droits dont il a besoin. Au quotidien, on travaille avec un compte <strong>standard</strong> ; le compte <strong>administrateur</strong> sert seulement pour installer.</p>"
+  },
+  {
+   "titre": "Verrouiller sa session",
+   "html": "<p>Tu quittes ton poste, même deux minutes ? <strong>Verrouille</strong> la session (sur la plupart des ordinateurs : touche du logo + L). Un écran resté ouvert, c'est une porte ouverte : quelqu'un peut envoyer un message en ton nom, supprimer ton travail ou copier tes fichiers. À la fin du cours, on se <strong>déconnecte</strong>.</p>"
+  },
+  {
+   "titre": "Sauvegarder : la règle 3-2-1",
+   "html": "<p>Une panne de disque, un vol, une tasse de chocolat renversée ou un rançongiciel, et tout est perdu… sauf si on a des <strong>sauvegardes</strong> :</p><ul><li><strong>3</strong> copies de chaque fichier important ;</li><li>sur <strong>2</strong> supports différents ;</li><li>dont <strong>1</strong> ailleurs (dans le nuage, ou chez quelqu'un d'autre).</li></ul><p>Une sauvegarde, c'est une <strong>copie</strong> (pas un déplacement !), faite <strong>régulièrement</strong>, et qu'on vérifie en essayant d'en ouvrir un fichier. La <strong>synchronisation</strong> n'est pas une sauvegarde : un fichier effacé ou chiffré l'est aussi dans le nuage.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "La règle 3-2-1",
+  "fichier": "medias/regle-321.svg",
+  "etapes": [
+   {
+    "texte": "Comment ne jamais perdre son travail ? La règle 3-2-1.",
+    "pause": 2400
+   },
+   {
+    "texte": "3 copies : l'original et deux sauvegardes.",
+    "allumer": [
+     "#trois"
+    ]
+   },
+   {
+    "texte": "Sur 2 supports différents : si le disque de l'ordinateur meurt, la clé ou le disque externe survit.",
+    "allumer": [
+     "#deux"
+    ]
+   },
+   {
+    "texte": "Dont 1 ailleurs : dans le nuage ou dans une autre maison, au cas où il arriverait quelque chose à la maison.",
+    "allumer": [
+     "#un"
+    ]
+   },
+   {
+    "texte": "Résultat : quoi qu'il arrive, il reste une copie.",
+    "allumer": [
+     "#trois",
+     "#deux",
+     "#un",
+     "#incendie"
+    ]
+   }
+  ]
+ }
+}

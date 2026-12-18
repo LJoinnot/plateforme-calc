@@ -1,0 +1,44 @@
+{
+ "titre": "Répéter avec for et while",
+ "sections": [
+  {
+   "titre": "for et range",
+   "html": "<pre class=\"code-lecon\"><code>for i in range(5):\n    print(i)          # 0, 1, 2, 3, 4\n\nfor i in range(1, 11):\n    print(f\"7 x {i} = {7 * i}\")</code></pre><p><code>range(5)</code> : 0 à 4 ; <code>range(1, 11)</code> : 1 à 10 ; <code>range(10, 0, -1)</code> : 10 à 1. La fin n'est jamais comprise.</p>"
+  },
+  {
+   "titre": "while : tant que",
+   "html": "<pre class=\"code-lecon\"><code>reponse = \"\"\nwhile reponse != \"stop\":\n    reponse = input(\"Commande ? \")\nprint(\"Fin de la mission.\")</code></pre><p>On utilise <code>while</code> quand on ne sait pas à l'avance combien de tours il faudra. Il faut que quelque chose change dans la boucle, sinon elle ne s'arrête jamais (<code>break</code> permet aussi d'en sortir).</p>"
+  },
+  {
+   "titre": "Compteur et accumulateur",
+   "html": "<pre class=\"code-lecon\"><code>total = 0\nfor i in range(1, 101):\n    total = total + i\nprint(total)   # 5050</code></pre><p>Un <strong>accumulateur</strong> commence à 0 (ou à 1 pour un produit) <strong>avant</strong> la boucle et grandit à chaque tour. Un <strong>compteur</strong> augmente de 1 à chaque fois qu'on trouve ce qu'on cherche.</p>"
+  },
+  {
+   "titre": "Le nombre mystère",
+   "html": "<pre class=\"code-lecon\"><code>import random\nmystere = random.randint(1, 100)\nessai = 0\nwhile essai != mystere:\n    essai = int(input(\"Ton essai ? \"))\n    if essai &lt; mystere:\n        print(\"Plus grand !\")\n    elif essai &gt; mystere:\n        print(\"Plus petit !\")\nprint(\"Bravo !\")</code></pre><p>En coupant chaque fois l'intervalle en deux (50, puis 25 ou 75…), on trouve un nombre de 1 à 100 en 7 essais au maximum : c'est la <strong>recherche par dichotomie</strong>.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "La table de multiplication",
+  "langage": "python",
+  "depart": "n = int(input(\"Quelle table ? \"))\nfor i in range(1, 11):\n    print(f\"{n} x {i} = {n * i}\")\n",
+  "etapes": [
+   {
+    "texte": "Une boucle for, dix lignes.",
+    "pause": 2000
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1000
+   },
+   {
+    "texte": "La table de 7.",
+    "action": "saisie",
+    "valeur": "7",
+    "pause": 3500
+   }
+  ]
+ }
+}

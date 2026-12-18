@@ -9,6 +9,7 @@ import { Explorateur } from "./explorateur.js";
 import { frappe, raccourci, touche } from "../../clavier/js/activites-clavier.js";
 import { activiteDocument } from "../../traitement-texte/js/astrotexte.js";
 import { activiteDiaporama } from "../../presentations/js/astrodiapo.js";
+import { activiteProgramme } from "../../programmation/js/atelier.js";
 import { Gestionnaire } from "./processus.js";
 
 // Mélange stable (même ordre à chaque affichage pour une même graine)
@@ -255,9 +256,9 @@ function processus(t, opts) {
   return { noeud: hote, valeur: () => g.etat(), restaurer: (v) => g.restaurer(v), verrouiller: (oui) => g.verrouiller(oui), gestionnaire: g };
 }
 
-const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus, frappe, raccourci, touche, document: activiteDocument, diaporama: activiteDiaporama };
+const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus, frappe, raccourci, touche, document: activiteDocument, diaporama: activiteDiaporama, programme: activiteProgramme };
 // Feuilles de style propres aux activités du clavier et du traitement de texte (chargées seulement si besoin)
-const CSS_TYPES = { frappe: "modules/clavier/css/clavier.css", raccourci: "modules/clavier/css/clavier.css", touche: "modules/clavier/css/clavier.css", document: "modules/traitement-texte/css/astrotexte.css", diaporama: "modules/presentations/css/astrodiapo.css" };
+const CSS_TYPES = { frappe: "modules/clavier/css/clavier.css", raccourci: "modules/clavier/css/clavier.css", touche: "modules/clavier/css/clavier.css", document: "modules/traitement-texte/css/astrotexte.css", diaporama: "modules/presentations/css/astrodiapo.css", programme: "modules/programmation/css/programmation.css" };
 
 /** opts : { onChange, base (dossier des schémas : « modules/materiel/contenu/ ») } */
 export function creerActivite(t, opts = {}) {

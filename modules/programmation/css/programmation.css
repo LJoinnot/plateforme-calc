@@ -1,0 +1,71 @@
+/* programmation.css — Galaxie des 4e : atelier de programmation (blocs, Python), carte AstroBit, arène du rover et du drone,
+   console Python. Thème spatial ; aucun texte ne doit déborder (mots longs coupés, conteneurs en min-width: 0). */
+.atelier-prog { --ap-fond: #0b1426; --ap-bord: #24406b; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.atelier-prog * { box-sizing: border-box; }
+.ap-barre { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ap-langage { margin-left: auto; font-size: .85rem; color: #7dd3fc; font-family: var(--police-code, monospace); letter-spacing: .03em; overflow-wrap: anywhere; }
+.atelier-prog.en-cours .ap-lancer { box-shadow: 0 0 0 2px #22c55e, 0 0 12px #22c55e88; }
+.ap-corps { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: .6rem; align-items: start; }
+.langage-python .ap-corps { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.ap-editeur { position: relative; isolation: isolate; min-width: 0; height: 440px; border: 1px solid var(--ap-bord); border-radius: 8px; overflow: hidden; background: var(--ap-fond); }
+.ap-editeur .cm-editor { height: 100%; }
+.ap-blockly { width: 100%; height: 100%; }
+.ap-droite { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.ap-sim { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; min-width: 0; }
+.ap-message { min-width: 0; }
+.ap-message p { margin: 0 0 .35rem; padding: .45rem .6rem; border-radius: 6px; overflow-wrap: anywhere; font-size: .92rem; }
+.ap-erreur { background: #3a1016; border: 1px solid #ef4444; color: #fecaca; }
+.ap-avert { background: #33260a; border: 1px solid #f59e0b; color: #fde68a; }
+.ap-python summary { cursor: pointer; color: #7dd3fc; font-weight: 600; }
+.ap-python-code { margin: .4rem 0 0; padding: .6rem .8rem; background: #050a14; color: #d4d4d4; border: 1px solid var(--ap-bord); border-radius: 6px; font: 13px/1.45 var(--police-code, monospace); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+@media (max-width: 860px) { .ap-corps, .langage-python .ap-corps { grid-template-columns: minmax(0, 1fr); } .ap-editeur { height: 380px; } }
+
+/* --- Carte AstroBit --------------------------------------------------------------------------------- */
+.sim-carte { display: flex; flex-direction: column; align-items: center; gap: .35rem; min-width: 0; }
+.astrobit { width: 100%; max-width: 300px; height: auto; user-select: none; }
+.astrobit.secoue { animation: ab-secoue .4s linear; }
+@keyframes ab-secoue { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .astrobit.secoue { animation: none; } }
+.ab-carte { fill: #1c2233; stroke: #3b4766; stroke-width: 2; }
+.ab-broches rect { fill: #c9a227; } .ab-broche-large { fill: #e0b93a !important; }
+.ab-broche-txt { font: 700 9px system-ui, sans-serif; fill: #1c2233; text-anchor: middle; }
+.ab-led { fill: #3a1212; transition: fill .05s; } .ab-led.allumee { fill: #ff3b3b; }
+.ab-bouton { cursor: pointer; outline: none; }
+.ab-bouton-socle { fill: #2a3248; stroke: #4b5878; } .ab-bouton-rond { fill: #0f1320; stroke: #94a3b8; stroke-width: 1.5; }
+.ab-bouton:hover .ab-bouton-rond, .ab-bouton:focus-visible .ab-bouton-rond { stroke: #7dd3fc; stroke-width: 3; }
+.ab-bouton.presse .ab-bouton-rond { fill: #7dd3fc; }
+.ab-bouton-txt, .ab-nom { font: 700 16px system-ui, sans-serif; fill: #e2e8f0; text-anchor: middle; }
+.ab-nom { font-size: 11px; letter-spacing: .3em; fill: #7c8aa8; }
+.ab-logo { cursor: pointer; outline: none; } .ab-logo ellipse { fill: none; stroke: #c9a227; stroke-width: 3; } .ab-logo circle { fill: #c9a227; }
+.ab-logo:hover ellipse, .ab-logo:focus-visible ellipse, .ab-logo.presse ellipse { stroke: #7dd3fc; }
+.sim-commandes { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; }
+.sim-capteurs { display: grid; gap: .25rem; width: 100%; max-width: 300px; font-size: .85rem; }
+.sim-capteurs label { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: .4rem; min-width: 0; }
+.sim-capteurs output { text-align: right; font-family: var(--police-code, monospace); }
+.ap-sim.avec-arene { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ap-sim.avec-arene .astrobit { max-width: 220px; }
+
+/* --- Arène ------------------------------------------------------------------------------------------- */
+.sim-arene-hote { min-width: 0; }
+.sim-arene { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid #24406b; background: #0b1426; }
+.sim-legende { margin: .25rem 0 0; color: #94a3b8; overflow-wrap: anywhere; font-family: var(--police-code, monospace); font-size: .8rem; }
+
+/* --- Console Python ---------------------------------------------------------------------------------- */
+.console-python { display: flex; flex-direction: column; min-width: 0; height: 440px; border: 1px solid #24406b; border-radius: 8px; overflow: hidden; background: #050a14; }
+.console-titre { display: flex; justify-content: space-between; align-items: center; padding: .3rem .6rem; background: #0e1a31; color: #7dd3fc; font-family: var(--police-code, monospace); font-size: .85rem; }
+.console-sortie { flex: 1; margin: 0; padding: .6rem .8rem; overflow: auto; color: #e2e8f0; font: 14px/1.45 var(--police-code, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.console-saisie-txt { color: #fde68a; } .console-fin { color: #64748b; }
+.console-saisie { display: flex; align-items: center; gap: .4rem; padding: .35rem .5rem; border-top: 1px solid #24406b; background: #0b1426; }
+.console-saisie[hidden] { display: none; }
+.console-saisie span { color: #22c55e; font-family: var(--police-code, monospace); }
+.console-champ { flex: 1; min-width: 0; background: #050a14; color: #fde68a; border: 1px solid #38bdf8; border-radius: 4px; padding: .3rem .4rem; font: 14px var(--police-code, monospace); }
+@media (max-width: 860px) { .console-python { height: 300px; } }
+
+/* --- Blockly : textes en français qui ne débordent pas ------------------------------------------------- */
+.blocklyToolboxCategoryLabel, .blocklyTreeLabel { font-family: system-ui, sans-serif; }
+.blocklyWidgetDiv .blocklyMenu, .blocklyDropDownDiv { max-width: min(92vw, 360px); }
+
+/* --- Leçons : exemple de programme (blocs + Python) ---------------------------------------------------- */
+.exemple-prog { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+.exemple-prog pre { margin: 0; padding: .6rem .8rem; background: #050a14; border: 1px solid #24406b; border-radius: 6px; color: #d4d4d4; font: 13px/1.45 var(--police-code, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .exemple-prog { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,7 @@
+{
+  "name": "plateforme-vendor-blockly",
+  "private": true,
+  "description": "Copie Blockly (Apache 2.0) dans vendor/blockly/ pour la planète Blocs (galaxie des 4e).",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "blockly": "13.5.1" }
+}

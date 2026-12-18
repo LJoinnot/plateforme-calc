@@ -10,7 +10,8 @@ import { progression } from "../../../../noyau/js/progression.js";
 import { annoncerGains } from "../../../../noyau/js/boosters.js";
 import { blocActivite } from "../activites.js";
 
-export const chargerMoteur = () => chargerScript("modules/theorie/js/moteur/theorie-engine.js");
+// Le moteur Python (AstroPython) corrige les activités « programme » : chargé avec le moteur des activités.
+export const chargerMoteur = () => Promise.all([chargerScript("modules/theorie/js/moteur/theorie-engine.js"), chargerScript("modules/programmation/js/moteur/astro-python.js")]);
 
 /** Zone d'activités : un bloc par tâche ; valeurs() → { idTâche: réponse }. */
 export function zoneActivites(taches, { base, onChange, points = false } = {}) {

@@ -1,0 +1,82 @@
+{
+ "titre": "Des robots autonomes",
+ "sections": [
+  {
+   "titre": "Capter, décider, agir",
+   "html": "<p>Un robot <strong>autonome</strong> n'a pas besoin qu'on le pilote : dans une boucle <code>basic.forever</code>, il <strong>lit ses capteurs</strong>, <strong>décide</strong> avec des <code>if</code>, puis <strong>agit</strong> sur ses moteurs. La boucle tourne des dizaines de fois par seconde.</p>"
+  },
+  {
+   "titre": "Le rover en Python",
+   "html": "<table><tr><th>Commande</th><th>Effet</th></tr><tr><td><code>rover.avancer(50)</code></td><td>les deux roues à 50 %</td></tr><tr><td><code>rover.reculer(50)</code></td><td>marche arrière</td></tr><tr><td><code>rover.tourner_gauche(30)</code></td><td>pivoter sur place</td></tr><tr><td><code>rover.moteurs(50, 20)</code></td><td>roue gauche 50 %, roue droite 20 %</td></tr><tr><td><code>rover.arreter()</code></td><td>stop</td></tr><tr><td><code>rover.distance()</code></td><td>distance de l'obstacle en cm</td></tr><tr><td><code>rover.ligne_gauche()</code>, <code>rover.ligne_droite()</code></td><td><code>True</code> si le capteur voit la ligne noire</td></tr><tr><td><code>rover.phares(\"vert\")</code></td><td>allume les phares</td></tr></table><p>Avec le vrai Cutebot Pro, les commandes ont d'autres noms (extension de l'éditeur), mais elles font la même chose.</p>"
+  },
+  {
+   "titre": "Suivre une ligne",
+   "html": "<p>Deux capteurs regardent le sol, de part et d'autre de la ligne noire :</p><ul><li>les deux voient la ligne → tout droit ;</li><li>seul le <strong>gauche</strong> la voit → la ligne part à gauche : on <strong>ralentit la roue gauche</strong> pour tourner à gauche ;</li><li>seul le <strong>droit</strong> la voit → on tourne à droite ;</li><li>aucun → on avance doucement pour la retrouver.</li></ul>"
+  },
+  {
+   "titre": "Le drone en Python",
+   "html": "<p><code>drone.armer()</code>, <code>drone.decoller()</code>, <code>drone.avancer(100)</code>, <code>drone.reculer(…)</code>, <code>drone.gauche(…)</code>, <code>drone.droite(…)</code>, <code>drone.monter(…)</code>, <code>drone.descendre(…)</code>, <code>drone.pivoter(90)</code>, <code>drone.atterrir()</code>, et pour les capteurs <code>drone.altitude()</code>, <code>drone.batterie()</code>.</p><p>Un carré ? <code>for i in range(4):</code> avancer, puis pivoter de 90°. Pense toujours à la batterie : on atterrit avant qu'elle soit vide !</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le rover suit la ligne",
+  "langage": "makecode",
+  "monde": {
+   "arene": {
+    "l": 240,
+    "h": 160,
+    "depart": {
+     "x": 20,
+     "y": 120,
+     "cap": 0
+    },
+    "piste": [
+     [
+      20,
+      120
+     ],
+     [
+      110,
+      120
+     ],
+     [
+      160,
+      70
+     ],
+     [
+      220,
+      70
+     ]
+    ],
+    "largeurPiste": 3,
+    "zones": [
+     {
+      "id": "fin",
+      "x": 215,
+      "y": 70,
+      "r": 12
+     }
+    ]
+   },
+   "duree": 15000
+  },
+  "depart": "def on_forever():\n    g = rover.ligne_gauche()\n    d = rover.ligne_droite()\n    if g and d:\n        rover.avancer(40)\n    elif g:\n        rover.moteurs(0, 40)\n    elif d:\n        rover.moteurs(40, 0)\n    else:\n        rover.avancer(20)\nbasic.forever(on_forever)\n",
+  "etapes": [
+   {
+    "texte": "Deux capteurs de ligne, quatre cas, quatre réglages des moteurs.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 9000
+   },
+   {
+    "texte": "Le rover a suivi la piste jusqu'au bout.",
+    "action": "arreter",
+    "pause": 1600
+   }
+  ]
+ }
+}

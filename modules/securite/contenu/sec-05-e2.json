@@ -1,0 +1,85 @@
+{
+ "titre": "Mes données, mes droits",
+ "enonce": "<p>Données personnelles, empreinte numérique et droit à l'image.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Donnée personnelle ou pas ?",
+   "categories": [
+    "Donnée personnelle",
+    "Pas une donnée personnelle"
+   ],
+   "elements": [
+    "Mon adresse",
+    "La couleur préférée de « quelqu'un »",
+    "Une photo de mon visage",
+    "Ma position GPS",
+    "La température à Bruxelles aujourd'hui",
+    "Mon numéro de téléphone"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Quel droit du RGPD ?",
+   "gauche": [
+    "Savoir quelles données une entreprise a sur moi",
+    "Faire corriger une donnée fausse",
+    "Faire supprimer mes données"
+   ],
+   "droite": [
+    "Droit d'accès",
+    "Droit de rectification",
+    "Droit à l'effacement (à l'oubli)"
+   ],
+   "paires": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu as une photo drôle d'un camarade endormi en classe. Peux-tu la publier ?",
+   "choix": [
+    "Non, pas sans son accord (et celui de ses parents)",
+    "Oui, si elle est drôle",
+    "Oui, si je floute le fond"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelles informations éviter de publier ? (plusieurs réponses)",
+   "choix": [
+    "Mon adresse",
+    "Ma position en direct",
+    "Le nom de mon école",
+    "Mon avis sur un film"
+   ],
+   "bonnes": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  }
+ ]
+}

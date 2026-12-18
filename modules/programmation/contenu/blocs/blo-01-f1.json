@@ -1,0 +1,58 @@
+{
+ "titre": "Formatif : le badge de l'équipage",
+ "enonce": "<p>Programme le badge lumineux que chaque astronaute porte sur sa combinaison.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : fais défiler « ASTRO », puis affiche le nombre 4. Ensuite, toujours : l'icône « cœur », pause 1000 ms, l'icône « petit cœur », pause 1000 ms.",
+   "langage": "blocs",
+   "points": 6,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de secondes dure une pause de 2500 ms ?",
+   "choix": [
+    "2,5 s",
+    "25 s",
+    "0,25 s"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Un bloc posé tout seul dans la zone de travail, hors de « au démarrage » et de « toujours »…",
+   "choix": [
+    "s'exécute quand même",
+    "ne fait rien",
+    "s'exécute deux fois"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

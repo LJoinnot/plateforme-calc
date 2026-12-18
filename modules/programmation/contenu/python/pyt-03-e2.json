@@ -1,0 +1,87 @@
+{
+ "titre": "La boucle while",
+ "enonce": "<p>Répète tant qu'il le faut.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande des mots jusqu'à ce que l'utilisateur tape « fin ». Affiche ensuite le nombre de mots tapés avant « fin ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Pour soleil, lune, mars, fin : 3 mots.",
+     "attendu": [
+      "3"
+     ],
+     "scenario": {
+      "entrees": [
+       "soleil",
+       "lune",
+       "mars",
+       "fin"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Si on tape « fin » tout de suite : 0.",
+     "attendu": [
+      "0"
+     ],
+     "scenario": {
+      "entrees": [
+       "fin"
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle while.",
+     "contient": "while",
+     "min": 1
+    }
+   ],
+   "points": 3,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Une population de bactéries double chaque heure, en partant de 1. Affiche après combien d'heures elle dépasse 1000 (plus de 1000).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut 10 heures (1024 bactéries).",
+     "attendu": [
+      "10"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle while.",
+     "contient": "while",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que fait ce programme ?<br><code>i = 0<br>while i < 3:<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)</code>",
+   "choix": [
+    "Il affiche 0, 1, 2",
+    "Il affiche 0 sans fin : i ne change jamais",
+    "Rien"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

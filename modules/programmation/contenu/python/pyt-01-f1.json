@@ -1,0 +1,33 @@
+{
+ "titre": "Formatif : le carnet de bord",
+ "enonce": "<p>Le carnet de bord de la navette calcule la durée du voyage.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande le nom de la navette, puis la distance (km, entier) et la vitesse (km/h, entier). Affiche « <nom> : <durée> heures de voyage. » où durée = distance // vitesse.",
+   "langage": "python",
+   "points": 6,
+   "depart": ""
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Que vaut 2 ** 5 ?",
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que renvoie input ?",
+   "choix": [
+    "Toujours un texte (str)",
+    "Toujours un nombre",
+    "Ça dépend de ce qu'on tape"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "titre": "Obstacles et ligne",
+ "enonce": "<p>Rends le rover autonome.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le rover avance ; dès qu'un obstacle est à moins de 20 cm, il recule pendant 500 ms, pivote à droite pendant 300 ms puis repart. Il doit rouler 3 mètres dans l'enclos sans jamais toucher de mur.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover touche un mur.",
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 220,
+       "h": 160,
+       "depart": {
+        "x": 40,
+        "y": 80,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 160,
+         "y": 0,
+         "l": 60,
+         "h": 160
+        }
+       ]
+      },
+      "duree": 20000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover ne parcourt pas 3 mètres.",
+     "parcouruMin": 300,
+     "scenario": {
+      "arene": {
+       "l": 220,
+       "h": 160,
+       "depart": {
+        "x": 40,
+        "y": 80,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 160,
+         "y": 0,
+         "l": 60,
+         "h": 160
+        }
+       ]
+      },
+      "duree": 20000
+     }
+    }
+   ],
+   "points": 2,
+   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
+   "monde": {
+    "arene": {
+     "l": 220,
+     "h": 160,
+     "depart": {
+      "x": 40,
+      "y": 80,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 160,
+       "y": 0,
+       "l": 60,
+       "h": 160
+      }
+     ]
+    },
+    "duree": 20000
+   }
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Fais suivre la ligne noire au rover jusqu'au bout de la piste. Ton programme doit marcher sur les deux pistes !",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover n'arrive pas au bout de la première piste.",
+     "zone": "fin",
+     "ligneMin": 55,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 160,
+       "depart": {
+        "x": 20,
+        "y": 120,
+        "cap": 0
+       },
+       "piste": [
+        [
+         20,
+         120
+        ],
+        [
+         110,
+         120
+        ],
+        [
+         160,
+         70
+        ],
+        [
+         220,
+         70
+        ]
+       ],
+       "largeurPiste": 3,
+       "zones": [
+        {
+         "id": "fin",
+         "x": 215,
+         "y": 70,
+         "r": 12
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover n'arrive pas au bout de la deuxième piste.",
+     "zone": "fin",
+     "ligneMin": 55,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 160,
+       "depart": {
+        "x": 20,
+        "y": 40,
+        "cap": 0
+       },
+       "piste": [
+        [
+         20,
+         40
+        ],
+        [
+         100,
+         40
+        ],
+        [
+         150,
+         100
+        ],
+        [
+         220,
+         100
+        ]
+       ],
+       "largeurPiste": 3,
+       "zones": [
+        {
+         "id": "fin",
+         "x": 215,
+         "y": 100,
+         "r": 12
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    }
+   ],
+   "points": 2,
+   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 160,
+     "depart": {
+      "x": 20,
+      "y": 120,
+      "cap": 0
+     },
+     "piste": [
+      [
+       20,
+       120
+      ],
+      [
+       110,
+       120
+      ],
+      [
+       160,
+       70
+      ],
+      [
+       220,
+       70
+      ]
+     ],
+     "largeurPiste": 3,
+     "zones": [
+      {
+       "id": "fin",
+       "x": 215,
+       "y": 70,
+       "r": 12
+      }
+     ]
+    },
+    "duree": 15000
+   },
+   "astuce": "Quatre cas avec if / elif / else : les deux capteurs voient la ligne, seulement le gauche, seulement le droit, aucun."
+  }
+ ]
+}

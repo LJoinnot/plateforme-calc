@@ -1,0 +1,196 @@
+{
+ "titre": "Le drone",
+ "enonce": "<p>Fais voler l'Astro-Drone en toute sécurité.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les étapes d'un vol dans l'ordre.",
+   "elements": [
+    "Avancer de 100 cm",
+    "Armer les moteurs",
+    "Atterrir",
+    "Décoller"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : arme le drone, décolle, passe par la balise (150 cm devant), puis atterris sur la piste (300 cm devant le départ).",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "drone",
+     "message": "Le drone ne passe pas par la balise.",
+     "balises": [
+      "balise"
+     ],
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 60,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "balise",
+         "x": 210,
+         "y": 120,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 360,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 20000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone ne se pose pas sur la piste.",
+     "pose": true,
+     "surPiste": {
+      "x": 360,
+      "y": 120,
+      "r": 30
+     },
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 60,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "balise",
+         "x": 210,
+         "y": 120,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 360,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 20000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone s'est écrasé.",
+     "sansCrash": true,
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 60,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "balise",
+         "x": 210,
+         "y": 120,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 360,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 20000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "espace": {
+     "l": 400,
+     "h": 240,
+     "depart": {
+      "x": 60,
+      "y": 120
+     },
+     "plafond": 220,
+     "balises": [
+      {
+       "id": "balise",
+       "x": 210,
+       "y": 120,
+       "z": 80,
+       "r": 25
+      }
+     ],
+     "piste": {
+      "x": 360,
+      "y": 120,
+      "r": 30
+     }
+    },
+    "duree": 20000
+   },
+   "categories": [
+    "base",
+    "drone"
+   ],
+   "astuce": "Drone › « armer », « décoller », « avancer de … cm », « atterrir ». La balise est à 80 cm de haut : l'altitude après le décollage."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi faut-il « armer » le drone avant de décoller ?",
+   "choix": [
+    "C'est une sécurité : il ne démarre pas par accident",
+    "Pour charger la batterie",
+    "Pour allumer la caméra"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "titre": "Des blocs au texte",
+ "sections": [
+  {
+   "titre": "Pourquoi passer au texte ?",
+   "html": "<p>Les blocs, c'est pratique pour commencer. Mais les vrais programmes sont écrits en <strong>texte</strong> : c'est plus rapide à taper, plus court à lire, et on peut tout faire. L'éditeur <strong>MakeCode</strong> de la micro:bit sait montrer chaque programme en blocs <strong>ou</strong> en <strong>Python</strong> : c'est le pont idéal. Sur la plateforme, le bouton « Voir ce programme en Python » faisait déjà la traduction.</p>"
+  },
+  {
+   "titre": "Bloc par bloc",
+   "html": "<table><tr><th>Bloc</th><th>Python</th></tr><tr><td>montrer nombre 5</td><td><code>basic.show_number(5)</code></td></tr><tr><td>montrer texte « Salut »</td><td><code>basic.show_string(\"Salut\")</code></td></tr><tr><td>montrer l'icône cœur</td><td><code>basic.show_icon(IconNames.HEART)</code></td></tr><tr><td>pause (ms) 500</td><td><code>basic.pause(500)</code></td></tr><tr><td>jouer la note Do 1 temps</td><td><code>music.play_tone(Note.C, music.beat(BeatFraction.WHOLE))</code></td></tr><tr><td>allumer x 2 y 3</td><td><code>led.plot(2, 3)</code></td></tr></table><p>Un <strong>point</strong> sépare la « famille » (<code>basic</code>, <code>input</code>, <code>music</code>, <code>led</code>, <code>radio</code>) de la commande. Les <strong>parenthèses</strong> contiennent les valeurs ; un texte se met entre <strong>guillemets</strong>.</p>"
+  },
+  {
+   "titre": "« au démarrage », « toujours » et les évènements",
+   "html": "<p>Ce qui est écrit <strong>sans retrait</strong>, tout en haut, c'est « au démarrage ». Pour « toujours » et les évènements, on écrit une <strong>fonction</strong> (<code>def</code>), puis on dit à la carte quand l'appeler :</p><pre class=\"code-lecon\"><code>basic.show_string(\"Salut\")        # au démarrage\n\ndef on_forever():                 # toujours\n    basic.show_icon(IconNames.HEART)\n    basic.pause(500)\nbasic.forever(on_forever)\n\ndef on_button_pressed_a():        # lorsque le bouton A est pressé\n    basic.show_number(1)\ninput.on_button_pressed(Button.A, on_button_pressed_a)</code></pre><p>Ce qui appartient à la fonction est <strong>décalé de 4 espaces</strong> (le <strong>retrait</strong>, touche Tab). La ligne du <code>def</code> finit par <strong>deux-points</strong>. Ce qui suit <code>#</code> est un <strong>commentaire</strong> : la carte l'ignore, il sert aux humains.</p>"
+  },
+  {
+   "titre": "Lire les erreurs",
+   "html": "<p>En texte, on peut se tromper : l'éditeur souligne la ligne en rouge et explique. Les erreurs les plus courantes :</p><ul><li>un <strong>deux-points</strong> oublié à la fin de <code>def</code>, <code>if</code>, <code>for</code>, <code>while</code> ;</li><li>un <strong>retrait</strong> oublié ou en trop ;</li><li>une <strong>parenthèse</strong> ou un <strong>guillemet</strong> pas fermé ;</li><li>une <strong>majuscule</strong> de travers : <code>Basic.show_number</code> n'existe pas, c'est <code>basic</code>.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le même programme, en Python",
+  "langage": "makecode",
+  "depart": "# au démarrage\nbasic.show_string(\"Salut\")\n\n# toujours\ndef on_forever():\n    basic.show_icon(IconNames.HEART)\n    basic.pause(500)\n    basic.show_icon(IconNames.SMALL_HEART)\n    basic.pause(500)\nbasic.forever(on_forever)\n",
+  "etapes": [
+   {
+    "texte": "Le cœur qui bat, cette fois écrit en Python.",
+    "pause": 2600
+   },
+   {
+    "texte": "On ajoute un évènement : le bouton A.",
+    "action": "taper",
+    "valeur": "\ndef on_button_pressed_a():\n    basic.show_number(42)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+    "pause": 1500
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 4000
+   },
+   {
+    "texte": "Bouton A : 42 défile.",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 4000
+   },
+   {
+    "texte": "Fin.",
+    "action": "arreter",
+    "pause": 1000
+   }
+  ]
+ }
+}

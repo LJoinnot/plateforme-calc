@@ -1,0 +1,112 @@
+{
+ "titre": "Plusieurs cas",
+ "enonce": "<p>if, elif, else et les conditions combinées.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande la température. Moins de 0 : « gel » ; de 0 à 25 compris : « normal » ; plus de 25 : « canicule ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "À −4, il faut « gel ».",
+     "attendu": [
+      "gel"
+     ],
+     "scenario": {
+      "entrees": [
+       "-4"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "À 0, il faut « normal ».",
+     "attendu": [
+      "normal"
+     ],
+     "scenario": {
+      "entrees": [
+       "0"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "À 25, il faut « normal ».",
+     "attendu": [
+      "normal"
+     ],
+     "scenario": {
+      "entrees": [
+       "25"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "À 31, il faut « canicule ».",
+     "attendu": [
+      "canicule"
+     ],
+     "scenario": {
+      "entrees": [
+       "31"
+      ]
+     }
+    }
+   ],
+   "points": 4,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Demande un jour de la semaine. Si c'est « samedi » ou « dimanche » (majuscules ou minuscules), affiche « week-end », sinon « école ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "« samedi » : week-end.",
+     "attendu": [
+      "week-end"
+     ],
+     "scenario": {
+      "entrees": [
+       "samedi"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "« Dimanche » : week-end (la majuscule ne compte pas).",
+     "attendu": [
+      "week-end"
+     ],
+     "scenario": {
+      "entrees": [
+       "Dimanche"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "« mardi » : école.",
+     "attendu": [
+      "école"
+     ],
+     "scenario": {
+      "entrees": [
+       "mardi"
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": "",
+   "astuce": ".lower() met le texte en minuscules ; or combine deux conditions."
+  }
+ ]
+}

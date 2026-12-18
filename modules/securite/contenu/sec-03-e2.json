@@ -1,0 +1,65 @@
+{
+ "titre": "Les bons réflexes",
+ "enonce": "<p>Prévenir vaut mieux que guérir.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Bon réflexe ou danger ?",
+   "categories": [
+    "Bon réflexe",
+    "Danger"
+   ],
+   "elements": [
+    "Installer les mises à jour dès qu'elles arrivent",
+    "Brancher une clé USB trouvée dans la cour",
+    "Télécharger une appli seulement depuis le magasin officiel",
+    "Désactiver l'antivirus parce qu'il ralentit un jeu",
+    "Utiliser un compte standard au quotidien",
+    "Accepter qu'une appli lampe de poche lise mes contacts"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Ton ordinateur semble infecté. Dans quel ordre agir ?",
+   "elements": [
+    "Lancer une analyse antivirus",
+    "Débrancher l'ordinateur du réseau",
+    "Changer ses mots de passe depuis un autre appareil sain",
+    "Prévenir un adulte ou le responsable informatique"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un rançongiciel a chiffré tous tes fichiers. Quelle est la meilleure parade ?",
+   "choix": [
+    "Payer la rançon",
+    "Restaurer les fichiers depuis une sauvegarde",
+    "Redémarrer dix fois"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

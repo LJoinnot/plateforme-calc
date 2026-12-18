@@ -1,0 +1,184 @@
+{
+ "titre": "Répéter sans recopier",
+ "sections": [
+  {
+   "titre": "Pourquoi des boucles ?",
+   "html": "<p>Pour faire clignoter une LED 10 fois, on pourrait poser 10 fois les mêmes blocs… ou utiliser une <strong>boucle</strong> : un bloc qui <strong>répète</strong> ce qu'il contient. Le programme est plus court, plus clair et plus facile à modifier.</p>"
+  },
+  {
+   "titre": "Les trois boucles",
+   "html": "<table><tr><th>Bloc</th><th>Répète…</th></tr><tr><td><strong>répéter 4 fois</strong></td><td>un nombre de fois connu à l'avance</td></tr><tr><td><strong>pour index de 0 à 4</strong></td><td>en comptant : la variable index vaut 0, puis 1, 2, 3 et 4 (5 tours !)</td></tr><tr><td><strong>tant que</strong> condition</td><td>tant que la condition est vraie ; on ne sait pas combien de tours à l'avance</td></tr></table><p>« toujours » est aussi une boucle : elle ne s'arrête jamais.</p>"
+  },
+  {
+   "titre": "Les coordonnées des LED",
+   "html": "<p>Chaque LED a deux <strong>coordonnées</strong> : <strong>x</strong> (la colonne, de 0 à 4, de gauche à droite) et <strong>y</strong> (la ligne, de 0 à 4, de haut en bas). La LED en haut à gauche est (0 ; 0), celle du centre (2 ; 2).</p><p>« allumer x 2 y 0 » allume la LED du milieu de la première ligne. Avec « pour index de 0 à 4 » et « allumer x index y 2 », on trace une ligne horizontale en 5 tours !</p>"
+  },
+  {
+   "titre": "Attention aux boucles infinies",
+   "html": "<p>Une boucle « tant que » dont la condition reste toujours vraie ne s'arrête jamais : le programme est <strong>bloqué</strong>. Vérifie que quelque chose change dans la boucle (une variable, un capteur, un bouton) pour qu'elle finisse un jour.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Une ligne qui se dessine",
+  "langage": "blocs",
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_au_demarrage",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_pour",
+         "fields": {
+          "VAR": {
+           "id": "index"
+          }
+         },
+         "inputs": {
+          "FIN": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 4
+            }
+           }
+          },
+          "CORPS": {
+           "block": {
+            "type": "mb_allumer",
+            "inputs": {
+             "X": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "index"
+                }
+               }
+              }
+             },
+             "Y": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 2
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "mb_pause",
+              "inputs": {
+               "MS": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 300
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "mb_repeter",
+           "inputs": {
+            "N": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 3
+              }
+             }
+            },
+            "CORPS": {
+             "block": {
+              "type": "mb_montrer_icone",
+              "fields": {
+               "ICONE": "HEART"
+              },
+              "next": {
+               "block": {
+                "type": "mb_pause",
+                "inputs": {
+                 "MS": {
+                  "shadow": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 300
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "mb_effacer",
+                  "next": {
+                   "block": {
+                    "type": "mb_pause",
+                    "inputs": {
+                     "MS": {
+                      "shadow": {
+                       "type": "math_number",
+                       "fields": {
+                        "NUM": 300
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "index",
+     "id": "index"
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "« pour index de 0 à 4 » : 5 tours, index vaut 0, 1, 2, 3 puis 4.",
+    "pause": 2600
+   },
+   {
+    "texte": "À chaque tour : allumer x = index, y = 2.",
+    "pause": 2200
+   },
+   {
+    "texte": "▶ Exécuter : la ligne se dessine LED par LED, puis le cœur clignote 3 fois.",
+    "action": "executer",
+    "pause": 6000
+   },
+   {
+    "texte": "Fin.",
+    "action": "arreter",
+    "pause": 1000
+   }
+  ]
+ }
+}

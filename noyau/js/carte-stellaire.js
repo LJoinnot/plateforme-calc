@@ -16,6 +16,11 @@ const PLANETES = {
   "html-css": { nom: "Planète Web", palette: ["#fef9c3", "#2dd4bf", "#0f766e", "#042f2e"], motif: "continents" },
   blockly: { nom: "Astéroïde Blocs", palette: ["#fce7f3", "#f472b6", "#be185d", "#500724"], motif: "blocs" },
   presentations: { nom: "Planète Diapo", palette: ["#fee2e2", "#f87171", "#b91c1c", "#450a0a"], motif: "bandes" },
+  // Galaxie des 4e
+  blocs: { nom: "Astéroïde Pixel", palette: ["#fef08a", "#facc15", "#ca8a04", "#422006"], motif: "blocs" },
+  "python-editeur": { nom: "Lune Traduction", palette: ["#ccfbf1", "#5eead4", "#0f766e", "#042f2e"], motif: "lignes", anneau: "#fde68a" },
+  python: { nom: "Planète Serpent", palette: ["#dbeafe", "#60a5fa", "#1d4ed8", "#172554"], motif: "bandes", anneau: "#facc15" },
+  securite: { nom: "Bouclier Quantique", palette: ["#e0e7ff", "#818cf8", "#4338ca", "#1e1b4b"], motif: "grille" },
 };
 const GRIS = ["#cbd5e1", "#64748b", "#334155", "#111827"];
 
@@ -27,6 +32,11 @@ const DISPO = {
     "traitement-texte": [27, 64], tableur: [46, 70], presentations: [65, 64], "html-css": [85, 70] } },
   etroite: { l: 180, h: 380, rayon: 13, pos: { clavier: [50, 5], materiel: [26, 22], logiciels: [26, 41], cmd: [26, 60], blockly: [26, 78],
     "traitement-texte": [74, 22], tableur: [74, 41], presentations: [74, 60], "html-css": [74, 78] } },
+};
+// Galaxie des 4e : Blocs au départ, puis Python de l'éditeur → Python ; la Sécurité part aussi des Blocs.
+const DISPO_4E = {
+  large: { l: 320, h: 230, rayon: 16, pos: { blocs: [14, 50], "python-editeur": [46, 28], python: [82, 24], securite: [58, 74] } },
+  etroite: { l: 180, h: 380, rayon: 15, pos: { blocs: [50, 9], "python-editeur": [27, 42], python: [27, 80], securite: [73, 58] } },
 };
 const position = (dispo, m, i) => dispo.pos[m.id] || [10 + (i % 5) * 20, 88];
 
@@ -64,8 +74,9 @@ function dessinerAnneau(cx, x0, y0, r, couleur, devant) {
   }
 }
 
-export function carteStellaire(registre, { prof = false } = {}) {
-  const modules = registre.modules.slice(0, 12);
+export function carteStellaire(registre, { prof = false, annee = "3e" } = {}) {
+  const modules = registre.modules.filter((m) => (m.annee || "3e") === annee).slice(0, 12);
+  const dispos = annee === "4e" ? DISPO_4E : DISPO;
   const conteneur = el("div", { className: "carte-stellaire", id: "carteStellaire" });
   const canvas = el("canvas", { className: "carte-stellaire-fond", "aria-hidden": "true" });
   const calque = el("div", { className: "carte-stellaire-calque" });
@@ -73,7 +84,7 @@ export function carteStellaire(registre, { prof = false } = {}) {
   let dispo = null, minuteur = null, etoiles = [], image = null;
 
   function construire() {
-    const nouvelle = conteneur.clientWidth && conteneur.clientWidth < 620 ? DISPO.etroite : DISPO.large;
+    const nouvelle = conteneur.clientWidth && conteneur.clientWidth < 620 ? dispos.etroite : dispos.large;
     if (nouvelle === dispo && image) return;
     dispo = nouvelle;
     canvas.width = dispo.l; canvas.height = dispo.h;

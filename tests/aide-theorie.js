@@ -185,5 +185,11 @@ function reponseParfaite(t, E) {
   }
   throw new Error("type inconnu " + t.type);
 }
-function reponsesParfaites(taches, E) { return Object.fromEntries(taches.map((t) => [t.id, reponseParfaite(t, E)])); }
-module.exports = { reponseParfaite, reponsesParfaites, documentParfait, diaporamaParfait };
+// Programmes (galaxie des 4e) : la réponse ne se déduit pas des critères. Les programmes de référence viennent du générateur
+// PRIVÉ (tests/.solutions-programmes.json, ignoré par Git) ; sans ce fichier, les activités « programme » ne sont pas vérifiées.
+const fichierSolutions = require("path").join(__dirname, ".solutions-programmes.json");
+const SOLUTIONS_PROGRAMMES = require("fs").existsSync(fichierSolutions) ? JSON.parse(require("fs").readFileSync(fichierSolutions, "utf8")) : null;
+function reponsesParfaites(taches, E, exId) {
+  return Object.fromEntries(taches.map((t) => [t.id, t.type === "programme" ? { code: (SOLUTIONS_PROGRAMMES || {})[exId + "/" + t.id] || "" } : reponseParfaite(t, E)]));
+}
+module.exports = { reponseParfaite, reponsesParfaites, documentParfait, diaporamaParfait, SOLUTIONS_PROGRAMMES };

@@ -1,0 +1,149 @@
+{
+ "titre": "Programmer des robots",
+ "sections": [
+  {
+   "titre": "Nos deux robots",
+   "html": "<p>En classe, la carte se glisse dans deux robots :</p><ul><li>le <strong>Cutebot Pro</strong>, une petite voiture à deux roues motrices, avec un capteur d'obstacles à ultrasons, deux capteurs de ligne et des phares de couleur ;</li><li>l'<strong>Air:bit V2</strong>, un drone à quatre hélices qu'on pilote avec une deuxième carte (par radio) ou avec un programme.</li></ul><p>Sur la plateforme, tu t'entraînes avec leurs jumeaux simulés : l'<strong>Astro-Rover</strong> et l'<strong>Astro-Drone</strong>.</p>"
+  },
+  {
+   "titre": "Le rover : deux moteurs",
+   "html": "<p>Chaque roue a son moteur, réglé de −100 % (marche arrière) à 100 % :</p><table><tr><th>Bloc</th><th>Mouvement</th></tr><tr><td>avancer à 50 %</td><td>les deux roues vers l'avant</td></tr><tr><td>tourner à droite</td><td>les roues en sens opposés : il pivote sur place</td></tr><tr><td>moteurs gauche 50 % droite 20 %</td><td>la roue gauche va plus vite : il tourne à droite en avançant</td></tr><tr><td>s'arrêter</td><td>les deux moteurs à 0</td></tr></table><p>Le moteur tourne <strong>jusqu'à ce qu'on change l'ordre</strong> : « avancer » puis « pause 2000 » puis « s'arrêter » = avancer pendant 2 secondes.</p>"
+  },
+  {
+   "titre": "Le rover : ses capteurs",
+   "html": "<ul><li>La <strong>distance de l'obstacle</strong> (en cm) est mesurée par ultrasons, comme une chauve-souris : le capteur envoie un son et mesure le temps de l'écho.</li><li>Les <strong>capteurs de ligne</strong>, sous le robot, voient si le sol est noir ou blanc : de quoi suivre une piste.</li></ul><p>On les lit dans une boucle « toujours » : « si distance &lt; 15 alors s'arrêter sinon avancer ».</p>"
+  },
+  {
+   "titre": "Le drone : la sécurité d'abord",
+   "html": "<ol><li><strong>Armer</strong> les moteurs : sans cette sécurité, le drone refuse de décoller.</li><li><strong>Décoller</strong> : il monte à 80 cm et reste sur place.</li><li>Se déplacer : avancer, reculer, aller à gauche, à droite, monter, descendre de X cm ; pivoter de X degrés.</li><li><strong>Atterrir</strong>.</li></ol><p>Un vrai drone se pilote dans un espace dégagé, loin des visages, avec les cheveux attachés. Le simulateur, lui, te dit ce qui se serait passé : trop haut, sorti de la zone, batterie vide…</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le rover s'arrête devant le mur",
+  "langage": "blocs",
+  "monde": {
+   "arene": {
+    "l": 220,
+    "h": 150,
+    "depart": {
+     "x": 20,
+     "y": 75,
+     "cap": 0
+    },
+    "murs": [
+     {
+      "x": 170,
+      "y": 20,
+      "l": 10,
+      "h": 110
+     }
+    ],
+    "zones": [
+     {
+      "id": "pres-du-mur",
+      "x": 150,
+      "y": 75,
+      "r": 13
+     }
+    ]
+   },
+   "duree": 12000
+  },
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_toujours",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "controls_if",
+         "inputs": {
+          "IF0": {
+           "block": {
+            "type": "logic_compare",
+            "fields": {
+             "OP": "LT"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "mb_rover_distance"
+              }
+             },
+             "B": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 15
+               }
+              }
+             }
+            }
+           }
+          },
+          "DO0": {
+           "block": {
+            "type": "mb_rover_arreter",
+            "next": {
+             "block": {
+              "type": "mb_rover_phares",
+              "fields": {
+               "COULEUR": "rouge"
+              }
+             }
+            }
+           }
+          },
+          "ELSE": {
+           "block": {
+            "type": "mb_rover_avancer",
+            "inputs": {
+             "V": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 40
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "extraState": {
+          "hasElse": true
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "Toujours : on mesure la distance de l'obstacle.",
+    "pause": 2400
+   },
+   {
+    "texte": "Si elle est plus petite que 15 cm : on s'arrête et on allume les phares rouges. Sinon : on avance.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 6500
+   },
+   {
+    "texte": "Le rover s'est arrêté juste avant le mur, sans le toucher.",
+    "action": "arreter",
+    "pause": 2000
+   }
+  ]
+ }
+}

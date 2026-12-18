@@ -1,0 +1,117 @@
+{
+ "titre": "Des animations avec des pauses",
+ "enonce": "<p>Fais bouger les LED en enchaînant des images.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Dans « toujours », fais alterner l'icône « content » et l'icône « triste », avec une pause de 500 ms après chacune.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Les icônes content et triste ne se suivent pas en boucle.",
+     "attendu": [
+      "HAPPY",
+      "SAD",
+      "HAPPY",
+      "SAD"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut utiliser « toujours ».",
+     "contient": "appel:basic.forever",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Il manque les pauses.",
+     "contient": "appel:basic.pause",
+     "min": 2
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Au démarrage : fais défiler « Bonjour », puis affiche la flèche vers le nord et efface l'écran après 1 seconde.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut « Bonjour » puis la flèche nord.",
+     "attendu": [
+      "BONJOUR",
+      "NORTH"
+     ]
+    },
+    {
+     "type": "leds",
+     "message": "L'écran n'est pas effacé à la fin.",
+     "allumees": [],
+     "exactes": true
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ],
+   "astuce": "« montrer la flèche » se trouve dans Base. La pause de 1000 ms vient avant « effacer l'écran »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "On met « montrer l'icône cœur » puis « montrer l'icône petit cœur » dans « toujours », sans pause. Que voit-on ?",
+   "choix": [
+    "Le cœur qui bat lentement",
+    "Presque toujours le même dessin, le changement est trop rapide pour l'œil",
+    "Rien du tout"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Sans pause, la carte change d'image bien plus vite que ce que l'œil peut suivre."
+  }
+ ]
+}

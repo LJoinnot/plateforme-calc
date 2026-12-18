@@ -1,0 +1,254 @@
+{
+ "titre": "Le compteur",
+ "enonce": "<p>Retiens des valeurs dans des variables.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Crée une variable « score » qui vaut 0 au démarrage. Le bouton A ajoute 1 au score et l'affiche.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Après trois appuis sur A, la carte doit afficher 1, 2 puis 3.",
+     "attendu": [
+      "1",
+      "2",
+      "3"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 2000,
+        "bouton": "A"
+       },
+       {
+        "t": 3700,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "variables"
+   ],
+   "astuce": "Variables › Créer une variable. « définir score à 0 » dans « au démarrage » ; « modifier score de 1 » dans le bloc du bouton A."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Ajoute au compteur : le bouton B remet le score à 0 et affiche 0.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "A, A, B, A doit afficher 1, 2, 0, 1.",
+     "attendu": [
+      "1",
+      "2",
+      "0",
+      "1"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 2000,
+        "bouton": "A"
+       },
+       {
+        "t": 3700,
+        "bouton": "B"
+       },
+       {
+        "t": 5400,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "score"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 0
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_quand_bouton",
+       "fields": {
+        "BOUTON": "A"
+       },
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "math_change",
+          "fields": {
+           "VAR": {
+            "id": "score"
+           }
+          },
+          "inputs": {
+           "DELTA": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 1
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "mb_montrer_nombre",
+            "inputs": {
+             "NOMBRE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "score"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "x": 320,
+       "y": 20
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "score",
+      "id": "score"
+     }
+    ]
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "variables"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "score vaut 5. On fait « définir score à 2 » puis « modifier score de 3 ». Combien vaut score ?",
+   "choix": [
+    "10",
+    "5",
+    "8"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Un dé : quand on secoue la carte, affiche un nombre au hasard de 1 à 6.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "structure",
+     "message": "Il faut le bloc « choisir au hasard ».",
+     "contient": "appel:randint",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Il faut réagir quand on secoue la carte.",
+     "contient": "appel:input.on_gesture",
+     "min": 1
+    },
+    {
+     "type": "sansErreur",
+     "message": "Le programme ne doit pas s'arrêter sur une erreur.",
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "geste": "secouer"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "maths"
+   ],
+   "astuce": "Entrées › « lorsque secouer » ; Maths › « choisir au hasard de … à … », glissé dans « montrer nombre »."
+  }
+ ]
+}

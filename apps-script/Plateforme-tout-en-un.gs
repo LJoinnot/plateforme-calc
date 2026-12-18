@@ -1,5 +1,5 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo) (jamais ici) :
+// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo, Blocs, Python éditeur, Python, Sécurité) (jamais ici) :
 // ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
@@ -4070,7 +4070,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-17.2";
+var VERSION_API = "2026-12-18.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -4130,6 +4130,32 @@ var ONGLETS = {
   DIA_SOMMATIF: "Diapo - Sommatif",
   DIA_BROUILLONS: "Diapo - Brouillons",
   DIA_CONNEXIONS: "Diapo - Connexions sommatif",
+  // Galaxie des 4e : « Programmation par blocs » (blo-…), « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…).
+  // Simulateurs AstroBit, rover et drone ; programmes corrigés par AstroPython.gs. Même serveur (Theorie.gs), mêmes colonnes.
+  BLO_FORMATIF: "Blocs - Formatif",
+  BLO_PROGRESSION: "Blocs - Progression",
+  BLO_CORRIGES: "Blocs - Corrigés",
+  BLO_SOMMATIF: "Blocs - Sommatif",
+  BLO_BROUILLONS: "Blocs - Brouillons",
+  BLO_CONNEXIONS: "Blocs - Connexions sommatif",
+  MPY_FORMATIF: "Python éditeur - Formatif",
+  MPY_PROGRESSION: "Python éditeur - Progression",
+  MPY_CORRIGES: "Python éditeur - Corrigés",
+  MPY_SOMMATIF: "Python éditeur - Sommatif",
+  MPY_BROUILLONS: "Python éditeur - Brouillons",
+  MPY_CONNEXIONS: "Python éditeur - Connexions sommatif",
+  PYT_FORMATIF: "Python - Formatif",
+  PYT_PROGRESSION: "Python - Progression",
+  PYT_CORRIGES: "Python - Corrigés",
+  PYT_SOMMATIF: "Python - Sommatif",
+  PYT_BROUILLONS: "Python - Brouillons",
+  PYT_CONNEXIONS: "Python - Connexions sommatif",
+  SEC_FORMATIF: "Sécurité - Formatif",
+  SEC_PROGRESSION: "Sécurité - Progression",
+  SEC_CORRIGES: "Sécurité - Corrigés",
+  SEC_SOMMATIF: "Sécurité - Sommatif",
+  SEC_BROUILLONS: "Sécurité - Brouillons",
+  SEC_CONNEXIONS: "Sécurité - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -4151,7 +4177,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG", "CLA", "TXT", "DIA"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT", "DIA", "BLO", "MPY", "PYT", "SEC"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -4167,6 +4193,10 @@ var ONGLETS_MODULES = {
   log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
   cla: { formatif: ONGLETS.CLA_FORMATIF, progression: ONGLETS.CLA_PROGRESSION, corriges: ONGLETS.CLA_CORRIGES, sommatif: ONGLETS.CLA_SOMMATIF, brouillons: ONGLETS.CLA_BROUILLONS, connexions: ONGLETS.CLA_CONNEXIONS },
   dia: { formatif: ONGLETS.DIA_FORMATIF, progression: ONGLETS.DIA_PROGRESSION, corriges: ONGLETS.DIA_CORRIGES, sommatif: ONGLETS.DIA_SOMMATIF, brouillons: ONGLETS.DIA_BROUILLONS, connexions: ONGLETS.DIA_CONNEXIONS },
+  blo: { formatif: ONGLETS.BLO_FORMATIF, progression: ONGLETS.BLO_PROGRESSION, corriges: ONGLETS.BLO_CORRIGES, sommatif: ONGLETS.BLO_SOMMATIF, brouillons: ONGLETS.BLO_BROUILLONS, connexions: ONGLETS.BLO_CONNEXIONS },
+  mpy: { formatif: ONGLETS.MPY_FORMATIF, progression: ONGLETS.MPY_PROGRESSION, corriges: ONGLETS.MPY_CORRIGES, sommatif: ONGLETS.MPY_SOMMATIF, brouillons: ONGLETS.MPY_BROUILLONS, connexions: ONGLETS.MPY_CONNEXIONS },
+  pyt: { formatif: ONGLETS.PYT_FORMATIF, progression: ONGLETS.PYT_PROGRESSION, corriges: ONGLETS.PYT_CORRIGES, sommatif: ONGLETS.PYT_SOMMATIF, brouillons: ONGLETS.PYT_BROUILLONS, connexions: ONGLETS.PYT_CONNEXIONS },
+  sec: { formatif: ONGLETS.SEC_FORMATIF, progression: ONGLETS.SEC_PROGRESSION, corriges: ONGLETS.SEC_CORRIGES, sommatif: ONGLETS.SEC_SOMMATIF, brouillons: ONGLETS.SEC_BROUILLONS, connexions: ONGLETS.SEC_CONNEXIONS },
   txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
@@ -4362,6 +4392,14 @@ ONGLETS_INDEXES[ONGLETS.TXT_FORMATIF] = "tf";
 ONGLETS_INDEXES[ONGLETS.TXT_PROGRESSION] = "tp";
 ONGLETS_INDEXES[ONGLETS.DIA_FORMATIF] = "df";
 ONGLETS_INDEXES[ONGLETS.DIA_PROGRESSION] = "dp";
+ONGLETS_INDEXES[ONGLETS.BLO_FORMATIF] = "bf";
+ONGLETS_INDEXES[ONGLETS.BLO_PROGRESSION] = "bp";
+ONGLETS_INDEXES[ONGLETS.MPY_FORMATIF] = "yf";
+ONGLETS_INDEXES[ONGLETS.MPY_PROGRESSION] = "yp";
+ONGLETS_INDEXES[ONGLETS.PYT_FORMATIF] = "qf";
+ONGLETS_INDEXES[ONGLETS.PYT_PROGRESSION] = "qp";
+ONGLETS_INDEXES[ONGLETS.SEC_FORMATIF] = "sf";
+ONGLETS_INDEXES[ONGLETS.SEC_PROGRESSION] = "sp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -5630,7 +5668,7 @@ function formatifConnu(exId) {
   return !!(FORMATIFS[exId] || (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]));
 }
 function tousLesFormatifs() {
-  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations" };
+  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations", blo: "Blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité" };
   var sources = [FORMATIFS, typeof WEB_FORMATIFS !== "undefined" ? WEB_FORMATIFS : {}, typeof THEORIE_FORMATIFS !== "undefined" ? THEORIE_FORMATIFS : {}];
   var liste = [];
   sources.forEach(function (src) {
@@ -6267,7 +6305,7 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  var a = /^(web|mat|log|cla|txt|dia)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt|dia):/.exec(source);
+  var a = /^(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec):/.exec(source);
   if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
@@ -7369,10 +7407,11 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations", blo: "Programmation par blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = []; // albums des modules encore masqués (ne comptent pas pour le parchemin)
+var ALBUMS_HORS_PARCHEMIN = ["blo", "mpy", "pyt", "sec"]; // albums des modules encore masqués (ne comptent pas pour le parchemin)
+// blo, mpy, pyt et sec appartiennent à la galaxie des 4e : ils ne comptent jamais pour le parchemin des 3e.
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -9146,6 +9185,9 @@ function projetPourCellule(projet) {
  *   touche        acceptes[] (codes de touches : « AltRight »…)       réponse : code de la touche cliquée
  *   document      depart (HTML du document de départ), verifs[]       réponse : modèle du document (voir « Document » plus bas)
  *   diaporama     depart (plan de la présentation de départ), verifs[]  réponse : modèle de la présentation (voir « Diaporama » plus bas)
+ *   programme     langage ("blocs" | "makecode" | "python"), depart (code ou blocs de départ), verifs[]  réponse : { code, blocs? }
+ *                 Le programme est EXÉCUTÉ par AstroPython (modules/programmation/js/moteur/astro-python.js, AstroPython.gs)
+ *                 sur les scénarios des vérifications (entrées, boutons, arène du rover, espace du drone).
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -9155,7 +9197,7 @@ function projetPourCellule(projet) {
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1, programme: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -9745,6 +9787,25 @@ function projetPourCellule(projet) {
         if (!r.ok) r.message = vide ? (estDiapo ? "La présentation est vide." : "Le document est vide.") : detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + dv.length + " à revoir, dont : " + rates[0];
         break;
       }
+      case "programme": {
+        // Vérifs « garde » (ex. « n'utilise pas … ») : les enfreindre coûte la moitié des points gagnés.
+        var AP = root.AstroPython;
+        if (!AP) { r.message = "Le moteur de programmation n'est pas chargé."; break; }
+        var vp = AP.verifier(t, reponse, { detail: detail });
+        if (vp.vide) { r.message = "Le programme est vide."; break; }
+        var enfreintP = 0;
+        vp.resultats.forEach(function (x) {
+          if (x.garde) { if (!x.ok) { enfreintP++; rates.push(x.message); } return; }
+          total++;
+          if (x.ok) bons++; else rates.push(x.message + (detail && x.detail ? " (" + x.detail + ")" : ""));
+        });
+        r.ok = total > 0 && bons === total && !enfreintP;
+        if (enfreintP) bons = bons / 2;
+        r.erreur = vp.erreur || "";
+        if (!r.ok) r.message = !vp.resultats.length ? vp.message : (vp.erreur && !detail ? "Le programme s'arrête sur une erreur. " : "") + (detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + vp.resultats.length + " à revoir, dont : " + rates[0]);
+        if (!r.ok && detail && vp.erreur && rates[0] && rates[0].indexOf(vp.erreur) < 0) r.message = vp.erreur + " — " + r.message;
+        break;
+      }
       default:
         r.message = "Type d'activité inconnu.";
     }
@@ -9788,12 +9849,13 @@ function projetPourCellule(projet) {
       else if (t.type === "frappe") propres[t.id] = { texte: String(v && typeof v === "object" ? v.texte || "" : v).slice(0, 5000), duree: Math.max(0, Math.min(36000, Number(v && v.duree) || 0)) };
       else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
       else if (t.type === "diaporama") propres[t.id] = nettoyerDiaporama(v);
+      else if (t.type === "programme") propres[t.id] = { code: String(v && typeof v === "object" ? v.code || "" : v).slice(0, 20000) };
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation", programme: "Programmer" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -9817,6 +9879,1878 @@ function projetPourCellule(projet) {
 
   root.TheorieEngine = TheorieEngine;
   if (typeof module !== "undefined" && module.exports) module.exports = TheorieEngine;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
+// ===== AstroPython.gs =====
+// AstroPython.gs — COPIE AUTOMATIQUE de modules/programmation/js/moteur/astro-python.js (ne pas modifier ici : lancer node tools/sync-engine.js)
+/*
+ * astro-python.js — Interpréteur Python (sous-ensemble pour l'école) + simulateur de la carte AstroBit, du rover et du drone.
+ *
+ * Ce fichier est PARTAGÉ entre :
+ *   - le site (chargé par <script src="modules/programmation/js/moteur/astro-python.js">) : exécution en direct ;
+ *   - Google Apps Script (copie identique apps-script/programmation/AstroPython.gs, par tools/sync-engine.js) :
+ *     le serveur réexécute le programme de l'élève sur des scénarios secrets pour corriger les formatifs.
+ * Il n'utilise ni DOM, ni modules ES, ni API propre au navigateur.
+ *
+ * Deux modes :
+ *   "makecode" : Python de l'éditeur de la carte (basic.show_number, input.on_button_pressed, basic.forever…) ;
+ *                les nombres décimaux entiers s'affichent sans « .0 » (comme dans l'éditeur de la classe) ;
+ *   "python"   : Python « pur » dans une console (print, input…), avec int et float distincts.
+ *
+ * Langage : variables, int, float, str, bool, None, listes, tuples, f-strings simples ; + - * / // % ** ; comparaisons
+ * enchaînées, and, or, not, in ; if / elif / else, while, for … in, break, continue, pass ; def (paramètres, valeurs par
+ * défaut, return, global) ; import (random, math et les modules de la carte) ; fonctions natives courantes.
+ * Les messages d'erreur sont en français, avec le numéro de ligne.
+ *
+ * Temps virtuel : le programme ne tourne jamais en temps réel côté serveur. Chaque « fibre » (programme principal,
+ * boucle « toujours », gestionnaire d'événement) avance jusqu'à une pause ; le monde (rover, drone) avance par pas de 10 ms.
+ */
+(function (root) {
+  "use strict";
+
+  // =====================================================================================================
+  // Erreurs
+  // =====================================================================================================
+  function ErreurPy(genre, message, ligne) {
+    this.genre = genre; this.message = message; this.ligne = ligne || 0;
+  }
+  ErreurPy.prototype.texte = function () { return (this.ligne ? "Ligne " + this.ligne + " : " : "") + this.message; };
+  function erreur(genre, message, ligne) { return new ErreurPy(genre, message, ligne); }
+
+  // =====================================================================================================
+  // Analyse lexicale
+  // =====================================================================================================
+  var MOTS_CLES = { False: 1, None: 1, True: 1, and: 1, as: 1, break: 1, "continue": 1, def: 1, elif: 1, "else": 1, "for": 1, from: 1, global: 1, "if": 1, "import": 1, "in": 1, is: 1, not: 1, or: 1, pass: 1, "return": 1, "while": 1, lambda: 1, "class": 1, "try": 1, except: 1, "with": 1, yield: 1, del: 1, assert: 1, raise: 1, nonlocal: 1, "finally": 1 };
+  var OPERATEURS = ["**=", "//=", "...", "->", "**", "//", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "+", "-", "*", "/", "%", "<", ">", "=", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";"];
+
+  function decouper(source) {
+    var s = String(source == null ? "" : source).replace(/\r\n?/g, "\n").replace(/\t/g, "    ");
+    var jetons = [], i = 0, ligne = 1, n = s.length, profondeur = 0, pile = [0], debutLigne = true;
+    function j(type, valeur, l) { jetons.push({ type: type, valeur: valeur, ligne: l || ligne }); }
+    while (i < n) {
+      if (debutLigne && profondeur === 0) {
+        var k = i, col = 0;
+        while (k < n && s[k] === " ") { col++; k++; }
+        if (k >= n) { i = k; break; }
+        if (s[k] === "\n" || s[k] === "#") { // ligne vide ou commentaire : pas d'indentation
+          while (k < n && s[k] !== "\n") k++;
+          i = k + 1; ligne++; continue;
+        }
+        if (col > pile[pile.length - 1]) { pile.push(col); j("INDENT", col); }
+        else {
+          while (col < pile[pile.length - 1]) { pile.pop(); j("DEDENT", col); }
+          if (col !== pile[pile.length - 1]) throw erreur("IndentationError", "l'indentation (le retrait au début de la ligne) ne correspond à aucun bloc ouvert au-dessus.", ligne);
+        }
+        i = k; debutLigne = false;
+      }
+      var c = s[i];
+      if (c === "\n") {
+        if (profondeur === 0) { j("NEWLINE", ""); debutLigne = true; }
+        ligne++; i++; continue;
+      }
+      if (c === " ") { i++; continue; }
+      if (c === "\\" && s[i + 1] === "\n") { i += 2; ligne++; continue; }
+      if (c === "#") { while (i < n && s[i] !== "\n") i++; continue; }
+      // Chaînes (préfixes f, r, b ignorés sauf f)
+      var m = /^([fFrRbBuU]{0,2})("""|'''|"|')/.exec(s.slice(i, i + 5));
+      if (m && (m[1] === "" || /^[a-zA-Z]+$/.test(m[1])) && (m[1] !== "" || c === '"' || c === "'")) {
+        var prefixe = m[1].toLowerCase(), delim = m[2], l0 = ligne;
+        i += m[0].length;
+        var txt = "", fini = false;
+        while (i < n) {
+          if (s.substr(i, delim.length) === delim) { i += delim.length; fini = true; break; }
+          var ch = s[i];
+          if (ch === "\n") { if (delim.length === 1) break; ligne++; }
+          if (ch === "\\" && prefixe.indexOf("r") < 0) {
+            var sv = s[i + 1]; i += 2;
+            if (sv === "n") txt += "\n"; else if (sv === "t") txt += "\t"; else if (sv === "\\") txt += "\\";
+            else if (sv === "'") txt += "'"; else if (sv === '"') txt += '"'; else if (sv === "\n") { ligne++; }
+            else txt += "\\" + sv;
+            continue;
+          }
+          txt += ch; i++;
+        }
+        if (!fini) throw erreur("SyntaxError", "un texte (chaîne de caractères) n'est pas fermé : il manque un guillemet " + delim + ".", l0);
+        j(prefixe.indexOf("f") >= 0 ? "FSTRING" : "STRING", txt, l0);
+        continue;
+      }
+      if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(s[i + 1] || ""))) {
+        var mn = /^(\d[\d_]*\.?[\d_]*([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?)/.exec(s.slice(i));
+        var brut = mn[0].replace(/_/g, "");
+        j("NUMBER", { v: parseFloat(brut), float: /[.eE]/.test(brut) });
+        i += mn[0].length;
+        if (/[A-Za-z_]/.test(s[i] || "")) throw erreur("SyntaxError", "un nom ne peut pas commencer par un chiffre.", ligne);
+        continue;
+      }
+      if (/[A-Za-z_\u00C0-\u024F]/.test(c)) {
+        var mm = /^[A-Za-z_\u00C0-\u024F][A-Za-z0-9_\u00C0-\u024F]*/.exec(s.slice(i));
+        j(MOTS_CLES[mm[0]] ? "KW" : "NAME", mm[0]);
+        i += mm[0].length; continue;
+      }
+      var op = null;
+      for (var o = 0; o < OPERATEURS.length; o++) if (s.substr(i, OPERATEURS[o].length) === OPERATEURS[o]) { op = OPERATEURS[o]; break; }
+      if (!op) {
+        if (c === "!" ) throw erreur("SyntaxError", "« ! » seul n'existe pas en Python : « différent de » s'écrit != et « non » s'écrit not.", ligne);
+        if (c === "\u2019" || c === "\u201c" || c === "\u201d" || c === "\u00ab" || c === "\u00bb") throw erreur("SyntaxError", "ce guillemet « " + c + " » n'est pas compris : utilise les guillemets droits \" ou '.", ligne);
+        throw erreur("SyntaxError", "caractère inattendu « " + c + " ».", ligne);
+      }
+      if (op === "(" || op === "[" || op === "{") profondeur++;
+      if (op === ")" || op === "]" || op === "}") profondeur = Math.max(0, profondeur - 1);
+      j("OP", op); i += op.length;
+    }
+    if (jetons.length && jetons[jetons.length - 1].type !== "NEWLINE") j("NEWLINE", "");
+    while (pile.length > 1) { pile.pop(); j("DEDENT", 0); }
+    j("EOF", "");
+    return jetons;
+  }
+
+  // =====================================================================================================
+  // Analyse syntaxique → arbre
+  // =====================================================================================================
+  function Analyseur(jetons) { this.t = jetons; this.p = 0; }
+  Analyseur.prototype = {
+    vue: function (d) { return this.t[this.p + (d || 0)]; },
+    est: function (type, valeur) { var x = this.t[this.p]; return x.type === type && (valeur === undefined || x.valeur === valeur); },
+    estOp: function (v) { return this.est("OP", v); },
+    estKw: function (v) { return this.est("KW", v); },
+    suivant: function () { return this.t[this.p++]; },
+    attendre: function (type, valeur, message) {
+      if (!this.est(type, valeur)) {
+        var x = this.vue();
+        throw erreur("SyntaxError", message || ("« " + (valeur || type) + " » attendu" + (x.type === "NEWLINE" ? " avant la fin de la ligne." : ", mais « " + descr(x) + " » trouvé.")), x.ligne);
+      }
+      return this.suivant();
+    },
+    programme: function () {
+      var corps = [];
+      while (!this.est("EOF")) {
+        if (this.est("NEWLINE")) { this.suivant(); continue; }
+        if (this.est("INDENT")) throw erreur("IndentationError", "cette ligne est en retrait alors qu'aucun bloc (if, for, while, def…) ne l'annonce au-dessus.", this.vue().ligne);
+        corps = corps.concat(this.instruction());
+      }
+      return corps;
+    },
+    bloc: function (quoi) {
+      var l = this.vue().ligne;
+      this.attendre("OP", ":", "il manque « : » à la fin de la ligne " + quoi + ".");
+      if (!this.est("NEWLINE")) return this.simple(); // if x: pass
+      this.suivant();
+      if (!this.est("INDENT")) throw erreur("IndentationError", "après « : », la ligne suivante doit être en retrait (4 espaces) : c'est le contenu du bloc " + quoi + ".", this.vue().ligne || l);
+      this.suivant();
+      var corps = [];
+      while (!this.est("DEDENT") && !this.est("EOF")) {
+        if (this.est("NEWLINE")) { this.suivant(); continue; }
+        corps = corps.concat(this.instruction());
+      }
+      if (this.est("DEDENT")) this.suivant();
+      return corps;
+    },
+    instruction: function () {
+      var x = this.vue();
+      if (x.type === "KW") {
+        if (x.valeur === "if") return [this.si()];
+        if (x.valeur === "while") { this.suivant(); this.dansCondition = true; var c = this.expression(); this.dansCondition = false; return [{ k: "while", test: c, corps: this.bloc("while"), ligne: x.ligne }]; }
+        if (x.valeur === "for") {
+          this.suivant();
+          var cible = this.cibles();
+          this.attendre("KW", "in", "dans une boucle for, il faut « in » : for i in range(10):");
+          var it = this.expression();
+          return [{ k: "for", cible: cible, iter: it, corps: this.bloc("for"), ligne: x.ligne }];
+        }
+        if (x.valeur === "def") return [this.def()];
+        if (x.valeur === "elif" || x.valeur === "else") throw erreur("SyntaxError", "« " + x.valeur + " » doit suivre un bloc « if » (au même retrait que le if).", x.ligne);
+        if (x.valeur === "class" || x.valeur === "try" || x.valeur === "with" || x.valeur === "lambda" || x.valeur === "yield") throw erreur("SyntaxError", "« " + x.valeur + " » n'est pas utilisé dans ce cours.", x.ligne);
+      }
+      return this.simple();
+    },
+    simple: function () {
+      var liste = [this.petite()];
+      while (this.estOp(";")) { this.suivant(); if (this.est("NEWLINE")) break; liste.push(this.petite()); }
+      if (!this.est("EOF")) {
+        if (!this.est("NEWLINE")) throw erreur("SyntaxError", "fin de ligne attendue, mais « " + descr(this.vue()) + " » trouvé (une parenthèse ou un opérateur oublié ?).", this.vue().ligne);
+        this.suivant();
+      }
+      return liste;
+    },
+    petite: function () {
+      var x = this.vue(), l = x.ligne;
+      if (x.type === "KW") {
+        switch (x.valeur) {
+          case "pass": this.suivant(); return { k: "pass", ligne: l };
+          case "break": this.suivant(); return { k: "break", ligne: l };
+          case "continue": this.suivant(); return { k: "continue", ligne: l };
+          case "return": this.suivant(); return { k: "return", val: this.est("NEWLINE") || this.estOp(";") ? null : this.listeExpr(), ligne: l };
+          case "global": case "nonlocal": {
+            this.suivant(); var noms = [this.attendre("NAME").valeur];
+            while (this.estOp(",")) { this.suivant(); noms.push(this.attendre("NAME").valeur); }
+            return { k: "global", noms: noms, ligne: l };
+          }
+          case "import": {
+            this.suivant(); var mods = [this.nomPointe()]; var alias = [null];
+            if (this.estKw("as")) { this.suivant(); alias[0] = this.attendre("NAME").valeur; }
+            while (this.estOp(",")) { this.suivant(); mods.push(this.nomPointe()); alias.push(null); }
+            return { k: "import", modules: mods, alias: alias, ligne: l };
+          }
+          case "from": {
+            this.suivant(); var mod = this.nomPointe(); this.attendre("KW", "import");
+            var quoi = [];
+            if (this.estOp("*")) { this.suivant(); quoi = ["*"]; }
+            else { quoi.push(this.attendre("NAME").valeur); while (this.estOp(",")) { this.suivant(); quoi.push(this.attendre("NAME").valeur); } }
+            return { k: "from", module: mod, noms: quoi, ligne: l };
+          }
+          case "del": case "assert": case "raise": throw erreur("SyntaxError", "« " + x.valeur + " » n'est pas utilisé dans ce cours.", l);
+        }
+      }
+      var e = this.listeExpr();
+      if (this.estOp("=")) {
+        var cibles = [e];
+        while (this.estOp("=")) { this.suivant(); cibles.push(this.listeExpr()); }
+        var val = cibles.pop();
+        cibles.forEach(function (c) { verifierCible(c); });
+        return { k: "assign", cibles: cibles, val: val, ligne: l };
+      }
+      var ops = { "+=": "+", "-=": "-", "*=": "*", "/=": "/", "//=": "//", "%=": "%", "**=": "**" };
+      if (this.est("OP") && ops[this.vue().valeur]) {
+        var op = ops[this.suivant().valeur];
+        verifierCible(e);
+        if (e.k === "tuple") throw erreur("SyntaxError", "« " + op + "= » ne marche qu'avec une seule variable.", l);
+        return { k: "augassign", cible: e, op: op, val: this.expression(), ligne: l };
+      }
+      if (this.est("OP", ":") ) throw erreur("SyntaxError", "« : » inattendu ici (les annotations de type ne sont pas utilisées dans ce cours).", l);
+      return { k: "expr", val: e, ligne: l };
+    },
+    nomPointe: function () { var n = this.attendre("NAME").valeur; while (this.estOp(".")) { this.suivant(); n += "." + this.attendre("NAME").valeur; } return n; },
+    si: function () {
+      var l = this.suivant().ligne;
+      this.dansCondition = true; var test = this.expression(); this.dansCondition = false;
+      var corps = this.bloc("if"), sinon = [];
+      if (this.estKw("elif")) { sinon = [this.si()]; }
+      else if (this.estKw("else")) { this.suivant(); sinon = this.bloc("else"); }
+      return { k: "if", test: test, corps: corps, sinon: sinon, ligne: l };
+    },
+    def: function () {
+      var l = this.suivant().ligne;
+      var nom = this.attendre("NAME", undefined, "après def, il faut le nom de la fonction.").valeur;
+      this.attendre("OP", "(", "après le nom de la fonction, il faut des parenthèses : def " + nom + "():");
+      var params = [], defauts = [];
+      while (!this.estOp(")")) {
+        var p = this.attendre("NAME", undefined, "nom de paramètre attendu.").valeur;
+        if (this.estOp(":")) { this.suivant(); this.expression(); } // annotation ignorée
+        params.push(p);
+        if (this.estOp("=")) { this.suivant(); defauts.push(this.expression()); } else if (defauts.length) throw erreur("SyntaxError", "un paramètre sans valeur par défaut ne peut pas suivre un paramètre avec valeur par défaut.", l);
+        if (!this.estOp(",")) break;
+        this.suivant();
+      }
+      this.attendre("OP", ")");
+      if (this.estOp("->")) { this.suivant(); this.expression(); }
+      var corps = this.bloc("def");
+      return { k: "def", nom: nom, params: params, defauts: defauts, corps: corps, ligne: l, locales: localesDe(corps, params) };
+    },
+    cibles: function () {
+      var c = [this.primaire()];
+      while (this.estOp(",")) { this.suivant(); c.push(this.primaire()); }
+      var cible = c.length === 1 ? c[0] : { k: "tuple", elts: c, ligne: c[0].ligne };
+      verifierCible(cible);
+      return cible;
+    },
+    listeExpr: function () {
+      var l = this.vue().ligne, e = this.expression();
+      if (!this.estOp(",")) return e;
+      var elts = [e];
+      while (this.estOp(",")) { this.suivant(); if (this.est("NEWLINE") || this.estOp("=") || this.estOp(")")) break; elts.push(this.expression()); }
+      return { k: "tuple", elts: elts, ligne: l };
+    },
+    expression: function () {
+      var l = this.vue().ligne;
+      var e = this.ou();
+      if (this.estKw("if")) {
+        this.suivant(); var test = this.ou();
+        this.attendre("KW", "else", "une expression « a if condition else b » doit avoir son « else ».");
+        return { k: "ternaire", test: test, oui: e, non: this.expression(), ligne: l };
+      }
+      return e;
+    },
+    ou: function () { var e = this.et(); while (this.estKw("or")) { var l = this.suivant().ligne; e = { k: "bool", op: "or", a: e, b: this.et(), ligne: l }; } return e; },
+    et: function () { var e = this.non(); while (this.estKw("and")) { var l = this.suivant().ligne; e = { k: "bool", op: "and", a: e, b: this.non(), ligne: l }; } return e; },
+    non: function () { if (this.estKw("not")) { var l = this.suivant().ligne; return { k: "not", a: this.non(), ligne: l }; } return this.comparaison(); },
+    comparaison: function () {
+      var l = this.vue().ligne, a = this.arith(), ops = [], vals = [];
+      for (;;) {
+        var x = this.vue(), op = null;
+        if (x.type === "OP" && /^(<|>|==|>=|<=|!=)$/.test(x.valeur)) { op = x.valeur; this.suivant(); }
+        else if (x.type === "OP" && x.valeur === "=" ) {
+          // « if x = 3: » : erreur fréquente
+          if (this.dansCondition) throw erreur("SyntaxError", "pour comparer, il faut « == » (deux signes égal) ; « = » sert à donner une valeur à une variable.", x.ligne);
+          break;
+        }
+        else if (x.type === "KW" && x.valeur === "in") { op = "in"; this.suivant(); }
+        else if (x.type === "KW" && x.valeur === "not" && this.vue(1).type === "KW" && this.vue(1).valeur === "in") { op = "not in"; this.suivant(); this.suivant(); }
+        else if (x.type === "KW" && x.valeur === "is") { this.suivant(); op = "is"; if (this.estKw("not")) { this.suivant(); op = "is not"; } }
+        else break;
+        ops.push(op); vals.push(this.arith());
+      }
+      return ops.length ? { k: "compare", a: a, ops: ops, vals: vals, ligne: l } : a;
+    },
+    arith: function () {
+      var e = this.terme();
+      while (this.estOp("+") || this.estOp("-")) { var x = this.suivant(); e = { k: "bin", op: x.valeur, a: e, b: this.terme(), ligne: x.ligne }; }
+      return e;
+    },
+    terme: function () {
+      var e = this.facteur();
+      while (this.estOp("*") || this.estOp("/") || this.estOp("//") || this.estOp("%")) { var x = this.suivant(); e = { k: "bin", op: x.valeur, a: e, b: this.facteur(), ligne: x.ligne }; }
+      return e;
+    },
+    facteur: function () {
+      if (this.estOp("-") || this.estOp("+")) { var x = this.suivant(); return { k: "unaire", op: x.valeur, a: this.facteur(), ligne: x.ligne }; }
+      return this.puissance();
+    },
+    puissance: function () {
+      var e = this.primaire();
+      if (this.estOp("**")) { var x = this.suivant(); return { k: "bin", op: "**", a: e, b: this.facteur(), ligne: x.ligne }; }
+      return e;
+    },
+    primaire: function () {
+      var e = this.atome();
+      for (;;) {
+        if (this.estOp("(")) {
+          var l = this.suivant().ligne, args = [], kw = [];
+          while (!this.estOp(")")) {
+            if (this.est("NAME") && this.vue(1).type === "OP" && this.vue(1).valeur === "=") {
+              var nom = this.suivant().valeur; this.suivant(); kw.push({ nom: nom, val: this.expression() });
+            } else {
+              if (kw.length) throw erreur("SyntaxError", "un argument sans nom ne peut pas suivre un argument nommé.", l);
+              args.push(this.expression());
+            }
+            if (!this.estOp(",")) break;
+            this.suivant();
+          }
+          this.attendre("OP", ")", "il manque une parenthèse fermante « ) ».");
+          e = { k: "appel", f: e, args: args, kw: kw, ligne: l };
+        } else if (this.estOp(".")) {
+          var l2 = this.suivant().ligne;
+          e = { k: "attr", obj: e, nom: this.attendre("NAME", undefined, "après un point, il faut un nom.").valeur, ligne: l2 };
+        } else if (this.estOp("[")) {
+          var l3 = this.suivant().ligne, deb = null, fin = null, tranche = false;
+          if (!this.estOp(":")) deb = this.expression();
+          if (this.estOp(":")) { tranche = true; this.suivant(); if (!this.estOp("]")) fin = this.expression(); }
+          this.attendre("OP", "]", "il manque un crochet fermant « ] ».");
+          e = tranche ? { k: "tranche", obj: e, deb: deb, fin: fin, ligne: l3 } : { k: "indice", obj: e, idx: deb, ligne: l3 };
+        } else return e;
+      }
+    },
+    atome: function () {
+      var x = this.vue(), l = x.ligne;
+      if (x.type === "NUMBER") { this.suivant(); return { k: "num", v: x.valeur.v, float: x.valeur.float, ligne: l }; }
+      if (x.type === "STRING" || x.type === "FSTRING") {
+        var morceaux = [];
+        while (this.est("STRING") || this.est("FSTRING")) {
+          var s = this.suivant();
+          if (s.type === "STRING") morceaux.push({ k: "str", v: s.valeur, ligne: l });
+          else morceaux.push(fString(s.valeur, l));
+        }
+        if (morceaux.length === 1) return morceaux[0];
+        return { k: "fstr", parts: morceaux.map(function (m) { return m.k === "str" ? m.v : m; }), ligne: l };
+      }
+      if (x.type === "NAME") { this.suivant(); return { k: "nom", nom: x.valeur, ligne: l }; }
+      if (x.type === "KW") {
+        if (x.valeur === "True" || x.valeur === "False") { this.suivant(); return { k: "const", v: x.valeur === "True", ligne: l }; }
+        if (x.valeur === "None") { this.suivant(); return { k: "const", v: null, ligne: l }; }
+        throw erreur("SyntaxError", "le mot réservé « " + x.valeur + " » ne peut pas être utilisé ici" + (/^(if|for|while|def|else|elif)$/.test(x.valeur) ? " (il doit commencer une ligne)." : " (ce n'est pas un nom de variable possible)."), l);
+      }
+      if (x.type === "OP") {
+        if (x.valeur === "(") {
+          this.suivant();
+          if (this.estOp(")")) { this.suivant(); return { k: "tuple", elts: [], ligne: l }; }
+          var e = this.expression();
+          if (this.estOp(",")) {
+            var elts = [e];
+            while (this.estOp(",")) { this.suivant(); if (this.estOp(")")) break; elts.push(this.expression()); }
+            e = { k: "tuple", elts: elts, ligne: l };
+          }
+          this.attendre("OP", ")", "il manque une parenthèse fermante « ) ».");
+          return e.k === "tuple" ? e : { k: "paren", a: e, ligne: l };
+        }
+        if (x.valeur === "[") {
+          this.suivant();
+          var liste = [];
+          if (!this.estOp("]")) {
+            var premier = this.expression();
+            if (this.estKw("for")) { // compréhension de liste simple
+              this.suivant(); var cible = this.cibles(); this.attendre("KW", "in"); var iter = this.ou(), cond = null;
+              if (this.estKw("if")) { this.suivant(); cond = this.ou(); }
+              this.attendre("OP", "]");
+              return { k: "comprehension", elt: premier, cible: cible, iter: iter, cond: cond, ligne: l };
+            }
+            liste.push(premier);
+            while (this.estOp(",")) { this.suivant(); if (this.estOp("]")) break; liste.push(this.expression()); }
+          }
+          this.attendre("OP", "]", "il manque un crochet fermant « ] ».");
+          return { k: "liste", elts: liste, ligne: l };
+        }
+        if (x.valeur === "{") {
+          this.suivant();
+          var cles = [], vals = [];
+          while (!this.estOp("}")) {
+            cles.push(this.expression()); this.attendre("OP", ":"); vals.push(this.expression());
+            if (!this.estOp(",")) break; this.suivant();
+          }
+          this.attendre("OP", "}", "il manque une accolade fermante « } ».");
+          return { k: "dict", cles: cles, vals: vals, ligne: l };
+        }
+      }
+      if (x.type === "NEWLINE" || x.type === "EOF") throw erreur("SyntaxError", "la ligne s'arrête trop tôt : il manque quelque chose après « " + descr(this.t[this.p - 1] || x) + " ».", (this.t[this.p - 1] || x).ligne);
+      if (x.type === "INDENT") throw erreur("IndentationError", "retrait inattendu.", l);
+      throw erreur("SyntaxError", "« " + descr(x) + " » inattendu ici.", l);
+    },
+  };
+  function descr(x) {
+    if (!x) return "?";
+    if (x.type === "NEWLINE") return "fin de ligne";
+    if (x.type === "STRING" || x.type === "FSTRING") return "\"" + String(x.valeur).slice(0, 20) + "\"";
+    if (x.type === "NUMBER") return String(x.valeur.v);
+    if (x.type === "INDENT" || x.type === "DEDENT") return "retrait";
+    if (x.type === "EOF") return "fin du programme";
+    return String(x.valeur);
+  }
+  function verifierCible(c) {
+    if (c.k === "nom" || c.k === "attr" || c.k === "indice") return;
+    if (c.k === "tuple") { c.elts.forEach(verifierCible); return; }
+    if (c.k === "appel") throw erreur("SyntaxError", "on ne peut pas donner une valeur à un appel de fonction (« = » sert à remplir une variable ; pour comparer, utilise « == »).", c.ligne);
+    if (c.k === "num" || c.k === "str" || c.k === "const") throw erreur("SyntaxError", "à gauche du « = », il faut un nom de variable, pas une valeur.", c.ligne);
+    throw erreur("SyntaxError", "on ne peut pas donner une valeur à cette expression.", c.ligne);
+  }
+  function fString(txt, ligne) {
+    var parts = [], i = 0, cour = "";
+    while (i < txt.length) {
+      var c = txt[i];
+      if (c === "{" && txt[i + 1] === "{") { cour += "{"; i += 2; continue; }
+      if (c === "}" && txt[i + 1] === "}") { cour += "}"; i += 2; continue; }
+      if (c === "{") {
+        var prof = 1, k = i + 1;
+        while (k < txt.length && prof) { if (txt[k] === "{") prof++; else if (txt[k] === "}") prof--; if (prof) k++; }
+        if (prof) throw erreur("SyntaxError", "accolade « { » non fermée dans la f-string.", ligne);
+        var dedans = txt.slice(i + 1, k), spec = "";
+        var deux = dedans.lastIndexOf(":");
+        if (deux > 0 && /^[<>^]?\d*(\.\d+)?[dfs%]?$/.test(dedans.slice(deux + 1))) { spec = dedans.slice(deux + 1); dedans = dedans.slice(0, deux); }
+        if (cour) parts.push(cour); cour = "";
+        var a = new Analyseur(decouper(dedans).filter(function (j) { return j.type !== "NEWLINE"; }));
+        a.t.forEach(function (j) { j.ligne = ligne; });
+        var e = a.expression();
+        parts.push({ k: "fval", e: e, spec: spec });
+        i = k + 1; continue;
+      }
+      cour += c; i++;
+    }
+    if (cour) parts.push(cour);
+    return { k: "fstr", parts: parts, ligne: ligne };
+  }
+  // Noms locaux d'une fonction : paramètres + noms assignés (hors « global »)
+  function localesDe(corps, params) {
+    var loc = {}, glob = {};
+    params.forEach(function (p) { loc[p] = 1; });
+    function cible(c) { if (c.k === "nom") loc[c.nom] = 1; else if (c.k === "tuple") c.elts.forEach(cible); }
+    function parcourir(liste) {
+      liste.forEach(function (s) {
+        switch (s.k) {
+          case "assign": s.cibles.forEach(cible); break;
+          case "augassign": cible(s.cible); break;
+          case "for": cible(s.cible); parcourir(s.corps); break;
+          case "while": parcourir(s.corps); break;
+          case "if": parcourir(s.corps); parcourir(s.sinon); break;
+          case "def": loc[s.nom] = 1; break;
+          case "global": s.noms.forEach(function (n) { glob[n] = 1; }); break;
+          case "import": s.modules.forEach(function (m, i) { loc[s.alias[i] || m.split(".")[0]] = 1; }); break;
+          case "from": s.noms.forEach(function (n) { if (n !== "*") loc[n] = 1; }); break;
+        }
+      });
+    }
+    parcourir(corps);
+    Object.keys(glob).forEach(function (g) { delete loc[g]; });
+    return { locales: loc, globales: glob };
+  }
+
+  function analyser(source) {
+    var a = new Analyseur(decouper(source));
+    var corps = a.programme();
+    var info = localesDe(corps, []);
+    return { corps: corps, globalesModule: info };
+  }
+
+  // =====================================================================================================
+  // Valeurs
+  // =====================================================================================================
+  function PyFloat(v) { this.v = v; }
+  function PyTuple(items) { this.items = items; }
+  function PyDict() { this.cles = []; this.vals = []; }
+  PyDict.prototype.trouver = function (k) { for (var i = 0; i < this.cles.length; i++) if (egal(this.cles[i], k)) return i; return -1; };
+  function PyFonction(def, interp) { this.def = def; this.nom = def.nom; this.interp = interp; }
+  function Natif(nom, fn, gen) { this.nom = nom; this.fn = fn; this.gen = !!gen; }
+  function PyModule(nom, attrs) { this.nom = nom; this.attrs = attrs; }
+  function PyMethode(obj, nom, fn) { this.obj = obj; this.nom = nom; this.fn = fn; }
+  function PyRange(deb, fin, pas) { this.deb = deb; this.fin = fin; this.pas = pas; }
+  function Enum(nom, valeur) { this.nom = nom; this.valeur = valeur; }
+  Enum.prototype.toString = function () { return this.nom; };
+
+  function estTableau(v) { return Object.prototype.toString.call(v) === "[object Array]"; }
+  function num(v) { return v instanceof PyFloat ? v.v : v; }
+  function estNombre(v) { return typeof v === "number" || v instanceof PyFloat; }
+  function estEntier(v) { return typeof v === "number"; }
+  function nomType(v) {
+    if (v === null || v === undefined) return "NoneType";
+    if (typeof v === "boolean") return "bool";
+    if (typeof v === "number") return "int";
+    if (v instanceof PyFloat) return "float";
+    if (typeof v === "string") return "str";
+    if (estTableau(v)) return "list";
+    if (v instanceof PyTuple) return "tuple";
+    if (v instanceof PyDict) return "dict";
+    if (v instanceof PyRange) return "range";
+    if (v instanceof PyFonction || v instanceof Natif || v instanceof PyMethode) return "function";
+    if (v instanceof PyModule) return "module";
+    if (v instanceof Enum) return "enum";
+    return "objet";
+  }
+  var NOMS_TYPES = { int: "un nombre entier (int)", float: "un nombre décimal (float)", str: "un texte (str)", bool: "un booléen (bool)", list: "une liste", tuple: "un tuple", NoneType: "None", "function": "une fonction", dict: "un dictionnaire", range: "un range" };
+  function decrireType(v) { return NOMS_TYPES[nomType(v)] || nomType(v); }
+
+  function formaterFloat(x, mode) {
+    if (!isFinite(x)) return isNaN(x) ? "nan" : (x > 0 ? "inf" : "-inf");
+    if (mode === "makecode" && Math.floor(x) === x && Math.abs(x) < 1e16) return String(x);
+    if (Math.floor(x) === x && Math.abs(x) < 1e16) return x.toFixed(1);
+    var s = String(x);
+    if (/e/.test(s)) { s = s.replace(/e\+?/, "e+").replace("e+-", "e-"); var mm = /^(.*)e([+-])(\d)$/.exec(s); if (mm) s = mm[1] + "e" + mm[2] + "0" + mm[3]; }
+    return s;
+  }
+  function enTexte(v, mode, repr) {
+    if (v === null || v === undefined) return "None";
+    if (v === true) return "True";
+    if (v === false) return "False";
+    if (typeof v === "number") return String(v);
+    if (v instanceof PyFloat) return formaterFloat(v.v, mode);
+    if (typeof v === "string") return repr ? "'" + v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n") + "'" : v;
+    if (estTableau(v)) return "[" + v.map(function (x) { return enTexte(x, mode, true); }).join(", ") + "]";
+    if (v instanceof PyTuple) return "(" + v.items.map(function (x) { return enTexte(x, mode, true); }).join(", ") + (v.items.length === 1 ? "," : "") + ")";
+    if (v instanceof PyDict) return "{" + v.cles.map(function (k, i) { return enTexte(k, mode, true) + ": " + enTexte(v.vals[i], mode, true); }).join(", ") + "}";
+    if (v instanceof PyRange) return "range(" + v.deb + ", " + v.fin + (v.pas !== 1 ? ", " + v.pas : "") + ")";
+    if (v instanceof PyFonction || v instanceof Natif) return "<function " + v.nom + ">";
+    if (v instanceof PyModule) return "<module " + v.nom + ">";
+    if (v instanceof Enum) return v.nom;
+    return String(v);
+  }
+  function vrai(v) {
+    if (v === null || v === undefined || v === false) return false;
+    if (v === true) return true;
+    if (typeof v === "number") return v !== 0;
+    if (v instanceof PyFloat) return v.v !== 0;
+    if (typeof v === "string") return v.length > 0;
+    if (estTableau(v)) return v.length > 0;
+    if (v instanceof PyTuple) return v.items.length > 0;
+    if (v instanceof PyDict) return v.cles.length > 0;
+    return true;
+  }
+  function egal(a, b) {
+    if (estNombre(a) || typeof a === "boolean") { if (estNombre(b) || typeof b === "boolean") return Number(num(a)) === Number(num(b)); return false; }
+    if (typeof a === "string") return a === b;
+    if (a === null || a === undefined) return b === null || b === undefined;
+    if (estTableau(a)) return estTableau(b) && a.length === b.length && a.every(function (x, i) { return egal(x, b[i]); });
+    if (a instanceof PyTuple) return b instanceof PyTuple && a.items.length === b.items.length && a.items.every(function (x, i) { return egal(x, b.items[i]); });
+    if (a instanceof Enum) return b instanceof Enum && a.nom === b.nom;
+    return a === b;
+  }
+
+  // =====================================================================================================
+  // Polices et images de la matrice 5 × 5
+  // =====================================================================================================
+  var POLICE = {
+    "0": "01100:10010:10010:10010:01100", "1": "00100:01100:00100:00100:01110", "2": "11100:00010:01100:10000:11110",
+    "3": "11110:00010:00100:10010:01100", "4": "00110:01010:10010:11111:00010", "5": "11111:10000:11110:00001:11110",
+    "6": "00010:00100:01110:10001:01110", "7": "11111:00010:00100:01000:10000", "8": "01110:10001:01110:10001:01110",
+    "9": "01110:10001:01110:00100:01000", "A": "01100:10010:11110:10010:10010", "B": "11100:10010:11100:10010:11100",
+    "C": "01110:10000:10000:10000:01110", "D": "11100:10010:10010:10010:11100", "E": "11110:10000:11100:10000:11110",
+    "F": "11110:10000:11100:10000:10000", "G": "01110:10000:10011:10001:01110", "H": "10010:10010:11110:10010:10010",
+    "I": "11100:01000:01000:01000:11100", "J": "11111:00010:00010:10010:01100", "K": "10010:10100:11000:10100:10010",
+    "L": "10000:10000:10000:10000:11110", "M": "10001:11011:10101:10001:10001", "N": "10001:11001:10101:10011:10001",
+    "O": "01100:10010:10010:10010:01100", "P": "11100:10010:11100:10000:10000", "Q": "01100:10010:10010:01100:00110",
+    "R": "11100:10010:11100:10010:10001", "S": "01110:10000:01100:00010:11100", "T": "11111:00100:00100:00100:00100",
+    "U": "10010:10010:10010:10010:01100", "V": "10001:10001:10001:01010:00100", "W": "10001:10001:10101:11011:10001",
+    "X": "10010:10010:01100:10010:10010", "Y": "10001:01010:00100:00100:00100", "Z": "11110:00100:01000:10000:11110",
+    " ": "00000:00000:00000:00000:00000", "!": "01000:01000:01000:00000:01000", "?": "01110:10001:00110:00000:00100",
+    ".": "00000:00000:00000:00000:01000", ",": "00000:00000:00000:01000:10000", "-": "00000:00000:11100:00000:00000",
+    "+": "00000:01000:11100:01000:00000", "=": "00000:11100:00000:11100:00000", ":": "00000:01000:00000:01000:00000",
+    "'": "01000:01000:00000:00000:00000", "/": "00001:00010:00100:01000:10000", "*": "00000:01010:00100:01010:00000",
+    "%": "11001:11010:00100:01011:10011", "(": "00100:01000:01000:01000:00100", ")": "01000:00100:00100:00100:01000",
+    "<": "00010:00100:01000:00100:00010", ">": "01000:00100:00010:00100:01000", "#": "01010:11111:01010:11111:01010"
+  };
+  var ICONES = {
+    HEART: "01010:11111:11111:01110:00100", SMALL_HEART: "00000:01010:01110:00100:00000", YES: "00000:00001:00010:10100:01000",
+    NO: "10001:01010:00100:01010:10001", HAPPY: "00000:01010:00000:10001:01110", SAD: "00000:01010:00000:01110:10001",
+    CONFUSED: "00000:01010:00000:01010:10101", ANGRY: "10001:01010:00000:11111:10101", ASLEEP: "00000:11011:00000:01110:00000",
+    SURPRISED: "01010:00000:00100:01010:00100", SILLY: "10001:00000:11111:00101:00111", SKULL: "01110:10101:11111:01110:01110",
+    GHOST: "11111:10101:11111:11111:10101", DIAMOND: "00100:01010:10001:01010:00100", SMALL_DIAMOND: "00000:00100:01010:00100:00000",
+    SQUARE: "11111:10001:10001:10001:11111", SMALL_SQUARE: "00000:01110:01010:01110:00000", TARGET: "00100:01110:11011:01110:00100",
+    TRIANGLE: "00000:00100:01010:11111:00000", CHESSBOARD: "01010:10101:01010:10101:01010", HOUSE: "00100:01110:11111:01110:01010",
+    UMBRELLA: "01110:11111:00100:10100:01100", SWORD: "00100:00100:00100:01110:00100", PITCHFORK: "10101:10101:11111:00100:00100",
+    QUARTER_NOTE: "00100:00100:00100:11100:11100", EIGHTH_NOTE: "00100:00110:00101:11100:11100", SNAKE: "11000:11011:01010:01110:00000",
+    RABBIT: "10100:10100:11110:11010:11110", DUCK: "01100:11100:01111:01110:00000", TSHIRT: "11011:11111:01110:01110:01110",
+    GIRAFFE: "11000:01000:01000:01110:01010", BUTTERFLY: "11011:11111:00100:11111:11011", TORTOISE: "00000:01110:11111:01010:00000",
+    STICK_FIGURE: "00100:11111:00100:01010:10001", SCISSORS: "11001:11010:00100:11010:11001", FABULOUS: "11111:11011:00000:01010:01110",
+    MEH: "01010:00000:00010:00100:01000", COW: "10001:10001:11111:01110:00100", ROLLERSKATE: "00011:00011:11111:11111:01010",
+    LEFT_TRIANGLE: "10000:11000:10100:10010:11111"
+  };
+  var FLECHES = {
+    NORTH: "00100:01110:10101:00100:00100", NORTH_EAST: "00111:00011:00101:01000:10000", EAST: "00100:00010:11111:00010:00100",
+    SOUTH_EAST: "10000:01000:00101:00011:00111", SOUTH: "00100:00100:10101:01110:00100", SOUTH_WEST: "00001:00010:10100:11000:11100",
+    WEST: "00100:01000:11111:01000:00100", NORTH_WEST: "11100:11000:10100:00010:00001"
+  };
+  function motif(m) { return m.split(":").map(function (r) { return r.split("").map(function (x) { return x === "1" ? 255 : 0; }); }); }
+
+  // Notes (fréquences en Hz)
+  var NOTES = { C: 262, CSHARP: 277, D: 294, EB: 311, E: 330, F: 349, FSHARP: 370, G: 392, GSHARP: 415, A: 440, BB: 466, B: 494,
+    C3: 131, D3: 147, E3: 165, F3: 175, G3: 196, A3: 220, B3: 247, C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, B4: 494,
+    C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B5: 988 };
+  var MELODIES = {
+    DADADADUM: [[392, 1], [392, 1], [392, 1], [311, 4], [0, 1], [349, 1], [349, 1], [349, 1], [294, 4]],
+    ENTERTAINER: [[294, 1], [311, 1], [330, 1], [523, 2], [330, 1], [523, 2], [330, 1], [523, 6]],
+    PRELUDE: [[262, 1], [330, 1], [392, 1], [523, 1], [659, 1], [392, 1], [523, 1], [659, 1]],
+    ODE: [[330, 2], [330, 2], [349, 2], [392, 2], [392, 2], [349, 2], [330, 2], [294, 2], [262, 2], [262, 2], [294, 2], [330, 2], [330, 3], [294, 1], [294, 4]],
+    NYAN: [[740, 1], [831, 1], [554, 1], [622, 1], [0, 1], [494, 1], [587, 1], [554, 1], [494, 2]],
+    BIRTHDAY: [[262, 1], [262, 1], [294, 2], [262, 2], [349, 2], [330, 4]],
+    POWER_UP: [[262, 1], [330, 1], [392, 1], [523, 1], [392, 1], [523, 3]],
+    POWER_DOWN: [[523, 1], [392, 1], [330, 1], [262, 1], [196, 3]],
+    BA_DING: [[988, 1], [1319, 3]], WAWAWAWAA: [[311, 2], [294, 2], [277, 2], [262, 6]], JUMP_UP: [[523, 1], [587, 1], [659, 1], [698, 1], [784, 1]],
+    JUMP_DOWN: [[784, 1], [698, 1], [659, 1], [587, 1], [523, 1]]
+  };
+
+  // =====================================================================================================
+  // Monde : carte AstroBit + rover + drone
+  // =====================================================================================================
+  var PAS_MONDE = 10; // ms
+  function Monde(scenario) {
+    scenario = scenario || {};
+    this.scenario = scenario;
+    this.grille = [0, 1, 2, 3, 4].map(function () { return [0, 0, 0, 0, 0]; });
+    this.instantanes = [];     // [{ t, g: "0101…" }] : état de la matrice à chaque changement
+    this.affichages = [];      // [{ t, quoi: "nombre"|"texte"|"icone"|"leds"|"fleche", valeur }]
+    this.sorties = [];         // lignes écrites par print (et le terminal)
+    this.sons = [];            // [{ t, f, d }]
+    this.radioEnvois = [];     // [{ t, valeur }]
+    this.radioGroupe = 0;
+    this.capteurs = { lumiere: 128, temperature: 21, boussole: 0, accX: 0, accY: 0, accZ: -1023, son: 30 };
+    if (scenario.capteurs) for (var k in scenario.capteurs) this.capteurs[k] = scenario.capteurs[k];
+    this.boutons = { A: false, B: false, logo: false };
+    this.rover = scenario.arene ? new Rover(scenario.arene) : null;
+    this.drone = scenario.espace ? new Drone(scenario.espace) : null;
+  }
+  Monde.prototype.cle = function () { return this.grille.map(function (r) { return r.map(function (x) { return x > 0 ? (x >= 255 ? "9" : String(Math.max(1, Math.round(x / 28.4)))) : "0"; }).join(""); }).join(""); };
+  Monde.prototype.noter = function (t) {
+    var g = this.cle(), d = this.instantanes[this.instantanes.length - 1];
+    if (d && d.g === g) return;
+    if (d && d.t === t) { d.g = g; return; }
+    if (this.instantanes.length < 20000) this.instantanes.push({ t: t, g: g });
+  };
+  Monde.prototype.grilleA = function (t) {
+    var g = "0000000000000000000000000";
+    for (var i = 0; i < this.instantanes.length && this.instantanes[i].t <= t; i++) g = this.instantanes[i].g;
+    return g;
+  };
+
+  // Rover : arène en cm. arene = { l, h, depart: { x, y, cap }, murs: [{ x, y, l, h }], piste: [[x, y], …], largeurPiste, zones: [{ id, x, y, r }] }
+  function Rover(arene) {
+    this.arene = arene;
+    var d = arene.depart || { x: 20, y: 20, cap: 0 };
+    this.x = d.x; this.y = d.y; this.cap = d.cap || 0; // cap en degrés, 0 = vers la droite (est), sens horaire (y vers le bas)
+    this.vg = 0; this.vd = 0; // vitesse des roues en % (-100…100)
+    this.collisions = 0; this.enCollision = false;
+    this.trace = []; this.zones = {}; this.surLigne = 0; this.pasTotal = 0; this.phares = null;
+    this.parcouru = 0;
+  }
+  var VITESSE_MAX = 60, ENTRAXE = 9.5, RAYON_ROVER = 7;
+  Rover.prototype.avancer = function (dt, t) {
+    var vg = this.vg / 100 * VITESSE_MAX, vd = this.vd / 100 * VITESSE_MAX, s = dt / 1000;
+    var v = (vg + vd) / 2, w = (vd - vg) / ENTRAXE; // rad/s (sens trigonométrique, donc on soustrait en repère écran)
+    var cap = this.cap * Math.PI / 180;
+    var nx = this.x + Math.cos(cap) * v * s, ny = this.y + Math.sin(cap) * v * s;
+    var ncap = this.cap - w * s * 180 / Math.PI;
+    if (this.collision(nx, ny)) {
+      if (!this.enCollision) { this.collisions++; this.enCollision = true; }
+    } else {
+      this.parcouru += Math.abs(v * s);
+      this.x = nx; this.y = ny; this.enCollision = false;
+    }
+    this.cap = ((ncap % 360) + 360) % 360;
+    this.pasTotal++;
+    if (this.capteurLigne(-1) || this.capteurLigne(1)) this.surLigne++;
+    var zs = this.arene.zones || [];
+    for (var i = 0; i < zs.length; i++) {
+      var z = zs[i];
+      if (this.zones[z.id] === undefined && Math.hypot(this.x - z.x, this.y - z.y) <= (z.r || 10)) this.zones[z.id] = t;
+    }
+    if (this.pasTotal % 5 === 0 && this.trace.length < 4000) this.trace.push([Math.round(t), Math.round(this.x * 10) / 10, Math.round(this.y * 10) / 10, Math.round(this.cap)]);
+  };
+  Rover.prototype.collision = function (x, y) {
+    var a = this.arene, r = RAYON_ROVER;
+    if (x - r < 0 || y - r < 0 || x + r > (a.l || 200) || y + r > (a.h || 150)) return true;
+    var murs = a.murs || [];
+    for (var i = 0; i < murs.length; i++) {
+      var m = murs[i];
+      var cx = Math.max(m.x, Math.min(x, m.x + m.l)), cy = Math.max(m.y, Math.min(y, m.y + m.h));
+      if (Math.hypot(x - cx, y - cy) < r) return true;
+    }
+    return false;
+  };
+  Rover.prototype.distance = function () { // capteur à ultrasons, à l'avant, en cm (max 255)
+    var cap = this.cap * Math.PI / 180, ox = this.x + Math.cos(cap) * RAYON_ROVER, oy = this.y + Math.sin(cap) * RAYON_ROVER;
+    var a = this.arene, murs = (a.murs || []).concat([{ x: -10, y: -10, l: (a.l || 200) + 20, h: 10 }, { x: -10, y: a.h || 150, l: (a.l || 200) + 20, h: 10 }, { x: -10, y: -10, l: 10, h: (a.h || 150) + 20 }, { x: a.l || 200, y: -10, l: 10, h: (a.h || 150) + 20 }]);
+    for (var d = 0; d <= 255; d += 1) {
+      var px = ox + Math.cos(cap) * d, py = oy + Math.sin(cap) * d;
+      for (var i = 0; i < murs.length; i++) { var m = murs[i]; if (px >= m.x && px <= m.x + m.l && py >= m.y && py <= m.y + m.h) return d; }
+    }
+    return 255;
+  };
+  Rover.prototype.capteurLigne = function (cote) { // cote -1 = gauche, 1 = droite ; capteurs sous l'avant du rover
+    var piste = this.arene.piste;
+    if (!piste || piste.length < 2) return false;
+    var cap = this.cap * Math.PI / 180;
+    var px = this.x + Math.cos(cap) * 5 + Math.cos(cap + Math.PI / 2) * 1.2 * cote;
+    var py = this.y + Math.sin(cap) * 5 + Math.sin(cap + Math.PI / 2) * 1.2 * cote;
+    var demi = (this.arene.largeurPiste || 2.5) / 2;
+    for (var i = 0; i < piste.length - 1; i++) if (distSegment(px, py, piste[i], piste[i + 1]) <= demi) return true;
+    return false;
+  };
+  function distSegment(px, py, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    var t = l2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+    return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+  }
+
+  // Drone : espace en cm. espace = { l, h, depart: { x, y }, plafond, balises: [{ id, x, y, z, r }], piste: { x, y, r } }
+  function Drone(espace) {
+    this.espace = espace;
+    var d = espace.depart || { x: 50, y: 50 };
+    this.x = d.x; this.y = d.y; this.z = 0; this.cap = 0; this.enVol = false; this.arme = false;
+    this.batterie = espace.batterie || 100; this.zMax = 0; this.balises = {}; this.crash = null; this.trace = []; this.atterrissages = 0;
+    this.cible = null; // mouvement en cours { x, y, z, cap, vitesse }
+  }
+  Drone.prototype.avancer = function (dt, t) {
+    var c = this.cible;
+    if (c && this.enVol) {
+      var s = dt / 1000, v = 50 * s; // 50 cm/s
+      var dx = c.x - this.x, dy = c.y - this.y, dz = c.z - this.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d <= v) { this.x = c.x; this.y = c.y; this.z = c.z; }
+      else { this.x += dx / d * v; this.y += dy / d * v; this.z += dz / d * v; }
+      if (c.cap !== undefined) {
+        var dc = ((c.cap - this.cap + 540) % 360) - 180, w = 90 * s;
+        this.cap = Math.abs(dc) <= w ? ((c.cap % 360) + 360) % 360 : ((this.cap + (dc > 0 ? w : -w)) % 360 + 360) % 360;
+      }
+      if (this.x === c.x && this.y === c.y && this.z === c.z && (c.cap === undefined || Math.abs(this.cap - ((c.cap % 360) + 360) % 360) < 0.01)) this.cible = null;
+    }
+    if (this.enVol) this.batterie = Math.max(0, this.batterie - dt / 1000 * 0.8);
+    if (this.enVol && this.batterie <= 0 && !this.crash) { this.crash = "batterie vide"; this.enVol = false; this.z = 0; this.cible = null; }
+    var e = this.espace;
+    if (this.enVol && !this.crash) {
+      if (this.x < 0 || this.y < 0 || this.x > (e.l || 400) || this.y > (e.h || 300)) { this.crash = "sorti de la zone de vol"; this.enVol = false; this.z = 0; this.cible = null; }
+      else if (this.z > (e.plafond || 250)) { this.crash = "trop haut (plafond de " + (e.plafond || 250) + " cm)"; this.enVol = false; this.z = 0; this.cible = null; }
+      var obs = e.obstacles || [];
+      for (var i = 0; i < obs.length && !this.crash; i++) { var o = obs[i]; if (this.x >= o.x && this.x <= o.x + o.l && this.y >= o.y && this.y <= o.y + o.h && this.z <= (o.z || 300)) { this.crash = "choc contre un obstacle"; this.enVol = false; this.z = 0; this.cible = null; } }
+    }
+    this.zMax = Math.max(this.zMax, this.z);
+    var bs = e.balises || [];
+    for (var j = 0; j < bs.length; j++) {
+      var b = bs[j];
+      if (this.balises[b.id] === undefined && this.enVol && Math.hypot(this.x - b.x, this.y - b.y) <= (b.r || 20) && Math.abs(this.z - (b.z || this.z)) <= 30) this.balises[b.id] = t;
+    }
+    if (Math.round(t) % 50 === 0 && this.trace.length < 4000) this.trace.push([Math.round(t), Math.round(this.x), Math.round(this.y), Math.round(this.z), Math.round(this.cap)]);
+  };
+
+  // =====================================================================================================
+  // Interpréteur
+  // =====================================================================================================
+  var COUT_PAS = 0.002; // ms virtuelles par instruction (≈ 500 000 instructions par seconde)
+
+  function Signal(type, valeur) { this.type = type; this.valeur = valeur; }
+  var BREAK = new Signal("break"), CONTINUE = new Signal("continue");
+
+  function Machine(source, options) {
+    options = options || {};
+    this.mode = options.mode === "python" ? "python" : "makecode";
+    this.scenario = options.scenario || {};
+    this.monde = new Monde(this.scenario);
+    this.t = 0; this.pas = 0; this.maxPas = options.maxPas || 3000000;
+    this.fibres = []; this.gestionnaires = { bouton: {}, geste: {}, logo: [], radioNombre: [], radioTexte: [], radioValeur: [] };
+    this.erreur = null; this.termine = false; this.entrees = (this.scenario.entrees || []).slice();
+    this.attenteSaisie = null; this.interactif = !!options.interactif;
+    this.evenements = (this.scenario.evenements || []).slice().sort(function (a, b) { return a.t - b.t; });
+    this.prochainEv = 0; this.appels = {}; this.globales = {}; this.ecouteur = options.ecouteur || null;
+    this.boutonsTenus = [];
+    this.importes = {};
+    this.ast = null;
+    try { this.ast = analyser(source); } catch (e) { if (e instanceof ErreurPy) this.erreur = e; else throw e; }
+    this.natifs = this.creerNatifs();
+    if (this.ast) {
+      var self = this;
+      this.lancerFibre("principal", (function* () { yield* self.execBloc(self.ast.corps, null); })());
+    }
+  }
+
+  Machine.prototype.lancerFibre = function (nom, gen, priorite) {
+    var f = { nom: nom, gen: gen, reveil: this.t, fini: false, envoi: undefined };
+    this.fibres.push(f);
+    return f;
+  };
+  Machine.prototype.compter = function (ligne) {
+    this.pas++;
+    if (this.pas > this.maxPas) throw erreur("Limite", "le programme fait trop de calculs sans s'arrêter (boucle infinie ?).", ligne);
+  };
+
+  // --- Portée -----------------------------------------------------------------------------------------
+  Machine.prototype.lire = function (nom, cadre, ligne) {
+    if (cadre && cadre.def.locales.locales[nom]) {
+      if (Object.prototype.hasOwnProperty.call(cadre.vars, nom)) return cadre.vars[nom];
+      throw erreur("UnboundLocalError", "la variable « " + nom + " » est utilisée dans la fonction avant d'avoir reçu une valeur." + (Object.prototype.hasOwnProperty.call(this.globales, nom) ? " Pour modifier la variable du programme, écris « global " + nom + " » au début de la fonction." : ""), ligne);
+    }
+    if (Object.prototype.hasOwnProperty.call(this.globales, nom)) return this.globales[nom];
+    if (Object.prototype.hasOwnProperty.call(this.natifs, nom)) return this.natifs[nom];
+    var proche = this.nomProche(nom, cadre);
+    throw erreur("NameError", "le nom « " + nom + " » n'est pas défini." + (proche ? " Voulais-tu écrire « " + proche + " » ?" : " (variable pas encore créée, faute de frappe, ou guillemets oubliés autour d'un texte ?)"), ligne);
+  };
+  Machine.prototype.nomProche = function (nom, cadre) {
+    var noms = Object.keys(this.globales).concat(Object.keys(this.natifs)).concat(cadre ? Object.keys(cadre.vars) : []);
+    var bas = nom.toLowerCase();
+    for (var i = 0; i < noms.length; i++) if (noms[i].toLowerCase() === bas) return noms[i];
+    for (var j = 0; j < noms.length; j++) if (noms[j].length > 3 && distanceEdition(noms[j], nom) === 1) return noms[j];
+    return null;
+  };
+  function distanceEdition(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    var m = [], i, j;
+    for (i = 0; i <= a.length; i++) { m[i] = [i]; }
+    for (j = 0; j <= b.length; j++) m[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return m[a.length][b.length];
+  }
+  Machine.prototype.ecrire = function (nom, val, cadre) {
+    if (cadre && cadre.def.locales.locales[nom]) cadre.vars[nom] = val; else this.globales[nom] = val;
+  };
+
+  // --- Instructions ----------------------------------------------------------------------------------
+  Machine.prototype.execBloc = function* (liste, cadre) {
+    for (var i = 0; i < liste.length; i++) {
+      var r = yield* this.exec(liste[i], cadre);
+      if (r) return r;
+    }
+    return null;
+  };
+  Machine.prototype.exec = function* (s, cadre) {
+    this.compter(s.ligne);
+    this.ligneCourante = s.ligne;
+    switch (s.k) {
+      case "expr": yield* this.ev(s.val, cadre); return null;
+      case "assign": {
+        var v = yield* this.ev(s.val, cadre);
+        for (var i = 0; i < s.cibles.length; i++) yield* this.affecter(s.cibles[i], v, cadre);
+        return null;
+      }
+      case "augassign": {
+        var actuel = yield* this.ev(s.cible, cadre);
+        var droite = yield* this.ev(s.val, cadre);
+        var res = this.binaire(s.op, actuel, droite, s.ligne);
+        if (estTableau(actuel) && s.op === "+") { Array.prototype.push.apply(actuel, res.slice(actuel.length)); return null; }
+        yield* this.affecter(s.cible, res, cadre);
+        return null;
+      }
+      case "if": {
+        var c = yield* this.ev(s.test, cadre);
+        if (vrai(c)) return yield* this.execBloc(s.corps, cadre);
+        return yield* this.execBloc(s.sinon, cadre);
+      }
+      case "while": {
+        var tours = 0;
+        for (;;) {
+          var t = yield* this.ev(s.test, cadre);
+          if (!vrai(t)) break;
+          var r = yield* this.execBloc(s.corps, cadre);
+          if (r === BREAK) break;
+          if (r && r !== CONTINUE) return r;
+          if (++tours % 50 === 0) yield new Signal("tick");
+        }
+        return null;
+      }
+      case "for": {
+        var it = yield* this.ev(s.iter, cadre);
+        var elements = this.iterable(it, s.ligne);
+        var n = 0;
+        for (var k = 0; k < elements.longueur(); k++) {
+          yield* this.affecter(s.cible, elements.a(k), cadre);
+          var r2 = yield* this.execBloc(s.corps, cadre);
+          if (r2 === BREAK) break;
+          if (r2 && r2 !== CONTINUE) return r2;
+          if (++n % 50 === 0) yield new Signal("tick");
+        }
+        return null;
+      }
+      case "break": return BREAK;
+      case "continue": return CONTINUE;
+      case "pass": return null;
+      case "return": {
+        if (!cadre) throw erreur("SyntaxError", "« return » ne peut être utilisé que dans une fonction (def).", s.ligne);
+        return new Signal("return", s.val ? yield* this.ev(s.val, cadre) : null);
+      }
+      case "def": this.ecrire(s.nom, new PyFonction(s, this), cadre); return null;
+      case "global": return null;
+      case "import": {
+        for (var m = 0; m < s.modules.length; m++) {
+          var mod = this.module(s.modules[m], s.ligne);
+          this.ecrire(s.alias[m] || s.modules[m].split(".")[0], mod, cadre);
+        }
+        return null;
+      }
+      case "from": {
+        var md = this.module(s.module, s.ligne);
+        var noms = s.noms[0] === "*" ? Object.keys(md.attrs) : s.noms;
+        for (var q = 0; q < noms.length; q++) {
+          if (!Object.prototype.hasOwnProperty.call(md.attrs, noms[q])) throw erreur("ImportError", "« " + noms[q] + " » n'existe pas dans le module " + s.module + ".", s.ligne);
+          this.ecrire(noms[q], md.attrs[noms[q]], cadre);
+        }
+        return null;
+      }
+    }
+    throw erreur("SyntaxError", "instruction inconnue.", s.ligne);
+  };
+  Machine.prototype.module = function (nom, ligne) {
+    var m = this.natifs.__modules[nom];
+    if (!m) throw erreur("ModuleNotFoundError", "le module « " + nom + " » n'existe pas ici.", ligne);
+    return m;
+  };
+  Machine.prototype.affecter = function* (c, v, cadre) {
+    if (c.k === "nom") { this.ecrire(c.nom, v, cadre); return; }
+    if (c.k === "tuple") {
+      var items = this.iterable(v, c.ligne);
+      if (items.longueur() !== c.elts.length) throw erreur("ValueError", "il y a " + c.elts.length + " variables à gauche mais " + items.longueur() + " valeurs à droite.", c.ligne);
+      for (var i = 0; i < c.elts.length; i++) yield* this.affecter(c.elts[i], items.a(i), cadre);
+      return;
+    }
+    if (c.k === "indice") {
+      var obj = yield* this.ev(c.obj, cadre), idx = yield* this.ev(c.idx, cadre);
+      if (estTableau(obj)) { obj[this.position(obj.length, idx, c.ligne)] = v; return; }
+      if (obj instanceof PyDict) { var p = obj.trouver(idx); if (p >= 0) obj.vals[p] = v; else { obj.cles.push(idx); obj.vals.push(v); } return; }
+      if (typeof obj === "string") throw erreur("TypeError", "on ne peut pas modifier une lettre d'un texte (les textes ne se modifient pas) : crée un nouveau texte.", c.ligne);
+      throw erreur("TypeError", decrireType(obj) + " ne se modifie pas avec des crochets.", c.ligne);
+    }
+    if (c.k === "attr") throw erreur("AttributeError", "on ne peut pas modifier « " + c.nom + " ».", c.ligne);
+  };
+  Machine.prototype.position = function (n, idx, ligne) {
+    if (!estEntier(idx)) throw erreur("TypeError", "la position dans une liste doit être un nombre entier, pas " + decrireType(idx) + ".", ligne);
+    var i = idx < 0 ? n + idx : idx;
+    if (i < 0 || i >= n) throw erreur("IndexError", "la position " + idx + " n'existe pas : il y a " + n + " élément" + (n > 1 ? "s" : "") + " (positions 0 à " + (n - 1) + ").", ligne);
+    return i;
+  };
+  Machine.prototype.iterable = function (v, ligne) {
+    if (estTableau(v)) { var copie = v; return { longueur: function () { return copie.length; }, a: function (i) { return copie[i]; } }; }
+    if (v instanceof PyTuple) return { longueur: function () { return v.items.length; }, a: function (i) { return v.items[i]; } };
+    if (typeof v === "string") return { longueur: function () { return v.length; }, a: function (i) { return v[i]; } };
+    if (v instanceof PyRange) {
+      var n = v.pas > 0 ? Math.max(0, Math.ceil((v.fin - v.deb) / v.pas)) : Math.max(0, Math.ceil((v.deb - v.fin) / -v.pas));
+      return { longueur: function () { return n; }, a: function (i) { return v.deb + i * v.pas; } };
+    }
+    if (v instanceof PyDict) return { longueur: function () { return v.cles.length; }, a: function (i) { return v.cles[i]; } };
+    throw erreur("TypeError", "on ne peut pas parcourir " + decrireType(v) + " avec for (il faut une liste, un texte ou range(…)).", ligne);
+  };
+
+  // --- Expressions -----------------------------------------------------------------------------------
+  Machine.prototype.ev = function* (e, cadre) {
+    switch (e.k) {
+      case "num": return e.float ? new PyFloat(e.v) : e.v;
+      case "str": return e.v;
+      case "const": return e.v;
+      case "paren": return yield* this.ev(e.a, cadre);
+      case "nom": return this.lire(e.nom, cadre, e.ligne);
+      case "fstr": {
+        var s = "";
+        for (var i = 0; i < e.parts.length; i++) {
+          var p = e.parts[i];
+          if (typeof p === "string") s += p;
+          else if (p.k === "fval") s += this.formatSpec(yield* this.ev(p.e, cadre), p.spec, e.ligne);
+          else s += yield* this.ev(p, cadre);
+        }
+        return s;
+      }
+      case "liste": { var l = []; for (var j = 0; j < e.elts.length; j++) l.push(yield* this.ev(e.elts[j], cadre)); return l; }
+      case "tuple": { var t = []; for (var k = 0; k < e.elts.length; k++) t.push(yield* this.ev(e.elts[k], cadre)); return new PyTuple(t); }
+      case "dict": { var d = new PyDict(); for (var q = 0; q < e.cles.length; q++) { var kk = yield* this.ev(e.cles[q], cadre), vv = yield* this.ev(e.vals[q], cadre); var pos = d.trouver(kk); if (pos >= 0) d.vals[pos] = vv; else { d.cles.push(kk); d.vals.push(vv); } } return d; }
+      case "comprehension": {
+        var src = this.iterable(yield* this.ev(e.iter, cadre), e.ligne), res = [];
+        for (var z = 0; z < src.longueur(); z++) {
+          yield* this.affecter(e.cible, src.a(z), cadre);
+          if (e.cond && !vrai(yield* this.ev(e.cond, cadre))) continue;
+          res.push(yield* this.ev(e.elt, cadre));
+        }
+        return res;
+      }
+      case "ternaire": return vrai(yield* this.ev(e.test, cadre)) ? yield* this.ev(e.oui, cadre) : yield* this.ev(e.non, cadre);
+      case "bool": {
+        var a = yield* this.ev(e.a, cadre);
+        if (e.op === "and") return vrai(a) ? yield* this.ev(e.b, cadre) : a;
+        return vrai(a) ? a : yield* this.ev(e.b, cadre);
+      }
+      case "not": return !vrai(yield* this.ev(e.a, cadre));
+      case "unaire": {
+        var u = yield* this.ev(e.a, cadre);
+        if (typeof u === "boolean") u = u ? 1 : 0;
+        if (!estNombre(u)) throw erreur("TypeError", "le signe « " + e.op + " » ne s'applique qu'à un nombre, pas à " + decrireType(u) + ".", e.ligne);
+        if (e.op === "+") return u;
+        return u instanceof PyFloat ? new PyFloat(-u.v) : -u;
+      }
+      case "bin": {
+        var ga = yield* this.ev(e.a, cadre), dr = yield* this.ev(e.b, cadre);
+        return this.binaire(e.op, ga, dr, e.ligne);
+      }
+      case "compare": {
+        var gauche = yield* this.ev(e.a, cadre);
+        for (var c = 0; c < e.ops.length; c++) {
+          var droite = yield* this.ev(e.vals[c], cadre);
+          if (!this.comparer(e.ops[c], gauche, droite, e.ligne)) return false;
+          gauche = droite;
+        }
+        return true;
+      }
+      case "attr": {
+        var obj = yield* this.ev(e.obj, cadre);
+        return this.attribut(obj, e.nom, e.ligne);
+      }
+      case "indice": {
+        var o = yield* this.ev(e.obj, cadre), idx = yield* this.ev(e.idx, cadre);
+        if (estTableau(o)) return o[this.position(o.length, idx, e.ligne)];
+        if (o instanceof PyTuple) return o.items[this.position(o.items.length, idx, e.ligne)];
+        if (typeof o === "string") return o[this.position(o.length, idx, e.ligne)];
+        if (o instanceof PyDict) { var pp = o.trouver(idx); if (pp < 0) throw erreur("KeyError", "la clé " + enTexte(idx, this.mode, true) + " n'existe pas dans le dictionnaire.", e.ligne); return o.vals[pp]; }
+        throw erreur("TypeError", decrireType(o) + " ne s'utilise pas avec des crochets [ ].", e.ligne);
+      }
+      case "tranche": {
+        var ob = yield* this.ev(e.obj, cadre);
+        var deb = e.deb ? yield* this.ev(e.deb, cadre) : null, fin = e.fin ? yield* this.ev(e.fin, cadre) : null;
+        var seq = estTableau(ob) ? ob : typeof ob === "string" ? ob : ob instanceof PyTuple ? ob.items : null;
+        if (!seq) throw erreur("TypeError", decrireType(ob) + " ne se découpe pas avec [ : ].", e.ligne);
+        var n = seq.length, d0 = deb === null ? 0 : num(deb), f0 = fin === null ? n : num(fin);
+        if (d0 < 0) d0 = Math.max(0, n + d0); if (f0 < 0) f0 = Math.max(0, n + f0);
+        var r = seq.slice(Math.min(d0, n), Math.min(f0, n));
+        return ob instanceof PyTuple ? new PyTuple(r) : r;
+      }
+      case "appel": {
+        var f = yield* this.ev(e.f, cadre);
+        var args = [];
+        for (var ai = 0; ai < e.args.length; ai++) args.push(yield* this.ev(e.args[ai], cadre));
+        var kw = {};
+        for (var ki = 0; ki < e.kw.length; ki++) kw[e.kw[ki].nom] = yield* this.ev(e.kw[ki].val, cadre);
+        var nomF = e.f.k === "attr" ? (e.f.obj.k === "nom" ? e.f.obj.nom + "." : "") + e.f.nom : e.f.k === "nom" ? e.f.nom : "?";
+        this.appels[nomF] = (this.appels[nomF] || 0) + 1;
+        return yield* this.appeler(f, args, kw, e.ligne, nomF);
+      }
+    }
+    throw erreur("SyntaxError", "expression inconnue.", e.ligne);
+  };
+  Machine.prototype.formatSpec = function (v, spec, ligne) {
+    if (!spec) return enTexte(v, this.mode);
+    var m = /^([<>^]?)(\d*)(?:\.(\d+))?([dfs%]?)$/.exec(spec);
+    var s;
+    if (m[4] === "f" || (m[3] !== undefined && m[4] !== "s")) { if (!estNombre(v)) throw erreur("ValueError", "le format « ." + m[3] + "f » demande un nombre.", ligne); s = num(v).toFixed(m[3] === undefined ? 6 : Number(m[3])); }
+    else if (m[4] === "%") s = (num(v) * 100).toFixed(m[3] === undefined ? 6 : Number(m[3])) + "%";
+    else if (m[4] === "d") { if (!estEntier(v)) throw erreur("ValueError", "le format « d » demande un nombre entier.", ligne); s = String(v); }
+    else s = enTexte(v, this.mode);
+    var larg = Number(m[2] || 0);
+    if (s.length < larg) { var pad = Array(larg - s.length + 1).join(" "); s = m[1] === "<" || (!m[1] && !estNombre(v)) ? s + pad : m[1] === "^" ? pad.slice(0, pad.length >> 1) + s + pad.slice(pad.length >> 1) : pad + s; }
+    return s;
+  };
+  Machine.prototype.binaire = function (op, a, b, ligne) {
+    if (typeof a === "boolean" && estNombre(b)) a = a ? 1 : 0;
+    if (typeof b === "boolean" && estNombre(a)) b = b ? 1 : 0;
+    if (estNombre(a) && estNombre(b)) {
+      var x = num(a), y = num(b), flottant = a instanceof PyFloat || b instanceof PyFloat;
+      switch (op) {
+        case "+": return flottant ? new PyFloat(x + y) : x + y;
+        case "-": return flottant ? new PyFloat(x - y) : x - y;
+        case "*": return flottant ? new PyFloat(x * y) : x * y;
+        case "/":
+          if (y === 0) throw erreur("ZeroDivisionError", "division par zéro impossible.", ligne);
+          return new PyFloat(x / y);
+        case "//":
+          if (y === 0) throw erreur("ZeroDivisionError", "division par zéro impossible.", ligne);
+          return flottant ? new PyFloat(Math.floor(x / y)) : Math.floor(x / y);
+        case "%":
+          if (y === 0) throw erreur("ZeroDivisionError", "reste d'une division par zéro impossible.", ligne);
+          var r = x - Math.floor(x / y) * y;
+          return flottant ? new PyFloat(r) : r;
+        case "**": var p = Math.pow(x, y); return flottant || y < 0 ? new PyFloat(p) : p;
+      }
+    }
+    if (op === "+") {
+      if (typeof a === "string" && typeof b === "string") return a + b;
+      if (estTableau(a) && estTableau(b)) return a.concat(b);
+      if (a instanceof PyTuple && b instanceof PyTuple) return new PyTuple(a.items.concat(b.items));
+      if (this.mode === "makecode" && (typeof a === "string" || typeof b === "string") && (estNombre(a) || estNombre(b))) {
+        throw erreur("TypeError", "on ne peut pas coller un texte et un nombre avec « + » : transforme le nombre en texte avec str(…).", ligne);
+      }
+      if (typeof a === "string" || typeof b === "string") throw erreur("TypeError", "on ne peut pas additionner " + decrireType(a) + " et " + decrireType(b) + (estNombre(a) || estNombre(b) ? " : pour coller un nombre à un texte, utilise str(nombre) ; pour calculer avec un texte tapé, utilise int(texte)." : "."), ligne);
+    }
+    if (op === "*") {
+      if (typeof a === "string" && estEntier(b)) return b > 0 ? Array(b + 1).join(a) : "";
+      if (estEntier(a) && typeof b === "string") return a > 0 ? Array(a + 1).join(b) : "";
+      if (estTableau(a) && estEntier(b)) { var res = []; for (var i = 0; i < b; i++) res = res.concat(a); return res; }
+    }
+    if (op === "%" && typeof a === "string") throw erreur("TypeError", "« % » avec un texte n'est pas utilisé dans ce cours : utilise une f-string.", ligne);
+    throw erreur("TypeError", "l'opération « " + op + " » est impossible entre " + decrireType(a) + " et " + decrireType(b) + (typeof a === "string" || typeof b === "string" ? " (un texte tapé avec input doit être converti avec int(…) ou float(…) pour calculer)." : "."), ligne);
+  };
+  Machine.prototype.comparer = function (op, a, b, ligne) {
+    switch (op) {
+      case "==": return egal(a, b);
+      case "!=": return !egal(a, b);
+      case "is": return a === b || (a === null && b === null) || (typeof a === "boolean" && a === b);
+      case "is not": return !(a === b || (a === null && b === null));
+      case "in": case "not in": {
+        var dedans;
+        if (typeof b === "string") { if (typeof a !== "string") throw erreur("TypeError", "pour chercher dans un texte, il faut un texte.", ligne); dedans = b.indexOf(a) >= 0; }
+        else if (b instanceof PyDict) dedans = b.trouver(a) >= 0;
+        else { var it = this.iterable(b, ligne); dedans = false; for (var i = 0; i < it.longueur(); i++) if (egal(it.a(i), a)) { dedans = true; break; } }
+        return op === "in" ? dedans : !dedans;
+      }
+    }
+    if (typeof a === "boolean") a = a ? 1 : 0;
+    if (typeof b === "boolean") b = b ? 1 : 0;
+    var ok = (estNombre(a) && estNombre(b)) || (typeof a === "string" && typeof b === "string");
+    if (!ok) throw erreur("TypeError", "on ne peut pas comparer " + decrireType(a) + " et " + decrireType(b) + " avec « " + op + " »" + ((typeof a === "string") !== (typeof b === "string") ? " (un texte tapé avec input doit être converti avec int(…) pour être comparé à un nombre)." : "."), ligne);
+    var x = typeof a === "string" ? a : num(a), y = typeof b === "string" ? b : num(b);
+    switch (op) { case "<": return x < y; case ">": return x > y; case "<=": return x <= y; case ">=": return x >= y; }
+    return false;
+  };
+  Machine.prototype.attribut = function (obj, nom, ligne) {
+    if (obj instanceof PyModule) {
+      if (Object.prototype.hasOwnProperty.call(obj.attrs, nom)) return obj.attrs[nom];
+      var cands = Object.keys(obj.attrs).filter(function (k) { return k.toLowerCase() === nom.toLowerCase() || distanceEdition(k, nom) === 1; });
+      throw erreur("AttributeError", "« " + obj.nom + "." + nom + " » n'existe pas." + (cands.length ? " Voulais-tu écrire « " + obj.nom + "." + cands[0] + " » ?" : ""), ligne);
+    }
+    var m = this.methode(obj, nom, ligne);
+    if (m) return new PyMethode(obj, nom, m);
+    throw erreur("AttributeError", decrireType(obj) + " n'a pas de « ." + nom + " ».", ligne);
+  };
+  Machine.prototype.methode = function (obj, nom, ligne) {
+    var self = this;
+    if (typeof obj === "string") {
+      var S = {
+        upper: function () { return obj.toUpperCase(); }, lower: function () { return obj.toLowerCase(); },
+        capitalize: function () { return obj.charAt(0).toUpperCase() + obj.slice(1).toLowerCase(); },
+        title: function () { return obj.replace(/\w\S*/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }); },
+        strip: function (c) { return c === undefined || c === null ? obj.trim() : obj.replace(new RegExp("^[" + echapper(c) + "]+|[" + echapper(c) + "]+$", "g"), ""); },
+        lstrip: function () { return obj.replace(/^\s+/, ""); }, rstrip: function () { return obj.replace(/\s+$/, ""); },
+        split: function (sep) { return sep === undefined || sep === null ? obj.trim().split(/\s+/).filter(function (x) { return x; }) : obj.split(sep); },
+        replace: function (a, b) { return obj.split(a).join(b); },
+        startswith: function (p) { return obj.indexOf(p) === 0; }, endswith: function (p) { return obj.length >= p.length && obj.slice(obj.length - p.length) === p; },
+        find: function (p) { return obj.indexOf(p); }, index: function (p) { var i = obj.indexOf(p); if (i < 0) throw erreur("ValueError", "« " + p + " » n'est pas dans le texte.", ligne); return i; },
+        count: function (p) { return p ? obj.split(p).length - 1 : obj.length + 1; },
+        isdigit: function () { return /^\d+$/.test(obj); }, isalpha: function () { return /^[A-Za-zÀ-ÿ]+$/.test(obj); },
+        isupper: function () { return /[A-Z]/.test(obj) && obj === obj.toUpperCase(); }, islower: function () { return /[a-z]/.test(obj) && obj === obj.toLowerCase(); },
+        isalnum: function () { return /^[A-Za-z0-9À-ÿ]+$/.test(obj); }, isspace: function () { return /^\s+$/.test(obj); },
+        join: function (l) { return self.iterableListe(l, ligne).map(function (x) { if (typeof x !== "string") throw erreur("TypeError", "join ne colle que des textes (utilise str(…)).", ligne); return x; }).join(obj); },
+        zfill: function (n) { var s = obj; while (s.length < n) s = "0" + s; return s; },
+        center: function (n) { var s = obj; while (s.length < n) s = s.length % 2 ? s + " " : " " + s; return s; },
+      };
+      return S[nom] || null;
+    }
+    if (estTableau(obj)) {
+      var L = {
+        append: function (x) { obj.push(x); return null; },
+        insert: function (i, x) { var p = num(i); if (p < 0) p = Math.max(0, obj.length + p); obj.splice(Math.min(p, obj.length), 0, x); return null; },
+        pop: function (i) { if (!obj.length) throw erreur("IndexError", "pop sur une liste vide.", ligne); if (i === undefined) return obj.pop(); var p = self.position(obj.length, i, ligne); return obj.splice(p, 1)[0]; },
+        remove: function (x) { for (var i = 0; i < obj.length; i++) if (egal(obj[i], x)) { obj.splice(i, 1); return null; } throw erreur("ValueError", enTexte(x, self.mode, true) + " n'est pas dans la liste.", ligne); },
+        index: function (x) { for (var i = 0; i < obj.length; i++) if (egal(obj[i], x)) return i; throw erreur("ValueError", enTexte(x, self.mode, true) + " n'est pas dans la liste.", ligne); },
+        count: function (x) { return obj.filter(function (y) { return egal(x, y); }).length; },
+        sort: function () { var t = trier(obj, ligne); obj.length = 0; Array.prototype.push.apply(obj, t); return null; },
+        reverse: function () { obj.reverse(); return null; },
+        clear: function () { obj.length = 0; return null; },
+        extend: function (l) { Array.prototype.push.apply(obj, self.iterableListe(l, ligne)); return null; },
+        copy: function () { return obj.slice(); },
+      };
+      return L[nom] || null;
+    }
+    if (obj instanceof PyDict) {
+      var D = {
+        get: function (k, d) { var p = obj.trouver(k); return p >= 0 ? obj.vals[p] : (d === undefined ? null : d); },
+        keys: function () { return obj.cles.slice(); }, values: function () { return obj.vals.slice(); },
+        items: function () { return obj.cles.map(function (k, i) { return new PyTuple([k, obj.vals[i]]); }); },
+      };
+      return D[nom] || null;
+    }
+    return null;
+  };
+  function echapper(c) { return String(c).replace(/[\\\]\[^-]/g, "\\$&"); }
+  function trier(liste, ligne) {
+    var types = {};
+    liste.forEach(function (x) { types[estNombre(x) || typeof x === "boolean" ? "n" : typeof x === "string" ? "s" : "autre"] = 1; });
+    if (Object.keys(types).length > 1 || types.autre) throw erreur("TypeError", "on ne peut trier qu'une liste de nombres ou une liste de textes.", ligne);
+    return liste.slice().sort(function (a, b) { var x = typeof a === "string" ? a : num(a), y = typeof b === "string" ? b : num(b); return x < y ? -1 : x > y ? 1 : 0; });
+  }
+  Machine.prototype.iterableListe = function (v, ligne) { var it = this.iterable(v, ligne), r = []; for (var i = 0; i < it.longueur(); i++) r.push(it.a(i)); return r; };
+
+  Machine.prototype.appeler = function* (f, args, kw, ligne, nomF) {
+    if (f instanceof PyFonction) {
+      var d = f.def;
+      var nMin = d.params.length - d.defauts.length;
+      if (args.length > d.params.length) throw erreur("TypeError", "la fonction " + d.nom + " attend " + d.params.length + " valeur" + (d.params.length > 1 ? "s" : "") + " entre parenthèses, mais en reçoit " + args.length + ".", ligne);
+      var cadre = { def: d, vars: {} };
+      for (var i = 0; i < d.params.length; i++) {
+        if (i < args.length) cadre.vars[d.params[i]] = args[i];
+        else if (Object.prototype.hasOwnProperty.call(kw, d.params[i])) cadre.vars[d.params[i]] = kw[d.params[i]];
+        else if (i >= nMin) cadre.vars[d.params[i]] = yield* this.ev(d.defauts[i - nMin], null);
+        else throw erreur("TypeError", "la fonction " + d.nom + " attend " + nMin + " valeur" + (nMin > 1 ? "s" : "") + " entre parenthèses (" + d.params.slice(0, nMin).join(", ") + "), mais en reçoit " + args.length + ".", ligne);
+      }
+      this.profondeur = (this.profondeur || 0) + 1;
+      if (this.profondeur > 200) { this.profondeur = 0; throw erreur("RecursionError", "trop d'appels de fonctions imbriqués (une fonction qui s'appelle elle-même sans fin ?).", ligne); }
+      try {
+        var r = yield* this.execBloc(d.corps, { def: d.locales ? d : d, vars: cadre.vars });
+        if (r === BREAK || r === CONTINUE) return null;
+        return r ? r.valeur : null;
+      } finally { this.profondeur--; }
+    }
+    if (f instanceof Natif) {
+      if (f.gen) return yield* f.fn.call(this, args, kw, ligne);
+      return f.fn.call(this, args, kw, ligne);
+    }
+    if (f instanceof PyMethode) return f.fn.apply(null, args);
+    throw erreur("TypeError", decrireType(f) + " ne peut pas être appelé(e) avec des parenthèses" + (typeof f === "string" || estNombre(f) ? " (une variable porte peut-être le même nom qu'une fonction ?)." : "."), ligne);
+  };
+
+  // =====================================================================================================
+  // Fonctions natives, modules Python et API de la carte
+  // =====================================================================================================
+  function natif(nom, fn) { return new Natif(nom, fn, false); }
+  function natifGen(nom, fn) { return new Natif(nom, fn, true); }
+  function entierDe(v, ligne, quoi) {
+    if (typeof v === "boolean") return v ? 1 : 0;
+    if (!estNombre(v)) throw erreur("TypeError", (quoi || "cette valeur") + " doit être un nombre, pas " + decrireType(v) + ".", ligne);
+    return Math.trunc ? Math.trunc(num(v)) : (num(v) < 0 ? Math.ceil(num(v)) : Math.floor(num(v)));
+  }
+  function nombreDe(v, ligne, quoi) {
+    if (typeof v === "boolean") return v ? 1 : 0;
+    if (!estNombre(v)) throw erreur("TypeError", (quoi || "cette valeur") + " doit être un nombre, pas " + decrireType(v) + ".", ligne);
+    return num(v);
+  }
+  function enums(nomType, noms) { var o = {}; noms.forEach(function (n) { o[n] = new Enum(nomType + "." + n, n); }); return new PyModule(nomType, o); }
+
+  Machine.prototype.creerNatifs = function () {
+    var M = this, monde = this.monde;
+    var hasard = graine(M.scenario.graine || 12345);
+    function aleatoire(a, b) { return a + Math.floor(hasard() * (b - a + 1)); }
+    var N = {
+      print: natif("print", function (args, kw) {
+        var sep = kw.sep === undefined ? " " : enTexte(kw.sep, M.mode), fin = kw.end === undefined ? "\n" : enTexte(kw.end, M.mode);
+        M.ecrireSortie(args.map(function (a) { return enTexte(a, M.mode); }).join(sep) + fin);
+        return null;
+      }),
+      input: natifGen("input", function* (args) {
+        var invite = args.length ? enTexte(args[0], M.mode) : "";
+        if (invite) M.ecrireSortie(invite);
+        var v;
+        if (M.entrees.length) v = String(M.entrees.shift());
+        else if (M.interactif) v = yield new Signal("saisie", invite);
+        else throw erreur("EOFError", "le programme demande une valeur de plus (input) que ce que le test lui donne.", M.ligneCourante);
+        M.ecrireSortie(v + "\n", true);
+        return v;
+      }),
+      int: natif("int", function (args, kw, ligne) {
+        var v = args[0];
+        if (v === undefined) return 0;
+        if (typeof v === "string") {
+          var t = v.trim();
+          if (!/^[-+]?\d+$/.test(t)) throw erreur("ValueError", "int() ne peut pas transformer « " + v + " » en nombre entier" + (/^[-+]?\d*[.,]\d+$/.test(t) ? " (c'est un nombre décimal : utilise float(…), avec un point et pas une virgule)." : "."), ligne);
+          return parseInt(t, 10);
+        }
+        return entierDe(v, ligne, "la valeur donnée à int()");
+      }),
+      float: natif("float", function (args, kw, ligne) {
+        var v = args[0];
+        if (v === undefined) return new PyFloat(0);
+        if (typeof v === "string") {
+          var t = v.trim();
+          if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) throw erreur("ValueError", "float() ne peut pas transformer « " + v + " » en nombre" + (/,/.test(t) ? " (en Python, les décimales s'écrivent avec un point : 2.5)." : "."), ligne);
+          return new PyFloat(parseFloat(t));
+        }
+        return new PyFloat(nombreDe(v, ligne, "la valeur donnée à float()"));
+      }),
+      str: natif("str", function (args) { return args.length ? enTexte(args[0], M.mode) : ""; }),
+      bool: natif("bool", function (args) { return args.length ? vrai(args[0]) : false; }),
+      len: natif("len", function (args, kw, ligne) {
+        var v = args[0];
+        if (typeof v === "string" || estTableau(v)) return v.length;
+        if (v instanceof PyTuple) return v.items.length;
+        if (v instanceof PyDict) return v.cles.length;
+        if (v instanceof PyRange) return M.iterable(v, ligne).longueur();
+        throw erreur("TypeError", "len() mesure un texte ou une liste, pas " + decrireType(v) + ".", ligne);
+      }),
+      range: natif("range", function (args, kw, ligne) {
+        var a = args.map(function (x) { if (!estEntier(x) && typeof x !== "boolean") throw erreur("TypeError", "range() demande des nombres entiers, pas " + decrireType(x) + (typeof x === "string" ? " (as-tu oublié int(…) autour de input ?)" : "") + ".", ligne); return Number(x); });
+        if (!a.length || a.length > 3) throw erreur("TypeError", "range() demande 1 à 3 nombres : range(fin), range(début, fin) ou range(début, fin, pas).", ligne);
+        if (a[2] === 0) throw erreur("ValueError", "le pas de range() ne peut pas être 0.", ligne);
+        return a.length === 1 ? new PyRange(0, a[0], 1) : new PyRange(a[0], a[1], a.length > 2 ? a[2] : 1);
+      }),
+      abs: natif("abs", function (args, kw, ligne) { var v = args[0]; nombreDe(v, ligne); return v instanceof PyFloat ? new PyFloat(Math.abs(v.v)) : Math.abs(v); }),
+      round: natif("round", function (args, kw, ligne) {
+        var x = nombreDe(args[0], ligne), n = args.length > 1 ? entierDe(args[1], ligne) : null;
+        if (n === null) { var r = Math.round(x); if (Math.abs(x % 1) === 0.5) r = 2 * Math.round(x / 2); return r; }
+        var f = Math.pow(10, n); return new PyFloat(Math.round(x * f) / f);
+      }),
+      min: natif("min", function (args, kw, ligne) { var l = args.length === 1 ? M.iterableListe(args[0], ligne) : args; if (!l.length) throw erreur("ValueError", "min() d'une liste vide.", ligne); return trier(l, ligne)[0]; }),
+      max: natif("max", function (args, kw, ligne) { var l = args.length === 1 ? M.iterableListe(args[0], ligne) : args; if (!l.length) throw erreur("ValueError", "max() d'une liste vide.", ligne); var t = trier(l, ligne); return t[t.length - 1]; }),
+      sum: natif("sum", function (args, kw, ligne) { var l = M.iterableListe(args[0], ligne), s = 0; l.forEach(function (x) { s = M.binaire("+", s, x, ligne); }); return s; }),
+      sorted: natif("sorted", function (args, kw, ligne) { var t = trier(M.iterableListe(args[0], ligne), ligne); if (kw.reverse && vrai(kw.reverse)) t.reverse(); return t; }),
+      list: natif("list", function (args, kw, ligne) { return args.length ? M.iterableListe(args[0], ligne) : []; }),
+      ord: natif("ord", function (args, kw, ligne) { if (typeof args[0] !== "string" || args[0].length !== 1) throw erreur("TypeError", "ord() demande un seul caractère.", ligne); return args[0].charCodeAt(0); }),
+      chr: natif("chr", function (args, kw, ligne) { return String.fromCharCode(entierDe(args[0], ligne)); }),
+      type: natif("type", function (args) { return "<class '" + nomType(args[0]) + "'>"; }),
+      enumerate: natif("enumerate", function (args, kw, ligne) { return M.iterableListe(args[0], ligne).map(function (x, i) { return new PyTuple([i, x]); }); }),
+      randint: natif("randint", function (args, kw, ligne) { return aleatoire(entierDe(args[0], ligne), entierDe(args[1], ligne)); }),
+    };
+    var rnd = new PyModule("random", {
+      randint: N.randint,
+      random: natif("random", function () { return new PyFloat(hasard()); }),
+      choice: natif("choice", function (args, kw, ligne) { var l = M.iterableListe(args[0], ligne); if (!l.length) throw erreur("IndexError", "choice() sur une liste vide.", ligne); return l[Math.floor(hasard() * l.length)]; }),
+      shuffle: natif("shuffle", function (args) { var l = args[0]; for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(hasard() * (i + 1)); var t = l[i]; l[i] = l[j]; l[j] = t; } return null; }),
+      randrange: natif("randrange", function (args, kw, ligne) { var a = args.length > 1 ? entierDe(args[0], ligne) : 0, b = entierDe(args[args.length > 1 ? 1 : 0], ligne); return aleatoire(a, b - 1); }),
+    });
+    var math = new PyModule("math", {
+      sqrt: natif("sqrt", function (args, kw, ligne) { var x = nombreDe(args[0], ligne); if (x < 0) throw erreur("ValueError", "racine carrée d'un nombre négatif.", ligne); return new PyFloat(Math.sqrt(x)); }),
+      floor: natif("floor", function (args, kw, ligne) { return Math.floor(nombreDe(args[0], ligne)); }),
+      ceil: natif("ceil", function (args, kw, ligne) { return Math.ceil(nombreDe(args[0], ligne)); }),
+      pi: new PyFloat(Math.PI),
+    });
+    var temps = new PyModule("time", {
+      sleep: natifGen("sleep", function* (args, kw, ligne) { yield new Signal("attente", Math.max(0, nombreDe(args[0], ligne) * 1000)); return null; }),
+    });
+
+    // --- API de la carte (mêmes noms que l'éditeur de la classe) ---------------------------------------
+    var Button = enums("Button", ["A", "B", "AB"]);
+    var Gesture = enums("Gesture", ["SHAKE", "LOGO_UP", "LOGO_DOWN", "SCREEN_UP", "SCREEN_DOWN", "TILT_LEFT", "TILT_RIGHT", "FREE_FALL"]);
+    var IconNames = enums("IconNames", Object.keys(ICONES));
+    var ArrowNames = enums("ArrowNames", Object.keys(FLECHES));
+    var Dimension = enums("Dimension", ["X", "Y", "Z", "STRENGTH"]);
+    var TouchButtonEvent = enums("TouchButtonEvent", ["PRESSED", "TOUCHED", "RELEASED", "LONG_PRESSED"]);
+    var BeatFraction = enums("BeatFraction", ["WHOLE", "HALF", "QUARTER", "EIGHTH", "SIXTEENTH", "DOUBLE", "BREVE"]);
+    var MelodyOptions = enums("MelodyOptions", ["ONCE", "FOREVER", "ONCE_IN_BACKGROUND", "FOREVER_IN_BACKGROUND"]);
+    var Melodies = enums("Melodies", Object.keys(MELODIES));
+    var Note = new PyModule("Note", {}); Object.keys(NOTES).forEach(function (k) { Note.attrs[k] = NOTES[k]; });
+    var tempo = 120;
+    function enumDe(v, type, ligne, quoi) { if (!(v instanceof Enum) || v.nom.indexOf(type + ".") !== 0) throw erreur("TypeError", quoi + " attend une valeur " + type + ".… (par exemple " + type + "." + (type === "Button" ? "A" : type === "IconNames" ? "HEART" : "SHAKE") + "), pas " + enTexte(v, M.mode, true) + ".", ligne); return v.valeur; }
+    function fonctionDe(v, ligne, quoi) { if (!(v instanceof PyFonction)) throw erreur("TypeError", quoi + " attend le NOM d'une fonction définie avec def (sans parenthèses).", ligne); return v; }
+    function afficherMotif(m) { var g = motif(m); for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) monde.grille[y][x] = g[y][x]; monde.noter(M.t); }
+    function* defiler(texte, intervalle) {
+      texte = String(texte);
+      if (texte.length <= 1) { afficherMotif(POLICE[texte.toUpperCase()] || POLICE["?"]); yield new Signal("attente", intervalle * 5); return; }
+      var cols = [];
+      var vide = [0, 0, 0, 0, 0];
+      for (var i = 0; i < 5; i++) cols.push(vide);
+      for (var c = 0; c < texte.length; c++) {
+        var g = motif(POLICE[texte.charAt(c).toUpperCase()] || POLICE["?"]);
+        for (var x = 0; x < 5; x++) cols.push([g[0][x], g[1][x], g[2][x], g[3][x], g[4][x]]);
+        cols.push(vide);
+      }
+      for (var d = 0; d + 5 <= cols.length; d++) {
+        for (var y = 0; y < 5; y++) for (var xx = 0; xx < 5; xx++) monde.grille[y][xx] = cols[d + xx][y];
+        monde.noter(M.t);
+        yield new Signal("attente", intervalle);
+      }
+      for (var y2 = 0; y2 < 5; y2++) for (var x2 = 0; x2 < 5; x2++) monde.grille[y2][x2] = 0;
+      monde.noter(M.t);
+    }
+    function coord(v, ligne) { return entierDe(v, ligne, "la coordonnée"); }
+    function horsGrille(x, y) { return x < 0 || x > 4 || y < 0 || y > 4; }
+    var basic = new PyModule("basic", {
+      show_number: natifGen("show_number", function* (args, kw, ligne) {
+        var v = args[0];
+        if (!estNombre(v) && typeof v !== "boolean") throw erreur("TypeError", "basic.show_number affiche un nombre ; pour un texte, utilise basic.show_string.", ligne);
+        var t = typeof v === "boolean" ? (v ? "1" : "0") : enTexte(v instanceof PyFloat ? new PyFloat(Math.round(v.v * 100) / 100) : v, "makecode");
+        monde.affichages.push({ t: M.t, quoi: "nombre", valeur: t });
+        yield* defiler(t, args.length > 1 ? nombreDe(args[1], ligne) : 150);
+        return null;
+      }),
+      show_string: natifGen("show_string", function* (args, kw, ligne) {
+        var v = args[0];
+        if (typeof v !== "string") {
+          if (M.mode === "makecode" && estNombre(v)) throw erreur("TypeError", "basic.show_string affiche un texte ; pour un nombre, utilise basic.show_number (ou str(…)).", ligne);
+          v = enTexte(v, M.mode);
+        }
+        monde.affichages.push({ t: M.t, quoi: "texte", valeur: v });
+        yield* defiler(v, args.length > 1 ? nombreDe(args[1], ligne) : 150);
+        return null;
+      }),
+      show_icon: natifGen("show_icon", function* (args, kw, ligne) {
+        var nom = enumDe(args[0], "IconNames", ligne, "basic.show_icon");
+        monde.affichages.push({ t: M.t, quoi: "icone", valeur: nom });
+        afficherMotif(ICONES[nom]);
+        yield new Signal("attente", args.length > 1 ? nombreDe(args[1], ligne) : 600);
+        return null;
+      }),
+      show_arrow: natifGen("show_arrow", function* (args, kw, ligne) {
+        var nom = enumDe(args[0], "ArrowNames", ligne, "basic.show_arrow");
+        monde.affichages.push({ t: M.t, quoi: "fleche", valeur: nom });
+        afficherMotif(FLECHES[nom]);
+        yield new Signal("attente", 600);
+        return null;
+      }),
+      show_leds: natifGen("show_leds", function* (args, kw, ligne) {
+        var lignes = String(args[0] || "").split("\n").map(function (l) { return l.replace(/\s+/g, ""); }).filter(function (l) { return l; });
+        if (lignes.length !== 5 || lignes.some(function (l) { return !/^[#.]{5}$/.test(l); })) throw erreur("ValueError", "basic.show_leds attend un dessin de 5 lignes de 5 caractères # (allumée) ou . (éteinte).", ligne);
+        var m = lignes.map(function (l) { return l.replace(/#/g, "1").replace(/\./g, "0"); }).join(":");
+        monde.affichages.push({ t: M.t, quoi: "leds", valeur: m.replace(/:/g, "") });
+        afficherMotif(m);
+        yield new Signal("attente", args.length > 1 ? nombreDe(args[1], ligne) : 400);
+        return null;
+      }),
+      clear_screen: natif("clear_screen", function () { afficherMotif("00000:00000:00000:00000:00000"); monde.affichages.push({ t: M.t, quoi: "efface", valeur: "" }); return null; }),
+      pause: natifGen("pause", function* (args, kw, ligne) { var ms = nombreDe(args[0], ligne, "la durée de la pause"); yield new Signal("attente", Math.max(0, ms)); return null; }),
+      forever: natif("forever", function (args, kw, ligne) {
+        var f = fonctionDe(args[0], ligne, "basic.forever");
+        M.lancerFibre("toujours:" + f.nom, (function* () { for (;;) { yield* M.appeler(f, [], {}, ligne, f.nom); yield new Signal("attente", 20); } })());
+        return null;
+      }),
+    });
+    var input = new PyModule("input", {
+      on_button_pressed: natif("on_button_pressed", function (args, kw, ligne) { var b = enumDe(args[0], "Button", ligne, "input.on_button_pressed"); M.gestionnaires.bouton[b] = fonctionDe(args[1], ligne, "input.on_button_pressed"); return null; }),
+      on_gesture: natif("on_gesture", function (args, kw, ligne) { var g = enumDe(args[0], "Gesture", ligne, "input.on_gesture"); M.gestionnaires.geste[g] = fonctionDe(args[1], ligne, "input.on_gesture"); return null; }),
+      on_logo_event: natif("on_logo_event", function (args, kw, ligne) { M.gestionnaires.logo.push(fonctionDe(args[1], ligne, "input.on_logo_event")); return null; }),
+      button_is_pressed: natif("button_is_pressed", function (args, kw, ligne) { var b = enumDe(args[0], "Button", ligne, "input.button_is_pressed"); return b === "AB" ? monde.boutons.A && monde.boutons.B : !!monde.boutons[b]; }),
+      logo_is_pressed: natif("logo_is_pressed", function () { return !!monde.boutons.logo; }),
+      temperature: natif("temperature", function () { return Math.round(monde.capteurs.temperature); }),
+      light_level: natif("light_level", function () { return Math.round(monde.capteurs.lumiere); }),
+      sound_level: natif("sound_level", function () { return Math.round(monde.capteurs.son); }),
+      compass_heading: natif("compass_heading", function () { return Math.round(monde.capteurs.boussole); }),
+      acceleration: natif("acceleration", function (args, kw, ligne) { var d = enumDe(args[0], "Dimension", ligne, "input.acceleration"); var c = monde.capteurs; return d === "X" ? c.accX : d === "Y" ? c.accY : d === "Z" ? c.accZ : Math.round(Math.sqrt(c.accX * c.accX + c.accY * c.accY + c.accZ * c.accZ)); }),
+      running_time: natif("running_time", function () { return Math.floor(M.t); }),
+    });
+    var led = new PyModule("led", {
+      plot: natif("plot", function (args, kw, ligne) { var x = coord(args[0], ligne), y = coord(args[1], ligne); if (!horsGrille(x, y)) { monde.grille[y][x] = 255; monde.noter(M.t); } return null; }),
+      unplot: natif("unplot", function (args, kw, ligne) { var x = coord(args[0], ligne), y = coord(args[1], ligne); if (!horsGrille(x, y)) { monde.grille[y][x] = 0; monde.noter(M.t); } return null; }),
+      toggle: natif("toggle", function (args, kw, ligne) { var x = coord(args[0], ligne), y = coord(args[1], ligne); if (!horsGrille(x, y)) { monde.grille[y][x] = monde.grille[y][x] ? 0 : 255; monde.noter(M.t); } return null; }),
+      point: natif("point", function (args, kw, ligne) { var x = coord(args[0], ligne), y = coord(args[1], ligne); return !horsGrille(x, y) && monde.grille[y][x] > 0; }),
+      plot_brightness: natif("plot_brightness", function (args, kw, ligne) { var x = coord(args[0], ligne), y = coord(args[1], ligne); if (!horsGrille(x, y)) { monde.grille[y][x] = Math.max(0, Math.min(255, entierDe(args[2], ligne))); monde.noter(M.t); } return null; }),
+    });
+    function* jouer(f, d) { monde.sons.push({ t: M.t, f: Math.round(f), d: Math.round(d) }); if (M.ecouteur && M.ecouteur.son) M.ecouteur.son(f, d); yield new Signal("attente", d); }
+    var music = new PyModule("music", {
+      play_tone: natifGen("play_tone", function* (args, kw, ligne) { yield* jouer(nombreDe(args[0], ligne, "la note"), nombreDe(args[1], ligne, "la durée")); return null; }),
+      ring_tone: natif("ring_tone", function (args, kw, ligne) { monde.sons.push({ t: M.t, f: Math.round(nombreDe(args[0], ligne)), d: 0 }); if (M.ecouteur && M.ecouteur.son) M.ecouteur.son(nombreDe(args[0], ligne), 0); return null; }),
+      rest: natifGen("rest", function* (args, kw, ligne) { yield new Signal("attente", nombreDe(args[0], ligne)); return null; }),
+      stop_all_sounds: natif("stop_all_sounds", function () { if (M.ecouteur && M.ecouteur.son) M.ecouteur.son(0, 0); return null; }),
+      beat: natif("beat", function (args, kw, ligne) {
+        var f = args.length ? enumDe(args[0], "BeatFraction", ligne, "music.beat") : "WHOLE", b = 60000 / tempo;
+        return Math.round({ WHOLE: b, HALF: b / 2, QUARTER: b / 4, EIGHTH: b / 8, SIXTEENTH: b / 16, DOUBLE: b * 2, BREVE: b * 4 }[f]);
+      }),
+      set_tempo: natif("set_tempo", function (args, kw, ligne) { tempo = Math.max(4, nombreDe(args[0], ligne)); return null; }),
+      tempo: natif("tempo", function () { return tempo; }),
+      start_melody: natifGen("start_melody", function* (args, kw, ligne) {
+        var nom = args[0] instanceof Enum ? args[0].valeur : null, notes = MELODIES[nom];
+        if (!notes) throw erreur("ValueError", "mélodie inconnue.", ligne);
+        var b = 60000 / tempo / 4;
+        for (var i = 0; i < notes.length; i++) yield* jouer(notes[i][0], notes[i][1] * b);
+        return null;
+      }),
+      built_in_melody: natif("built_in_melody", function (args) { return args[0]; }),
+    });
+    var radio = new PyModule("radio", {
+      set_group: natif("set_group", function (args, kw, ligne) { monde.radioGroupe = entierDe(args[0], ligne); return null; }),
+      send_number: natif("send_number", function (args, kw, ligne) { monde.radioEnvois.push({ t: M.t, valeur: nombreDe(args[0], ligne), groupe: monde.radioGroupe }); return null; }),
+      send_string: natif("send_string", function (args) { monde.radioEnvois.push({ t: M.t, valeur: enTexte(args[0], M.mode), groupe: monde.radioGroupe }); return null; }),
+      send_value: natif("send_value", function (args, kw, ligne) { monde.radioEnvois.push({ t: M.t, valeur: enTexte(args[0], M.mode) + "=" + nombreDe(args[1], ligne), groupe: monde.radioGroupe }); return null; }),
+      on_received_number: natif("on_received_number", function (args, kw, ligne) { M.gestionnaires.radioNombre.push(fonctionDe(args[0], ligne, "radio.on_received_number")); return null; }),
+      on_received_string: natif("on_received_string", function (args, kw, ligne) { M.gestionnaires.radioTexte.push(fonctionDe(args[0], ligne, "radio.on_received_string")); return null; }),
+    });
+    var game = new PyModule("game", {}); // réservé
+
+    // --- Rover (noms inventés ; la fiche du cours fait le lien avec l'extension du vrai robot) -------------
+    function exigerRover(ligne) { if (!monde.rover) throw erreur("RuntimeError", "pas de rover dans cette mission : les commandes rover.… ne servent à rien ici.", ligne); return monde.rover; }
+    function pct(v, ligne) { var p = nombreDe(v, ligne, "la vitesse"); return Math.max(-100, Math.min(100, p)); }
+    var rover = new PyModule("rover", {
+      moteurs: natif("moteurs", function (args, kw, ligne) { var r = exigerRover(ligne); r.vg = pct(args[0], ligne); r.vd = pct(args[1], ligne); return null; }),
+      avancer: natif("avancer", function (args, kw, ligne) { var r = exigerRover(ligne), v = args.length ? pct(args[0], ligne) : 50; r.vg = v; r.vd = v; return null; }),
+      reculer: natif("reculer", function (args, kw, ligne) { var r = exigerRover(ligne), v = args.length ? pct(args[0], ligne) : 50; r.vg = -v; r.vd = -v; return null; }),
+      tourner_gauche: natif("tourner_gauche", function (args, kw, ligne) { var r = exigerRover(ligne), v = args.length ? pct(args[0], ligne) : 50; r.vg = -v; r.vd = v; return null; }),
+      tourner_droite: natif("tourner_droite", function (args, kw, ligne) { var r = exigerRover(ligne), v = args.length ? pct(args[0], ligne) : 50; r.vg = v; r.vd = -v; return null; }),
+      arreter: natif("arreter", function (args, kw, ligne) { var r = exigerRover(ligne); r.vg = 0; r.vd = 0; return null; }),
+      distance: natif("distance", function (args, kw, ligne) { return exigerRover(ligne).distance(); }),
+      ligne_gauche: natif("ligne_gauche", function (args, kw, ligne) { return exigerRover(ligne).capteurLigne(-1); }),
+      ligne_droite: natif("ligne_droite", function (args, kw, ligne) { return exigerRover(ligne).capteurLigne(1); }),
+      phares: natif("phares", function (args, kw, ligne) { exigerRover(ligne).phares = args.length ? enTexte(args[0], M.mode) : null; return null; }),
+    });
+    // --- Drone : commandes de haut niveau (le vrai drone se pilote par gaz, tangage, roulis et lacet) --------
+    function exigerDrone(ligne) { if (!monde.drone) throw erreur("RuntimeError", "pas de drone dans cette mission : les commandes drone.… ne servent à rien ici.", ligne); return monde.drone; }
+    function* volerVers(ligne, dx, dy, dz, dcap) {
+      var d = exigerDrone(ligne);
+      if (!d.enVol) { if (d.crash) throw erreur("RuntimeError", "le drone s'est écrasé (" + d.crash + ") : il ne répond plus.", ligne); throw erreur("RuntimeError", "le drone est au sol : il faut d'abord drone.decoller().", ligne); }
+      var cap = d.cap * Math.PI / 180;
+      d.cible = { x: d.x + Math.cos(cap) * dx - Math.sin(cap) * dy, y: d.y + Math.sin(cap) * dx + Math.cos(cap) * dy, z: Math.max(0, d.z + dz), cap: dcap ? d.cap + dcap : undefined };
+      while (d.cible && d.enVol) yield new Signal("attente", PAS_MONDE);
+      if (d.crash) throw erreur("RuntimeError", "le drone s'est écrasé (" + d.crash + ").", ligne);
+    }
+    var drone = new PyModule("drone", {
+      armer: natif("armer", function (args, kw, ligne) { exigerDrone(ligne).arme = true; return null; }),
+      decoller: natifGen("decoller", function* (args, kw, ligne) {
+        var d = exigerDrone(ligne);
+        if (d.crash) throw erreur("RuntimeError", "le drone s'est écrasé : il ne peut plus décoller.", ligne);
+        if (!d.arme) throw erreur("RuntimeError", "sécurité : le drone doit être armé (drone.armer()) avant de décoller.", ligne);
+        if (d.enVol) return null;
+        d.enVol = true; d.cible = { x: d.x, y: d.y, z: 80 };
+        while (d.cible && d.enVol) yield new Signal("attente", PAS_MONDE);
+        return null;
+      }),
+      atterrir: natifGen("atterrir", function* (args, kw, ligne) {
+        var d = exigerDrone(ligne);
+        if (!d.enVol) return null;
+        d.cible = { x: d.x, y: d.y, z: 0 };
+        while (d.cible && d.enVol) yield new Signal("attente", PAS_MONDE);
+        d.enVol = false; d.arme = false; d.atterrissages++;
+        return null;
+      }),
+      monter: natifGen("monter", function* (args, kw, ligne) { yield* volerVers(ligne, 0, 0, nombreDe(args[0], ligne), 0); return null; }),
+      descendre: natifGen("descendre", function* (args, kw, ligne) { yield* volerVers(ligne, 0, 0, -nombreDe(args[0], ligne), 0); return null; }),
+      avancer: natifGen("avancer", function* (args, kw, ligne) { yield* volerVers(ligne, nombreDe(args[0], ligne), 0, 0, 0); return null; }),
+      reculer: natifGen("reculer", function* (args, kw, ligne) { yield* volerVers(ligne, -nombreDe(args[0], ligne), 0, 0, 0); return null; }),
+      gauche: natifGen("gauche", function* (args, kw, ligne) { yield* volerVers(ligne, 0, -nombreDe(args[0], ligne), 0, 0); return null; }),
+      droite: natifGen("droite", function* (args, kw, ligne) { yield* volerVers(ligne, 0, nombreDe(args[0], ligne), 0, 0); return null; }),
+      pivoter: natifGen("pivoter", function* (args, kw, ligne) { yield* volerVers(ligne, 0, 0, 0, nombreDe(args[0], ligne)); return null; }),
+      altitude: natif("altitude", function (args, kw, ligne) { return Math.round(exigerDrone(ligne).z); }),
+      batterie: natif("batterie", function (args, kw, ligne) { return Math.round(exigerDrone(ligne).batterie); }),
+      en_vol: natif("en_vol", function (args, kw, ligne) { return exigerDrone(ligne).enVol; }),
+    });
+
+    N.__modules = { random: rnd, math: math, time: temps, basic: basic, input: input, led: led, music: music, radio: radio, rover: rover, drone: drone, microbit: new PyModule("microbit", {}) };
+    if (this.mode === "makecode") {
+      // Dans l'éditeur de la carte, tout est déjà disponible sans import
+      [["basic", basic], ["input", input], ["led", led], ["music", music], ["radio", radio], ["rover", rover], ["drone", drone], ["Button", Button], ["Gesture", Gesture], ["IconNames", IconNames], ["ArrowNames", ArrowNames], ["Dimension", Dimension], ["TouchButtonEvent", TouchButtonEvent], ["BeatFraction", BeatFraction], ["MelodyOptions", MelodyOptions], ["Melodies", Melodies], ["Note", Note], ["game", game]].forEach(function (p) { N[p[0]] = p[1]; });
+      N.Math = new PyModule("Math", { random_range: N.randint, floor: math.attrs.floor, sqrt: math.attrs.sqrt, round: N.round, abs: N.abs, max: N.max, min: N.min });
+    }
+    return N;
+  };
+  function graine(s) { var h = s >>> 0 || 1; return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000000) / 1000000; }; }
+
+  Machine.prototype.ecrireSortie = function (texte, estSaisie) {
+    // Les sorties sont gardées en lignes ; la dernière ligne peut être « ouverte » (print(…, end=""), invite d'input)
+    var s = this.monde.sorties;
+    if (!s.length) s.push("");
+    var morceaux = String(texte).split("\n");
+    s[s.length - 1] += morceaux[0];
+    if (estSaisie) { this.monde.lignesSaisies = this.monde.lignesSaisies || {}; this.monde.lignesSaisies[s.length - 1] = true; }
+    for (var i = 1; i < morceaux.length; i++) s.push(morceaux[i]);
+    if (s.length > 5000) throw erreur("Limite", "le programme affiche trop de lignes (boucle infinie ?).", this.ligneCourante);
+    if (this.ecouteur && this.ecouteur.sortie) this.ecouteur.sortie(texte, !!estSaisie);
+  };
+  Machine.prototype.lignesSortie = function () {
+    var s = this.monde.sorties.slice();
+    if (s.length && s[s.length - 1] === "") s.pop();
+    return s;
+  };
+
+  // =====================================================================================================
+  // Ordonnanceur
+  // =====================================================================================================
+  Machine.prototype.declencher = function (ev) {
+    var self = this, g = this.gestionnaires, monde = this.monde;
+    function lancer(f, args) { if (f) self.lancerFibre("évènement:" + f.nom, (function* () { yield* self.appeler(f, args || [], {}, f.def.ligne, f.nom); })()); }
+    if (ev.bouton) {
+      var b = ev.bouton === "A+B" ? "AB" : ev.bouton;
+      if (b === "AB") { monde.boutons.A = true; monde.boutons.B = true; } else monde.boutons[b] = true;
+      this.boutonsTenus.push({ fin: ev.t + (ev.duree || 100), b: b });
+      lancer(g.bouton[b]);
+    }
+    if (ev.geste) { var nomG = { secouer: "SHAKE" }[ev.geste] || ev.geste; if (nomG === "SHAKE") { monde.capteurs.accX = 1800; } lancer(g.geste[nomG]); }
+    if (ev.logo) { monde.boutons.logo = true; this.boutonsTenus.push({ fin: ev.t + (ev.duree || 100), b: "logo" }); g.logo.forEach(function (f) { lancer(f); }); }
+    if (ev.capteurs) for (var k in ev.capteurs) monde.capteurs[k] = ev.capteurs[k];
+    if (ev.radio !== undefined && (ev.groupe === undefined || ev.groupe === monde.radioGroupe)) {
+      if (typeof ev.radio === "number") g.radioNombre.forEach(function (f) { lancer(f, [ev.radio]); });
+      else g.radioTexte.forEach(function (f) { lancer(f, [String(ev.radio)]); });
+    }
+  };
+  /** Fait avancer le programme et le monde jusqu'au temps virtuel « fin » (ms). */
+  Machine.prototype.avancer = function (fin) {
+    if (this.erreur || this.termine) return;
+    var monde = this.monde;
+    try {
+      for (var garde = 0; garde < 2000000; garde++) {
+        // évènements arrivés
+        while (this.prochainEv < this.evenements.length && this.evenements[this.prochainEv].t <= this.t) this.declencher(this.evenements[this.prochainEv++]);
+        for (var bt = this.boutonsTenus.length - 1; bt >= 0; bt--) if (this.boutonsTenus[bt].fin <= this.t) {
+          var tb = this.boutonsTenus[bt].b;
+          if (tb === "AB") { monde.boutons.A = false; monde.boutons.B = false; } else monde.boutons[tb] = false;
+          this.boutonsTenus.splice(bt, 1);
+          if (monde.capteurs.accX === 1800) monde.capteurs.accX = 0;
+        }
+        // une fibre prête ?
+        var f = null;
+        for (var i = 0; i < this.fibres.length; i++) { var c = this.fibres[i]; if (!c.fini && !c.saisie && c.reveil <= this.t && (!f || c.reveil < f.reveil)) f = c; }
+        if (f) {
+          var avant = this.pas;
+          var r = f.gen.next(f.envoi);
+          f.envoi = undefined;
+          var cout = (this.pas - avant) * COUT_PAS;
+          if (r.done) { f.fini = true; this.t += cout; continue; }
+          var sig = r.value;
+          if (sig && sig.type === "attente") f.reveil = this.t + cout + sig.valeur;
+          else if (sig && sig.type === "saisie") { f.saisie = true; this.attenteSaisie = f; return; }
+          else f.reveil = this.t + Math.max(cout, 0.05);
+          // la fibre a rendu la main : le temps de calcul s'écoule
+          continue;
+        }
+        // personne de prêt : on avance le temps (par pas de 10 ms pour le monde)
+        var prochain = Infinity;
+        for (var j = 0; j < this.fibres.length; j++) if (!this.fibres[j].fini && !this.fibres[j].saisie) prochain = Math.min(prochain, this.fibres[j].reveil);
+        if (this.prochainEv < this.evenements.length) prochain = Math.min(prochain, this.evenements[this.prochainEv].t);
+        for (var k = 0; k < this.boutonsTenus.length; k++) prochain = Math.min(prochain, this.boutonsTenus[k].fin);
+        var actif = (monde.rover && (monde.rover.vg || monde.rover.vd)) || (monde.drone && monde.drone.cible);
+        if (prochain === Infinity && !actif) { if (this.fibres.every(function (x) { return x.fini; }) && this.prochainEv >= this.evenements.length) this.termine = true; this.t = Math.max(this.t, Math.min(fin, this.t)); return; }
+        var cible = Math.min(prochain, fin);
+        if (cible <= this.t) { if (cible >= fin) return; cible = this.t; }
+        // le monde avance par pas fixes
+        var pasSuivant = (Math.floor(this.t / PAS_MONDE) + 1) * PAS_MONDE;
+        if (actif || monde.rover || monde.drone) {
+          while (pasSuivant <= cible) {
+            if (monde.rover) monde.rover.avancer(pasSuivant - Math.max(this.t, pasSuivant - PAS_MONDE), pasSuivant);
+            if (monde.drone) monde.drone.avancer(PAS_MONDE, pasSuivant);
+            this.t = pasSuivant; pasSuivant += PAS_MONDE;
+            if (monde.drone && monde.drone.cible === null && prochain > this.t) { /* rien */ }
+            // un mouvement terminé réveille la fibre qui l'attend au pas suivant
+            if (this.prochainEv < this.evenements.length && this.evenements[this.prochainEv].t <= this.t) break;
+          }
+        }
+        this.t = Math.max(this.t, cible);
+        if (this.t >= fin) return;
+      }
+    } catch (e) {
+      if (e instanceof ErreurPy) { this.erreur = e; if (!e.ligne) e.ligne = this.ligneCourante || 0; return; }
+      throw e;
+    }
+  };
+  /** Évènement en direct (bouton cliqué dans le simulateur, secousse, message radio…) : arrive « maintenant ». */
+  Machine.prototype.injecter = function (ev) {
+    ev.t = this.t;
+    this.evenements.splice(this.prochainEv, 0, ev);
+    this.termine = false;
+  };
+  Machine.prototype.donnerSaisie = function (texte) {
+    var f = this.attenteSaisie;
+    if (!f) return;
+    this.attenteSaisie = null; f.saisie = false; f.envoi = String(texte); f.reveil = this.t;
+    this.ecrireSortie(String(texte) + "\n", true);
+  };
+
+  // =====================================================================================================
+  // Exécution complète (correction) et vérifications
+  // =====================================================================================================
+  function executer(code, options) {
+    options = options || {};
+    var sc = options.scenario || {};
+    var m = new Machine(code, { mode: options.mode, scenario: sc, maxPas: options.maxPas });
+    m.avancer(sc.duree || (options.mode === "python" ? 60000 : 10000));
+    return m;
+  }
+
+  function structure(ast) {
+    var compte = {};
+    function n(k) { compte[k] = (compte[k] || 0) + 1; }
+    function expr(e) {
+      if (!e || typeof e !== "object") return;
+      if (e.k) n("e:" + e.k);
+      if (e.k === "bool") n(e.op);
+      if (e.k === "compare") e.ops.forEach(function (o) { n("cmp:" + o); });
+      if (e.k === "bin") n("op:" + e.op);
+      if (e.k === "appel") { var nm = e.f.k === "attr" ? (e.f.obj.k === "nom" ? e.f.obj.nom + "." : "") + e.f.nom : e.f.k === "nom" ? e.f.nom : ""; if (nm) n("appel:" + nm); }
+      if (e.k === "fstr") n("fstring");
+      Object.keys(e).forEach(function (k) { var v = e[k]; if (k === "ligne") return; if (estTableau(v)) v.forEach(function (x) { if (x && typeof x === "object") (x.k && !/^(if|while|for|def|assign|augassign|expr|return)$/.test(x.k) ? expr(x) : x.k ? bloc([x]) : expr(x)); }); else if (v && typeof v === "object" && v.k) expr(v); });
+    }
+    function bloc(l) {
+      l.forEach(function (s) {
+        n(s.k);
+        if (s.k === "if" && s.sinon.length) n(s.sinon.length === 1 && s.sinon[0].k === "if" ? "elif" : "else");
+        if (s.k === "for" && s.iter.k === "appel" && s.iter.f.k === "nom" && s.iter.f.nom === "range") n("for-range");
+        ["test", "val", "iter", "cible"].forEach(function (k) { if (s[k]) expr(s[k]); });
+        if (s.cibles) s.cibles.forEach(expr);
+        if (s.corps) bloc(s.corps);
+        if (s.sinon) bloc(s.sinon);
+        if (s.k === "def") { n("def:" + s.nom); if (s.params.length) n("def-params"); }
+        if (s.k === "return" && s.val) n("return-valeur");
+      });
+    }
+    bloc(ast.corps);
+    return compte;
+  }
+
+  var ETIQUETTES_STRUCTURE = { "for": "une boucle for", "while": "une boucle while", "if": "une condition if", "elif": "un elif", "else": "un else", def: "une fonction (def)", "return-valeur": "un return qui renvoie une valeur", "for-range": "une boucle for … in range(…)", "def-params": "une fonction avec paramètre(s)", fstring: "une f-string", "e:liste": "une liste", and: "« and »", or: "« or »", "e:not": "« not »", global: "« global »", "e:comprehension": "une liste en compréhension" };
+
+  function normLigne(s, opts) {
+    var t = String(s).replace(/\s+$/, "");
+    if (opts && opts.espaces) t = t.replace(/\s+/g, " ").trim();
+    if (opts && opts.casse) t = t.toLowerCase();
+    return t;
+  }
+
+  /**
+   * Vérifie une réponse { code } contre une liste de vérifications.
+   * tache = { langage: "blocs"|"makecode"|"python", verifs: [...] }. Chaque vérif :
+   *   { type: "sortie", scenario?: { entrees: [...] }, attendu: ["ligne", …], contient?: true, ignorerCasse?, espaces? }
+   *   { type: "affichages", scenario?, attendu: ["3","2","1","HEART"…], debut?: true }   (ce que montre la matrice, dans l'ordre)
+   *   { type: "leds", scenario?, t?: ms (sinon fin), allumees: ["x,y", …] , exactes?: true }
+   *   { type: "sons", scenario?, notes: [262, …], min?: n }
+   *   { type: "radio", scenario?, envoye: [valeurs] }
+   *   { type: "rover", scenario: { arene… }, zone?: id, avant?: ms, sansCollision?: true, ligneMin?: %, arret?: true, distanceMin? }
+   *   { type: "drone", scenario: { espace… }, balises?: [ids], pose?: true, sansCrash?: true, altitudeMin?: cm }
+   *   { type: "structure", contient: "for"|"while"|"if"|"def"|"appel:basic.show_number"…, min?: 1, max? }
+   *   { type: "fonction", nom: "carre", appels: [{ args: [3], retour: 9 }, …] }
+   *   { type: "globale", nom, valeur, scenario? }
+   *   { type: "sansErreur", scenario? }
+   * Toujours : message (dit à l'élève si la vérification échoue).
+   */
+  function verifier(tache, reponse, opts) {
+    opts = opts || {};
+    var code = String(reponse && typeof reponse === "object" ? reponse.code || "" : reponse || "").slice(0, 20000);
+    var mode = tache.langage === "python" ? "python" : "makecode";
+    var resultats = [], cache = {};
+    var ast = null, erreurSyntaxe = null;
+    try { ast = analyser(code); } catch (e) { if (e instanceof ErreurPy) erreurSyntaxe = e; else throw e; }
+    if (!code.trim()) return { ok: false, vide: true, resultats: [], message: "Le programme est vide." };
+    if (erreurSyntaxe) return { ok: false, resultats: [], erreur: erreurSyntaxe.texte(), message: "Le programme ne démarre pas. " + erreurSyntaxe.texte() };
+    var struct = structure(ast);
+    function lancer(sc) {
+      var k = JSON.stringify(sc || {});
+      if (!cache[k]) cache[k] = executer(code, { mode: mode, scenario: sc || {}, maxPas: opts.maxPas || 1500000 });
+      return cache[k];
+    }
+    (tache.verifs || []).forEach(function (v) {
+      var ok = false, detail = "";
+      try {
+        if (v.type === "structure") {
+          var n = struct[v.contient] || 0;
+          ok = n >= (v.min === undefined ? 1 : v.min) && (v.max === undefined || n <= v.max);
+        } else if (v.type === "fonction") {
+          var m0 = lancer(v.scenario);
+          var f = m0.globales[v.nom];
+          if (!(f instanceof PyFonction)) { detail = "la fonction « " + v.nom + " » n'existe pas (as-tu bien écrit def " + v.nom + "(…): ?)"; ok = false; }
+          else {
+            ok = (v.appels || []).every(function (a) {
+              var mm = new Machine("", { mode: mode, scenario: v.scenario || {}, maxPas: 300000 });
+              mm.globales = m0.globales;
+              mm.natifs = m0.natifs;
+              var it = mm.appeler(f, (a.args || []).map(depuisJson), {}, f.def.ligne, f.nom), r, val;
+              try {
+                for (var g = 0; g < 100000; g++) { r = it.next(); if (r.done) { val = r.value; break; } }
+              } catch (e) { if (e instanceof ErreurPy) { detail = "appel " + v.nom + "(" + (a.args || []).map(function (x) { return enTexte(depuisJson(x), mode, true); }).join(", ") + ") : " + e.message; return false; } throw e; }
+              var bon = a.retour === undefined ? true : egalJson(val, a.retour);
+              if (!bon && !detail) detail = v.nom + "(" + (a.args || []).map(function (x) { return enTexte(depuisJson(x), mode, true); }).join(", ") + ") renvoie " + enTexte(val, mode, true) + (opts.detail ? " au lieu de " + enTexte(depuisJson(a.retour), mode, true) : "");
+              return bon;
+            });
+          }
+        } else {
+          var m = lancer(v.scenario);
+          if (m.erreur && v.type !== "erreurAttendue") { detail = m.erreur.texte(); ok = false; }
+          else switch (v.type) {
+            case "sansErreur": ok = !m.erreur; break;
+            case "sortie": {
+              var lignes = m.lignesSortie().map(function (l) { return normLigne(l, { espaces: v.espaces !== false, casse: v.ignorerCasse }); });
+              var att = (v.attendu || []).map(function (l) { return normLigne(l, { espaces: v.espaces !== false, casse: v.ignorerCasse }); });
+              // les lignes de saisie (invite + valeur) sont dans la sortie : on compare en ignorant les invites
+              if (v.contient) ok = att.every(function (a) { return lignes.some(function (l) { return l.indexOf(a) >= 0; }); });
+              else {
+                // les lignes où l'élève a répondu à un input() (invite + réponse) sont ignorées
+                var saisies = m.monde.lignesSaisies || {};
+                var utiles = lignes.filter(function (l, i) { return !saisies[i]; });
+                ok = finCorrespond(utiles, att, m);
+              }
+              if (!ok && opts.detail) detail = "le programme affiche : " + (m.lignesSortie().slice(-6).join(" / ") || "(rien)");
+              break;
+            }
+            case "affichages": {
+              var vus = m.monde.affichages.filter(function (a) { return a.quoi !== "efface"; }).map(function (a) { return String(a.valeur).toUpperCase(); });
+              var at = (v.attendu || []).map(function (x) { return String(x).toUpperCase(); });
+              ok = v.exact ? vus.length === at.length && at.every(function (x, i) { return vus[i] === x; }) : sousSuite(vus, at);
+              if (!ok && opts.detail) detail = "la carte affiche : " + (vus.slice(0, 12).join(", ") || "rien");
+              break;
+            }
+            case "leds": {
+              var g = m.monde.grilleA(v.t === undefined ? Infinity : v.t);
+              var allumees = []; for (var i = 0; i < 25; i++) if (g[i] !== "0") allumees.push((i % 5) + "," + Math.floor(i / 5));
+              var voulues = (v.allumees || []).map(String);
+              ok = voulues.every(function (p) { return allumees.indexOf(p) >= 0; }) && (!v.exactes || allumees.length === voulues.length);
+              break;
+            }
+            case "sons": {
+              var fr = m.monde.sons.map(function (s) { return s.f; });
+              ok = v.notes ? sousSuite(fr.map(String), v.notes.map(String)) : fr.length >= (v.min || 1);
+              break;
+            }
+            case "radio": {
+              var env = m.monde.radioEnvois.map(function (e) { return String(e.valeur); });
+              ok = sousSuite(env, (v.envoye || []).map(String)) && (v.groupe === undefined || m.monde.radioEnvois.every(function (e) { return e.groupe === v.groupe; }));
+              break;
+            }
+            case "globale": ok = egalJson(m.globales[v.nom], v.valeur); break;
+            case "rover": {
+              var r = m.monde.rover;
+              ok = !!r;
+              if (ok && v.zone) ok = r.zones[v.zone] !== undefined && (v.avant === undefined || r.zones[v.zone] <= v.avant);
+              if (ok && v.zones) ok = v.zones.every(function (z) { return r.zones[z] !== undefined; }) && v.zones.every(function (z, i) { return i === 0 || r.zones[v.zones[i - 1]] <= r.zones[z]; });
+              if (ok && v.sansCollision) ok = r.collisions === 0;
+              if (ok && v.ligneMin) ok = r.pasTotal > 0 && r.surLigne / r.pasTotal * 100 >= v.ligneMin;
+              if (ok && v.arret) ok = r.vg === 0 && r.vd === 0;
+              if (ok && v.parcouruMin) ok = r.parcouru >= v.parcouruMin;
+              if (ok && v.phares) ok = r.phares !== null;
+              break;
+            }
+            case "drone": {
+              var d = m.monde.drone;
+              ok = !!d;
+              if (ok && v.sansCrash) ok = !d.crash;
+              if (ok && v.balises) ok = v.balises.every(function (b) { return d.balises[b] !== undefined; }) && v.balises.every(function (b, i) { return i === 0 || d.balises[v.balises[i - 1]] <= d.balises[b]; });
+              if (ok && v.pose) ok = !d.enVol && !d.crash && d.atterrissages > 0 && (!v.surPiste || Math.hypot(d.x - v.surPiste.x, d.y - v.surPiste.y) <= (v.surPiste.r || 25));
+              if (ok && v.altitudeMin) ok = d.zMax >= v.altitudeMin;
+              break;
+            }
+          }
+        }
+      } catch (e) { if (e instanceof ErreurPy) { ok = false; detail = e.texte(); } else throw e; }
+      resultats.push({ ok: ok, message: v.message || "Une vérification n'est pas réussie.", detail: detail, garde: !!v.garde });
+    });
+    var rates = resultats.filter(function (r) { return !r.ok; });
+    var premiere = Object.keys(cache).map(function (k) { return cache[k].erreur; }).filter(function (e) { return e; })[0];
+    return { ok: !rates.length && resultats.length > 0, resultats: resultats, erreur: premiere ? premiere.texte() : "", message: rates.length ? rates[0].message + (rates[0].detail && opts.detail ? " (" + rates[0].detail + ")" : "") : "" };
+  }
+  function sousSuite(vus, attendus) { var i = 0; for (var k = 0; k < vus.length && i < attendus.length; k++) if (vus[k] === attendus[i]) i++; return i === attendus.length; }
+  function finCorrespond(lignes, att) {
+    // Les lignes attendues doivent être les DERNIÈRES lignes affichées (hors lignes de saisie), dans l'ordre.
+    if (!att.length) return lignes.length === 0;
+    if (lignes.length < att.length) return false;
+    var fin = lignes.slice(lignes.length - att.length);
+    return fin.every(function (l, i) { return l === att[i]; });
+  }
+  function depuisJson(v) {
+    if (v && typeof v === "object" && !estTableau(v)) { if (v.float !== undefined) return new PyFloat(v.float); if (v.tuple) return new PyTuple(v.tuple.map(depuisJson)); }
+    if (estTableau(v)) return v.map(depuisJson);
+    return v;
+  }
+  function egalJson(val, att) {
+    if (att && typeof att === "object" && !estTableau(att)) {
+      if (att.float !== undefined) return estNombre(val) && Math.abs(num(val) - att.float) < (att.tolerance || 1e-6);
+      if (att.tuple) return val instanceof PyTuple && egal(val, depuisJson(att));
+    }
+    return egal(val, depuisJson(att));
+  }
+
+  var AstroPython = {
+    analyser: function (code) { try { return { ok: true, ast: analyser(code) }; } catch (e) { if (e instanceof ErreurPy) return { ok: false, erreur: e.texte(), ligne: e.ligne }; throw e; } },
+    Machine: Machine,
+    executer: executer,
+    verifier: verifier,
+    structure: function (code) { return structure(analyser(code)); },
+    enTexte: enTexte,
+    ICONES: ICONES, FLECHES: FLECHES, POLICE: POLICE, NOTES: NOTES,
+    ETIQUETTES_STRUCTURE: ETIQUETTES_STRUCTURE,
+    PyFloat: PyFloat,
+  };
+  root.AstroPython = AstroPython;
+  if (typeof module !== "undefined" && module.exports) module.exports = AstroPython;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 
@@ -13647,6 +15581,4481 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 2
    }
   ]
+ },
+ "blo-01-e1": {
+  "titre": "Au démarrage et toujours",
+  "module": "blo-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Les 25 LED",
+     "Les boutons A et B",
+     "Le capteur de température",
+     "La radio"
+    ],
+    "droite": [
+     "Afficher des nombres et des dessins",
+     "Réagir quand on appuie",
+     "Mesurer la chaleur",
+     "Envoyer des messages à une autre carte"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il exécute ses blocs une seule fois, quand la carte s'allume",
+     "Il répète ses blocs sans fin",
+     "Il attend qu'on appuie sur A"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 2000,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "ms"
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "La carte n'affiche pas le cœur.",
+      "attendu": [
+       "HEART"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "La carte doit afficher 42, puis OK.",
+      "attendu": [
+       "42",
+       "OK"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   }
+  ]
+ },
+ "blo-01-e2": {
+  "titre": "Des animations avec des pauses",
+  "module": "blo-01",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Les icônes content et triste ne se suivent pas en boucle.",
+      "attendu": [
+       "HAPPY",
+       "SAD",
+       "HAPPY",
+       "SAD"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut utiliser « toujours ».",
+      "contient": "appel:basic.forever",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Il manque les pauses.",
+      "contient": "appel:basic.pause",
+      "min": 2
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut « Bonjour » puis la flèche nord.",
+      "attendu": [
+       "BONJOUR",
+       "NORTH"
+      ]
+     },
+     {
+      "type": "leds",
+      "message": "L'écran n'est pas effacé à la fin.",
+      "allumees": [],
+      "exactes": true
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Le cœur qui bat lentement",
+     "Presque toujours le même dessin, le changement est trop rapide pour l'œil",
+     "Rien du tout"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-02-e1": {
+  "titre": "Les boutons A et B",
+  "module": "blo-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Le bouton A n'affiche pas « oui ».",
+      "attendu": [
+       "YES"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 500,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Le bouton B n'affiche pas « non ».",
+      "attendu": [
+       "NO"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 500,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "B puis A doit afficher « non » puis « oui ».",
+      "attendu": [
+       "NO",
+       "YES"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 500,
+         "bouton": "B"
+        },
+        {
+         "t": 2500,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Secouer n'affiche pas l'icône surpris.",
+      "attendu": [
+       "SURPRISED"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 500,
+         "geste": "secouer"
+        }
+       ]
+      }
+     },
+     {
+      "type": "sons",
+      "message": "Secouer ne joue aucun son.",
+      "min": 1,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 500,
+         "geste": "secouer"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Le cœur s'affiche",
+     "Rien : la carte attend qu'on appuie sur A",
+     "Une erreur"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-02-e2": {
+  "titre": "Les capteurs",
+  "module": "blo-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Avec 23 °C, la carte doit afficher 23 après un appui sur A.",
+      "attendu": [
+       "23"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 23
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Avec 8 °C, la carte doit afficher 8.",
+      "attendu": [
+       "8"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 8
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Avec une lumière de 200, la carte doit afficher 200.",
+      "attendu": [
+       "200"
+      ],
+      "scenario": {
+       "capteurs": {
+        "lumiere": 200
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "logo": true
+        }
+       ]
+      }
+     },
+     {
+      "type": "sons",
+      "message": "La note Do n'est pas jouée.",
+      "notes": [
+       262
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "logo": true
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique"
+    ]
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Entrée (la carte reçoit une information)",
+     "Sortie (la carte agit)"
+    ],
+    "elements": [
+     "Bouton A",
+     "Haut-parleur",
+     "Capteur de lumière",
+     "LED",
+     "Accéléromètre",
+     "Moteur du robot"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "blo-03-e1": {
+  "titre": "Le compteur",
+  "module": "blo-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Après trois appuis sur A, la carte doit afficher 1, 2 puis 3.",
+      "attendu": [
+       "1",
+       "2",
+       "3"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 2000,
+         "bouton": "A"
+        },
+        {
+         "t": 3700,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "variables"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "A, A, B, A doit afficher 1, 2, 0, 1.",
+      "attendu": [
+       "1",
+       "2",
+       "0",
+       "1"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 2000,
+         "bouton": "A"
+        },
+        {
+         "t": 3700,
+         "bouton": "B"
+        },
+        {
+         "t": 5400,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "variables_set",
+           "fields": {
+            "VAR": {
+             "id": "score"
+            }
+           },
+           "inputs": {
+            "VALUE": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_quand_bouton",
+        "fields": {
+         "BOUTON": "A"
+        },
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "math_change",
+           "fields": {
+            "VAR": {
+             "id": "score"
+            }
+           },
+           "inputs": {
+            "DELTA": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "mb_montrer_nombre",
+             "inputs": {
+              "NOMBRE": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "score"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 320,
+        "y": 20
+       }
+      ]
+     },
+     "variables": [
+      {
+       "name": "score",
+       "id": "score"
+      }
+     ]
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "variables"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "10",
+     "5",
+     "8"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "structure",
+      "message": "Il faut le bloc « choisir au hasard ».",
+      "contient": "appel:randint",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Il faut réagir quand on secoue la carte.",
+      "contient": "appel:input.on_gesture",
+      "min": 1
+     },
+     {
+      "type": "sansErreur",
+      "message": "Le programme ne doit pas s'arrêter sur une erreur.",
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "geste": "secouer"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "maths"
+    ]
+   }
+  ]
+ },
+ "blo-03-e2": {
+  "titre": "Si… sinon",
+  "module": "blo-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Dans le noir (lumière 10), il faut l'icône endormi.",
+      "attendu": [
+       "ASLEEP"
+      ],
+      "scenario": {
+       "capteurs": {
+        "lumiere": 10
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "En pleine lumière (200), il faut l'icône content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "lumiere": 200
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 50 tout juste, ce n'est plus « plus petit que 50 » : il faut content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "lumiere": 50
+       },
+       "duree": 2000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À 35 °C, il faut CHAUD.",
+      "attendu": [
+       "CHAUD"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 35
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 30 °C pile, il faut CHAUD (au moins 30).",
+      "attendu": [
+       "CHAUD"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 30
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 2 °C, il faut FROID.",
+      "attendu": [
+       "FROID"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 2
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 20 °C, il faut OK.",
+      "attendu": [
+       "OK"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 20
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique",
+     "texte"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "il fait plus de 20 °C OU il fait sombre",
+     "il fait plus de 20 °C ET il fait sombre",
+     "il fait 20 °C pile"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-04-e1": {
+  "titre": "Répéter et compter",
+  "module": "blo-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Le cœur ne s'affiche pas trois fois.",
+      "attendu": [
+       "HEART",
+       "HEART",
+       "HEART"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « répéter ».",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Un seul bloc « montrer l'icône » : c'est la boucle qui répète !",
+      "contient": "appel:basic.show_icon",
+      "min": 1,
+      "max": 1,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "boucles"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "La carte doit afficher 0, 1, 2, 3, 4, 5.",
+      "attendu": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "exact": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « pour ».",
+      "contient": "for-range",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Un seul bloc « montrer nombre ».",
+      "contient": "appel:basic.show_number",
+      "min": 1,
+      "max": 1,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "boucles",
+     "variables"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "4",
+     "5",
+     "0"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "répéter 10 fois",
+     "tant que",
+     "pour index de 0 à 4"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-04-e2": {
+  "titre": "Dessiner avec les LED",
+  "module": "blo-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "leds",
+      "message": "La colonne du milieu n'est pas allumée (et seulement elle).",
+      "allumees": [
+       "2,0",
+       "2,1",
+       "2,2",
+       "2,3",
+       "2,4"
+      ],
+      "exactes": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « pour ».",
+      "contient": "for-range",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "led",
+     "boucles",
+     "variables"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "leds",
+      "message": "La diagonale n'est pas allumée (et seulement elle).",
+      "allumees": [
+       "0,0",
+       "1,1",
+       "2,2",
+       "3,3",
+       "4,4"
+      ],
+      "exactes": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « pour ».",
+      "contient": "for-range",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "led",
+     "boucles",
+     "variables"
+    ]
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 4,
+    "tolerance": 0,
+    "points": 1
+   }
+  ]
+ },
+ "blo-05-e1": {
+  "titre": "Le rover",
+  "module": "blo-05",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover n'atteint pas la zone d'arrivée.",
+      "zone": "arrivee",
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "zones": [
+         {
+          "id": "arrivee",
+          "x": 120,
+          "y": 75,
+          "r": 15
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas à la fin.",
+      "arret": true,
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "zones": [
+         {
+          "id": "arrivee",
+          "x": 120,
+          "y": 75,
+          "r": 15
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 200,
+      "h": 150,
+      "depart": {
+       "x": 20,
+       "y": 75,
+       "cap": 0
+      },
+      "zones": [
+       {
+        "id": "arrivee",
+        "x": 120,
+        "y": 75,
+        "r": 15
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "rover"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas près du mur (mur à 1,5 m).",
+      "zone": "pres-du-mur",
+      "arret": true,
+      "scenario": {
+       "arene": {
+        "l": 220,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 170,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "pres-du-mur",
+          "x": 150,
+          "y": 75,
+          "r": 13
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover touche le mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 220,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 170,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "pres-du-mur",
+          "x": 150,
+          "y": 75,
+          "r": 13
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Avec le mur plus près (1 m), le rover ne s'arrête pas devant lui : utilise le capteur de distance, pas un temps fixe.",
+      "zone": "pres-du-mur",
+      "arret": true,
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 220,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 120,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "pres-du-mur",
+          "x": 100,
+          "y": 75,
+          "r": 13
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 220,
+      "h": 150,
+      "depart": {
+       "x": 20,
+       "y": 75,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 170,
+        "y": 20,
+        "l": 10,
+        "h": 110
+       }
+      ],
+      "zones": [
+       {
+        "id": "pres-du-mur",
+        "x": 150,
+        "y": 75,
+        "r": 13
+       }
+      ]
+     },
+     "duree": 12000
+    },
+    "categories": [
+     "base",
+     "logique",
+     "rover"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il tourne vers la droite en avançant",
+     "Il tourne vers la gauche en avançant",
+     "Il recule"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-05-e2": {
+  "titre": "Le drone",
+  "module": "blo-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Avancer de 100 cm",
+     "Armer les moteurs",
+     "Atterrir",
+     "Décoller"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne passe pas par la balise.",
+      "balises": [
+       "balise"
+      ],
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "balise",
+          "x": 210,
+          "y": 120,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 360,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 20000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste.",
+      "pose": true,
+      "surPiste": {
+       "x": 360,
+       "y": 120,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "balise",
+          "x": 210,
+          "y": 120,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 360,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 20000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "balise",
+          "x": 210,
+          "y": 120,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 360,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 20000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "espace": {
+      "l": 400,
+      "h": 240,
+      "depart": {
+       "x": 60,
+       "y": 120
+      },
+      "plafond": 220,
+      "balises": [
+       {
+        "id": "balise",
+        "x": 210,
+        "y": 120,
+        "z": 80,
+        "r": 25
+       }
+      ],
+      "piste": {
+       "x": 360,
+       "y": 120,
+       "r": 30
+      }
+     },
+     "duree": 20000
+    },
+    "categories": [
+     "base",
+     "drone"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "C'est une sécurité : il ne démarre pas par accident",
+     "Pour charger la batterie",
+     "Pour allumer la caméra"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-01-e1": {
+  "titre": "Lire un programme en Python",
+  "module": "mpy-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "montrer nombre 7",
+     "pause (ms) 200",
+     "effacer l'écran",
+     "allumer x 1 y 4"
+    ],
+    "droite": [
+     "basic.show_number(7)",
+     "basic.pause(200)",
+     "basic.clear_screen()",
+     "led.plot(1, 4)"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Elle demande à la carte de répéter on_forever sans fin",
+     "Elle affiche le mot forever",
+     "Elle arrête le programme"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "La carte doit afficher content, puis 2026.",
+      "attendu": [
+       "HAPPY",
+       "2026"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "# Écris ton programme ici\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Le bouton B n'affiche pas « B ».",
+      "attendu": [
+       "B"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Le bouton A doit continuer à afficher « A ».",
+      "attendu": [
+       "A"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": "def on_button_pressed_a():\n    basic.show_string(\"A\")\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n"
+   }
+  ]
+ },
+ "mpy-01-e2": {
+  "titre": "Corriger les erreurs",
+  "module": "mpy-01",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Le cœur ne s'affiche pas.",
+      "attendu": [
+       "HEART"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut garder basic.forever.",
+      "contient": "appel:basic.forever",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "def on_forever()\n    basic.show_icon(IconNames.HEART)\nbasic.forever(on_forever)\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut « Salut » puis 5.",
+      "attendu": [
+       "SALUT",
+       "5"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "basic.show_string(\"Salut)\nBasic.show_number(5)\n"
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Le bouton A doit afficher 1 puis 2.",
+      "attendu": [
+       "1",
+       "2"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": "def on_button_pressed_a():\n    basic.show_number(1)\nbasic.show_number(2)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n"
+   }
+  ]
+ },
+ "mpy-02-e1": {
+  "titre": "Variables et conditions",
+  "module": "mpy-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "A, A, B doit afficher 1, 2, 1.",
+      "attendu": [
+       "1",
+       "2",
+       "1"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 2000,
+         "bouton": "A"
+        },
+        {
+         "t": 3700,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": "score = 0\ndef on_button_pressed_a():\n    score += 1\n    basic.show_number(score)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À 10°, il faut N.",
+      "attendu": [
+       "N"
+      ],
+      "scenario": {
+       "capteurs": {
+        "boussole": 10
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 340°, il faut N.",
+      "attendu": [
+       "N"
+      ],
+      "scenario": {
+       "capteurs": {
+        "boussole": 340
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 180°, il faut la flèche sud.",
+      "attendu": [
+       "SOUTH"
+      ],
+      "scenario": {
+       "capteurs": {
+        "boussole": 180
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut « or » pour combiner les deux conditions.",
+      "contient": "or",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "if x = 3:",
+     "if x == 3:",
+     "if x === 3"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-02-e2": {
+  "titre": "Les boucles",
+  "module": "mpy-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut 10, 8, 6, 4, 2.",
+      "attendu": [
+       "10",
+       "8",
+       "6",
+       "4",
+       "2"
+      ],
+      "exact": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut for … in range(…).",
+      "contient": "for-range",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Une seule ligne basic.show_number.",
+      "contient": "appel:basic.show_number",
+      "min": 1,
+      "max": 1,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "leds",
+      "message": "Le tour de l'écran n'est pas allumé (et seulement lui).",
+      "allumees": [
+       "0,0",
+       "0,1",
+       "0,2",
+       "0,3",
+       "0,4",
+       "1,0",
+       "1,4",
+       "2,0",
+       "2,4",
+       "3,0",
+       "3,4",
+       "4,0",
+       "4,1",
+       "4,2",
+       "4,3",
+       "4,4"
+      ],
+      "exactes": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut afficher 128.",
+      "attendu": [
+       "128"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   }
+  ]
+ },
+ "mpy-03-e1": {
+  "titre": "Mes propres fonctions",
+  "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "A doit faire clignoter le cœur 2 fois.",
+      "attendu": [
+       "HEART",
+       "HEART"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "B doit faire clignoter le cœur 4 fois.",
+      "attendu": [
+       "HEART",
+       "HEART",
+       "HEART",
+       "HEART"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une fonction avec un paramètre.",
+      "contient": "def-params",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "La fonction ne renvoie pas le bon résultat.",
+      "nom": "celsius_vers_fahrenheit",
+      "appels": [
+       {
+        "args": [
+         0
+        ],
+        "retour": 32
+       },
+       {
+        "args": [
+         100
+        ],
+        "retour": 212
+       },
+       {
+        "args": [
+         20
+        ],
+        "retour": 68
+       }
+      ]
+     },
+     {
+      "type": "affichages",
+      "message": "À 25 °C, A doit afficher 77.",
+      "attendu": [
+       "77"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 25
+       },
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un paramètre",
+     "Une boucle",
+     "Un évènement"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-03-e2": {
+  "titre": "La radio",
+  "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "radio",
+      "message": "A puis B doit envoyer 1 puis 2 sur le groupe 12.",
+      "envoye": [
+       "1",
+       "2"
+      ],
+      "groupe": 12,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        },
+        {
+         "t": 600,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Les nombres reçus 1 puis 2 doivent s'afficher.",
+      "attendu": [
+       "1",
+       "2"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 1,
+         "groupe": 12
+        },
+        {
+         "t": 2000,
+         "radio": 2,
+         "groupe": 12
+        }
+       ]
+      }
+     },
+     {
+      "type": "sons",
+      "message": "À la réception de 2, la note Do doit être jouée.",
+      "notes": [
+       262
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 2,
+         "groupe": 12
+        }
+       ]
+      }
+     },
+     {
+      "type": "sansErreur",
+      "message": "À la réception de 1, aucun son.",
+      "min": 1,
+      "garde": false,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 1,
+         "groupe": 12
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Un message d'un AUTRE groupe ne doit pas être reçu : il faut régler le groupe 12.",
+      "attendu": [
+       "5"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 9,
+         "groupe": 3
+        },
+        {
+         "t": 600,
+         "radio": 5,
+         "groupe": 12
+        }
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Chaque carte reçoit aussi les messages de l'autre équipe",
+     "Rien de spécial",
+     "Les cartes s'éteignent"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-04-e1": {
+  "titre": "Obstacles et ligne",
+  "module": "mpy-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover touche un mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 220,
+        "h": 160,
+        "depart": {
+         "x": 40,
+         "y": 80,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 160,
+          "y": 0,
+          "l": 60,
+          "h": 160
+         }
+        ]
+       },
+       "duree": 20000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover ne parcourt pas 3 mètres.",
+      "parcouruMin": 300,
+      "scenario": {
+       "arene": {
+        "l": 220,
+        "h": 160,
+        "depart": {
+         "x": 40,
+         "y": 80,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 160,
+          "y": 0,
+          "l": 60,
+          "h": 160
+         }
+        ]
+       },
+       "duree": 20000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
+    "monde": {
+     "arene": {
+      "l": 220,
+      "h": 160,
+      "depart": {
+       "x": 40,
+       "y": 80,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 160,
+        "y": 0,
+        "l": 60,
+        "h": 160
+       }
+      ]
+     },
+     "duree": 20000
+    }
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la première piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 120,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          120
+         ],
+         [
+          110,
+          120
+         ],
+         [
+          160,
+          70
+         ],
+         [
+          220,
+          70
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "x": 215,
+          "y": 70,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la deuxième piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 40,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          40
+         ],
+         [
+          100,
+          40
+         ],
+         [
+          150,
+          100
+         ],
+         [
+          220,
+          100
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "x": 215,
+          "y": 100,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
+    "monde": {
+     "arene": {
+      "l": 240,
+      "h": 160,
+      "depart": {
+       "x": 20,
+       "y": 120,
+       "cap": 0
+      },
+      "piste": [
+       [
+        20,
+        120
+       ],
+       [
+        110,
+        120
+       ],
+       [
+        160,
+        70
+       ],
+       [
+        220,
+        70
+       ]
+      ],
+      "largeurPiste": 3,
+      "zones": [
+       {
+        "id": "fin",
+        "x": 215,
+        "y": 70,
+        "r": 12
+       }
+      ]
+     },
+     "duree": 15000
+    }
+   }
+  ]
+ },
+ "mpy-04-e2": {
+  "titre": "Mission drone",
+  "module": "mpy-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne passe pas par les balises dans l'ordre.",
+      "balises": [
+       "b1",
+       "b2",
+       "b3"
+      ],
+      "scenario": {
+       "espace": {
+        "l": 300,
+        "h": 300,
+        "depart": {
+         "x": 50,
+         "y": 250
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "x": 200,
+          "y": 250,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "x": 200,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b3",
+          "x": 50,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 50,
+         "y": 250,
+         "r": 30
+        }
+       },
+       "duree": 40000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste de départ.",
+      "pose": true,
+      "surPiste": {
+       "x": 50,
+       "y": 250,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 300,
+        "h": 300,
+        "depart": {
+         "x": 50,
+         "y": 250
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "x": 200,
+          "y": 250,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "x": 200,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b3",
+          "x": 50,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 50,
+         "y": 250,
+         "r": 30
+        }
+       },
+       "duree": 40000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 300,
+        "h": 300,
+        "depart": {
+         "x": 50,
+         "y": 250
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "x": 200,
+          "y": 250,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "x": 200,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b3",
+          "x": 50,
+          "y": 100,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 50,
+         "y": 250,
+         "r": 30
+        }
+       },
+       "duree": 40000
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": "drone.armer()\ndrone.decoller()\n",
+    "monde": {
+     "espace": {
+      "l": 300,
+      "h": 300,
+      "depart": {
+       "x": 50,
+       "y": 250
+      },
+      "plafond": 220,
+      "balises": [
+       {
+        "id": "b1",
+        "x": 200,
+        "y": 250,
+        "z": 80,
+        "r": 25
+       },
+       {
+        "id": "b2",
+        "x": 200,
+        "y": 100,
+        "z": 80,
+        "r": 25
+       },
+       {
+        "id": "b3",
+        "x": 50,
+        "y": 100,
+        "z": 80,
+        "r": 25
+       }
+      ],
+      "piste": {
+       "x": 50,
+       "y": 250,
+       "r": 30
+      }
+     },
+     "duree": 40000
+    }
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il atterrit tout de suite",
+     "Il monte encore",
+     "Il continue la mission"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-01-e1": {
+  "titre": "print et les variables",
+  "module": "pyt-01",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "La console doit afficher exactement ces deux lignes.",
+      "attendu": [
+       "Bonjour, équipage !",
+       "Décollage dans 3 minutes."
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "La phrase affichée n'est pas la bonne.",
+      "attendu": [
+       "Mars est à 225 millions de km."
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Utilise une f-string : f\"…{planete}…\".",
+      "contient": "fstring",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "planete = \"Mars\"\ndistance = 225\n"
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "42",
+     "3.14",
+     "\"Bonjour\"",
+     "True"
+    ],
+    "droite": [
+     "int",
+     "float",
+     "str",
+     "bool"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 3,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 2,
+    "tolerance": 0,
+    "points": 1
+   }
+  ]
+ },
+ "pyt-01-e2": {
+  "titre": "input et les calculs",
+  "module": "pyt-01",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Avec « Lina », il faut « Bienvenue à bord, Lina ! ».",
+      "attendu": [
+       "Bienvenue à bord, Lina !"
+      ],
+      "scenario": {
+       "entrees": [
+        "Lina"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec « Noah », il faut « Bienvenue à bord, Noah ! ».",
+      "attendu": [
+       "Bienvenue à bord, Noah !"
+      ],
+      "scenario": {
+       "entrees": [
+        "Noah"
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Avec 3 minutes, il faut « 180 secondes ».",
+      "attendu": [
+       "180 secondes"
+      ],
+      "scenario": {
+       "entrees": [
+        "3"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec 10 minutes, il faut « 600 secondes ».",
+      "attendu": [
+       "600 secondes"
+      ],
+      "scenario": {
+       "entrees": [
+        "10"
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Avec 14, il faut « Dans 5 ans : 19 ».",
+      "attendu": [
+       "Dans 5 ans : 19"
+      ],
+      "scenario": {
+       "entrees": [
+        "14"
+       ]
+      }
+     }
+    ],
+    "points": 1,
+    "depart": "age = input(\"Âge ? \")\nprint(\"Dans 5 ans :\", age + 5)\n"
+   }
+  ]
+ },
+ "pyt-02-e1": {
+  "titre": "if et else",
+  "module": "pyt-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "8 est pair.",
+      "attendu": [
+       "pair"
+      ],
+      "scenario": {
+       "entrees": [
+        "8"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "7 est impair.",
+      "attendu": [
+       "impair"
+      ],
+      "scenario": {
+       "entrees": [
+        "7"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "0 est pair.",
+      "attendu": [
+       "pair"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "À 12 ans, l'embarquement est autorisé.",
+      "attendu": [
+       "Embarquement autorisé"
+      ],
+      "scenario": {
+       "entrees": [
+        "12"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "À 9 ans, c'est trop jeune.",
+      "attendu": [
+       "Trop jeune pour la navette"
+      ],
+      "scenario": {
+       "entrees": [
+        "9"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "À 30 ans, c'est autorisé.",
+      "attendu": [
+       "Embarquement autorisé"
+      ],
+      "scenario": {
+       "entrees": [
+        "30"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "True",
+     "False"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-02-e2": {
+  "titre": "Plusieurs cas",
+  "module": "pyt-02",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "À −4, il faut « gel ».",
+      "attendu": [
+       "gel"
+      ],
+      "scenario": {
+       "entrees": [
+        "-4"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "À 0, il faut « normal ».",
+      "attendu": [
+       "normal"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "À 25, il faut « normal ».",
+      "attendu": [
+       "normal"
+      ],
+      "scenario": {
+       "entrees": [
+        "25"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "À 31, il faut « canicule ».",
+      "attendu": [
+       "canicule"
+      ],
+      "scenario": {
+       "entrees": [
+        "31"
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "« samedi » : week-end.",
+      "attendu": [
+       "week-end"
+      ],
+      "scenario": {
+       "entrees": [
+        "samedi"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "« Dimanche » : week-end (la majuscule ne compte pas).",
+      "attendu": [
+       "week-end"
+      ],
+      "scenario": {
+       "entrees": [
+        "Dimanche"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "« mardi » : école.",
+      "attendu": [
+       "école"
+      ],
+      "scenario": {
+       "entrees": [
+        "mardi"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   }
+  ]
+ },
+ "pyt-03-e1": {
+  "titre": "La boucle for",
+  "module": "pyt-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "La table de 9 n'est pas correcte.",
+      "attendu": [
+       "9 x 1 = 9",
+       "9 x 2 = 18",
+       "9 x 3 = 27",
+       "9 x 4 = 36",
+       "9 x 5 = 45",
+       "9 x 6 = 54",
+       "9 x 7 = 63",
+       "9 x 8 = 72",
+       "9 x 9 = 81",
+       "9 x 10 = 90"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Pour 100, il faut 5050.",
+      "attendu": [
+       "5050"
+      ],
+      "scenario": {
+       "entrees": [
+        "100"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour 5, il faut 15.",
+      "attendu": [
+       "15"
+      ],
+      "scenario": {
+       "entrees": [
+        "5"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Sans la fonction sum : utilise un accumulateur.",
+      "contient": "appel:sum",
+      "min": 0,
+      "max": 0,
+      "garde": true
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut 10, 9, … 1 puis « Décollage ! ».",
+      "attendu": [
+       "10",
+       "9",
+       "8",
+       "7",
+       "6",
+       "5",
+       "4",
+       "3",
+       "2",
+       "1",
+       "Décollage !"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Utilise range avec un pas de −1.",
+      "contient": "for-range",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   }
+  ]
+ },
+ "pyt-03-e2": {
+  "titre": "La boucle while",
+  "module": "pyt-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Pour soleil, lune, mars, fin : 3 mots.",
+      "attendu": [
+       "3"
+      ],
+      "scenario": {
+       "entrees": [
+        "soleil",
+        "lune",
+        "mars",
+        "fin"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Si on tape « fin » tout de suite : 0.",
+      "attendu": [
+       "0"
+      ],
+      "scenario": {
+       "entrees": [
+        "fin"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut 10 heures (1024 bactéries).",
+      "attendu": [
+       "10"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il affiche 0, 1, 2",
+     "Il affiche 0 sans fin : i ne change jamais",
+     "Rien"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-04-e1": {
+  "titre": "Lire et modifier une liste",
+  "module": "pyt-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut Mercure, Neptune puis 8.",
+      "attendu": [
+       "Mercure",
+       "Neptune",
+       "8"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "planetes = [\"Mercure\", \"Vénus\", \"Terre\", \"Mars\", \"Jupiter\", \"Saturne\", \"Uranus\", \"Neptune\"]\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "La liste finale doit être ['Lina', 'Inès', 'Noah', 'Pluton'].",
+      "attendu": [
+       "['Lina', 'Inès', 'Noah', 'Pluton']"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "equipage = [\"Lina\", \"Zoé\", \"Noah\"]\n"
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 13,
+    "tolerance": 0,
+    "points": 1
+   }
+  ]
+ },
+ "pyt-04-e2": {
+  "titre": "Parcourir une liste",
+  "module": "pyt-04",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut −3, −7, −1 puis 3.",
+      "attendu": [
+       "-3",
+       "-7",
+       "-1",
+       "3"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "releves = [12, -3, 8, -7, 21, -1]\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut [2, 8, 18, 32].",
+      "attendu": [
+       "[2, 8, 18, 32]"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "nombres = [1, 4, 9, 16]\n"
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Il faut 18 puis 13.5.",
+      "attendu": [
+       "18",
+       "13.5"
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": "notes = [12, 18, 9, 15]\n"
+   }
+  ]
+ },
+ "pyt-05-e1": {
+  "titre": "Écrire des fonctions",
+  "module": "pyt-05",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "carre ne renvoie pas le bon résultat.",
+      "nom": "carre",
+      "appels": [
+       {
+        "args": [
+         3
+        ],
+        "retour": 9
+       },
+       {
+        "args": [
+         0
+        ],
+        "retour": 0
+       },
+       {
+        "args": [
+         -4
+        ],
+        "retour": 16
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "est_majeur ne renvoie pas le bon booléen.",
+      "nom": "est_majeur",
+      "appels": [
+       {
+        "args": [
+         18
+        ],
+        "retour": true
+       },
+       {
+        "args": [
+         17
+        ],
+        "retour": false
+       },
+       {
+        "args": [
+         40
+        ],
+        "retour": true
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "moyenne ne renvoie pas le bon résultat.",
+      "nom": "moyenne",
+      "appels": [
+       {
+        "args": [
+         [
+          10,
+          20
+         ]
+        ],
+        "retour": 15
+       },
+       {
+        "args": [
+         [
+          1,
+          2,
+          3,
+          4
+         ]
+        ],
+        "retour": {
+         "float": 2.5
+        }
+       },
+       {
+        "args": [
+         [
+          7
+         ]
+        ],
+        "retour": 7
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "print montre à l'écran ; return donne le résultat au programme",
+     "Aucune",
+     "return affiche en couleur"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-05-e2": {
+  "titre": "Jouer avec les textes",
+  "module": "pyt-05",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "compter_voyelles ne renvoie pas le bon nombre.",
+      "nom": "compter_voyelles",
+      "appels": [
+       {
+        "args": [
+         "fusee"
+        ],
+        "retour": 3
+       },
+       {
+        "args": [
+         "ASTRONAUTE"
+        ],
+        "retour": 5
+       },
+       {
+        "args": [
+         "rythme"
+        ],
+        "retour": 2
+       },
+       {
+        "args": [
+         ""
+        ],
+        "retour": 0
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "inverser ne renvoie pas le mot à l'envers.",
+      "nom": "inverser",
+      "appels": [
+       {
+        "args": [
+         "Mars"
+        ],
+        "retour": "sraM"
+       },
+       {
+        "args": [
+         "a"
+        ],
+        "retour": "a"
+       },
+       {
+        "args": [
+         "kayak"
+        ],
+        "retour": "kayak"
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 67,
+    "tolerance": 0,
+    "points": 1
+   }
+  ]
+ },
+ "sec-01-e1": {
+  "titre": "Fort ou faible ?",
+  "module": "sec-01",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Faible",
+     "Solide"
+    ],
+    "elements": [
+     "azerty",
+     "Lina2011",
+     "Girafe-Volcan-7-Parapluie!",
+     "123456789",
+     "T9#vq!Lm2$xR8p",
+     "soleil",
+     "Mon-chat-mange-3-croissants-bleus"
+    ],
+    "solution": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un mot de passe différent pour chaque compte",
+     "Donner son mot de passe à son meilleur ami",
+     "Activer la double authentification",
+     "Écrire son mot de passe sur un post-it collé à l'écran",
+     "Utiliser un gestionnaire de mots de passe"
+    ],
+    "bonnes": [
+     0,
+     2,
+     4
+    ],
+    "points": 2
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Ce que je sais",
+     "Ce que j'ai",
+     "Ce que je suis"
+    ],
+    "elements": [
+     "Un code PIN",
+     "Mon empreinte digitale",
+     "Un code reçu sur mon téléphone",
+     "Mon mot de passe",
+     "Mon visage",
+     "Une clé de sécurité"
+    ],
+    "solution": [
+     0,
+     2,
+     1,
+     0,
+     2,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
+     "Parce que c'est interdit par la loi",
+     "Parce que les sites le refusent"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-01-e2": {
+  "titre": "Combien de combinaisons ?",
+  "module": "sec-01",
+  "taches": [
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 10000,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 17576,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n3",
+    "type": "nombre",
+    "attendu": 0.00001,
+    "tolerance": 0.000001,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Sa longueur",
+     "Le fait qu'il contienne mon prénom",
+     "Une majuscule au début"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "« azerty » est trop court.",
+      "attendu": [
+       "trop court"
+      ],
+      "scenario": {
+       "entrees": [
+        "azerty"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "« Girafe-Volcan-7 » est solide.",
+      "attendu": [
+       "solide"
+      ],
+      "scenario": {
+       "entrees": [
+        "Girafe-Volcan-7"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "12 caractères tout juste : solide.",
+      "attendu": [
+       "solide"
+      ],
+      "scenario": {
+       "entrees": [
+        "abcdefghijkl"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   }
+  ]
+ },
+ "sec-02-e1": {
+  "titre": "Les indices d'un message piège",
+  "module": "sec-02",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/courriel-piege.svg",
+    "zones": [
+     {
+      "id": "expediteur",
+      "x": 40,
+      "y": 16
+     },
+     {
+      "id": "objet",
+      "x": 30,
+      "y": 21.6
+     },
+     {
+      "id": "urgence",
+      "x": 50,
+      "y": 44
+     },
+     {
+      "id": "lien",
+      "x": 66,
+      "y": 61.8
+     },
+     {
+      "id": "piece-jointe",
+      "x": 28,
+      "y": 73.6
+     }
+    ],
+    "etiquettes": [
+     "Adresse d'expéditeur suspecte",
+     "Objet alarmiste",
+     "Pression du délai",
+     "Lien qui mène ailleurs",
+     "Programme déguisé",
+     "Signature officielle"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Probablement un piège",
+     "Normal"
+    ],
+    "elements": [
+     "« Ton colis est bloqué, paie 1,99 € de frais ici : bit.ly/… »",
+     "Ton professeur te rappelle l'interro de lundi sur la plateforme de l'école",
+     "« Félicitations ! Tu as gagné un téléphone, clique vite ! »",
+     "« Je suis bloqué à l'étranger, envoie-moi de l'argent » (de l'adresse d'un ami)",
+     "Le club de foot annonce l'horaire du match sur son site habituel"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Je donne mon mot de passe vite",
+     "Je ne réponds pas, je signale et je supprime",
+     "Je réponds pour demander si c'est vrai"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-02-e2": {
+  "titre": "Lire une adresse web",
+  "module": "sec-02",
+  "taches": [
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/adresse-web.svg",
+    "zones": [
+     {
+      "id": "protocole",
+      "x": 20,
+      "y": 23
+     },
+     {
+      "id": "domaine",
+      "x": 52,
+      "y": 23
+     },
+     {
+      "id": "chemin",
+      "x": 74,
+      "y": 23
+     },
+     {
+      "id": "cadenas",
+      "x": 8.5,
+      "y": 23
+     }
+    ],
+    "etiquettes": [
+     "Protocole (connexion chiffrée)",
+     "Nom de domaine",
+     "Chemin (la page)",
+     "Cadenas",
+     "Mot de passe"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "astro-ecole.be",
+     "inscription-gratuite.top",
+     "login"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Oui, c'est le vrai site",
+     "Non, c'est un autre site"
+    ],
+    "elements": [
+     "https://www.astro-ecole.be/agenda",
+     "https://astro-ecole.be.verif-compte.net",
+     "https://astro-ec0le.be/login",
+     "https://cours.astro-ecole.be/maths",
+     "https://astro-ecole-be.com"
+    ],
+    "solution": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "la connexion est chiffrée, mais le site peut quand même être une arnaque",
+     "le site est forcément honnête",
+     "le site est vérifié par la police"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-03-e1": {
+  "titre": "Le bestiaire des maliciels",
+  "module": "sec-03",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Rançongiciel",
+     "Cheval de Troie",
+     "Ver",
+     "Logiciel espion",
+     "Virus"
+    ],
+    "droite": [
+     "Chiffre tes fichiers et réclame de l'argent",
+     "Se cache dans un programme qui a l'air utile",
+     "Se propage tout seul par le réseau",
+     "Observe en secret ce que tu tapes",
+     "S'accroche à un fichier et se recopie quand on l'ouvre"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un cheval de Troie caché dans le programme",
+     "Aucun risque",
+     "Le jeu sera plus lent"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Des publicités s'ouvrent toutes seules",
+     "Mes amis reçoivent des messages que je n'ai pas envoyés",
+     "L'écran est plus lumineux le matin",
+     "Mes fichiers ont une extension inconnue et ne s'ouvrent plus"
+    ],
+    "bonnes": [
+     0,
+     1,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "sec-03-e2": {
+  "titre": "Les bons réflexes",
+  "module": "sec-03",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Bon réflexe",
+     "Danger"
+    ],
+    "elements": [
+     "Installer les mises à jour dès qu'elles arrivent",
+     "Brancher une clé USB trouvée dans la cour",
+     "Télécharger une appli seulement depuis le magasin officiel",
+     "Désactiver l'antivirus parce qu'il ralentit un jeu",
+     "Utiliser un compte standard au quotidien",
+     "Accepter qu'une appli lampe de poche lise mes contacts"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Lancer une analyse antivirus",
+     "Débrancher l'ordinateur du réseau",
+     "Changer ses mots de passe depuis un autre appareil sain",
+     "Prévenir un adulte ou le responsable informatique"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Payer la rançon",
+     "Restaurer les fichiers depuis une sauvegarde",
+     "Redémarrer dix fois"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-04-e1": {
+  "titre": "Extensions et droits",
+  "module": "sec-04",
+  "taches": [
+   {
+    "id": "x1",
+    "type": "explorateur",
+    "depart": {
+     "Bureau/": "",
+     "Documents/": "",
+     "Documents/expose-volcans.odt": "Les volcans",
+     "Téléchargements/": "",
+     "Téléchargements/photo-classe.jpg.exe": "@programme",
+     "Téléchargements/photo-sortie.jpg": "@1,8 Mo",
+     "Téléchargements/bulletin.pdf": "@120 Ko",
+     "Téléchargements/triche-jeu-gratuit.exe": "@programme",
+     "Images/": "",
+     "Clé/": ""
+    },
+    "points": 3,
+    "verifs": [
+     {
+      "type": "corbeille",
+      "message": "Le programme déguisé photo-classe.jpg.exe n'est pas à la corbeille.",
+      "nom": "photo-classe.jpg.exe"
+     },
+     {
+      "type": "corbeille",
+      "message": "Le programme triche-jeu-gratuit.exe n'est pas à la corbeille.",
+      "nom": "triche-jeu-gratuit.exe"
+     },
+     {
+      "type": "pasCorbeille",
+      "message": "photo-sortie.jpg est une vraie photo : ne la supprime pas.",
+      "nom": "photo-sortie.jpg"
+     },
+     {
+      "type": "pasCorbeille",
+      "message": "bulletin.pdf est un vrai document : ne le supprime pas.",
+      "nom": "bulletin.pdf"
+     }
+    ]
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Lecture seule",
+     "Modification"
+    ],
+    "elements": [
+     "Le compte rendu que toute la classe doit lire",
+     "Le diaporama que tu prépares avec ton binôme",
+     "Les photos de ton exposé, montrées à ta famille",
+     "Le tableau des tâches de ton groupe de projet"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "vacances.jpg",
+     "rapport.pdf.exe",
+     "musique.mp3"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Je verrouille ma session",
+     "Rien, je reviens vite",
+     "J'éteins l'écran seulement"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-04-e2": {
+  "titre": "Sauvegarder",
+  "module": "sec-04",
+  "taches": [
+   {
+    "id": "x1",
+    "type": "explorateur",
+    "depart": {
+     "Documents/": "",
+     "Documents/Projet/": "",
+     "Documents/Projet/rapport.odt": "Rapport du projet",
+     "Documents/Projet/schema.png": "@schéma",
+     "Documents/Projet/notes.txt": "notes",
+     "Clé/": "",
+     "Nuage/": ""
+    },
+    "points": 3,
+    "verifs": [
+     {
+      "type": "existe",
+      "message": "Le rapport n'est pas sur la Clé.",
+      "chemin": "Clé/Projet/rapport.odt"
+     },
+     {
+      "type": "existe",
+      "message": "Le rapport n'est pas dans le Nuage.",
+      "chemin": "Nuage/Projet/rapport.odt"
+     },
+     {
+      "type": "existe",
+      "message": "Le schéma n'est pas sauvegardé sur la Clé.",
+      "chemin": "Clé/Projet/schema.png"
+     },
+     {
+      "type": "existe",
+      "message": "L'original doit rester dans Documents : il faut COPIER, pas déplacer.",
+      "chemin": "Documents/Projet/rapport.odt"
+     }
+    ]
+   },
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/regle-321.svg",
+    "zones": [
+     {
+      "id": "trois",
+      "x": 18.75,
+      "y": 30
+     },
+     {
+      "id": "deux",
+      "x": 50,
+      "y": 30
+     },
+     {
+      "id": "un",
+      "x": 81.25,
+      "y": 30
+     }
+    ],
+    "etiquettes": [
+     "3 copies",
+     "2 supports différents",
+     "1 copie ailleurs",
+     "3 mots de passe"
+    ],
+    "solution": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde",
+     "Le nuage garde les bons fichiers à coup sûr",
+     "Rien du tout"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "sec-05-e1": {
+  "titre": "Chiffrer et déchiffrer",
+  "module": "sec-05",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "texte",
+    "acceptes": [
+     "OXQH"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "texte",
+    "acceptes": [
+     "MARS"
+    ],
+    "points": 1
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "dechiffrer ne renvoie pas le bon texte.",
+      "nom": "dechiffrer",
+      "appels": [
+       {
+        "args": [
+         "PDUV",
+         3
+        ],
+        "retour": "MARS"
+       },
+       {
+        "args": [
+         "DEF",
+         3
+        ],
+        "retour": "ABC"
+       },
+       {
+        "args": [
+         "B !",
+         2
+        ],
+        "retour": "Z !"
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Les sites en https",
+     "Le Wi-Fi protégé par un mot de passe",
+     "Les messageries chiffrées de bout en bout",
+     "Une affiche dans le couloir"
+    ],
+    "bonnes": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "sec-05-e2": {
+  "titre": "Mes données, mes droits",
+  "module": "sec-05",
+  "taches": [
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Donnée personnelle",
+     "Pas une donnée personnelle"
+    ],
+    "elements": [
+     "Mon adresse",
+     "La couleur préférée de « quelqu'un »",
+     "Une photo de mon visage",
+     "Ma position GPS",
+     "La température à Bruxelles aujourd'hui",
+     "Mon numéro de téléphone"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Savoir quelles données une entreprise a sur moi",
+     "Faire corriger une donnée fausse",
+     "Faire supprimer mes données"
+    ],
+    "droite": [
+     "Droit d'accès",
+     "Droit de rectification",
+     "Droit à l'effacement (à l'oubli)"
+    ],
+    "paires": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Non, pas sans son accord (et celui de ses parents)",
+     "Oui, si elle est drôle",
+     "Oui, si je floute le fond"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Mon adresse",
+     "Ma position en direct",
+     "Le nom de mon école",
+     "Mon avis sur un film"
+    ],
+    "bonnes": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   }
+  ]
  }
 };
 
@@ -14294,9 +20703,425 @@ CARTES.push(
 );
 
 
+// ===== CartesGalaxie4.gs =====
+/**
+ * CartesGalaxie4.gs — Albums de la galaxie des 4e : Programmation par blocs (blo), Python de l'éditeur (mpy), Python (pyt), Sécurité (sec).
+ * Même principe que CartesTheorie.gs : une carte = un morceau de matière + un défi corrigé par le serveur ; réussir le défi rend la carte SHINY.
+ * Les vrais noms de robots et de logiciels restent dans les leçons : aucune marque ici.
+ * À charger APRÈS CartesTheorie.gs (réutilise tQcm_, tClasser_, tAssocier_, tOrdonner_, tNombre_, defiTheorie_). Généré : ne pas modifier à la main sans régénérer.
+ */
+MODULES_TOUJOURS_OUVERTS.push("blo-01", "mpy-01", "pyt-01", "sec-01");
+
+SERIES_CARTES.push(
+  {"id": "blo-carte", "app": "blo", "module": "blo-01", "nom": "La carte AstroBit", "icone": "🟩", "legendaire": "blo-bbc"},
+  {"id": "blo-evenements", "app": "blo", "module": "blo-02", "nom": "Évènements et capteurs", "icone": "👆", "legendaire": "blo-boussole"},
+  {"id": "blo-logique", "app": "blo", "module": "blo-03", "nom": "Variables, conditions, boucles", "icone": "🔀", "legendaire": "blo-lovelace"},
+  {"id": "blo-robots", "app": "blo", "module": "blo-05", "nom": "Rover et drone", "icone": "🤖", "legendaire": "blo-mars"},
+  {"id": "mpy-traduction", "app": "mpy", "module": "mpy-01", "nom": "Des blocs au texte", "icone": "🔤", "legendaire": "mpy-hopper"},
+  {"id": "mpy-logique", "app": "mpy", "module": "mpy-02", "nom": "Python : la logique", "icone": "🐍", "legendaire": "mpy-boucle-infinie"},
+  {"id": "mpy-radio", "app": "mpy", "module": "mpy-03", "nom": "Fonctions et radio", "icone": "📡", "legendaire": "mpy-morse"},
+  {"id": "mpy-autonome", "app": "mpy", "module": "mpy-04", "nom": "Robots autonomes", "icone": "🛰️", "legendaire": "mpy-robot"},
+  {"id": "pyt-bases", "app": "pyt", "module": "pyt-01", "nom": "Les bases de Python", "icone": "🐍", "legendaire": "pyt-guido"},
+  {"id": "pyt-controle", "app": "pyt", "module": "pyt-03", "nom": "Conditions et boucles", "icone": "🔁", "legendaire": "pyt-dichotomie"},
+  {"id": "pyt-listes", "app": "pyt", "module": "pyt-04", "nom": "Les listes", "icone": "📋", "legendaire": "pyt-hamilton"},
+  {"id": "pyt-fonctions", "app": "pyt", "module": "pyt-05", "nom": "Fonctions et textes", "icone": "🔣", "legendaire": "pyt-turing"},
+  {"id": "sec-mdp", "app": "sec", "module": "sec-01", "nom": "Mots de passe", "icone": "🔑", "legendaire": "sec-123456"},
+  {"id": "sec-pieges", "app": "sec", "module": "sec-02", "nom": "Hameçonnage", "icone": "🎣", "legendaire": "sec-mitnick"},
+  {"id": "sec-maliciels", "app": "sec", "module": "sec-03", "nom": "Maliciels", "icone": "🦠", "legendaire": "sec-morris"},
+  {"id": "sec-donnees", "app": "sec", "module": "sec-05", "nom": "Données et vie privée", "icone": "🛡️", "legendaire": "sec-enigma"}
+);
+CARTES.push(
+  { id: "blo-microcontroleur", app: "blo", serie: "blo-carte", rarete: "commune", nom: "Le microcontrôleur", icone: "🧠",
+    theorie: "Un microcontrôleur est un ordinateur minuscule sur une seule puce : processeur, mémoire et entrées-sorties. Il fait tourner UN programme, celui que tu lui envoies.",
+    exemple: { etapes: ["Processeur + mémoire", "Entrées : boutons, capteurs", "Sorties : LED, son, moteurs"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qu'un microcontrôleur ?", ["Un ordinateur minuscule sur une puce", "Un écran tactile", "Une pile"], [0])]) },
+  { id: "blo-led", app: "blo", serie: "blo-carte", rarete: "commune", nom: "La matrice de LED", icone: "🔴",
+    theorie: "25 LED en carré de 5 × 5 : assez pour un chiffre, une lettre, une icône ou un petit dessin. Un texte plus long défile de droite à gauche.",
+    exemple: { etapes: ["5 × 5 = 25 LED", "Un texte long défile", "Chaque LED a sa luminosité"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de LED sur la carte ?", 25, "")]) },
+  { id: "blo-demarrage", app: "blo", serie: "blo-carte", rarete: "peu-commune", nom: "Au démarrage", icone: "🚀",
+    theorie: "Le bloc « au démarrage » s'exécute une seule fois, dès que la carte reçoit du courant. On y met les réglages de départ : variables, groupe radio, message d'accueil.",
+    exemple: { etapes: ["Une seule fois", "Dès l'allumage", "Réglages de départ"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe chaque bloc.", [["au démarrage", "Une seule fois"], ["toujours", "En boucle, sans fin"], ["lorsque A est pressé", "À chaque appui sur A"]])]) },
+  { id: "blo-pause", app: "blo", serie: "blo-carte", rarete: "rare", nom: "La pause", icone: "⏸️",
+    theorie: "Sans pause, les images changent si vite que l'œil ne voit rien. La pause se compte en millisecondes : 1000 ms = 1 seconde.",
+    exemple: { etapes: ["1000 ms = 1 s", "500 ms = une demi-seconde", "Sans pause : trop rapide"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de ms dans 3 secondes ?", 3000, "ms")]) },
+  { id: "blo-telecharger", app: "blo", serie: "blo-carte", rarete: "epique", nom: "Télécharger le programme", icone: "⬇️",
+    theorie: "En classe, on branche la carte en USB et on copie le fichier .hex produit par l'éditeur : la carte redémarre avec le nouveau programme, qu'elle garde même débranchée.",
+    exemple: { etapes: ["Brancher la carte", "Télécharger le .hex", "La carte redémarre"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Écrire le programme", "Le tester dans le simulateur", "Brancher la carte", "Copier le fichier sur la carte"], [2, 0, 3, 1])]) },
+  { id: "blo-bbc", app: "blo", serie: "blo-carte", rarete: "legendaire", nom: "Un million de cartes", icone: "📦",
+    theorie: "En 2016, la carte programmable née au Royaume-Uni a été offerte à un million d'élèves de 11-12 ans. Elle est aujourd'hui utilisée dans plus de 60 pays pour apprendre à coder.",
+    exemple: { etapes: ["2016 : un million d'élèves", "Plus de 60 pays", "Pour apprendre à coder"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle année un million de cartes ont-elles été offertes aux élèves britanniques ?", ["1996", "2016", "2026"], [1])]) },
+  { id: "blo-boutons", app: "blo", serie: "blo-evenements", rarete: "commune", nom: "Les boutons A et B", icone: "🅰️",
+    theorie: "Deux boutons, A à gauche et B à droite, et A+B quand on appuie sur les deux en même temps : trois évènements différents à programmer.",
+    exemple: { etapes: ["A", "B", "A+B ensemble"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Combien d'évènements de boutons différents ?", ["2", "3", "4"], [1])]) },
+  { id: "blo-secouer", app: "blo", serie: "blo-evenements", rarete: "commune", nom: "Secouer", icone: "🫨",
+    theorie: "L'accéléromètre mesure les mouvements : secouer, incliner, retourner, chute libre… Chaque geste peut déclencher un évènement.",
+    exemple: { etapes: ["Secouer", "Incliner à gauche ou à droite", "Écran vers le haut ou le bas"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel capteur ?", ["Accéléromètre", "Autre capteur"], [["Secouer", 0], ["Température", 1], ["Incliner", 0], ["Lumière", 1]])]) },
+  { id: "blo-lumiere", app: "blo", serie: "blo-evenements", rarete: "peu-commune", nom: "Le capteur de lumière", icone: "💡",
+    theorie: "Les LED servent aussi à mesurer la lumière ambiante : de 0 (noir complet) à 255 (très lumineux). Parfait pour une veilleuse automatique.",
+    exemple: { etapes: ["0 : le noir", "255 : très lumineux", "Veilleuse automatique"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Quelle est la valeur maximale du niveau de lumière ?", 255, "")]) },
+  { id: "blo-temperature", app: "blo", serie: "blo-evenements", rarete: "rare", nom: "Le thermomètre", icone: "🌡️",
+    theorie: "Le processeur mesure sa température : c'est à peu près celle de la pièce. Elle est donnée en degrés Celsius.",
+    exemple: { etapes: ["En °C", "Mesurée par le processeur", "≈ température de la pièce"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle unité est donnée la température ?", ["Degrés Celsius", "Degrés Fahrenheit", "Kelvins"], [0])]) },
+  { id: "blo-ets", app: "blo", serie: "blo-evenements", rarete: "epique", nom: "Entrée, traitement, sortie", icone: "🔁",
+    theorie: "Tout programme suit le même chemin : une ENTRÉE (bouton, capteur), un TRAITEMENT (calcul, décision), une SORTIE (LED, son, moteur).",
+    exemple: { etapes: ["Entrée", "Traitement", "Sortie"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Entrée", "Traitement", "Sortie"], [1, 2, 0])]) },
+  { id: "blo-boussole", app: "blo", serie: "blo-evenements", rarete: "legendaire", nom: "La boussole", icone: "🧭",
+    theorie: "Le magnétomètre sent le champ magnétique de la Terre, comme une boussole : 0° = nord, 90° = est, 180° = sud, 270° = ouest. Il faut d'abord le calibrer en dessinant un cercle.",
+    exemple: { etapes: ["0° nord", "90° est", "180° sud", "270° ouest"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe chaque angle.", [["0°", "Nord"], ["90°", "Est"], ["180°", "Sud"], ["270°", "Ouest"]])]) },
+  { id: "blo-variable", app: "blo", serie: "blo-logique", rarete: "commune", nom: "La variable", icone: "📦",
+    theorie: "Une variable est une boîte avec un nom, qui retient une valeur : un score, un nombre de vies, une vitesse. « définir » remplace la valeur, « modifier de » l'augmente.",
+    exemple: { etapes: ["définir score à 0", "modifier score de 1", "montrer score"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("score vaut 4. On fait « modifier score de 3 ». Combien vaut score ?", 7, "")]) },
+  { id: "blo-si", app: "blo", serie: "blo-logique", rarete: "commune", nom: "Si… sinon", icone: "🔀",
+    theorie: "Le bloc « si » teste une condition vraie ou fausse : il exécute « alors » si elle est vraie, sinon le « sinon ». L'engrenage ajoute des « sinon si ».",
+    exemple: { etapes: ["si condition", "alors…", "sinon…"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Lumière = 30. « si lumière < 50 alors endormi sinon content » affiche…", ["endormi", "content"], [0])]) },
+  { id: "blo-et-ou", app: "blo", serie: "blo-logique", rarete: "peu-commune", nom: "Et, ou, non", icone: "🧩",
+    theorie: "« et » : les deux conditions vraies. « ou » : au moins une. « non » : l'inverse.",
+    exemple: { etapes: ["A et B", "A ou B", "non A"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Vrai ou faux : (5 > 3) et (2 > 4) ?", ["Vrai", "Faux"], [1])]) },
+  { id: "blo-hasard", app: "blo", serie: "blo-logique", rarete: "rare", nom: "Le hasard", icone: "🎲",
+    theorie: "« choisir au hasard de 1 à 6 » donne un entier entre les deux bornes comprises. En réalité, l'ordinateur calcule des nombres « pseudo-aléatoires » qui en ont l'air.",
+    exemple: { etapes: ["Bornes comprises", "Dé : de 1 à 6", "Pseudo-aléatoire"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de résultats possibles pour « au hasard de 0 à 9 » ?", 10, "")]) },
+  { id: "blo-boucle", app: "blo", serie: "blo-logique", rarete: "epique", nom: "Les boucles", icone: "🔁",
+    theorie: "« répéter 4 fois », « pour index de 0 à 4 » (5 tours !), « tant que » : les boucles évitent de recopier les mêmes blocs.",
+    exemple: { etapes: ["répéter N fois", "pour index de 0 à N", "tant que condition"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de tours fait « pour index de 0 à 7 » ?", 8, "")]) },
+  { id: "blo-lovelace", app: "blo", serie: "blo-logique", rarete: "legendaire", nom: "Le premier programme", icone: "📜",
+    theorie: "En 1843, Ada Lovelace écrit le premier programme de l'histoire, pour une machine à calculer mécanique qui n'a jamais été construite. Elle avait déjà compris qu'une machine pourrait faire de la musique.",
+    exemple: { etapes: ["1843", "Une machine mécanique", "Elle imaginait la musique"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qui a écrit le premier programme ?", ["Ada Lovelace", "Marie Curie", "Isaac Newton"], [0])]) },
+  { id: "blo-roues", app: "blo", serie: "blo-robots", rarete: "commune", nom: "Deux roues motrices", icone: "🛞",
+    theorie: "Le rover a deux moteurs, un par roue. Même vitesse : tout droit. Vitesses différentes : un virage. Sens opposés : il pivote sur place.",
+    exemple: { etapes: ["Même vitesse : tout droit", "Différentes : virage", "Opposées : pivot"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel mouvement ?", ["Tout droit", "Virage", "Pivot sur place"], [["50 % / 50 %", 0], ["60 % / 20 %", 1], ["-40 % / 40 %", 2]])]) },
+  { id: "blo-ultrasons", app: "blo", serie: "blo-robots", rarete: "commune", nom: "Le sonar", icone: "🦇",
+    theorie: "Le capteur à ultrasons envoie un son trop aigu pour nous et mesure le temps de l'écho, comme une chauve-souris. Le son fait environ 343 m par seconde.",
+    exemple: { etapes: ["Envoyer un son", "Écouter l'écho", "Temps → distance"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel animal utilise aussi l'écho pour se repérer ?", ["La chauve-souris", "Le chat", "La tortue"], [0])]) },
+  { id: "blo-ligne", app: "blo", serie: "blo-robots", rarete: "peu-commune", nom: "Les capteurs de ligne", icone: "➖",
+    theorie: "Sous le rover, deux capteurs infrarouges voient si le sol est noir ou blanc. Le noir renvoie peu de lumière : c'est la ligne.",
+    exemple: { etapes: ["Infrarouge", "Noir : peu de lumière", "Deux capteurs, gauche et droite"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Seul le capteur gauche voit la ligne. Où va-t-elle ?", ["À gauche", "À droite", "Tout droit"], [0])]) },
+  { id: "blo-armer", app: "blo", serie: "blo-robots", rarete: "rare", nom: "Armer le drone", icone: "🔐",
+    theorie: "Un drone n'obéit à « décoller » que s'il a été armé : c'est une sécurité pour qu'il ne démarre jamais par accident, hélices près des doigts.",
+    exemple: { etapes: ["Armer", "Décoller", "Voler", "Atterrir"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Armer", "Décoller", "Avancer", "Atterrir"], [3, 1, 0, 2])]) },
+  { id: "blo-helices", app: "blo", serie: "blo-robots", rarete: "epique", nom: "Quatre hélices", icone: "🚁",
+    theorie: "Le quadricoptère a 4 hélices : 2 tournent dans un sens, 2 dans l'autre pour qu'il ne tourne pas sur lui-même. Pour avancer, il penche légèrement vers l'avant.",
+    exemple: { etapes: ["2 dans un sens", "2 dans l'autre", "Pencher pour avancer"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien d'hélices tournent dans le sens des aiguilles d'une montre sur un quadricoptère ?", 2, "")]) },
+  { id: "blo-mars", app: "blo", serie: "blo-robots", rarete: "legendaire", nom: "Un drone sur Mars", icone: "🪐",
+    theorie: "En 2021, le petit hélicoptère Ingenuity a fait le premier vol motorisé sur une autre planète, sur Mars, où l'air est 100 fois moins épais que sur Terre.",
+    exemple: { etapes: ["2021", "Mars", "Air 100 fois moins épais"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Sur quelle planète un hélicoptère a-t-il volé en 2021 ?", ["Mars", "Vénus", "Jupiter"], [0])]) },
+  { id: "mpy-point", app: "mpy", serie: "mpy-traduction", rarete: "commune", nom: "Le point", icone: "•",
+    theorie: "basic.show_number(5) : le point sépare la famille (basic, input, music, led, radio) de la commande. Les parenthèses contiennent les valeurs.",
+    exemple: { etapes: ["famille.commande(valeurs)", "basic, input, music, led, radio"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["basic.show_number(3)", "montrer nombre 3"], ["basic.pause(100)", "pause 100 ms"], ["led.plot(1, 2)", "allumer x 1 y 2"]])]) },
+  { id: "mpy-guillemets", app: "mpy", serie: "mpy-traduction", rarete: "commune", nom: "Les guillemets", icone: "❝",
+    theorie: "Un texte se met entre guillemets : basic.show_string(\"Salut\"). Sans guillemets, Python cherche une variable nommée Salut !",
+    exemple: { etapes: ["\"Salut\" : un texte", "Salut : une variable", "Guillemet oublié : erreur"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne affiche le texte Bonjour ?", ["basic.show_string(Bonjour)", "basic.show_string(\"Bonjour\")"], [1])]) },
+  { id: "mpy-retrait", app: "mpy", serie: "mpy-traduction", rarete: "peu-commune", nom: "Le retrait", icone: "⇥",
+    theorie: "En Python, le décalage de 4 espaces (le retrait) montre ce qui fait partie d'une fonction, d'un if ou d'une boucle. Un mauvais retrait change tout le programme.",
+    exemple: { etapes: ["4 espaces", "Touche Tab", "Il définit les blocs"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("De combien d'espaces décale-t-on habituellement ?", 4, "")]) },
+  { id: "mpy-deux-points", app: "mpy", serie: "mpy-traduction", rarete: "rare", nom: "Les deux-points", icone: "∶",
+    theorie: "def, if, elif, else, for et while finissent toujours par deux-points ; la ligne suivante est décalée.",
+    exemple: { etapes: ["def …:", "if …:", "for …:"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne est correcte ?", ["if x > 3", "if x > 3:", "if: x > 3"], [1])]) },
+  { id: "mpy-commentaire", app: "mpy", serie: "mpy-traduction", rarete: "epique", nom: "Le commentaire", icone: "#",
+    theorie: "Tout ce qui suit # est ignoré par la machine : c'est une note pour les humains qui liront le programme (dont toi, dans 3 mois).",
+    exemple: { etapes: ["# pour les humains", "Ignoré par la carte"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("À quoi sert # ?", ["Écrire un commentaire", "Multiplier", "Afficher"], [0])]) },
+  { id: "mpy-hopper", app: "mpy", serie: "mpy-traduction", rarete: "legendaire", nom: "Le premier bug", icone: "🐛",
+    theorie: "En 1947, l'équipe de Grace Hopper trouve un vrai papillon de nuit coincé dans un relais de l'ordinateur Mark II : il est collé dans le carnet de bord comme « premier bug trouvé ».",
+    exemple: { etapes: ["1947", "Un papillon de nuit", "Le mot bug"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'a-t-on trouvé dans l'ordinateur en 1947 ?", ["Un papillon de nuit", "Une souris", "Une araignée"], [0])]) },
+  { id: "mpy-egal", app: "mpy", serie: "mpy-logique", rarete: "commune", nom: "= ou == ?", icone: "⚖️",
+    theorie: "Un seul = remplit une variable (score = 0). Deux == comparent (if score == 0:). C'est l'erreur la plus courante du débutant !",
+    exemple: { etapes: ["= : remplir", "== : comparer"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Remplir ou comparer ?", ["Remplir", "Comparer"], [["x = 5", 0], ["x == 5", 1], ["vies = vies - 1", 0], ["if vies == 0:", 1]])]) },
+  { id: "mpy-global", app: "mpy", serie: "mpy-logique", rarete: "commune", nom: "global", icone: "🌍",
+    theorie: "Dans une fonction, pour MODIFIER une variable créée en dehors, il faut écrire global nom. Sans lui, Python se plaint d'une variable utilisée avant d'avoir une valeur.",
+    exemple: { etapes: ["score = 0 (dehors)", "global score (dedans)", "score += 1"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi écrire global score dans une fonction ?", ["Pour modifier la variable score créée en dehors", "Pour l'afficher", "Pour l'effacer"], [0])]) },
+  { id: "mpy-range", app: "mpy", serie: "mpy-logique", rarete: "peu-commune", nom: "range", icone: "📏",
+    theorie: "range(5) donne 0, 1, 2, 3, 4. range(2, 6) donne 2, 3, 4, 5. La fin n'est jamais comprise. range(10, 0, -2) : 10, 8, 6, 4, 2.",
+    exemple: { etapes: ["range(5)", "range(2, 6)", "range(10, 0, -2)"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de nombres dans range(3, 9) ?", 6, "")]) },
+  { id: "mpy-elif", app: "mpy", serie: "mpy-logique", rarete: "rare", nom: "elif", icone: "🪜",
+    theorie: "elif (« sinon si ») teste un autre cas si le précédent était faux. Python s'arrête au premier cas vrai.",
+    exemple: { etapes: ["if", "elif", "else"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("x = 50. if x > 10: A / elif x > 40: B / else: C. Qu'affiche-t-on ?", ["A", "B", "A et B"], [0])]) },
+  { id: "mpy-modulo", app: "mpy", serie: "mpy-logique", rarete: "epique", nom: "Le modulo", icone: "➗",
+    theorie: "% donne le reste de la division : 7 % 2 = 1 (impair), 8 % 2 = 0 (pair). Parfait pour faire quelque chose « un tour sur trois ».",
+    exemple: { etapes: ["7 % 2 = 1", "8 % 2 = 0", "n % 3 == 0 : multiple de 3"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Que vaut 17 % 5 ?", 2, "")]) },
+  { id: "mpy-boucle-infinie", app: "mpy", serie: "mpy-logique", rarete: "legendaire", nom: "La boucle infinie", icone: "♾️",
+    theorie: "while True ne s'arrête jamais : c'est voulu pour un robot (il tourne tant qu'il est allumé), mais c'est un bug dans un calcul qui devait finir.",
+    exemple: { etapes: ["while True:", "Voulue pour un robot", "Bug dans un calcul"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("i = 0 / while i < 3: print(i). Que se passe-t-il ?", ["0 s'affiche sans fin", "0, 1, 2"], [0])]) },
+  { id: "mpy-def", app: "mpy", serie: "mpy-radio", rarete: "commune", nom: "def", icone: "🛠️",
+    theorie: "def nom(paramètres): crée une fonction. On l'écrit une fois, on l'appelle autant qu'on veut. Le programme est plus court et plus facile à corriger.",
+    exemple: { etapes: ["def clignoter(fois):", "clignoter(3)"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Comment s'appelle « fois » dans def clignoter(fois): ?", ["Un paramètre", "Une boucle"], [0])]) },
+  { id: "mpy-return", app: "mpy", serie: "mpy-radio", rarete: "commune", nom: "return", icone: "↩️",
+    theorie: "return renvoie un résultat au programme et arrête la fonction. print montre à l'écran ; return donne la valeur.",
+    exemple: { etapes: ["return n * 2", "La fonction s'arrête"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("def f(n): return n * 3. Que vaut f(7) ?", 21, "")]) },
+  { id: "mpy-groupe", app: "mpy", serie: "mpy-radio", rarete: "peu-commune", nom: "Le groupe radio", icone: "📻",
+    theorie: "Deux cartes réglées sur le même groupe (0 à 255) se parlent. Chaque équipe choisit son groupe pour ne pas recevoir les messages des autres.",
+    exemple: { etapes: ["radio.set_group(7)", "De 0 à 255", "Un groupe par équipe"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de groupes radio différents (de 0 à 255) ?", 256, "")]) },
+  { id: "mpy-envoyer", app: "mpy", serie: "mpy-radio", rarete: "rare", nom: "Envoyer et recevoir", icone: "📨",
+    theorie: "radio.send_number(1) envoie ; radio.on_received_number(fonction) appelle la fonction à chaque réception, avec le nombre reçu.",
+    exemple: { etapes: ["send_number", "send_string", "on_received_number"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["radio.send_number(5)", "Envoie 5"], ["radio.set_group(3)", "Choisit le groupe 3"], ["radio.on_received_string(f)", "Appelle f à chaque texte reçu"]])]) },
+  { id: "mpy-pas-secret", app: "mpy", serie: "mpy-radio", rarete: "epique", nom: "La radio n'est pas secrète", icone: "👂",
+    theorie: "Les messages radio de la carte ne sont pas chiffrés : toute carte du même groupe les entend. On n'y envoie jamais de mot de passe.",
+    exemple: { etapes: ["Pas chiffrée", "Tout le groupe entend"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Peut-on envoyer un mot de passe par la radio de la carte ?", ["Non, elle n'est pas chiffrée", "Oui, c'est sûr"], [0])]) },
+  { id: "mpy-morse", app: "mpy", serie: "mpy-radio", rarete: "legendaire", nom: "Le télégraphe", icone: "📟",
+    theorie: "En 1844, Samuel Morse envoie le premier message télégraphique entre deux villes. Son code de points et de traits a servi plus de 150 ans en mer : SOS = ··· ––– ···.",
+    exemple: { etapes: ["1844", "Points et traits", "SOS"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En morse, SOS s'écrit…", ["··· ––– ···", "––– ··· –––"], [0])]) },
+  { id: "mpy-boucle-robot", app: "mpy", serie: "mpy-autonome", rarete: "commune", nom: "Capter, décider, agir", icone: "🔄",
+    theorie: "Un robot autonome répète sans fin : lire ses capteurs, décider avec des if, commander ses moteurs. Des dizaines de fois par seconde.",
+    exemple: { etapes: ["Capter", "Décider", "Agir"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Dans quel ordre ?", ["Capter", "Décider", "Agir"], [2, 0, 1])]) },
+  { id: "mpy-suivi", app: "mpy", serie: "mpy-autonome", rarete: "commune", nom: "Le suiveur de ligne", icone: "〰️",
+    theorie: "Les deux capteurs voient la ligne : tout droit. Seul le gauche : tourner à gauche. Seul le droit : tourner à droite. Aucun : chercher doucement.",
+    exemple: { etapes: ["2 capteurs : tout droit", "Gauche : à gauche", "Droit : à droite"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Que faire ?", ["Tout droit", "À gauche", "À droite"], [["Les deux voient la ligne", 0], ["Seul le gauche", 1], ["Seul le droit", 2]])]) },
+  { id: "mpy-obstacle", app: "mpy", serie: "mpy-autonome", rarete: "peu-commune", nom: "Éviter l'obstacle", icone: "🧱",
+    theorie: "Si l'obstacle est trop près : reculer un peu, pivoter, repartir. Sinon : avancer. Le seuil de distance dépend de la vitesse : plus on va vite, plus on freine tôt.",
+    exemple: { etapes: ["Trop près : reculer", "Pivoter", "Repartir"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Plus le rover va vite, plus le seuil de freinage doit être…", ["grand", "petit"], [0])]) },
+  { id: "mpy-carre", app: "mpy", serie: "mpy-autonome", rarete: "rare", nom: "Le vol en carré", icone: "⬛",
+    theorie: "for i in range(4): avancer, puis pivoter de 90°. Quatre côtés, quatre virages, et le drone est revenu à son point de départ.",
+    exemple: { etapes: ["4 côtés", "4 × 90° = 360°"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de degrés en tout pour les 4 virages d'un carré ?", 360, "")]) },
+  { id: "mpy-batterie", app: "mpy", serie: "mpy-autonome", rarete: "epique", nom: "La batterie", icone: "🔋",
+    theorie: "Un drone vole peu de temps : quelques minutes. Un bon programme surveille drone.batterie() et atterrit avant d'être à court.",
+    exemple: { etapes: ["drone.batterie()", "Atterrir à temps"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Batterie à 5 % en plein vol. Que faire ?", ["Atterrir tout de suite", "Monter plus haut"], [0])]) },
+  { id: "mpy-robot", app: "mpy", serie: "mpy-autonome", rarete: "legendaire", nom: "Le mot robot", icone: "🦾",
+    theorie: "Le mot « robot » apparaît en 1920 dans une pièce de théâtre de l'écrivain tchèque Karel Čapek. Il vient de « robota » : le travail forcé.",
+    exemple: { etapes: ["1920", "Théâtre", "robota = travail"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le mot robot ?", ["D'une pièce de théâtre tchèque", "D'un film américain", "D'un dictionnaire latin"], [0])]) },
+  { id: "pyt-print", app: "pyt", serie: "pyt-bases", rarete: "commune", nom: "print", icone: "🖨️",
+    theorie: "print(\"Bonjour\") écrit une ligne dans la console. Plusieurs valeurs séparées par des virgules s'affichent séparées par des espaces.",
+    exemple: { etapes: ["print(\"Bonjour\")", "print(\"a\", 3) → a 3"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'affiche print(\"Score :\", 12) ?", ["Score : 12", "Score :12", "\"Score :\", 12"], [0])]) },
+  { id: "pyt-input", app: "pyt", serie: "pyt-bases", rarete: "commune", nom: "input", icone: "⌨️",
+    theorie: "input(\"Question ? \") attend la réponse et la renvoie TOUJOURS sous forme de texte. Pour calculer : int(input(…)).",
+    exemple: { etapes: ["input renvoie un texte", "int(…) pour un entier", "float(…) pour un décimal"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que renvoie input ?", ["Un texte", "Un nombre"], [0])]) },
+  { id: "pyt-types", app: "pyt", serie: "pyt-bases", rarete: "peu-commune", nom: "Les types", icone: "🏷️",
+    theorie: "int : entier. float : nombre à virgule (avec un point). str : texte. bool : True ou False. type(x) dit le type de x.",
+    exemple: { etapes: ["int", "float", "str", "bool"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["7", "int"], ["7.5", "float"], ["\"7\"", "str"], ["False", "bool"]])]) },
+  { id: "pyt-division", app: "pyt", serie: "pyt-bases", rarete: "rare", nom: "Trois divisions", icone: "➗",
+    theorie: "7 / 2 = 3.5 (division normale). 7 // 2 = 3 (division entière). 7 % 2 = 1 (le reste).",
+    exemple: { etapes: ["/ : 3.5", "// : 3", "% : 1"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Que vaut 20 // 6 ?", 3, "")]) },
+  { id: "pyt-fstring", app: "pyt", serie: "pyt-bases", rarete: "epique", nom: "La f-string", icone: "✨",
+    theorie: "f\"Bonjour {nom}, tu as {age} ans\" remplace les accolades par les valeurs. C'est la façon la plus claire de construire un texte.",
+    exemple: { etapes: ["f\"…{variable}…\"", "On peut calculer : {age + 1}"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("nom = \"Lina\". Qu'affiche print(f\"Salut {nom}\") ?", ["Salut Lina", "Salut {nom}"], [0])]) },
+  { id: "pyt-guido", app: "pyt", serie: "pyt-bases", rarete: "legendaire", nom: "Le père de Python", icone: "🎭",
+    theorie: "Python a été créé en 1991 par le Néerlandais Guido van Rossum. Son nom vient d'une troupe de comiques anglais, pas du serpent !",
+    exemple: { etapes: ["1991", "Pays-Bas", "Une troupe de comiques"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le nom de Python ?", ["D'une troupe de comiques", "Du serpent", "D'une montagne"], [0])]) },
+  { id: "pyt-comparer", app: "pyt", serie: "pyt-controle", rarete: "commune", nom: "Comparer", icone: "⚖️",
+    theorie: "== égal, != différent, < > plus petit, plus grand, <= >= ou égal. Python sait aussi écrire 12 <= age <= 18.",
+    exemple: { etapes: ["==", "!=", "<=", ">="] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que vaut 5 != 5 ?", ["True", "False"], [1])]) },
+  { id: "pyt-for", app: "pyt", serie: "pyt-controle", rarete: "commune", nom: "for", icone: "🔂",
+    theorie: "for i in range(1, 11): répète 10 fois, avec i qui vaut 1, puis 2… jusqu'à 10. On peut aussi parcourir un texte ou une liste : for lettre in \"Mars\":",
+    exemple: { etapes: ["for i in range(…)", "for x in liste", "for c in texte"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de tours fait for i in range(1, 11) ?", 10, "")]) },
+  { id: "pyt-while", app: "pyt", serie: "pyt-controle", rarete: "peu-commune", nom: "while", icone: "⏳",
+    theorie: "while condition: répète tant que la condition est vraie. On l'utilise quand on ne connaît pas le nombre de tours : deviner un nombre, attendre « fin ».",
+    exemple: { etapes: ["Nombre de tours inconnu", "Quelque chose doit changer"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pour « demander jusqu'à ce qu'on tape fin », on utilise…", ["while", "for i in range(10)"], [0])]) },
+  { id: "pyt-accumulateur", app: "pyt", serie: "pyt-controle", rarete: "rare", nom: "L'accumulateur", icone: "🧮",
+    theorie: "total = 0 avant la boucle, total += x dedans : à la fin, total contient la somme. Pour un produit, on commence à 1.",
+    exemple: { etapes: ["total = 0", "total += x", "produit = 1"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Somme des nombres de 1 à 10 ?", 55, "")]) },
+  { id: "pyt-break", app: "pyt", serie: "pyt-controle", rarete: "epique", nom: "break", icone: "🛑",
+    theorie: "break sort tout de suite de la boucle. continue passe directement au tour suivant.",
+    exemple: { etapes: ["break : on sort", "continue : tour suivant"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["break", "Sortir de la boucle"], ["continue", "Passer au tour suivant"], ["pass", "Ne rien faire"]])]) },
+  { id: "pyt-dichotomie", app: "pyt", serie: "pyt-controle", rarete: "legendaire", nom: "La dichotomie", icone: "✂️",
+    theorie: "Pour trouver un nombre de 1 à 100, on coupe l'intervalle en deux à chaque essai : 50, puis 25 ou 75… 7 essais suffisent toujours.",
+    exemple: { etapes: ["Couper en deux", "1 à 100 : 7 essais", "1 à 1000 : 10 essais"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien d'essais au maximum pour un nombre de 1 à 100 par dichotomie ?", 7, "")]) },
+  { id: "pyt-indice", app: "pyt", serie: "pyt-listes", rarete: "commune", nom: "L'indice 0", icone: "0️⃣",
+    theorie: "Le premier élément d'une liste a l'indice 0 ! liste[0] est le premier, liste[-1] le dernier.",
+    exemple: { etapes: ["liste[0] : le premier", "liste[-1] : le dernier"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("l = [\"a\", \"b\", \"c\"]. Que vaut l[1] ?", ["\"a\"", "\"b\"", "\"c\""], [1])]) },
+  { id: "pyt-append", app: "pyt", serie: "pyt-listes", rarete: "commune", nom: "append", icone: "➕",
+    theorie: "liste.append(x) ajoute x à la fin. liste.remove(x) retire x. x in liste dit si x y est.",
+    exemple: { etapes: ["append", "remove", "in"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("l = [1, 2]. Après l.append(5) et l.append(7), combien d'éléments ?", 4, "")]) },
+  { id: "pyt-len", app: "pyt", serie: "pyt-listes", rarete: "peu-commune", nom: "len, sum, max, min", icone: "📐",
+    theorie: "len(l) : nombre d'éléments. sum(l) : la somme. max(l), min(l) : le plus grand et le plus petit. sum(l) / len(l) : la moyenne.",
+    exemple: { etapes: ["len", "sum", "max, min"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Moyenne de [4, 8, 12] ?", 8, "")]) },
+  { id: "pyt-tranche", app: "pyt", serie: "pyt-listes", rarete: "rare", nom: "Les tranches", icone: "🍰",
+    theorie: "liste[1:3] donne les éléments d'indices 1 et 2 (la fin n'est pas comprise). liste[:2] : les deux premiers.",
+    exemple: { etapes: ["l[1:3]", "l[:2]", "l[2:]"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("l = [10, 20, 30, 40]. Que donne l[1:3] ?", ["[20, 30]", "[10, 20, 30]", "[20, 30, 40]"], [0])]) },
+  { id: "pyt-indexerror", app: "pyt", serie: "pyt-listes", rarete: "epique", nom: "IndexError", icone: "💥",
+    theorie: "Demander un indice qui n'existe pas provoque IndexError : une liste de 4 éléments va de l'indice 0 à 3.",
+    exemple: { etapes: ["4 éléments : 0 à 3", "l[4] : erreur"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Quel est le dernier indice d'une liste de 10 éléments ?", 9, "")]) },
+  { id: "pyt-hamilton", app: "pyt", serie: "pyt-listes", rarete: "legendaire", nom: "Le code de la Lune", icone: "🌙",
+    theorie: "En 1969, Margaret Hamilton dirige l'équipe qui écrit le logiciel de vol d'Apollo 11. Une photo célèbre la montre à côté d'une pile de listings aussi haute qu'elle.",
+    exemple: { etapes: ["1969", "Apollo 11", "Une pile de code"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qui a dirigé l'écriture du logiciel d'Apollo 11 ?", ["Margaret Hamilton", "Ada Lovelace", "Grace Hopper"], [0])]) },
+  { id: "pyt-parametres", app: "pyt", serie: "pyt-fonctions", rarete: "commune", nom: "Les paramètres", icone: "🎛️",
+    theorie: "def aire(l, L): a deux paramètres. À l'appel aire(3, 4), l vaut 3 et L vaut 4 : l'ordre compte.",
+    exemple: { etapes: ["def aire(l, L):", "aire(3, 4)"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("def aire(l, L): return l * L. Que vaut aire(3, 4) ?", 12, "")]) },
+  { id: "pyt-print-return", app: "pyt", serie: "pyt-fonctions", rarete: "commune", nom: "print ou return ?", icone: "🔁",
+    theorie: "print montre une valeur à l'écran. return la donne au programme, qui peut la réutiliser dans un calcul. Une fonction de calcul utilise return.",
+    exemple: { etapes: ["print : montrer", "return : donner"] },
+    defi: defiTheorie_("Classe.", [tClasser_("print ou return ?", ["print", "return"], [["Afficher un message de bienvenue", 0], ["Rendre le résultat d'un calcul", 1], ["Montrer le score final", 0]])]) },
+  { id: "pyt-ord", app: "pyt", serie: "pyt-fonctions", rarete: "peu-commune", nom: "ord et chr", icone: "🔢",
+    theorie: "Chaque caractère a un code : ord(\"A\") = 65, ord(\"B\") = 66. chr(67) redonne \"C\".",
+    exemple: { etapes: ["ord(\"A\") = 65", "chr(66) = \"B\""] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Que vaut ord(\"E\") si ord(\"A\") = 65 ?", 69, "")]) },
+  { id: "pyt-upper", app: "pyt", serie: "pyt-fonctions", rarete: "rare", nom: "Les méthodes de texte", icone: "🔠",
+    theorie: "\"mars\".upper() → \"MARS\". \"MARS\".lower() → \"mars\". \" a \".strip() enlève les espaces autour. \"a b\".split() → [\"a\", \"b\"].",
+    exemple: { etapes: ["upper, lower", "strip", "split"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que donne \"Fusée\".upper() ?", ["\"FUSÉE\"", "\"fusée\"", "\"Fusée\""], [0])]) },
+  { id: "pyt-cesar", app: "pyt", serie: "pyt-fonctions", rarete: "epique", nom: "Le chiffre de César", icone: "🏛️",
+    theorie: "César décalait chaque lettre de 3 : A → D, B → E… En Python : chr((ord(c) - 65 + 3) % 26 + 65). Le % 26 repart au début de l'alphabet.",
+    exemple: { etapes: ["A → D", "X → A", "% 26 : on boucle"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Avec César clé 3, Z devient…", ["C", "A", "W"], [0])]) },
+  { id: "pyt-turing", app: "pyt", serie: "pyt-fonctions", rarete: "legendaire", nom: "Casser Enigma", icone: "🗝️",
+    theorie: "Pendant la Seconde Guerre mondiale, Alan Turing et l'équipe de Bletchley Park cassent les messages chiffrés par la machine Enigma, avec l'aide de travaux de mathématiciens polonais.",
+    exemple: { etapes: ["Enigma", "Bletchley Park", "Mathématiciens polonais"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle machine de chiffrement Alan Turing a-t-il aidé à casser ?", ["Enigma", "Apollo", "Mark II"], [0])]) },
+  { id: "sec-longueur", app: "sec", serie: "sec-mdp", rarete: "commune", nom: "La longueur", icone: "📏",
+    theorie: "Chaque caractère de plus multiplie le nombre de possibilités. Un mot de passe de 12 caractères variés résiste des siècles ; un de 6, quelques secondes.",
+    exemple: { etapes: ["12 caractères minimum", "Longueur > complexité"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui compte le plus ?", ["La longueur", "Une majuscule au début"], [0])]) },
+  { id: "sec-phrase", app: "sec", serie: "sec-mdp", rarete: "commune", nom: "La phrase de passe", icone: "💬",
+    theorie: "Plusieurs mots au hasard, faciles à retenir et très longs : Girafe-Volcan-7-Parapluie! Plus solide et plus simple qu'un mot compliqué de 8 caractères.",
+    exemple: { etapes: ["Mots au hasard", "Longue", "Facile à retenir"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Lequel est le plus solide ?", ["Tr0ub4d!", "Lama-Fusee-Tulipe-91!"], [1])]) },
+  { id: "sec-unique", app: "sec", serie: "sec-mdp", rarete: "peu-commune", nom: "Un compte, un mot de passe", icone: "🗝️",
+    theorie: "Quand un site se fait voler ses mots de passe, les pirates les essaient partout ailleurs. Un mot de passe unique par compte limite les dégâts.",
+    exemple: { etapes: ["Un par compte", "Une fuite = une seule porte"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi un mot de passe unique par compte ?", ["Une fuite n'ouvre qu'une seule porte", "C'est plus joli"], [0])]) },
+  { id: "sec-gestionnaire", app: "sec", serie: "sec-mdp", rarete: "rare", nom: "Le gestionnaire", icone: "🗄️",
+    theorie: "Un gestionnaire de mots de passe est un coffre-fort chiffré : il retient et génère tous tes mots de passe. Tu ne retiens plus qu'un mot de passe maître.",
+    exemple: { etapes: ["Coffre chiffré", "Un seul mot de passe maître", "Génère des mots de passe"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Combien de mots de passe dois-tu retenir avec un gestionnaire ?", ["Un seul", "Tous"], [0])]) },
+  { id: "sec-2fa", app: "sec", serie: "sec-mdp", rarete: "epique", nom: "La double authentification", icone: "📲",
+    theorie: "Deux preuves de types différents : ce que je sais (mot de passe), ce que j'ai (téléphone, clé), ce que je suis (empreinte). Un mot de passe volé ne suffit plus.",
+    exemple: { etapes: ["Ce que je sais", "Ce que j'ai", "Ce que je suis"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel type de preuve ?", ["Ce que je sais", "Ce que j'ai", "Ce que je suis"], [["Code PIN", 0], ["Téléphone", 1], ["Empreinte", 2]])]) },
+  { id: "sec-123456", app: "sec", serie: "sec-mdp", rarete: "legendaire", nom: "Le pire mot de passe", icone: "🚨",
+    theorie: "Chaque année, les classements des mots de passe volés donnent le même champion : 123456. Il est deviné en moins d'une seconde.",
+    exemple: { etapes: ["123456", "Moins d'une seconde"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel mot de passe arrive chaque année en tête des plus utilisés (et des pires) ?", ["123456", "Girafe-Volcan-7"], [0])]) },
+  { id: "sec-hamecon", app: "sec", serie: "sec-pieges", rarete: "commune", nom: "L'hameçonnage", icone: "🎣",
+    theorie: "Un faux message (courriel, SMS, message privé) qui imite une banque, un livreur ou un ami pour te faire cliquer, donner un mot de passe ou payer.",
+    exemple: { etapes: ["Faux message", "Cliquer, donner, payer"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un vrai service te demande-t-il ton mot de passe par message ?", ["Jamais", "Parfois"], [0])]) },
+  { id: "sec-urgence", app: "sec", serie: "sec-pieges", rarete: "commune", nom: "L'urgence", icone: "⏰",
+    theorie: "« Ton compte sera bloqué dans 24 heures ! » La peur et la précipitation empêchent de réfléchir : c'est exactement ce que veut le pirate.",
+    exemple: { etapes: ["Peur", "Délai court", "On ne réfléchit plus"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un message très urgent est…", ["un signal d'alerte", "forcément vrai"], [0])]) },
+  { id: "sec-domaine", app: "sec", serie: "sec-pieges", rarete: "peu-commune", nom: "Le vrai domaine", icone: "🌐",
+    theorie: "Dans une adresse web, le vrai domaine est juste avant le premier / seul, lu depuis la droite : astro-ecole.be.piege.top mène chez piege.top !",
+    exemple: { etapes: ["Lire depuis la droite", "Avant le premier /"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Vrai domaine de https://ecole.be.cadeau.top/login ?", ["ecole.be", "cadeau.top"], [1])]) },
+  { id: "sec-cadenas", app: "sec", serie: "sec-pieges", rarete: "rare", nom: "Le cadenas", icone: "🔒",
+    theorie: "Le cadenas (https) prouve que la connexion est chiffrée, pas que le site est honnête : les faux sites en ont aussi.",
+    exemple: { etapes: ["Connexion chiffrée", "≠ site honnête"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un site avec un cadenas est forcément honnête ?", ["Oui", "Non"], [1])]) },
+  { id: "sec-ingenierie", app: "sec", serie: "sec-pieges", rarete: "epique", nom: "L'ingénierie sociale", icone: "🎭",
+    theorie: "Le pirate ne casse rien : il manipule. Faux technicien au téléphone, faux ami qui demande un code reçu par SMS, faux concours… La meilleure défense : vérifier par un autre moyen.",
+    exemple: { etapes: ["Manipuler", "Faux technicien", "Vérifier autrement"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un « ami » te demande le code reçu par SMS. Que fais-tu ?", ["Je ne le donne pas et je l'appelle pour vérifier", "Je le donne, c'est un ami"], [0])]) },
+  { id: "sec-mitnick", app: "sec", serie: "sec-pieges", rarete: "legendaire", nom: "Le pirate du téléphone", icone: "☎️",
+    theorie: "Dans les années 1980-1990, l'un des pirates les plus recherchés des États-Unis obtenait la plupart de ses accès… en téléphonant et en se faisant passer pour un collègue. Il est devenu ensuite consultant en sécurité.",
+    exemple: { etapes: ["Se faire passer pour un collègue", "Ingénierie sociale"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Comment ce célèbre pirate obtenait-il la plupart de ses accès ?", ["En manipulant les gens au téléphone", "Avec des superordinateurs"], [0])]) },
+  { id: "sec-virus", app: "sec", serie: "sec-maliciels", rarete: "commune", nom: "Le virus", icone: "🦠",
+    theorie: "Un virus s'accroche à un fichier ou un programme et se recopie chaque fois qu'on l'ouvre, comme un virus biologique d'une cellule à l'autre.",
+    exemple: { etapes: ["S'accroche à un fichier", "Se recopie"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un virus a besoin…", ["qu'on ouvre le fichier infecté", "de rien du tout"], [0])]) },
+  { id: "sec-troie", app: "sec", serie: "sec-maliciels", rarete: "commune", nom: "Le cheval de Troie", icone: "🐴",
+    theorie: "Comme le cheval de bois de la légende, il se cache dans un cadeau : jeu gratuit, triche, générateur de pièces… et ouvre la porte au pirate.",
+    exemple: { etapes: ["Un cadeau piégé", "Ouvre une porte"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Où se cache souvent un cheval de Troie ?", ["Dans une « triche » ou un jeu gratuit téléchargé n'importe où", "Dans la mise à jour officielle"], [0])]) },
+  { id: "sec-rancon", app: "sec", serie: "sec-maliciels", rarete: "peu-commune", nom: "Le rançongiciel", icone: "💰",
+    theorie: "Il chiffre tous tes fichiers et réclame une rançon. Payer ne garantit rien ; la vraie parade, ce sont les sauvegardes.",
+    exemple: { etapes: ["Chiffre tout", "Réclame de l'argent", "Parade : sauvegardes"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Meilleure parade contre un rançongiciel ?", ["Avoir des sauvegardes", "Payer"], [0])]) },
+  { id: "sec-maj", app: "sec", serie: "sec-maliciels", rarete: "rare", nom: "Les mises à jour", icone: "⬆️",
+    theorie: "Les mises à jour bouchent des failles que les pirates connaissent et exploitent. Les retarder, c'est laisser une fenêtre ouverte.",
+    exemple: { etapes: ["Bouchent les failles", "Les installer vite"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi installer vite les mises à jour ?", ["Elles bouchent des failles connues", "Pour avoir des couleurs"], [0])]) },
+  { id: "sec-ver", app: "sec", serie: "sec-maliciels", rarete: "epique", nom: "Le ver", icone: "🪱",
+    theorie: "Un ver se propage tout seul, d'ordinateur en ordinateur, par le réseau, sans qu'on ouvre quoi que ce soit. En 2017, un rançongiciel-ver a touché 200 000 ordinateurs en quelques jours.",
+    exemple: { etapes: ["Seul", "Par le réseau", "200 000 ordinateurs"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien d'ordinateurs ce ver de 2017 a-t-il touchés (environ) ?", 200000, "")]) },
+  { id: "sec-morris", app: "sec", serie: "sec-maliciels", rarete: "legendaire", nom: "Le premier ver", icone: "🧪",
+    theorie: "En 1988, un étudiant lance par erreur un ver qui paralyse une grande partie de l'Internet de l'époque : environ un ordinateur connecté sur dix.",
+    exemple: { etapes: ["1988", "1 ordinateur sur 10"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle année le premier grand ver d'Internet est-il apparu ?", ["1988", "2008"], [0])]) },
+  { id: "sec-chiffrer", app: "sec", serie: "sec-donnees", rarete: "commune", nom: "Chiffrer", icone: "🔐",
+    theorie: "Chiffrer rend un message illisible sans la clé. On dit chiffrer et déchiffrer, pas « crypter ».",
+    exemple: { etapes: ["Texte clair", "Clé", "Texte chiffré"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Le bon mot est…", ["chiffrer", "crypter"], [0])]) },
+  { id: "sec-321", app: "sec", serie: "sec-donnees", rarete: "commune", nom: "La règle 3-2-1", icone: "💾",
+    theorie: "3 copies, sur 2 supports différents, dont 1 ailleurs. Panne, vol, rançongiciel ou incendie : il reste toujours une copie.",
+    exemple: { etapes: ["3 copies", "2 supports", "1 ailleurs"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de copies demande la règle 3-2-1 ?", 3, "")]) },
+  { id: "sec-donnee-perso", app: "sec", serie: "sec-donnees", rarete: "peu-commune", nom: "La donnée personnelle", icone: "🪪",
+    theorie: "Toute information qui permet d'identifier quelqu'un : nom, photo, adresse, numéro, position, voix, adresse IP…",
+    exemple: { etapes: ["Nom, photo", "Adresse, position", "Adresse IP"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Donnée personnelle ?", ["Oui", "Non"], [["Ma photo", 0], ["La météo", 1], ["Mon adresse", 0]])]) },
+  { id: "sec-rgpd", app: "sec", serie: "sec-donnees", rarete: "rare", nom: "Le RGPD", icone: "🇪🇺",
+    theorie: "Depuis 2018, le règlement européen te donne le droit de savoir, de corriger et de faire effacer les données qu'une entreprise garde sur toi.",
+    exemple: { etapes: ["2018", "Accès", "Rectification", "Effacement"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Depuis quelle année le RGPD s'applique-t-il ?", ["2018", "1998"], [0])]) },
+  { id: "sec-empreinte", app: "sec", serie: "sec-donnees", rarete: "epique", nom: "L'empreinte numérique", icone: "👣",
+    theorie: "Tout ce que tu publies, aimes ou cherches laisse des traces. Une photo copiée en une seconde peut ne jamais disparaître.",
+    exemple: { etapes: ["Publier", "Aimer", "Chercher"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Une photo publiée puis supprimée a-t-elle disparu pour de bon ?", ["Pas forcément : elle a pu être copiée", "Oui, toujours"], [0])]) },
+  { id: "sec-enigma", app: "sec", serie: "sec-donnees", rarete: "legendaire", nom: "La machine Enigma", icone: "⚙️",
+    theorie: "La machine Enigma offrait environ 150 milliards de milliards de réglages. Elle a pourtant été cassée, grâce aux erreurs humaines de ses utilisateurs et au génie des cryptologues.",
+    exemple: { etapes: ["150 milliards de milliards", "Erreurs humaines", "Cryptologues"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui a aidé à casser Enigma ?", ["Les erreurs humaines de ses utilisateurs", "Une panne d'électricité"], [0])]) }
+);
+
+
 // ===== Theorie.gs =====
 // Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
-// « Traitement de texte » (txt-…) et « Présentations » (dia-…) : correction côté serveur.
+// « Traitement de texte » (txt-…), « Présentations » (dia-…) et, pour la galaxie des 4e, « Blocs » (blo-…),
+// « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…) : correction côté serveur. Les activités « programme » sont exécutées par AstroPython.gs.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -14309,8 +21134,8 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia"];
-function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia|blo|mpy|pyt|sec)-/.test(String(exId || "")); }
 function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
@@ -14355,7 +21180,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-… ou dia-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-…, dia-…, blo-…, mpy-…, pyt-… ou sec-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];

@@ -1,0 +1,102 @@
+{
+ "titre": "Lire une adresse web",
+ "enonce": "<p>Le vrai domaine dit chez qui tu es.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Nomme chaque partie de l'adresse.",
+   "schema": "medias/adresse-web.svg",
+   "zones": [
+    {
+     "id": "protocole",
+     "x": 20,
+     "y": 23
+    },
+    {
+     "id": "domaine",
+     "x": 52,
+     "y": 23
+    },
+    {
+     "id": "chemin",
+     "x": 74,
+     "y": 23
+    },
+    {
+     "id": "cadenas",
+     "x": 8.5,
+     "y": 23
+    }
+   ],
+   "etiquettes": [
+    "Protocole (connexion chiffrée)",
+    "Nom de domaine",
+    "Chemin (la page)",
+    "Cadenas",
+    "Mot de passe"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel est le VRAI nom de domaine de https://astro-ecole.be.inscription-gratuite.top/login ?",
+   "choix": [
+    "astro-ecole.be",
+    "inscription-gratuite.top",
+    "login"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Lis depuis la droite, juste avant le premier « / » seul."
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Ces adresses mènent-elles chez « astro-ecole.be » ?",
+   "categories": [
+    "Oui, c'est le vrai site",
+    "Non, c'est un autre site"
+   ],
+   "elements": [
+    "https://www.astro-ecole.be/agenda",
+    "https://astro-ecole.be.verif-compte.net",
+    "https://astro-ec0le.be/login",
+    "https://cours.astro-ecole.be/maths",
+    "https://astro-ecole-be.com"
+   ],
+   "solution": [
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Un site affiche le cadenas (https). Cela veut dire que…",
+   "choix": [
+    "la connexion est chiffrée, mais le site peut quand même être une arnaque",
+    "le site est forcément honnête",
+    "le site est vérifié par la police"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

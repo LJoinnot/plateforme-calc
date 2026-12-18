@@ -1,0 +1,132 @@
+{
+ "titre": "Ta première carte programmable",
+ "sections": [
+  {
+   "titre": "Une carte qui obéit à ton programme",
+   "html": "<p>Une <strong>carte programmable</strong> est un tout petit ordinateur : un <strong>microcontrôleur</strong>. Elle n'a ni écran ni clavier, mais elle a des <strong>entrées</strong> (boutons, capteurs) et des <strong>sorties</strong> (lumières, son, radio). C'est ton <strong>programme</strong> qui décide ce qu'elle fait.</p><p>En classe, nous utilisons la carte <strong>micro:bit</strong> et son éditeur en ligne <strong>MakeCode</strong>. Sur la plateforme, tu t'entraînes avec <strong>AstroBit</strong>, une carte simulée qui se programme de la même façon.</p>"
+  },
+  {
+   "titre": "Ce qu'il y a sur la carte",
+   "html": "<table><tr><th>Élément</th><th>Rôle</th></tr><tr><td><strong>25 LED</strong> (5 × 5)</td><td>afficher des nombres, du texte, des icônes, des dessins</td></tr><tr><td><strong>Boutons A et B</strong></td><td>réagir quand on appuie</td></tr><tr><td><strong>Logo tactile</strong></td><td>réagir quand on le touche</td></tr><tr><td><strong>Capteurs</strong></td><td>lumière, température, accéléromètre (secousses, inclinaison), boussole</td></tr><tr><td><strong>Haut-parleur</strong></td><td>jouer des notes et des mélodies</td></tr><tr><td><strong>Radio</strong></td><td>envoyer des messages à d'autres cartes</td></tr><tr><td><strong>Broches</strong></td><td>brancher des moteurs, comme ceux d'un robot</td></tr></table>"
+  },
+  {
+   "titre": "L'éditeur par blocs",
+   "html": "<p>On programme en <strong>assemblant des blocs</strong> comme des pièces de puzzle : on les prend dans les <strong>catégories</strong> à gauche (Base, Entrées, Musique…) et on les glisse dans la zone de travail. Les blocs s'emboîtent seulement là où c'est possible : impossible de faire une faute de frappe !</p><ul><li><strong>au démarrage</strong> : ce qui est dedans s'exécute <strong>une seule fois</strong>, quand la carte s'allume.</li><li><strong>toujours</strong> : ce qui est dedans se <strong>répète sans fin</strong>.</li><li>Un bloc posé en dehors de ces « chapeaux » ne fait rien.</li></ul><p>Le bouton <strong>▶ Exécuter</strong> lance ton programme sur la carte simulée.</p>"
+  },
+  {
+   "titre": "Afficher sur les LED",
+   "html": "<table><tr><th>Bloc</th><th>Effet</th></tr><tr><td>montrer nombre</td><td>affiche un nombre (il défile s'il a plusieurs chiffres)</td></tr><tr><td>montrer texte</td><td>fait défiler un texte</td></tr><tr><td>montrer l'icône</td><td>un dessin tout prêt : cœur, smiley…</td></tr><tr><td>montrer LED</td><td>ton propre dessin, case par case</td></tr><tr><td>effacer l'écran</td><td>éteint toutes les LED</td></tr><tr><td><strong>pause (ms)</strong></td><td>attend : <strong>1000 ms = 1 seconde</strong></td></tr></table><p>Sans pause, les images se suivent si vite qu'on ne les voit pas !</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Un cœur qui bat",
+  "langage": "blocs",
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_au_demarrage",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_montrer_texte",
+         "inputs": {
+          "TEXTE": {
+           "shadow": {
+            "type": "text",
+            "fields": {
+             "TEXT": "Salut"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     },
+     {
+      "type": "mb_toujours",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_montrer_icone",
+         "fields": {
+          "ICONE": "HEART"
+         },
+         "next": {
+          "block": {
+           "type": "mb_pause",
+           "inputs": {
+            "MS": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 500
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "mb_montrer_icone",
+             "fields": {
+              "ICONE": "SMALL_HEART"
+             },
+             "next": {
+              "block": {
+               "type": "mb_pause",
+               "inputs": {
+                "MS": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 500
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 320,
+      "y": 20
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "« au démarrage » : le texte défile une seule fois.",
+    "pause": 2600
+   },
+   {
+    "texte": "« toujours » : le grand cœur, une pause, le petit cœur, une pause… et on recommence.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter : regarde la carte !",
+    "action": "executer",
+    "pause": 7000
+   },
+   {
+    "texte": "Ouvre « Voir ce programme en Python » : chaque bloc a sa ligne de code.",
+    "pause": 3000
+   },
+   {
+    "texte": "On arrête le programme.",
+    "action": "arreter",
+    "pause": 1500
+   }
+  ]
+ }
+}

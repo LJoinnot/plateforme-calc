@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "mpy-01",
+   "titre": "Python de l'éditeur 1 — Des blocs au code",
+   "description": "Chaque bloc a sa ligne de Python : fonctions d'évènement, retrait, commentaires, erreurs.",
+   "etapes": [
+    {
+     "id": "mpy-01-l1",
+     "type": "lecon",
+     "titre": "Des blocs au texte"
+    },
+    {
+     "id": "mpy-01-e1",
+     "type": "entrainement",
+     "titre": "Lire un programme en Python"
+    },
+    {
+     "id": "mpy-01-e2",
+     "type": "entrainement",
+     "titre": "Corriger les erreurs"
+    },
+    {
+     "id": "mpy-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le signal de détresse"
+    }
+   ]
+  },
+  {
+   "id": "mpy-02",
+   "titre": "Python de l'éditeur 2 — Variables, conditions et boucles",
+   "description": "global, if / elif / else, for … in range, while.",
+   "etapes": [
+    {
+     "id": "mpy-02-l1",
+     "type": "lecon",
+     "titre": "Variables, conditions et boucles en Python"
+    },
+    {
+     "id": "mpy-02-e1",
+     "type": "entrainement",
+     "titre": "Variables et conditions"
+    },
+    {
+     "id": "mpy-02-e2",
+     "type": "entrainement",
+     "titre": "Les boucles"
+    },
+    {
+     "id": "mpy-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : le niveau à bulle"
+    }
+   ]
+  },
+  {
+   "id": "mpy-03",
+   "titre": "Python de l'éditeur 3 — Fonctions et radio",
+   "description": "Écrire ses propres fonctions, envoyer et recevoir des messages radio.",
+   "etapes": [
+    {
+     "id": "mpy-03-l1",
+     "type": "lecon",
+     "titre": "Fonctions et messages radio"
+    },
+    {
+     "id": "mpy-03-e1",
+     "type": "entrainement",
+     "titre": "Mes propres fonctions"
+    },
+    {
+     "id": "mpy-03-e2",
+     "type": "entrainement",
+     "titre": "La radio"
+    },
+    {
+     "id": "mpy-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : la télécommande"
+    }
+   ]
+  },
+  {
+   "id": "mpy-04",
+   "titre": "Python de l'éditeur 4 — Projets robots",
+   "description": "Éviter les obstacles, suivre une ligne, une mission de drone.",
+   "etapes": [
+    {
+     "id": "mpy-04-l1",
+     "type": "lecon",
+     "titre": "Des robots autonomes"
+    },
+    {
+     "id": "mpy-04-e1",
+     "type": "entrainement",
+     "titre": "Obstacles et ligne"
+    },
+    {
+     "id": "mpy-04-e2",
+     "type": "entrainement",
+     "titre": "Mission drone"
+    },
+    {
+     "id": "mpy-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : le rover livreur"
+    }
+   ]
+  },
+  {
+   "id": "mpy-eval",
+   "titre": "Évaluation — Python de l'éditeur",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "mpy-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : le poste de pilotage"
+    }
+   ]
+  }
+ ]
+}

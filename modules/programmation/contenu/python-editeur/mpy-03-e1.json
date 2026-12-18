@@ -1,0 +1,127 @@
+{
+ "titre": "Mes propres fonctions",
+ "enonce": "<p>Range ton code dans des fonctions.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris une fonction clignoter(fois) qui fait apparaître puis disparaître le cœur « fois » fois (pause 100 ms). A appelle clignoter(2), B appelle clignoter(4).",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "A doit faire clignoter le cœur 2 fois.",
+     "attendu": [
+      "HEART",
+      "HEART"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "B doit faire clignoter le cœur 4 fois.",
+     "attendu": [
+      "HEART",
+      "HEART",
+      "HEART",
+      "HEART"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "B"
+       }
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une fonction avec un paramètre.",
+     "contient": "def-params",
+     "min": 1
+    }
+   ],
+   "points": 3,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction celsius_vers_fahrenheit(c) qui RENVOIE c × 9 / 5 + 32. Le bouton A affiche la température en °F.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "La fonction ne renvoie pas le bon résultat.",
+     "nom": "celsius_vers_fahrenheit",
+     "appels": [
+      {
+       "args": [
+        0
+       ],
+       "retour": 32
+      },
+      {
+       "args": [
+        100
+       ],
+       "retour": 212
+      },
+      {
+       "args": [
+        20
+       ],
+       "retour": 68
+      }
+     ]
+    },
+    {
+     "type": "affichages",
+     "message": "À 25 °C, A doit afficher 77.",
+     "attendu": [
+      "77"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 25
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": "",
+   "astuce": "return renvoie le résultat ; on l'utilise ensuite dans basic.show_number(…)."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans « def avancer(vitesse): », que s'appelle vitesse ?",
+   "choix": [
+    "Un paramètre",
+    "Une boucle",
+    "Un évènement"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

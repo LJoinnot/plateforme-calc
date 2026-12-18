@@ -21,15 +21,16 @@ const importer = (nom, prenom) => gas.post({ action: "admin.eleves.importer", co
 const eleve = importer("Dupont", "Camille");
 const J = (x) => JSON.parse(JSON.stringify(x)); // objets du harnais (autre contexte) → objets ordinaires
 const FORMATIFS = J(C.THEORIE_FORMATIFS_PRIVES), SOMMATIFS = J(C.THEORIE_SOMMATIFS_PRIVES);
-const DOSSIER = { mat: "materiel", log: "logiciels", cla: "clavier", txt: "traitement-texte", dia: "presentations" };
-const publics = (id) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", DOSSIER[id.slice(0, 3)], "contenu", id + ".json"), "utf8"));
+const DOSSIER = { mat: "materiel/contenu", log: "logiciels/contenu", cla: "clavier/contenu", txt: "traitement-texte/contenu", dia: "presentations/contenu",
+  blo: "programmation/contenu/blocs", mpy: "programmation/contenu/python-editeur", pyt: "programmation/contenu/python", sec: "securite/contenu" };
+const publics = (id) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", DOSSIER[id.slice(0, 3)], id + ".json"), "utf8"));
 
 t("onglets Matériel et Logiciels créés par l'initialisation", () => {
-  for (const m of ["Matériel", "Logiciels", "Clavier", "Texte", "Diapo"]) for (const o of ["Formatif", "Progression", "Corrigés", "Sommatif", "Brouillons", "Connexions sommatif"]) assert.ok(gas.sheets[m + " - " + o], m + " - " + o);
+  for (const m of ["Matériel", "Logiciels", "Clavier", "Texte", "Diapo", "Blocs", "Python éditeur", "Python", "Sécurité"]) for (const o of ["Formatif", "Progression", "Corrigés", "Sommatif", "Brouillons", "Connexions sommatif"]) assert.ok(gas.sheets[m + " - " + o], m + " - " + o);
 });
-t("25 formatifs et 5 sommatifs privés", () => {
-  assert.strictEqual(Object.keys(FORMATIFS).length, 25);
-  assert.deepStrictEqual(Object.keys(SOMMATIFS).sort(), ["cla-eval-s1", "dia-eval-s1", "log-eval-s1", "mat-eval-s1", "txt-eval-s1"]);
+t("44 formatifs et 9 sommatifs privés", () => {
+  assert.strictEqual(Object.keys(FORMATIFS).length, 44);
+  assert.deepStrictEqual(Object.keys(SOMMATIFS).sort(), ["blo-eval-s1", "cla-eval-s1", "dia-eval-s1", "log-eval-s1", "mat-eval-s1", "mpy-eval-s1", "pyt-eval-s1", "sec-eval-s1", "txt-eval-s1"]);
 });
 for (const [id, ex] of Object.entries(FORMATIFS)) {
   t(`${id} : énoncé public identique au corrigé, sans solution`, () => {
@@ -45,7 +46,7 @@ for (const [id, ex] of Object.entries(FORMATIFS)) {
     for (const c of ["bonnes", "paires", "solution", "verifs", "attendu"]) assert.ok(!txt.includes(`"${c}"`), c);
   });
   t(`${id} : réponse parfaite validée`, () => {
-    const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: id, reponses: reponsesParfaites(ex.taches, E) });
+    const r = gas.post({ action: "formatif.soumettre", code: eleve, exId: id, reponses: reponsesParfaites(ex.taches, E, id) });
     assert.strictEqual(r.ok, true, r.erreur);
     assert.strictEqual(r.valide, true, JSON.stringify(r.resultats.filter((x) => !x.ok)));
     assert.strictEqual(r.score, r.max); assert.strictEqual(r.essai, 2);
@@ -141,10 +142,10 @@ t("prof : essais supplémentaires accordés sur un formatif du Clavier (et list�
 gas.run("ecrireConfig", "CodeEpreuve", "NON");
 const fin = () => new Date(Date.now() + 3600000).toISOString();
 for (const [idS, S] of Object.entries(SOMMATIFS)) {
-  const pre = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte", dia: "Diapo" }[idS.slice(0, 3)];
+  const pre = { mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Texte", dia: "Diapo", blo: "Blocs", mpy: "Python éditeur", pyt: "Python", sec: "Sécurité" }[idS.slice(0, 3)];
   const a = importer("Leroy" + idS.slice(0, 3), "Sam"), b = importer("Noel" + idS.slice(0, 3), "Ana");
   t(`${idS} : pas dans le dépôt, proposé au professeur, 20 points`, () => {
-    assert.ok(!fs.existsSync(path.join(__dirname, "..", "modules", DOSSIER[idS.slice(0, 3)], "contenu", idS + ".json")));
+    assert.ok(!fs.existsSync(path.join(__dirname, "..", "modules", DOSSIER[idS.slice(0, 3)], idS + ".json")));
     assert.ok(gas.post({ action: "admin.etat", code: prof }).sommatifs.some((x) => x.id === idS));
     assert.strictEqual(S.taches.reduce((s, x) => s + (x.points || 1), 0), 20);
   });
@@ -157,7 +158,7 @@ for (const [idS, S] of Object.entries(SOMMATIFS)) {
     assert.ok(o.base && o.base.startsWith("modules/"));
   });
   t(`${idS} : brouillon dans « ${pre} - Brouillons », copie parfaite = 20/20 dans « ${pre} - Sommatif »`, () => {
-    const rep = reponsesParfaites(S.taches, E);
+    const rep = reponsesParfaites(S.taches, E, idS);
     const s = gas.post({ action: "sommatif.sauver", code: a, exId: idS, reponses: rep });
     assert.strictEqual(s.enregistre, true, JSON.stringify(s));
     assert.ok(gas.rows(pre + " - Brouillons").some((l) => l[1] === idS));

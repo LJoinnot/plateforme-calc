@@ -1,0 +1,59 @@
+{
+ "titre": "Garder ses secrets",
+ "sections": [
+  {
+   "titre": "Chiffrer",
+   "html": "<p><strong>Chiffrer</strong> un message, c'est le transformer avec une <strong>clé</strong> pour qu'il soit <strong>illisible</strong> pour celui qui n'a pas la clé. <strong>Déchiffrer</strong>, c'est le retrouver avec la clé. (On dit « chiffrer », pas « crypter ».)</p><ul><li>Le chiffre de <strong>César</strong> décale les lettres : il se casse en 25 essais.</li><li>Les chiffrements modernes utilisent des clés si longues qu'il faudrait des milliards d'années pour toutes les essayer.</li></ul><p>On chiffre partout : le <strong>cadenas https</strong> des sites, les messageries « chiffrées de bout en bout », le Wi-Fi protégé (WPA2/WPA3), le disque d'un ordinateur portable volé…</p>"
+  },
+  {
+   "titre": "Les données personnelles",
+   "html": "<p>Une <strong>donnée personnelle</strong> est une information qui permet d'identifier une personne, directement ou non : nom, photo, adresse, numéro de téléphone, adresse IP, localisation, voix… Certaines sont <strong>sensibles</strong> : santé, religion, opinions politiques, orientation sexuelle.</p><p>En Europe, le <strong>RGPD</strong> (règlement général sur la protection des données) te donne des droits : savoir quelles données une entreprise a sur toi (<strong>accès</strong>), les faire corriger (<strong>rectification</strong>), les faire effacer (<strong>droit à l'oubli</strong>), t'opposer à leur utilisation. En Belgique, avant 13 ans, il faut l'accord des parents pour s'inscrire à la plupart des réseaux sociaux.</p>"
+  },
+  {
+   "titre": "L'empreinte numérique",
+   "html": "<p>Tout ce que tu publies, aimes, partages ou cherches laisse des <strong>traces</strong> : ton <strong>empreinte numérique</strong>. Une photo publiée peut être copiée en une seconde et ne jamais disparaître. Les entreprises utilisent aussi ces traces (et les <strong>cookies</strong>) pour te proposer des publicités ciblées.</p><ul><li>Règle tes comptes en <strong>privé</strong> et vérifie qui voit quoi.</li><li>Ne publie pas ton adresse, ton école, ton numéro, ni ta position en direct.</li><li>Avant de publier : « Est-ce que ça me dérangerait que mon professeur, mes parents ou un futur patron le voient dans 10 ans ? »</li></ul>"
+  },
+  {
+   "titre": "Le droit à l'image",
+   "html": "<p>On n'a <strong>pas le droit</strong> de publier la photo ou la vidéo de quelqu'un sans son <strong>accord</strong> (et celui de ses parents s'il est mineur). Partager une image humiliante d'un camarade, c'est du <strong>cyberharcèlement</strong> : c'est puni par la loi. Si tu en es victime ou témoin : ne réponds pas, fais des captures d'écran, <strong>bloque</strong>, <strong>signale</strong> et parles-en à un adulte de confiance.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Chiffrer un message",
+  "fichier": "medias/chiffrement.svg",
+  "etapes": [
+   {
+    "texte": "Un message en clair : tout le monde peut le lire.",
+    "allumer": [
+     "#clair"
+    ]
+   },
+   {
+    "texte": "Un algorithme de chiffrement et une clé secrète…",
+    "allumer": [
+     "#algorithme",
+     "#cle-chiffrer"
+    ]
+   },
+   {
+    "texte": "… le transforment en texte chiffré.",
+    "allumer": [
+     "#chiffre"
+    ]
+   },
+   {
+    "texte": "Un espion qui l'intercepte ne voit qu'un charabia.",
+    "allumer": [
+     "#pirate"
+    ]
+   },
+   {
+    "texte": "Le destinataire, qui a la clé, le déchiffre.",
+    "allumer": [
+     "#dechiffrer"
+    ]
+   }
+  ]
+ }
+}

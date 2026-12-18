@@ -1,0 +1,82 @@
+{
+ "titre": "Chiffrer et déchiffrer",
+ "enonce": "<p>Joue au cryptographe.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "texte",
+   "consigne": "Chiffre « LUNE » avec César, clé 3 (A → D, B → E…).",
+   "acceptes": [
+    "OXQH"
+   ],
+   "points": 1,
+   "astuce": "L+3 = O, U+3 = X…"
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "consigne": "Déchiffre « PDUV » (César, clé 3).",
+   "acceptes": [
+    "MARS"
+   ],
+   "points": 1
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris la fonction dechiffrer(texte, cle) qui DÉCALE vers l'arrière chaque lettre majuscule de cle rangs (les autres caractères ne changent pas).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "dechiffrer ne renvoie pas le bon texte.",
+     "nom": "dechiffrer",
+     "appels": [
+      {
+       "args": [
+        "PDUV",
+        3
+       ],
+       "retour": "MARS"
+      },
+      {
+       "args": [
+        "DEF",
+        3
+       ],
+       "retour": "ABC"
+      },
+      {
+       "args": [
+        "B !",
+        2
+       ],
+       "retour": "Z !"
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "",
+   "astuce": "Comme César, mais avec « - cle ». Le % 26 fait repartir de Z quand on recule avant A."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Où le chiffrement te protège-t-il au quotidien ? (plusieurs réponses)",
+   "choix": [
+    "Les sites en https",
+    "Le Wi-Fi protégé par un mot de passe",
+    "Les messageries chiffrées de bout en bout",
+    "Une affiche dans le couloir"
+   ],
+   "bonnes": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "titre": "Les boutons A et B",
+ "enonce": "<p>Programme des réactions aux boutons.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Quand on appuie sur A, affiche l'icône « oui » ; quand on appuie sur B, l'icône « non ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Le bouton A n'affiche pas « oui ».",
+     "attendu": [
+      "YES"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 500,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Le bouton B n'affiche pas « non ».",
+     "attendu": [
+      "NO"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 500,
+        "bouton": "B"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "B puis A doit afficher « non » puis « oui ».",
+     "attendu": [
+      "NO",
+      "YES"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 500,
+        "bouton": "B"
+       },
+       {
+        "t": 2500,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees"
+   ],
+   "astuce": "Entrées › « lorsque le bouton A est pressé ». Pose un deuxième bloc et choisis B dans sa liste."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Quand on secoue la carte, joue la mélodie « power up » et affiche l'icône « surpris ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Secouer n'affiche pas l'icône surpris.",
+     "attendu": [
+      "SURPRISED"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 500,
+        "geste": "secouer"
+       }
+      ]
+     }
+    },
+    {
+     "type": "sons",
+     "message": "Secouer ne joue aucun son.",
+     "min": 1,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 500,
+        "geste": "secouer"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique"
+   ],
+   "astuce": "Entrées › « lorsque secouer » ; Musique › « jouer la mélodie »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un programme contient seulement « lorsque le bouton A est pressé : montrer l'icône cœur ». Que se passe-t-il au démarrage, si on ne touche à rien ?",
+   "choix": [
+    "Le cœur s'affiche",
+    "Rien : la carte attend qu'on appuie sur A",
+    "Une erreur"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

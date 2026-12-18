@@ -1,0 +1,152 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "blo-01",
+   "titre": "Blocs 1 — La carte et ses LED",
+   "description": "La carte programmable, l'éditeur par blocs, afficher des nombres, des textes et des icônes.",
+   "etapes": [
+    {
+     "id": "blo-01-l1",
+     "type": "lecon",
+     "titre": "Ta première carte programmable"
+    },
+    {
+     "id": "blo-01-e1",
+     "type": "entrainement",
+     "titre": "Au démarrage et toujours"
+    },
+    {
+     "id": "blo-01-e2",
+     "type": "entrainement",
+     "titre": "Des animations avec des pauses"
+    },
+    {
+     "id": "blo-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le badge de l'équipage"
+    }
+   ]
+  },
+  {
+   "id": "blo-02",
+   "titre": "Blocs 2 — Les évènements et les capteurs",
+   "description": "Réagir aux boutons, au logo, aux secousses ; lire la température et la lumière.",
+   "etapes": [
+    {
+     "id": "blo-02-l1",
+     "type": "lecon",
+     "titre": "Réagir à ce qui se passe"
+    },
+    {
+     "id": "blo-02-e1",
+     "type": "entrainement",
+     "titre": "Les boutons A et B"
+    },
+    {
+     "id": "blo-02-e2",
+     "type": "entrainement",
+     "titre": "Les capteurs"
+    },
+    {
+     "id": "blo-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : la station météo"
+    }
+   ]
+  },
+  {
+   "id": "blo-03",
+   "titre": "Blocs 3 — Variables et conditions",
+   "description": "Retenir un score dans une variable, décider avec si… sinon, tirer au hasard.",
+   "etapes": [
+    {
+     "id": "blo-03-l1",
+     "type": "lecon",
+     "titre": "Retenir et décider"
+    },
+    {
+     "id": "blo-03-e1",
+     "type": "entrainement",
+     "titre": "Le compteur"
+    },
+    {
+     "id": "blo-03-e2",
+     "type": "entrainement",
+     "titre": "Si… sinon"
+    },
+    {
+     "id": "blo-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'alarme de la serre"
+    }
+   ]
+  },
+  {
+   "id": "blo-04",
+   "titre": "Blocs 4 — Les boucles",
+   "description": "Répéter, compter avec « pour », attendre avec « tant que ».",
+   "etapes": [
+    {
+     "id": "blo-04-l1",
+     "type": "lecon",
+     "titre": "Répéter sans recopier"
+    },
+    {
+     "id": "blo-04-e1",
+     "type": "entrainement",
+     "titre": "Répéter et compter"
+    },
+    {
+     "id": "blo-04-e2",
+     "type": "entrainement",
+     "titre": "Dessiner avec les LED"
+    },
+    {
+     "id": "blo-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : le compte à rebours du lancement"
+    }
+   ]
+  },
+  {
+   "id": "blo-05",
+   "titre": "Blocs 5 — Le rover et le drone",
+   "description": "Piloter le rover (moteurs, capteur d'obstacle) et le drone (décoller, voler, atterrir).",
+   "etapes": [
+    {
+     "id": "blo-05-l1",
+     "type": "lecon",
+     "titre": "Programmer des robots"
+    },
+    {
+     "id": "blo-05-e1",
+     "type": "entrainement",
+     "titre": "Le rover"
+    },
+    {
+     "id": "blo-05-e2",
+     "type": "entrainement",
+     "titre": "Le drone"
+    },
+    {
+     "id": "blo-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : la patrouille"
+    }
+   ]
+  },
+  {
+   "id": "blo-eval",
+   "titre": "Évaluation — Programmation par blocs",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "blo-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : la mission AstroBit"
+    }
+   ]
+  }
+ ]
+}

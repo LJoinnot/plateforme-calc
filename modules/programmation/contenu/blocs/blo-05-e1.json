@@ -1,0 +1,282 @@
+{
+ "titre": "Le rover",
+ "enonce": "<p>Pilote l'Astro-Rover : moteurs, temps et capteur d'obstacle.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, fais avancer le rover jusqu'à la zone d'arrivée (1 m devant lui), puis arrête-le.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover n'atteint pas la zone d'arrivée.",
+     "zone": "arrivee",
+     "scenario": {
+      "arene": {
+       "l": 200,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "zones": [
+        {
+         "id": "arrivee",
+         "x": 120,
+         "y": 75,
+         "r": 15
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover ne s'arrête pas à la fin.",
+     "arret": true,
+     "scenario": {
+      "arene": {
+       "l": 200,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "zones": [
+        {
+         "id": "arrivee",
+         "x": 120,
+         "y": 75,
+         "r": 15
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 200,
+     "h": 150,
+     "depart": {
+      "x": 20,
+      "y": 75,
+      "cap": 0
+     },
+     "zones": [
+      {
+       "id": "arrivee",
+       "x": 120,
+       "y": 75,
+       "r": 15
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "rover"
+   ],
+   "astuce": "À 50 %, le rover parcourt 30 cm par seconde. Combien de millisecondes pour 100 cm ? Essaie, regarde, corrige !"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Le rover doit avancer et s'arrêter à moins de 15 cm du mur, sans le toucher — où que soit le mur !",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover ne s'arrête pas près du mur (mur à 1,5 m).",
+     "zone": "pres-du-mur",
+     "arret": true,
+     "scenario": {
+      "arene": {
+       "l": 220,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 170,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "pres-du-mur",
+         "x": 150,
+         "y": 75,
+         "r": 13
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover touche le mur.",
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 220,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 170,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "pres-du-mur",
+         "x": 150,
+         "y": 75,
+         "r": 13
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Avec le mur plus près (1 m), le rover ne s'arrête pas devant lui : utilise le capteur de distance, pas un temps fixe.",
+     "zone": "pres-du-mur",
+     "arret": true,
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 220,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 120,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "pres-du-mur",
+         "x": 100,
+         "y": 75,
+         "r": 13
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 220,
+     "h": 150,
+     "depart": {
+      "x": 20,
+      "y": 75,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 170,
+       "y": 20,
+       "l": 10,
+       "h": 110
+      }
+     ],
+     "zones": [
+      {
+       "id": "pres-du-mur",
+       "x": 150,
+       "y": 75,
+       "r": 13
+      }
+     ]
+    },
+    "duree": 12000
+   },
+   "categories": [
+    "base",
+    "logique",
+    "rover"
+   ],
+   "astuce": "Dans « toujours » : si « distance de l'obstacle » < 15 alors s'arrêter, sinon avancer."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Les moteurs sont réglés à gauche 60 %, droite 20 %. Que fait le rover ?",
+   "choix": [
+    "Il tourne vers la droite en avançant",
+    "Il tourne vers la gauche en avançant",
+    "Il recule"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1,
+   "astuce": "La roue la plus rapide « pousse » le rover vers l'autre côté."
+  }
+ ]
+}

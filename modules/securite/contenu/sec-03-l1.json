@@ -1,0 +1,21 @@
+{
+ "titre": "Les logiciels malveillants",
+ "sections": [
+  {
+   "titre": "Les familles de maliciels",
+   "html": "<table><tr><th>Nom</th><th>Ce qu'il fait</th></tr><tr><td><strong>Virus</strong></td><td>s'accroche à un fichier ou un programme et se recopie quand on l'ouvre</td></tr><tr><td><strong>Ver</strong></td><td>se propage tout seul d'un ordinateur à l'autre par le réseau</td></tr><tr><td><strong>Cheval de Troie</strong></td><td>se cache dans un programme qui a l'air utile (jeu gratuit, « triche »…) et ouvre une porte au pirate</td></tr><tr><td><strong>Rançongiciel</strong></td><td>chiffre tous tes fichiers et réclame une rançon pour les rendre</td></tr><tr><td><strong>Logiciel espion</strong></td><td>observe ce que tu tapes et fais (mots de passe, photos), en secret</td></tr><tr><td><strong>Publiciel</strong></td><td>inonde l'écran de publicités</td></tr></table>"
+  },
+  {
+   "titre": "Comment entrent-ils ?",
+   "html": "<ul><li>Une <strong>pièce jointe</strong> ou un <strong>lien</strong> piège (voir l'hameçonnage).</li><li>Un programme <strong>téléchargé ailleurs que sur le site officiel</strong> : version « gratuite » d'un jeu payant, générateur de monnaie virtuelle, triche…</li><li>Une <strong>clé USB</strong> trouvée ou prêtée.</li><li>Une <strong>faille</strong> d'un logiciel pas mis à jour.</li></ul>"
+  },
+  {
+   "titre": "Se protéger",
+   "html": "<ul><li><strong>Mettre à jour</strong> le système, le navigateur et les applications : les mises à jour bouchent les failles connues des pirates.</li><li>Un <strong>antivirus</strong> actif et à jour, et le <strong>pare-feu</strong> allumé.</li><li>Installer seulement depuis les <strong>sources officielles</strong> et lire les <strong>autorisations</strong> demandées par une application (une lampe de poche n'a pas besoin de tes contacts !).</li><li>Utiliser au quotidien un compte <strong>standard</strong>, pas administrateur.</li><li>Avoir des <strong>sauvegardes</strong> : contre un rançongiciel, c'est la seule vraie parade. On ne paie pas la rançon.</li></ul>"
+  },
+  {
+   "titre": "Les signes d'une infection",
+   "html": "<p>L'ordinateur devient très lent, des fenêtres de publicité s'ouvrent seules, la page d'accueil du navigateur a changé, des amis reçoivent des messages que tu n'as pas envoyés, des fichiers ont une extension inconnue et ne s'ouvrent plus… Dans ce cas : <strong>déconnecter</strong> l'appareil du réseau, <strong>prévenir</strong> un adulte ou le responsable informatique, lancer une <strong>analyse</strong> antivirus, puis changer ses mots de passe depuis un autre appareil sain.</p>"
+  }
+ ]
+}

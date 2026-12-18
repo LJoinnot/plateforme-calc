@@ -1,0 +1,21 @@
+{
+ "titre": "Protéger ses comptes",
+ "sections": [
+  {
+   "titre": "Pourquoi un bon mot de passe ?",
+   "html": "<p>Ton mot de passe est la <strong>clé</strong> de tes comptes : messagerie, réseaux sociaux, plateforme de l'école. Un pirate qui le devine peut lire tes messages, se faire passer pour toi, harceler tes amis en ton nom ou voler tes données.</p><p>Les pirates n'essaient pas à la main : des programmes testent des <strong>milliards</strong> de mots de passe par seconde, en commençant par les plus courants (<code>123456</code>, <code>azerty</code>, <code>motdepasse</code>, ton prénom suivi de ta date de naissance…) et par ceux qui ont déjà fuité ailleurs.</p>"
+  },
+  {
+   "titre": "Un mot de passe solide",
+   "html": "<ul><li><strong>Long</strong> : au moins 12 caractères. La longueur compte plus que tout.</li><li><strong>Varié</strong> : minuscules, majuscules, chiffres, symboles.</li><li><strong>Imprévisible</strong> : pas de prénom, d'animal, de date, de club préféré.</li><li><strong>Unique</strong> : un mot de passe différent pour chaque compte. Sinon, une seule fuite ouvre toutes les portes.</li><li><strong>Secret</strong> : on ne le prête pas, même à son meilleur ami.</li></ul><p>L'astuce : la <strong>phrase de passe</strong>, plusieurs mots au hasard faciles à retenir : <code>Girafe-Volcan-7-Parapluie!</code></p>"
+  },
+  {
+   "titre": "Le gestionnaire de mots de passe",
+   "html": "<p>Retenir 30 mots de passe différents est impossible. Un <strong>gestionnaire de mots de passe</strong> est un coffre-fort chiffré qui les retient pour toi ; tu n'as plus qu'<strong>un seul</strong> mot de passe maître (très solide) à retenir. Il peut aussi en <strong>générer</strong> de très longs au hasard.</p><p>Le navigateur propose souvent d'enregistrer tes mots de passe : sur ton ordinateur personnel, pourquoi pas ; sur un ordinateur partagé (école, bibliothèque), <strong>jamais</strong>. Pense aussi à te <strong>déconnecter</strong>.</p>"
+  },
+  {
+   "titre": "La double authentification",
+   "html": "<p>La <strong>double authentification</strong> (2FA) demande <strong>deux preuves</strong> différentes :</p><table><tr><th>Ce que je sais</th><th>Ce que j'ai</th><th>Ce que je suis</th></tr><tr><td>un mot de passe, un code PIN</td><td>mon téléphone (code par SMS ou application), une clé de sécurité</td><td>mon empreinte digitale, mon visage</td></tr></table><p>Même si un pirate vole ton mot de passe, il lui manque la deuxième preuve. Active-la sur ta messagerie en priorité : c'est elle qui permet de réinitialiser tous les autres comptes. Et ne donne <strong>jamais</strong> un code reçu par SMS à quelqu'un qui te le demande.</p>"
+  }
+ ]
+}

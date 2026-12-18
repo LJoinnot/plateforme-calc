@@ -1,0 +1,44 @@
+{
+ "titre": "Décider avec if",
+ "sections": [
+  {
+   "titre": "if, elif, else",
+   "html": "<pre class=\"code-lecon\"><code>note = int(input(\"Ta note sur 20 ? \"))\nif note &gt;= 16:\n    print(\"Excellent !\")\nelif note &gt;= 10:\n    print(\"Réussi.\")\nelse:\n    print(\"À retravailler.\")</code></pre><p>Python teste les conditions <strong>dans l'ordre</strong> et s'arrête à la première vraie. Le <strong>deux-points</strong> et le <strong>retrait de 4 espaces</strong> sont obligatoires : ils montrent ce qui dépend de la condition.</p>"
+  },
+  {
+   "titre": "Comparer",
+   "html": "<table><tr><th>Écriture</th><th>Sens</th></tr><tr><td><code>==</code></td><td>égal</td></tr><tr><td><code>!=</code></td><td>différent</td></tr><tr><td><code>&lt;  &gt;</code></td><td>plus petit, plus grand</td></tr><tr><td><code>&lt;=  &gt;=</code></td><td>plus petit ou égal, plus grand ou égal</td></tr></table><p>On compare aussi des textes : <code>mot == \"oui\"</code>. Attention, <code>\"Oui\"</code> et <code>\"oui\"</code> sont différents : <code>mot.lower()</code> met tout en minuscules.</p>"
+  },
+  {
+   "titre": "and, or, not",
+   "html": "<ul><li><code>age >= 12 and age <= 18</code> : les deux doivent être vraies (on peut écrire <code>12 <= age <= 18</code>).</li><li><code>jour == \"samedi\" or jour == \"dimanche\"</code> : au moins une.</li><li><code>not fini</code> : l'inverse.</li></ul>"
+  },
+  {
+   "titre": "Pair ou impair ?",
+   "html": "<p>Le reste de la division par 2 dit tout : <code>n % 2 == 0</code> → pair. De la même façon, <code>n % 5 == 0</code> → n est un multiple de 5.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Une appréciation automatique",
+  "langage": "python",
+  "depart": "note = int(input(\"Ta note sur 20 ? \"))\nif note >= 16:\n    print(\"Excellent !\")\nelif note >= 10:\n    print(\"Réussi.\")\nelse:\n    print(\"À retravailler.\")\n",
+  "etapes": [
+   {
+    "texte": "Trois cas, testés dans l'ordre.",
+    "pause": 2200
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1000
+   },
+   {
+    "texte": "On répond 13 : pas ≥ 16, mais ≥ 10.",
+    "action": "saisie",
+    "valeur": "13",
+    "pause": 3000
+   }
+  ]
+ }
+}

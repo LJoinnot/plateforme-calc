@@ -1,0 +1,123 @@
+{
+ "titre": "Formatif : la patrouille",
+ "enonce": "<p>Le rover et le drone partent en patrouille autour de la base.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : avance d'environ 45 cm jusqu'au coin, tourne d'un quart de tour vers la gauche, avance d'environ 1 m jusqu'à la base, arrête-toi et allume les phares verts. Sans toucher de mur.",
+   "langage": "blocs",
+   "points": 5,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 180,
+     "depart": {
+      "x": 30,
+      "y": 150,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 90,
+       "y": 0,
+       "l": 140,
+       "h": 110
+      }
+     ],
+     "zones": [
+      {
+       "id": "coin",
+       "x": 75,
+       "y": 150,
+       "r": 18
+      },
+      {
+       "id": "base",
+       "x": 75,
+       "y": 50,
+       "r": 20
+      }
+     ]
+    },
+    "duree": 15000
+   },
+   "categories": [
+    "base",
+    "rover"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Drone : arme, décolle, monte de 60 cm, avance de 150 cm (balise), puis redescends de 60 cm et atterris sur la piste (encore 150 cm plus loin).",
+   "langage": "blocs",
+   "points": 4,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "espace": {
+     "l": 400,
+     "h": 240,
+     "depart": {
+      "x": 60,
+      "y": 120
+     },
+     "plafond": 220,
+     "balises": [
+      {
+       "id": "haute",
+       "x": 210,
+       "y": 120,
+       "z": 140,
+       "r": 25
+      }
+     ],
+     "piste": {
+      "x": 360,
+      "y": 120,
+      "r": 30
+     }
+    },
+    "duree": 25000
+   },
+   "categories": [
+    "base",
+    "drone"
+   ]
+  }
+ ]
+}

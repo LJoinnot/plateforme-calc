@@ -1,0 +1,23 @@
+{
+ "titre": "Formatif : le jeu du nombre mystère",
+ "enonce": "<p>Programme le jeu du nombre mystère… avec un nombre fixé pour la vérification.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le nombre mystère est 42. Demande des essais jusqu'à le trouver ; à chaque essai faux, affiche « Plus grand ! » ou « Plus petit ! ». À la fin, affiche « Trouvé en N essais ! ».",
+   "langage": "python",
+   "points": 6,
+   "depart": "mystere = 42\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Avec une boucle for, affiche les multiples de 7 de 7 à 70, un par ligne.",
+   "langage": "python",
+   "points": 2,
+   "depart": ""
+  }
+ ]
+}

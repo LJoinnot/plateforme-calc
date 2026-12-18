@@ -1,0 +1,74 @@
+{
+ "titre": "Formatif : le rover livreur",
+ "enonce": "<p>Le rover livre des pièces détachées dans la base.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le rover suit la ligne. Quand un obstacle est à moins de 15 cm devant lui, il s'arrête et allume les phares rouges ; sinon, phares verts.",
+   "langage": "makecode",
+   "points": 6,
+   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 160,
+     "depart": {
+      "x": 20,
+      "y": 120,
+      "cap": 0
+     },
+     "piste": [
+      [
+       20,
+       120
+      ],
+      [
+       110,
+       120
+      ],
+      [
+       160,
+       70
+      ],
+      [
+       235,
+       70
+      ]
+     ],
+     "largeurPiste": 3,
+     "murs": [
+      {
+       "x": 200,
+       "y": 55,
+       "l": 10,
+       "h": 30
+      }
+     ],
+     "zones": [
+      {
+       "id": "devant",
+       "x": 186,
+       "y": 70,
+       "r": 10
+      }
+     ]
+    },
+    "duree": 15000
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Seul le capteur de ligne DROIT voit la ligne. Que faire ?",
+   "choix": [
+    "Tourner à droite",
+    "Tourner à gauche",
+    "S'arrêter"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

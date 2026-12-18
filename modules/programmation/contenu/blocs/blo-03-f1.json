@@ -1,0 +1,65 @@
+{
+ "titre": "Formatif : l'alarme de la serre",
+ "enonce": "<p>Dans la serre de la station, les plantes ont besoin de chaleur. Programme l'alarme et le compteur d'arrosages.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Toujours : si la température est sous 10 °C, icône « triste » ; sinon si elle dépasse 30 °C (plus de 30), icône « fâché » ; sinon, icône « content ».",
+   "langage": "blocs",
+   "points": 4,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Compteur d'arrosages : une variable « arrosages » à 0 au démarrage ; le bouton A l'augmente de 1 et l'affiche ; le bouton B l'affiche seulement.",
+   "langage": "blocs",
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "variables"
+   ]
+  }
+ ]
+}

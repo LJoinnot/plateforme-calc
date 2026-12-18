@@ -1,0 +1,50 @@
+{
+ "titre": "Formatif : le compte à rebours du lancement",
+ "enonce": "<p>La fusée décolle ! Programme le compte à rebours.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : affiche 5, 4, 3, 2, 1 avec une boucle (un seul bloc « montrer nombre »), puis joue la mélodie « power up », puis fais clignoter la flèche vers le nord 3 fois (flèche, pause 200, effacer, pause 200) avec une boucle « répéter ».",
+   "langage": "blocs",
+   "points": 6,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "musique",
+    "boucles",
+    "variables",
+    "maths"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de LED allume « pour index de 0 à 4 : allumer x index y 0 » ?",
+   "choix": [
+    "4",
+    "5",
+    "1"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

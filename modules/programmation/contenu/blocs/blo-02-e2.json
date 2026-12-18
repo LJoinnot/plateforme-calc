@@ -1,0 +1,142 @@
+{
+ "titre": "Les capteurs",
+ "enonce": "<p>Mesure le monde autour de la carte.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Quand on appuie sur A, affiche la température.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Avec 23 °C, la carte doit afficher 23 après un appui sur A.",
+     "attendu": [
+      "23"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 23
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Avec 8 °C, la carte doit afficher 8.",
+     "attendu": [
+      "8"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 8
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees"
+   ],
+   "astuce": "Glisse le bloc rond « température » DANS le trou de « montrer nombre »."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Quand on touche le logo, affiche le niveau de lumière, puis joue la note Do pendant 1 temps.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Avec une lumière de 200, la carte doit afficher 200.",
+     "attendu": [
+      "200"
+     ],
+     "scenario": {
+      "capteurs": {
+       "lumiere": 200
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "logo": true
+       }
+      ]
+     }
+    },
+    {
+     "type": "sons",
+     "message": "La note Do n'est pas jouée.",
+     "notes": [
+      262
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "logo": true
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique"
+   ]
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Entrée ou sortie ?",
+   "categories": [
+    "Entrée (la carte reçoit une information)",
+    "Sortie (la carte agit)"
+   ],
+   "elements": [
+    "Bouton A",
+    "Haut-parleur",
+    "Capteur de lumière",
+    "LED",
+    "Accéléromètre",
+    "Moteur du robot"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 2
+  }
+ ]
+}

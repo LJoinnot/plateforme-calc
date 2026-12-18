@@ -1,0 +1,27 @@
+{
+ "titre": "Formatif : le contrôle d'accès",
+ "enonce": "<p>Le sas de la station demande un code et vérifie le badge.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande le code (texte) puis le niveau du badge (entier). Code « 4521 » ET niveau au moins 3 : « Accès autorisé ». Code « 4521 » mais niveau trop bas : « Niveau insuffisant ». Mauvais code : « Code incorrect ».",
+   "langage": "python",
+   "points": 8,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle condition est vraie quand n est un multiple de 3 ?",
+   "choix": [
+    "n % 3 == 0",
+    "n / 3 == 0",
+    "n // 3 == 3"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "titre": "Formatif : le grand ménage de sécurité",
+ "enonce": "<p>Fais le ménage de sécurité sur l'ordinateur de l'équipage, puis sauvegarde.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Mets à la corbeille le programme déguisé ; COPIE le dossier Mission sur la Clé ; garde tous les vrais documents.",
+   "points": 4,
+   "depart": {
+    "Documents/": "",
+    "Documents/Mission/": "",
+    "Documents/Mission/plan-de-vol.pdf": "@plan",
+    "Documents/Mission/equipage.odt": "Équipage",
+    "Téléchargements/": "",
+    "Téléchargements/carte-etoiles.png.scr": "@programme",
+    "Téléchargements/carte-lune.png": "@image",
+    "Clé/": ""
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "La règle 3-2-1, c'est…",
+   "choix": [
+    "3 copies, 2 supports différents, 1 copie ailleurs",
+    "3 mots de passe, 2 comptes, 1 antivirus",
+    "3 sauvegardes par jour"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Tu partages un exposé pour que ta famille le regarde. Quel droit ?",
+   "choix": [
+    "Lecture seule",
+    "Modification",
+    "Administrateur"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

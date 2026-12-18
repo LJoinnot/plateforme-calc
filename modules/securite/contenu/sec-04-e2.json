@@ -1,0 +1,94 @@
+{
+ "titre": "Sauvegarder",
+ "enonce": "<p>Applique la règle 3-2-1.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Sauvegarde le dossier Projet : COPIE-le sur la Clé et dans le Nuage, sans le retirer de Documents.",
+   "depart": {
+    "Documents/": "",
+    "Documents/Projet/": "",
+    "Documents/Projet/rapport.odt": "Rapport du projet",
+    "Documents/Projet/schema.png": "@schéma",
+    "Documents/Projet/notes.txt": "notes",
+    "Clé/": "",
+    "Nuage/": ""
+   },
+   "points": 3,
+   "astuce": "Clic sur le dossier Projet, Copier (Ctrl+C), ouvre Clé, Coller (Ctrl+V) ; puis pareil dans Nuage. Copier, pas couper !",
+   "verifs": [
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas sur la Clé.",
+     "chemin": "Clé/Projet/rapport.odt"
+    },
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas dans le Nuage.",
+     "chemin": "Nuage/Projet/rapport.odt"
+    },
+    {
+     "type": "existe",
+     "message": "Le schéma n'est pas sauvegardé sur la Clé.",
+     "chemin": "Clé/Projet/schema.png"
+    },
+    {
+     "type": "existe",
+     "message": "L'original doit rester dans Documents : il faut COPIER, pas déplacer.",
+     "chemin": "Documents/Projet/rapport.odt"
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Que veut dire chaque chiffre de la règle ?",
+   "schema": "medias/regle-321.svg",
+   "zones": [
+    {
+     "id": "trois",
+     "x": 18.75,
+     "y": 30
+    },
+    {
+     "id": "deux",
+     "x": 50,
+     "y": 30
+    },
+    {
+     "id": "un",
+     "x": 81.25,
+     "y": 30
+    }
+   ],
+   "etiquettes": [
+    "3 copies",
+    "2 supports différents",
+    "1 copie ailleurs",
+    "3 mots de passe"
+   ],
+   "solution": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le dossier de ton ordinateur est synchronisé avec le nuage. Un rançongiciel chiffre tes fichiers. Que se passe-t-il ?",
+   "choix": [
+    "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde",
+    "Le nuage garde les bons fichiers à coup sûr",
+    "Rien du tout"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}
