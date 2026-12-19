@@ -120,12 +120,12 @@
    "type": "qcm",
    "consigne": "Combien de tours fait « pour index de 0 à 4 » ?",
    "choix": [
-    "4",
     "5",
+    "4",
     "0"
    ],
    "bonnes": [
-    1
+    0
    ],
    "points": 1,
    "astuce": "0, 1, 2, 3, 4 : compte-les !"

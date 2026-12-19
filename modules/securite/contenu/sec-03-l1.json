@@ -17,5 +17,90 @@
    "titre": "Les signes d'une infection",
    "html": "<p>L'ordinateur devient très lent, des fenêtres de publicité s'ouvrent seules, la page d'accueil du navigateur a changé, des amis reçoivent des messages que tu n'as pas envoyés, des fichiers ont une extension inconnue et ne s'ouvrent plus… Dans ce cas : <strong>déconnecter</strong> l'appareil du réseau, <strong>prévenir</strong> un adulte ou le responsable informatique, lancer une <strong>analyse</strong> antivirus, puis changer ses mots de passe depuis un autre appareil sain.</p>"
   }
- ]
+ ],
+ "demo": {
+  "type": "processus",
+  "titre": "Démasquer un programme suspect",
+  "processus": [
+   {
+    "id": "noyau",
+    "nom": "Noyau du système",
+    "systeme": true,
+    "cpu": 1.1,
+    "memoire": 300
+   },
+   {
+    "id": "fenetres",
+    "nom": "Gestionnaire de fenêtres",
+    "systeme": true,
+    "cpu": 0.8,
+    "memoire": 180
+   },
+   {
+    "id": "antivirus",
+    "nom": "Antivirus",
+    "icone": "🛡️",
+    "cpu": 0.6,
+    "memoire": 220
+   },
+   {
+    "id": "navigateur",
+    "nom": "Navigateur web",
+    "icone": "🌐",
+    "cpu": 3.5,
+    "memoire": 900
+   },
+   {
+    "id": "messagerie",
+    "nom": "Messagerie",
+    "icone": "💬",
+    "cpu": 0.4,
+    "memoire": 210
+   },
+   {
+    "id": "suspect",
+    "nom": "credits-gratuits.exe",
+    "icone": "❓",
+    "cpu": 87,
+    "memoire": 1400,
+    "etat": "Éditeur inconnu"
+   }
+  ],
+  "etapes": [
+   {
+    "texte": "Depuis l'installation d'un « générateur de crédits gratuits », l'ordinateur rame. Ouvrons le gestionnaire des tâches.",
+    "action": "onglet",
+    "onglet": "processus",
+    "pause": 3400
+   },
+   {
+    "texte": "Un programme d'éditeur inconnu occupe 87 % du processeur : il travaille en cachette pour quelqu'un d'autre.",
+    "action": "selectionner",
+    "id": "suspect",
+    "pause": 3600
+   },
+   {
+    "texte": "Les lignes avec ⚙️ appartiennent au système, et l'antivirus nous protège : on n'y touche pas.",
+    "action": "selectionner",
+    "id": "antivirus",
+    "pause": 3200
+   },
+   {
+    "texte": "On sélectionne le programme suspect…",
+    "action": "selectionner",
+    "id": "suspect"
+   },
+   {
+    "texte": "… et « Fin de tâche ». Il est arrêté, mais attention : il est toujours installé !",
+    "action": "terminer",
+    "pause": 3200
+   },
+   {
+    "texte": "Le processeur respire. Il reste à couper le réseau, prévenir un adulte, lancer l'antivirus et changer ses mots de passe.",
+    "action": "onglet",
+    "onglet": "performances",
+    "pause": 4200
+   }
+  ]
+ }
 }

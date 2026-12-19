@@ -1,227 +1,127 @@
 {
- "titre": "Obstacles et ligne",
- "enonce": "<p>Rends le rover autonome.</p>",
+ "titre": "Mes propres fonctions",
+ "enonce": "<p>Range ton code dans des fonctions.</p>",
  "type": "entrainement",
  "taches": [
   {
    "id": "p1",
    "type": "programme",
-   "consigne": "Le rover avance ; dès qu'un obstacle est à moins de 20 cm, il recule pendant 500 ms, pivote à droite pendant 300 ms puis repart. Il doit rouler 3 mètres dans l'enclos sans jamais toucher de mur.",
+   "consigne": "Écris une fonction clignoter(fois) qui fait apparaître puis disparaître le cœur « fois » fois (pause 100 ms). A appelle clignoter(2), B appelle clignoter(4).",
    "langage": "makecode",
    "verifs": [
     {
-     "type": "rover",
-     "message": "Le rover touche un mur.",
-     "sansCollision": true,
+     "type": "affichages",
+     "message": "A doit faire clignoter le cœur 2 fois.",
+     "attendu": [
+      "HEART",
+      "HEART"
+     ],
+     "exact": true,
      "scenario": {
-      "arene": {
-       "l": 220,
-       "h": 160,
-       "depart": {
-        "x": 40,
-        "y": 80,
-        "cap": 0
-       },
-       "murs": [
-        {
-         "x": 160,
-         "y": 0,
-         "l": 60,
-         "h": 160
-        }
-       ]
-      },
-      "duree": 20000
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
      }
     },
     {
-     "type": "rover",
-     "message": "Le rover ne parcourt pas 3 mètres.",
-     "parcouruMin": 300,
+     "type": "affichages",
+     "message": "B doit faire clignoter le cœur 4 fois.",
+     "attendu": [
+      "HEART",
+      "HEART",
+      "HEART",
+      "HEART"
+     ],
+     "exact": true,
      "scenario": {
-      "arene": {
-       "l": 220,
-       "h": 160,
-       "depart": {
-        "x": 40,
-        "y": 80,
-        "cap": 0
-       },
-       "murs": [
-        {
-         "x": 160,
-         "y": 0,
-         "l": 60,
-         "h": 160
-        }
-       ]
-      },
-      "duree": 20000
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "B"
+       }
+      ]
      }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une fonction avec un paramètre.",
+     "contient": "def-params",
+     "min": 1
     }
    ],
-   "points": 2,
-   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
-   "monde": {
-    "arene": {
-     "l": 220,
-     "h": 160,
-     "depart": {
-      "x": 40,
-      "y": 80,
-      "cap": 0
-     },
-     "murs": [
-      {
-       "x": 160,
-       "y": 0,
-       "l": 60,
-       "h": 160
-      }
-     ]
-    },
-    "duree": 20000
-   }
+   "points": 3,
+   "depart": ""
   },
   {
    "id": "p2",
    "type": "programme",
-   "consigne": "Fais suivre la ligne noire au rover jusqu'au bout de la piste. Ton programme doit marcher sur les deux pistes !",
+   "consigne": "Écris une fonction celsius_vers_fahrenheit(c) qui RENVOIE c × 9 / 5 + 32. Le bouton A affiche la température en °F.",
    "langage": "makecode",
    "verifs": [
     {
-     "type": "rover",
-     "message": "Le rover n'arrive pas au bout de la première piste.",
-     "zone": "fin",
-     "ligneMin": 55,
-     "scenario": {
-      "arene": {
-       "l": 240,
-       "h": 160,
-       "depart": {
-        "x": 20,
-        "y": 120,
-        "cap": 0
-       },
-       "piste": [
-        [
-         20,
-         120
-        ],
-        [
-         110,
-         120
-        ],
-        [
-         160,
-         70
-        ],
-        [
-         220,
-         70
-        ]
+     "type": "fonction",
+     "message": "La fonction ne renvoie pas le bon résultat.",
+     "nom": "celsius_vers_fahrenheit",
+     "appels": [
+      {
+       "args": [
+        0
        ],
-       "largeurPiste": 3,
-       "zones": [
-        {
-         "id": "fin",
-         "x": 215,
-         "y": 70,
-         "r": 12
-        }
-       ]
+       "retour": 32
       },
-      "duree": 15000
-     }
+      {
+       "args": [
+        100
+       ],
+       "retour": 212
+      },
+      {
+       "args": [
+        20
+       ],
+       "retour": 68
+      }
+     ]
     },
     {
-     "type": "rover",
-     "message": "Le rover n'arrive pas au bout de la deuxième piste.",
-     "zone": "fin",
-     "ligneMin": 55,
+     "type": "affichages",
+     "message": "À 25 °C, A doit afficher 77.",
+     "attendu": [
+      "77"
+     ],
      "scenario": {
-      "arene": {
-       "l": 240,
-       "h": 160,
-       "depart": {
-        "x": 20,
-        "y": 40,
-        "cap": 0
-       },
-       "piste": [
-        [
-         20,
-         40
-        ],
-        [
-         100,
-         40
-        ],
-        [
-         150,
-         100
-        ],
-        [
-         220,
-         100
-        ]
-       ],
-       "largeurPiste": 3,
-       "zones": [
-        {
-         "id": "fin",
-         "x": 215,
-         "y": 100,
-         "r": 12
-        }
-       ]
+      "capteurs": {
+       "temperature": 25
       },
-      "duree": 15000
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
      }
     }
    ],
    "points": 2,
-   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n",
-   "monde": {
-    "arene": {
-     "l": 240,
-     "h": 160,
-     "depart": {
-      "x": 20,
-      "y": 120,
-      "cap": 0
-     },
-     "piste": [
-      [
-       20,
-       120
-      ],
-      [
-       110,
-       120
-      ],
-      [
-       160,
-       70
-      ],
-      [
-       220,
-       70
-      ]
-     ],
-     "largeurPiste": 3,
-     "zones": [
-      {
-       "id": "fin",
-       "x": 215,
-       "y": 70,
-       "r": 12
-      }
-     ]
-    },
-    "duree": 15000
-   },
-   "astuce": "Quatre cas avec if / elif / else : les deux capteurs voient la ligne, seulement le gauche, seulement le droit, aucun."
+   "depart": "",
+   "astuce": "return renvoie le résultat ; on l'utilise ensuite dans basic.show_number(…)."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans « def avancer(vitesse): », que s'appelle vitesse ?",
+   "choix": [
+    "Une boucle",
+    "Un évènement",
+    "Un paramètre"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
   }
  ]
 }

@@ -28,9 +28,9 @@
    "type": "qcm",
    "consigne": "À quoi sert un commentaire (# …) ?",
    "choix": [
-    "À expliquer le programme aux humains ; la carte l'ignore",
     "À afficher un texte sur les LED",
-    "À arrêter le programme"
+    "À arrêter le programme",
+    "À expliquer le programme aux humains ; la carte l'ignore"
    ],
    "points": 1,
    "multiple": false

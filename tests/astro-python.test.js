@@ -21,6 +21,15 @@ t("Python : input avec entrées du scénario, lignes de saisie ignorées par la 
   assert.ok(A.verifier(tache, { code }).ok);
   assert.ok(!A.verifier(tache, { code: code.replace("a + 1", "a") }).ok);
 });
+t("import : random et math, module inconnu refusé, « import this » affiche le Zen de Python (19 principes)", () => {
+  assert.deepStrictEqual(sortie(py("import math\nprint(math.floor(3.7))")), ["3"]);
+  const m = py("import turtle"); assert.ok(m.erreur && /turtle/.test(m.erreur.texte()));
+  const zen = sortie(py("import this"));
+  assert.strictEqual(zen[0], "Le Zen de Python, par Tim Peters");
+  assert.strictEqual(zen.filter((l) => l && l !== zen[0]).length, 19);
+  assert.ok(zen.includes("La lisibilité compte.") && zen.includes("Le simple vaut mieux que le complexe."));
+  assert.ok(mc("import this").erreur, "pas dans l'éditeur de la carte");
+});
 t("erreurs en français, avec numéro de ligne", () => {
   let m = py('age = input("Âge ? ")\nprint(age + 1)', { entrees: ["3"] });
   assert.ok(m.erreur && /ligne 2/i.test(m.erreur.texte()) && /texte|str/.test(m.erreur.texte()), m.erreur && m.erreur.texte());
@@ -61,6 +70,31 @@ t("drone : sécurité, vol, balises, atterrissage, crash", () => {
   const d = m.monde.drone; assert.ok(!m.erreur && d.balises.b !== undefined && !d.enVol && d.atterrissages === 1);
   m = mc("drone.armer()\ndrone.decoller()\ndrone.monter(300)", { espace, duree: 20000 });
   assert.ok(m.monde.drone.crash && /haut/.test(m.monde.drone.crash));
+});
+t("rover : il accélère et freine (inertie), arrêt dans une zone, mission chronométrée et médailles", () => {
+  const arene = { l: 240, h: 120, depart: { x: 20, y: 60, cap: 0 }, zones: [{ id: "quai", x: 80, y: 60, r: 6 }] };
+  // 1 s à 100 % : 60 cm/s en régime, mais 0,25 s de montée en vitesse → 52,5 cm au lieu de 60
+  let m = mc("rover.avancer(100)\nbasic.pause(1000)", { arene, duree: 1000 });
+  assert.ok(Math.abs(m.monde.rover.x - 72.5) < 1.5, "x = " + m.monde.rover.x);
+  // moteurs coupés : il roule encore pendant le freinage (≈ 7,5 cm) puis s'immobilise
+  m = mc("rover.avancer(100)\nbasic.pause(1000)\nrover.arreter()", { arene });
+  const r = m.monde.rover;
+  assert.ok(Math.abs(r.x - 80) < 1.5 && r.rg === 0 && r.rd === 0, JSON.stringify({ x: r.x, rg: r.rg }));
+  const tache = (extra) => ({ langage: "makecode", monde: { arene }, verifs: [{ type: "rover", arretDans: "quai", scenario: { arene }, message: "Arrête-toi sur le quai." }], ...extra });
+  assert.ok(A.verifier(tache(), { code: "rover.avancer(100)\nbasic.pause(1000)\nrover.arreter()" }).ok);
+  const loin = A.verifier(tache(), { code: "rover.avancer(100)\nbasic.pause(1400)\nrover.arreter()" }, { detail: true });
+  assert.ok(!loin.ok && /cm du centre/.test(loin.message), loin.message);
+  assert.ok(!A.verifier(tache(), { code: "rover.avancer(100)\nbasic.pause(5000)" }).ok, "traverser la zone sans s'arrêter ne suffit pas");
+  // médailles : seuils en millisecondes, mesurés par la simulation (entrée dans la dernière zone)
+  const v = A.verifier(tache({ medailles: { or: 1500, argent: 2500 } }), { code: "rover.avancer(100)\nbasic.pause(1000)\nrover.arreter()" });
+  assert.ok(v.ok && v.mesure && v.mesure.medaille === "or" && v.mesure.temps > 800 && v.mesure.temps < 1100, JSON.stringify(v.mesure));
+  const lent = A.verifier(tache({ medailles: { or: 1500, argent: 2500 } }), { code: "rover.avancer(40)\nbasic.pause(2500)\nrover.arreter()" });
+  assert.ok(lent.ok && lent.mesure.medaille === "argent", JSON.stringify(lent.mesure || lent.message));
+  assert.strictEqual(A.medailleDe({ or: 1000, argent: 2000 }, 1000), "or");
+  assert.strictEqual(A.medailleDe({ or: 1000, argent: 2000 }, 1001), "argent");
+  assert.strictEqual(A.medailleDe({ or: 1000, argent: 2000 }, 2001), "bronze");
+  assert.strictEqual(A.tempsMission(mc("basic.pause(100)", { arene })), null, "zone jamais atteinte : pas de temps");
+  assert.strictEqual(A.verifier(tache({ medailles: { or: 1500, argent: 2500 } }), { code: "basic.pause(100)" }).mesure, undefined);
 });
 t("vérifications : structure, fonction, garde", () => {
   const tache = { langage: "python", verifs: [{ type: "structure", contient: "for" }, { type: "fonction", nom: "carre", appels: [{ args: [3], retour: 9 }, { args: [-2], retour: 4 }] }, { type: "structure", contient: "appel:sum", min: 0, max: 0, garde: true }] };

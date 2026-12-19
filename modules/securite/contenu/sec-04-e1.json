@@ -72,11 +72,11 @@
    "consigne": "Quel fichier peut lancer un programme sur l'ordinateur ?",
    "choix": [
     "vacances.jpg",
-    "rapport.pdf.exe",
-    "musique.mp3"
+    "musique.mp3",
+    "rapport.pdf.exe"
    ],
    "bonnes": [
-    1
+    2
    ],
    "points": 1
   },
@@ -91,6 +91,47 @@
    ],
    "bonnes": [
     0
+   ],
+   "points": 1
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Quel droit faut-il pour… ?",
+   "categories": [
+    "Lecture",
+    "Modification",
+    "Exécution"
+   ],
+   "elements": [
+    "Regarder une photo",
+    "Corriger une faute dans un document",
+    "Lancer un jeu",
+    "Renommer un fichier",
+    "Écouter une musique",
+    "Démarrer un programme d'installation"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    1,
+    0,
+    2
+   ],
+   "points": 3
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Tu vends ton vieil ordinateur. Tu as supprimé tes fichiers et vidé la corbeille. Est-ce suffisant ?",
+   "choix": [
+    "Oui, tout a disparu pour toujours",
+    "Non : il faut réinitialiser l'appareil en effaçant toutes les données",
+    "Oui, si je change aussi le mot de passe"
+   ],
+   "bonnes": [
+    1
    ],
    "points": 1
   }

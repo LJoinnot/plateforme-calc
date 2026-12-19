@@ -3856,12 +3856,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Il exécute ses blocs une seule fois, quand la carte s'allume",
      "Il répète ses blocs sans fin",
+     "Il exécute ses blocs une seule fois, quand la carte s'allume",
      "Il attend qu'on appuie sur A"
     ],
     "bonnes": [
-     0
+     1
     ],
     "points": 1
    },
@@ -3943,6 +3943,23 @@ var THEORIE_ENTRAINEMENTS = {
     "categories": [
      "base"
     ]
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Copier le fichier .hex sur la carte branchée en USB",
+     "Tester le programme dans le simulateur",
+     "Le programme démarre tout seul sur la carte",
+     "Cliquer sur « Télécharger » : on reçoit un fichier .hex"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
    }
   ]
  },
@@ -4047,11 +4064,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "Le cœur qui bat lentement",
-     "Presque toujours le même dessin, le changement est trop rapide pour l'œil",
-     "Rien du tout"
+     "Rien du tout",
+     "Presque toujours le même dessin, le changement est trop rapide pour l'œil"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -4180,12 +4197,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Le cœur s'affiche",
      "Rien : la carte attend qu'on appuie sur A",
+     "Le cœur s'affiche",
      "Une erreur"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -4302,6 +4319,63 @@ var THEORIE_ENTRAINEMENTS = {
     ]
    },
    {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Dans le vacarme (bruit 180), la carte doit afficher 180 après un appui sur A+B.",
+      "attendu": [
+       "180"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 180
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "AB"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Dans le calme (bruit 12), la carte doit afficher 12.",
+      "attendu": [
+       "12"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 12
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "AB"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees"
+    ],
+    "capteurs": [
+     "son"
+    ]
+   },
+   {
     "id": "c1",
     "type": "classer",
     "categories": [
@@ -4314,7 +4388,8 @@ var THEORIE_ENTRAINEMENTS = {
      "Capteur de lumière",
      "LED",
      "Accéléromètre",
-     "Moteur du robot"
+     "Moteur du robot",
+     "Microphone"
     ],
     "solution": [
      0,
@@ -4322,7 +4397,8 @@ var THEORIE_ENTRAINEMENTS = {
      0,
      1,
      0,
-     1
+     1,
+     0
     ],
     "points": 2
    }
@@ -4741,15 +4817,116 @@ var THEORIE_ENTRAINEMENTS = {
     ]
    },
    {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Dans le calme (bruit 20), il faut l'icône content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 20
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Dans le vacarme (bruit 200), il faut l'icône fâché.",
+      "attendu": [
+       "ANGRY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 200
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Le calme, du bruit, puis le calme : il faut content, fâché, puis content.",
+      "attendu": [
+       "HAPPY",
+       "ANGRY",
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 20
+       },
+       "duree": 6000,
+       "evenements": [
+        {
+         "t": 2000,
+         "capteurs": {
+          "son": 200
+         }
+        },
+        {
+         "t": 4000,
+         "capteurs": {
+          "son": 20
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 100 tout juste, le bruit ne « dépasse » pas 100 : il faut content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 100
+       },
+       "duree": 2000
+      }
+     }
+    ],
+    "points": 4,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique"
+    ],
+    "capteurs": [
+     "son"
+    ]
+   },
+   {
     "id": "q1",
     "type": "qcm",
     "choix": [
      "il fait plus de 20 °C OU il fait sombre",
-     "il fait plus de 20 °C ET il fait sombre",
-     "il fait 20 °C pile"
+     "il fait 20 °C pile",
+     "il fait plus de 20 °C ET il fait sombre"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -4872,12 +5049,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "4",
      "5",
+     "4",
      "0"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    },
@@ -5008,8 +5185,933 @@ var THEORIE_ENTRAINEMENTS = {
   ]
  },
  "blo-05-e1": {
-  "titre": "Le rover",
+  "titre": "Lire un logigramme",
   "module": "blo-05",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Ovale",
+     "Rectangle",
+     "Losange",
+     "Parallélogramme"
+    ],
+    "droite": [
+     "Le début ou la fin",
+     "Une action",
+     "Un test : oui ou non ?",
+     "Une entrée ou une sortie"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/logigramme-veilleuse.svg",
+    "zones": [
+     {
+      "x": 50,
+      "y": 8.2
+     },
+     {
+      "x": 50,
+      "y": 24.6
+     },
+     {
+      "x": 50,
+      "y": 46
+     },
+     {
+      "x": 21.2,
+      "y": 68
+     },
+     {
+      "x": 78.8,
+      "y": 68
+     }
+    ],
+    "etiquettes": [
+     "Début",
+     "Lire le niveau de lumière",
+     "lumière < 50 ?",
+     "Allumer la veilleuse",
+     "Éteindre la veilleuse",
+     "Fin"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 4,
+    "tolerance": 0,
+    "points": 1,
+    "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-bips.svg' alt='Logigramme : n reçoit 0. Tant que n est plus petit que 4 : jouer un bip, puis n reçoit n + 1. Sinon : fin.'></p>"
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À 12 °C, il faut l'icône « triste ».",
+      "attendu": [
+       "SAD"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 12
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 4 °C, il faut l'icône « content ».",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 4
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 8 °C pile, la réponse au test « température > 8 ? » est non : il faut « content ».",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 8
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "structure",
+      "message": "La flèche qui remonte est une boucle sans fin : il faut « toujours ».",
+      "contient": "appel:basic.forever",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Le losange se traduit par un bloc « si… sinon ».",
+      "contient": "if",
+      "min": 1
+     }
+    ],
+    "points": 5,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique"
+    ],
+    "capteurs": [
+     "temperature"
+    ],
+    "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-frigo.svg' alt='Logigramme : lire la température. Si elle est plus grande que 8 : afficher l'icône triste, sinon afficher l'icône content. Puis recommencer.'></p>"
+   }
+  ]
+ },
+ "blo-05-e2": {
+  "titre": "La chasse aux bugs",
+  "module": "blo-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Corriger une seule chose",
+     "Observer ce que fait le programme",
+     "Tester à nouveau",
+     "Chercher le bloc responsable",
+     "Comparer avec ce qui était prévu"
+    ],
+    "ordre": [
+     1,
+     4,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut 3, 2, 1 puis la flèche nord, dans cet ordre.",
+      "attendu": [
+       "3",
+       "2",
+       "1",
+       "NORTH"
+      ],
+      "exact": true
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "mb_montrer_nombre",
+           "inputs": {
+            "NOMBRE": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 2
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "mb_montrer_fleche",
+             "fields": {
+              "FLECHE": "NORTH"
+             },
+             "next": {
+              "block": {
+               "type": "mb_montrer_nombre",
+               "inputs": {
+                "NOMBRE": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 3
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "mb_montrer_nombre",
+                 "inputs": {
+                  "NOMBRE": {
+                   "shadow": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "À 35 °C, l'alarme doit sonner (note Do).",
+      "notes": [
+       262
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 35
+       },
+       "duree": 1500
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 20 °C, il faut l'icône « oui ».",
+      "attendu": [
+       "YES"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 20
+       },
+       "duree": 1500
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 35 °C, la carte ne doit rien afficher : seulement sonner.",
+      "attendu": [],
+      "exact": true,
+      "scenario": {
+       "capteurs": {
+        "temperature": 35
+       },
+       "duree": 1500
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_toujours",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "LT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "mb_temperature"
+                }
+               },
+               "B": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 30
+                 }
+                }
+               }
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "mb_jouer_note",
+              "fields": {
+               "NOTE": "C",
+               "DUREE": "WHOLE"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "mb_montrer_icone",
+              "fields": {
+               "ICONE": "YES"
+              }
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique",
+     "logique"
+    ],
+    "capteurs": [
+     "temperature"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "leds",
+      "message": "La ligne du milieu n'est pas allumée en entier (5 LED, et seulement elles).",
+      "allumees": [
+       "0,2",
+       "1,2",
+       "2,2",
+       "3,2",
+       "4,2"
+      ],
+      "exactes": true
+     },
+     {
+      "type": "structure",
+      "message": "Garde la boucle « pour ».",
+      "contient": "for-range",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "mb_pour",
+           "fields": {
+            "VAR": {
+             "id": "index"
+            }
+           },
+           "inputs": {
+            "FIN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 3
+              }
+             }
+            },
+            "CORPS": {
+             "block": {
+              "type": "mb_allumer",
+              "inputs": {
+               "X": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "index"
+                  }
+                 }
+                }
+               },
+               "Y": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     },
+     "variables": [
+      {
+       "name": "index",
+       "id": "index"
+      }
+     ]
+    },
+    "categories": [
+     "base",
+     "led",
+     "boucles",
+     "variables"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Tout effacer et recommencer",
+     "Changer des blocs au hasard jusqu'à ce que ça marche",
+     "Observer précisément ce qu'il fait et le comparer à ce qui était prévu"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-06-e1": {
+  "titre": "Compose ta musique",
+  "module": "blo-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Il faut Do, Ré, Mi, dans cet ordre.",
+      "notes": [
+       262,
+       294,
+       330
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "musique"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "La sirène doit alterner La et Do aigu, 4 fois.",
+      "notes": [
+       440,
+       523,
+       440,
+       523,
+       440,
+       523,
+       440,
+       523
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « répéter ».",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Deux blocs « jouer la note » suffisent.",
+      "contient": "appel:music.play_tone",
+      "min": 2,
+      "max": 2,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "musique",
+     "boucles"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Le bouton A doit jouer « power up ».",
+      "notes": [
+       262,
+       330,
+       392,
+       523
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "sons",
+      "message": "Le bouton B doit jouer « power down ».",
+      "notes": [
+       523,
+       392,
+       330,
+       262,
+       196
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique"
+    ]
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 500,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "ms"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Le La",
+     "Ils sont pareils",
+     "Le Do aigu"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-06-e2": {
+  "titre": "Deux cartes qui se parlent",
+  "module": "blo-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "radio",
+      "message": "A puis B doit envoyer 1 puis 2, sur le groupe 7.",
+      "envoye": [
+       "1",
+       "2"
+      ],
+      "groupe": 7,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut régler le groupe radio au démarrage.",
+      "contient": "appel:radio.set_group",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À la réception de 1, il faut le cœur.",
+      "attendu": [
+       "HEART"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 1,
+         "groupe": 7
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À la réception de 2, il faut l'icône « non ».",
+      "attendu": [
+       "NO"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 2,
+         "groupe": 7
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Un message d'un AUTRE groupe ne doit pas être reçu : règle bien le groupe 7.",
+      "attendu": [
+       "HEART"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 2,
+         "groupe": 3
+        },
+        {
+         "t": 900,
+         "radio": 1,
+         "groupe": 7
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "logique",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "radio",
+      "message": "Secouer doit envoyer le texte SOS.",
+      "envoye": [
+       "SOS"
+      ],
+      "groupe": 7,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "geste": "secouer"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Un texte reçu (« ALLO ») doit défiler sur la carte.",
+      "attendu": [
+       "ALLO"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": "ALLO",
+         "groupe": 7
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Chaque carte reçoit aussi les messages de l'autre équipe",
+     "Rien de spécial",
+     "Les cartes s'éteignent"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Oui, seul le destinataire peut le lire",
+     "Non : toute carte réglée sur le même groupe peut l'écouter",
+     "Oui, grâce au numéro de groupe"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-07-e1": {
+  "titre": "Premiers tours de roue",
+  "module": "blo-07",
   "taches": [
    {
     "id": "p1",
@@ -5032,6 +6134,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "arrivee",
+          "nom": "Arrivée",
           "x": 120,
           "y": 75,
           "r": 15
@@ -5056,6 +6159,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "arrivee",
+          "nom": "Arrivée",
           "x": 120,
           "y": 75,
           "r": 15
@@ -5095,6 +6199,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "arrivee",
+        "nom": "Arrivée",
         "x": 120,
         "y": 75,
         "r": 15
@@ -5105,7 +6210,11 @@ var THEORIE_ENTRAINEMENTS = {
     "categories": [
      "base",
      "rover"
-    ]
+    ],
+    "medailles": {
+     "or": 1700,
+     "argent": 2400
+    }
    },
    {
     "id": "p2",
@@ -5137,6 +6246,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 150,
           "y": 75,
           "r": 13
@@ -5170,6 +6280,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 150,
           "y": 75,
           "r": 13
@@ -5205,6 +6316,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 100,
           "y": 75,
           "r": 13
@@ -5253,6 +6365,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "pres-du-mur",
+        "nom": "Stop ici",
         "x": 150,
         "y": 75,
         "r": 13
@@ -5265,26 +6378,585 @@ var THEORIE_ENTRAINEMENTS = {
      "base",
      "logique",
      "rover"
-    ]
+    ],
+    "medailles": {
+     "or": 2300,
+     "argent": 3600
+    }
    },
    {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Il tourne vers la droite en avançant",
      "Il tourne vers la gauche en avançant",
+     "Il tourne vers la droite en avançant",
      "Il recule"
     ],
     "bonnes": [
-     0
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 5,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "s"
+   }
+  ]
+ },
+ "blo-07-e2": {
+  "titre": "Virages, freinage et ligne",
+  "module": "blo-07",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover ne passe pas par le virage puis par l'arrivée.",
+      "zones": [
+       "virage",
+       "arrivee"
+      ],
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover touche un mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas à la fin.",
+      "arret": true,
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 200,
+      "h": 180,
+      "depart": {
+       "x": 30,
+       "y": 40,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 0,
+        "y": 80,
+        "l": 110,
+        "h": 100
+       }
+      ],
+      "zones": [
+       {
+        "id": "virage",
+        "nom": "Virage",
+        "x": 155,
+        "y": 40,
+        "r": 18
+       },
+       {
+        "id": "arrivee",
+        "nom": "Arrivée",
+        "x": 155,
+        "y": 145,
+        "r": 16
+       }
+      ]
+     },
+     "duree": 15000
+    },
+    "categories": [
+     "base",
+     "rover"
+    ],
+    "medailles": {
+     "or": 4500,
+     "argent": 6000
+    }
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas sur le quai.",
+      "arretDans": "quai",
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 200,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 165,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover touche le mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 200,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 165,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Avec le mur plus près, le rover ne s'arrête pas sur le quai : utilise le capteur de distance.",
+      "arretDans": "quai",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 150,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 115,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 240,
+      "h": 150,
+      "depart": {
+       "x": 20,
+       "y": 75,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 200,
+        "y": 20,
+        "l": 10,
+        "h": 110
+       }
+      ],
+      "zones": [
+       {
+        "id": "quai",
+        "nom": "Quai",
+        "x": 165,
+        "y": 75,
+        "r": 6
+       }
+      ]
+     },
+     "duree": 12000
+    },
+    "categories": [
+     "base",
+     "logique",
+     "rover"
+    ],
+    "medailles": {
+     "or": 2700,
+     "argent": 3900
+    }
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la première piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 120,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          120
+         ],
+         [
+          110,
+          120
+         ],
+         [
+          160,
+          70
+         ],
+         [
+          220,
+          70
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "nom": "Bout de la piste",
+          "x": 215,
+          "y": 70,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la deuxième piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 40,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          40
+         ],
+         [
+          100,
+          40
+         ],
+         [
+          150,
+          100
+         ],
+         [
+          220,
+          100
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "nom": "Bout de la piste",
+          "x": 215,
+          "y": 100,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 240,
+      "h": 160,
+      "depart": {
+       "x": 20,
+       "y": 120,
+       "cap": 0
+      },
+      "piste": [
+       [
+        20,
+        120
+       ],
+       [
+        110,
+        120
+       ],
+       [
+        160,
+        70
+       ],
+       [
+        220,
+        70
+       ]
+      ],
+      "largeurPiste": 3,
+      "zones": [
+       {
+        "id": "fin",
+        "nom": "Bout de la piste",
+        "x": 215,
+        "y": 70,
+        "r": 12
+       }
+      ]
+     },
+     "duree": 15000
+    },
+    "categories": [
+     "base",
+     "logique",
+     "variables",
+     "rover"
+    ],
+    "medailles": {
+     "or": 8200,
+     "argent": 9100
+    }
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il prend une photo du mur",
+     "Il touche le mur avec une antenne",
+     "Il envoie un son très aigu et mesure le temps que met l'écho à revenir"
+    ],
+    "bonnes": [
+     2
     ],
     "points": 1
    }
   ]
  },
- "blo-05-e2": {
-  "titre": "Le drone",
-  "module": "blo-05",
+ "blo-08-e1": {
+  "titre": "Premier vol",
+  "module": "blo-08",
   "taches": [
    {
     "id": "o1",
@@ -5300,6 +6972,29 @@ var THEORIE_ENTRAINEMENTS = {
      3,
      0,
      2
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Gaz",
+     "Tangage",
+     "Roulis",
+     "Lacet"
+    ],
+    "droite": [
+     "Monter ou descendre",
+     "Avancer ou reculer",
+     "Glisser à gauche ou à droite",
+     "Pivoter sur place"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
     ],
     "points": 2
    },
@@ -5326,6 +7021,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -5362,6 +7058,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -5393,6 +7090,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -5439,6 +7137,7 @@ var THEORIE_ENTRAINEMENTS = {
       "balises": [
        {
         "id": "balise",
+        "nom": "Balise",
         "x": 210,
         "y": 120,
         "z": 80,
@@ -5462,14 +7161,386 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "C'est une sécurité : il ne démarre pas par accident",
      "Pour charger la batterie",
-     "Pour allumer la caméra"
+     "Pour allumer la caméra",
+     "C'est une sécurité : il ne démarre pas par accident"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Bon réflexe",
+     "Danger"
+    ],
+    "elements": [
+     "Attacher ses cheveux longs",
+     "Rattraper le drone en vol avec la main",
+     "Voler dans un espace dégagé",
+     "Faire décoller le drone près des visages",
+     "Vérifier la batterie avant le vol"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "blo-08-e2": {
+  "titre": "Plans de vol",
+  "module": "blo-08",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne passe pas par la balise 1 puis par la balise 2.",
+      "balises": [
+       "b1",
+       "b2"
+      ],
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste.",
+      "pose": true,
+      "surPiste": {
+       "x": 350,
+       "y": 120,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "espace": {
+      "l": 400,
+      "h": 240,
+      "depart": {
+       "x": 50,
+       "y": 120
+      },
+      "plafond": 220,
+      "balises": [
+       {
+        "id": "b1",
+        "nom": "Balise 1",
+        "x": 150,
+        "y": 60,
+        "z": 80,
+        "r": 25
+       },
+       {
+        "id": "b2",
+        "nom": "Balise 2",
+        "x": 250,
+        "y": 180,
+        "z": 80,
+        "r": 25
+       }
+      ],
+      "piste": {
+       "x": 350,
+       "y": 120,
+       "r": 30
+      }
+     },
+     "duree": 30000
+    },
+    "categories": [
+     "base",
+     "drone"
+    ],
+    "medailles": {
+     "or": 12500,
+     "argent": 14300
+    }
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste.",
+      "pose": true,
+      "surPiste": {
+       "x": 340,
+       "y": 120,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "obstacles": [
+         {
+          "x": 190,
+          "y": 40,
+          "l": 20,
+          "h": 160,
+          "z": 110
+         }
+        ],
+        "piste": {
+         "x": 340,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "obstacles": [
+         {
+          "x": 190,
+          "y": 40,
+          "l": 20,
+          "h": 160,
+          "z": 110
+         }
+        ],
+        "piste": {
+         "x": 340,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "espace": {
+      "l": 400,
+      "h": 240,
+      "depart": {
+       "x": 60,
+       "y": 120
+      },
+      "plafond": 220,
+      "obstacles": [
+       {
+        "x": 190,
+        "y": 40,
+        "l": 20,
+        "h": 160,
+        "z": 110
+       }
+      ],
+      "piste": {
+       "x": 340,
+       "y": 120,
+       "r": 30
+      }
+     },
+     "duree": 30000
+    },
+    "categories": [
+     "base",
+     "drone"
+    ],
+    "medailles": {
+     "or": 10500,
+     "argent": 11500
+    }
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il s'écrase : trop haut",
+     "Il traverse le plafond",
+     "Il redescend tout seul"
     ],
     "bonnes": [
      0
     ],
     "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 110,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "cm"
    }
   ]
  },
@@ -5504,12 +7575,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Elle demande à la carte de répéter on_forever sans fin",
      "Elle affiche le mot forever",
-     "Elle arrête le programme"
+     "Elle arrête le programme",
+     "Elle demande à la carte de répéter on_forever sans fin"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -5753,12 +7824,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "if x = 3:",
      "if x == 3:",
+     "if x = 3:",
      "if x === 3"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -5866,8 +7937,345 @@ var THEORIE_ENTRAINEMENTS = {
   ]
  },
  "mpy-03-e1": {
-  "titre": "Mes propres fonctions",
+  "titre": "Textes et calculs",
   "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Deux appuis sur A doivent afficher « Score : 1 » puis « Score : 2 ».",
+      "attendu": [
+       "Score : 1",
+       "Score : 2"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 10000,
+         "bouton": "A"
+        }
+       ],
+       "duree": 20000
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut transformer le nombre en texte avec str(…).",
+      "contient": "appel:str",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "score = 0\n\ndef on_button_pressed_a():\n    global score\n    score += 1\n    \ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+    "capteurs": false
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Trois appuis sur A doivent afficher non (1), oui (2), non (3).",
+      "attendu": [
+       "NO",
+       "YES",
+       "NO"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 1500,
+         "bouton": "A"
+        },
+        {
+         "t": 2700,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Utilise le reste de la division : compteur % 2.",
+      "contient": "op:%",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "compteur = 0\n",
+    "capteurs": false
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut afficher 2 (minutes), puis 15 (secondes).",
+      "attendu": [
+       "2",
+       "15"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Utilise la division entière : duree // 60.",
+      "contient": "op://",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Utilise le reste : duree % 60.",
+      "contient": "op:%",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": "duree = 135\n",
+    "capteurs": false
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 3,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 2,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "\"123\"",
+     "15",
+     "Une erreur"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le 5 défile normalement",
+     "Une erreur de type : il faut un texte, par exemple str(5)",
+     "La carte affiche cinq LED"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-03-e2": {
+  "titre": "Les listes",
+  "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Il faut jouer 262, 294, 330 puis 349.",
+      "notes": [
+       262,
+       294,
+       330,
+       349
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Un seul music.play_tone : c'est la boucle qui répète.",
+      "contient": "appel:music.play_tone",
+      "min": 1,
+      "max": 1,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": "notes = [262, 294, 330, 349]\n",
+    "capteurs": false
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "globale",
+      "message": "Après deux appuis sur A à 21 °C, la liste mesures doit valoir [21, 21].",
+      "nom": "mesures",
+      "valeur": [
+       21,
+       21
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 21
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "A, A, A puis B doit afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "A"
+        },
+        {
+         "t": 1500,
+         "bouton": "A"
+        },
+        {
+         "t": 2100,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "B tout seul doit afficher 0.",
+      "attendu": [
+       "0"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": "mesures = []\n",
+    "capteurs": [
+     "temperature"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Trois altitudes dépassent 90 : il faut afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "exact": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Il faut un if dans la boucle.",
+      "contient": "if",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": "altitudes = [80, 120, 95, 140, 60]\n",
+    "capteurs": false
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 4,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "262",
+     "294",
+     "330"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "5",
+     "1",
+     "4"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-04-e1": {
+  "titre": "Mes propres fonctions",
+  "module": "mpy-04",
   "taches": [
    {
     "id": "p1",
@@ -5976,20 +8384,20 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Un paramètre",
      "Une boucle",
-     "Un évènement"
+     "Un évènement",
+     "Un paramètre"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    }
   ]
  },
- "mpy-03-e2": {
+ "mpy-04-e2": {
   "titre": "La radio",
-  "module": "mpy-03",
+  "module": "mpy-04",
   "taches": [
    {
     "id": "p1",
@@ -6019,7 +8427,8 @@ var THEORIE_ENTRAINEMENTS = {
      }
     ],
     "points": 1,
-    "depart": ""
+    "depart": "",
+    "radio": true
    },
    {
     "id": "p2",
@@ -6103,7 +8512,8 @@ var THEORIE_ENTRAINEMENTS = {
      }
     ],
     "points": 4,
-    "depart": ""
+    "depart": "",
+    "radio": true
    },
    {
     "id": "q1",
@@ -6120,9 +8530,9 @@ var THEORIE_ENTRAINEMENTS = {
    }
   ]
  },
- "mpy-04-e1": {
+ "mpy-05-e1": {
   "titre": "Obstacles et ligne",
-  "module": "mpy-04",
+  "module": "mpy-05",
   "taches": [
    {
     "id": "p1",
@@ -6244,6 +8654,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "fin",
+          "nom": "Bout de la piste",
           "x": 215,
           "y": 70,
           "r": 12
@@ -6289,6 +8700,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "fin",
+          "nom": "Bout de la piste",
           "x": 215,
           "y": 100,
           "r": 12
@@ -6332,6 +8744,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "fin",
+        "nom": "Bout de la piste",
         "x": 215,
         "y": 70,
         "r": 12
@@ -6339,13 +8752,17 @@ var THEORIE_ENTRAINEMENTS = {
       ]
      },
      "duree": 15000
+    },
+    "medailles": {
+     "or": 8200,
+     "argent": 9100
     }
    }
   ]
  },
- "mpy-04-e2": {
+ "mpy-05-e2": {
   "titre": "Mission drone",
-  "module": "mpy-04",
+  "module": "mpy-05",
   "taches": [
    {
     "id": "p1",
@@ -6372,6 +8789,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -6379,6 +8797,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -6386,6 +8805,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -6422,6 +8842,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -6429,6 +8850,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -6436,6 +8858,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -6467,6 +8890,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -6474,6 +8898,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -6481,6 +8906,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -6517,6 +8943,7 @@ var THEORIE_ENTRAINEMENTS = {
       "balises": [
        {
         "id": "b1",
+        "nom": "Balise 1",
         "x": 200,
         "y": 250,
         "z": 80,
@@ -6524,6 +8951,7 @@ var THEORIE_ENTRAINEMENTS = {
        },
        {
         "id": "b2",
+        "nom": "Balise 2",
         "x": 200,
         "y": 100,
         "z": 80,
@@ -6531,6 +8959,7 @@ var THEORIE_ENTRAINEMENTS = {
        },
        {
         "id": "b3",
+        "nom": "Balise 3",
         "x": 50,
         "y": 100,
         "z": 80,
@@ -6544,6 +8973,10 @@ var THEORIE_ENTRAINEMENTS = {
       }
      },
      "duree": 40000
+    },
+    "medailles": {
+     "or": 18300,
+     "argent": 19300
     }
    },
    {
@@ -7141,11 +9574,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "Il affiche 0, 1, 2",
-     "Il affiche 0 sans fin : i ne change jamais",
-     "Rien"
+     "Rien",
+     "Il affiche 0 sans fin : i ne change jamais"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -7482,6 +9915,385 @@ var THEORIE_ENTRAINEMENTS = {
    }
   ]
  },
+ "pyt-06-e1": {
+  "titre": "Mini-projet : le distributeur de la station",
+  "module": "pyt-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Pour le choix 1, il faut afficher 1.",
+      "attendu": [
+       "1"
+      ],
+      "scenario": {
+       "entrees": [
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 3, il faut afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "scenario": {
+       "entrees": [
+        "3"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 7, il faut « Choix inconnu ».",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "7"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 0, il faut « Choix inconnu » (et pas le dernier prix de la liste !).",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Choix 2 avec 5 crédits : « Servi ! » puis « Monnaie : 3 ».",
+      "attendu": [
+       "Servi !",
+       "Monnaie : 3"
+      ],
+      "scenario": {
+       "entrees": [
+        "2",
+        "5"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 3 avec 1 crédit : « Il manque 2 crédit(s) ».",
+      "attendu": [
+       "Il manque 2 crédit(s)"
+      ],
+      "scenario": {
+       "entrees": [
+        "3",
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 1 avec 1 crédit : « Servi ! » puis « Monnaie : 0 ».",
+      "attendu": [
+       "Servi !",
+       "Monnaie : 0"
+      ],
+      "scenario": {
+       "entrees": [
+        "1",
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 9 : « Choix inconnu », sans demander les crédits.",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "9"
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\nchoix = int(input(\"Ton choix (1, 2 ou 3) ? \"))\n"
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Choix 1, 3, 2 puis 0 : « Recette : 6 ».",
+      "attendu": [
+       "Recette : 6"
+      ],
+      "scenario": {
+       "entrees": [
+        "1",
+        "3",
+        "2",
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "0 tout de suite : « Recette : 0 ».",
+      "attendu": [
+       "Recette : 0"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 2, 8, 2 puis 0 : « Choix inconnu », puis « Recette : 4 ».",
+      "attendu": [
+       "Choix inconnu",
+       "Recette : 4"
+      ],
+      "scenario": {
+       "entrees": [
+        "2",
+        "8",
+        "2",
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\nrecette = 0\n"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Toujours",
+     "Seulement si age vaut au moins 12",
+     "Jamais"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-06-e2": {
+  "titre": "Mini-projet : le carnet de notes",
+  "module": "pyt-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "moyenne ne renvoie pas le bon résultat.",
+      "nom": "moyenne",
+      "appels": [
+       {
+        "args": [
+         [
+          10,
+          20
+         ]
+        ],
+        "retour": 15
+       },
+       {
+        "args": [
+         [
+          12,
+          15,
+          9
+         ]
+        ],
+        "retour": 12
+       },
+       {
+        "args": [
+         []
+        ],
+        "retour": 0
+       },
+       {
+        "args": [
+         [
+          7
+         ]
+        ],
+        "retour": 7
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "mention ne renvoie pas le bon texte.",
+      "nom": "mention",
+      "appels": [
+       {
+        "args": [
+         18
+        ],
+        "retour": "Excellent"
+       },
+       {
+        "args": [
+         16
+        ],
+        "retour": "Excellent"
+       },
+       {
+        "args": [
+         15.5
+        ],
+        "retour": "Bien"
+       },
+       {
+        "args": [
+         12
+        ],
+        "retour": "Bien"
+       },
+       {
+        "args": [
+         10
+        ],
+        "retour": "Réussi"
+       },
+       {
+        "args": [
+         9.9
+        ],
+        "retour": "À retravailler"
+       },
+       {
+        "args": [
+         0
+        ],
+        "retour": "À retravailler"
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Avec 12, 17, 10, -1 : « 3 notes, meilleure : 17, moyenne : 13.0 ».",
+      "attendu": [
+       "3 notes, meilleure : 17, moyenne : 13.0"
+      ],
+      "scenario": {
+       "entrees": [
+        "12",
+        "17",
+        "10",
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec 25, 8, -1 : « Note refusée », puis « 1 notes, meilleure : 8, moyenne : 8.0 ».",
+      "attendu": [
+       "Note refusée",
+       "1 notes, meilleure : 8, moyenne : 8.0"
+      ],
+      "scenario": {
+       "entrees": [
+        "25",
+        "8",
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec -1 tout de suite : « Aucune note ».",
+      "attendu": [
+       "Aucune note"
+      ],
+      "scenario": {
+       "entrees": [
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": "notes = []\n"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "10, 11 et 12",
+     "5 et 15",
+     "0, 20, −1 et 21"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
  "sec-01-e1": {
   "titre": "Fort ou faible ?",
   "module": "sec-01",
@@ -7517,15 +10329,15 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Un mot de passe différent pour chaque compte",
      "Donner son mot de passe à son meilleur ami",
      "Activer la double authentification",
      "Écrire son mot de passe sur un post-it collé à l'écran",
-     "Utiliser un gestionnaire de mots de passe"
+     "Utiliser un gestionnaire de mots de passe",
+     "Un mot de passe différent pour chaque compte"
     ],
     "bonnes": [
-     0,
-     2,
+     1,
+     3,
      4
     ],
     "points": 2
@@ -7560,12 +10372,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
      "Parce que c'est interdit par la loi",
+     "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
      "Parce que les sites le refusent"
     ],
     "bonnes": [
-     0
+     1
     ],
     "points": 1
    }
@@ -7600,12 +10412,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Sa longueur",
      "Le fait qu'il contienne mon prénom",
-     "Une majuscule au début"
+     "Une majuscule au début",
+     "Sa longueur"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -7720,14 +10532,16 @@ var THEORIE_ENTRAINEMENTS = {
      "Ton professeur te rappelle l'interro de lundi sur la plateforme de l'école",
      "« Félicitations ! Tu as gagné un téléphone, clique vite ! »",
      "« Je suis bloqué à l'étranger, envoie-moi de l'argent » (de l'adresse d'un ami)",
-     "Le club de foot annonce l'horaire du match sur son site habituel"
+     "Le club de foot annonce l'horaire du match sur son site habituel",
+     "Un « technicien » t'appelle : ton ordinateur serait infecté, il faut vite installer son programme"
     ],
     "solution": [
      0,
      1,
      0,
      0,
-     1
+     1,
+     0
     ],
     "points": 3
    },
@@ -7735,12 +10549,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Je donne mon mot de passe vite",
      "Je ne réponds pas, je signale et je supprime",
+     "Je donne mon mot de passe vite",
      "Je réponds pour demander si c'est vrai"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -7831,12 +10645,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "la connexion est chiffrée, mais le site peut quand même être une arnaque",
      "le site est forcément honnête",
-     "le site est vérifié par la police"
+     "le site est vérifié par la police",
+     "la connexion est chiffrée, mais le site peut quand même être une arnaque"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    }
@@ -7889,14 +10703,14 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "Des publicités s'ouvrent toutes seules",
      "Mes amis reçoivent des messages que je n'ai pas envoyés",
      "L'écran est plus lumineux le matin",
-     "Mes fichiers ont une extension inconnue et ne s'ouvrent plus"
+     "Mes fichiers ont une extension inconnue et ne s'ouvrent plus",
+     "Des publicités s'ouvrent toutes seules"
     ],
     "bonnes": [
      0,
-     1,
+     2,
      3
     ],
     "points": 2
@@ -7948,6 +10762,88 @@ var THEORIE_ENTRAINEMENTS = {
      2
     ],
     "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "processus",
+    "points": 3,
+    "processus": [
+     {
+      "id": "noyau",
+      "nom": "Noyau du système",
+      "systeme": true,
+      "cpu": 1.2,
+      "memoire": 310
+     },
+     {
+      "id": "reseau",
+      "nom": "Service réseau",
+      "systeme": true,
+      "cpu": 0.3,
+      "memoire": 60
+     },
+     {
+      "id": "antivirus",
+      "nom": "Antivirus",
+      "icone": "🛡️",
+      "cpu": 0.7,
+      "memoire": 230
+     },
+     {
+      "id": "texte",
+      "nom": "Traitement de texte",
+      "icone": "📝",
+      "cpu": 0.5,
+      "memoire": 250
+     },
+     {
+      "id": "turbo",
+      "nom": "turbo-jeu-gratuit.exe",
+      "icone": "❓",
+      "cpu": 91,
+      "memoire": 1600,
+      "etat": "Éditeur inconnu"
+     },
+     {
+      "id": "navigateur",
+      "nom": "Navigateur web",
+      "icone": "🌐",
+      "cpu": 3.8,
+      "memoire": 880
+     }
+    ],
+    "verifs": [
+     {
+      "type": "ferme",
+      "message": "Le programme suspect tourne toujours.",
+      "id": "turbo"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté l'antivirus : l'ordinateur n'est plus protégé !",
+      "id": "antivirus"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté un processus du système !",
+      "id": "noyau"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté un processus du système !",
+      "id": "reseau"
+     },
+     {
+      "type": "garde",
+      "message": "Le traitement de texte fonctionnait : le travail non enregistré est perdu.",
+      "id": "texte"
+     },
+     {
+      "type": "garde",
+      "message": "Le navigateur fonctionnait normalement.",
+      "id": "navigateur"
+     }
+    ]
    },
    {
     "id": "q1",
@@ -8033,11 +10929,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "vacances.jpg",
-     "rapport.pdf.exe",
-     "musique.mp3"
+     "musique.mp3",
+     "rapport.pdf.exe"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    },
@@ -8051,6 +10947,45 @@ var THEORIE_ENTRAINEMENTS = {
     ],
     "bonnes": [
      0
+    ],
+    "points": 1
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Lecture",
+     "Modification",
+     "Exécution"
+    ],
+    "elements": [
+     "Regarder une photo",
+     "Corriger une faute dans un document",
+     "Lancer un jeu",
+     "Renommer un fichier",
+     "Écouter une musique",
+     "Démarrer un programme d'installation"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     1,
+     0,
+     2
+    ],
+    "points": 3
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Oui, tout a disparu pour toujours",
+     "Non : il faut réinitialiser l'appareil en effaçant toutes les données",
+     "Oui, si je change aussi le mot de passe"
+    ],
+    "bonnes": [
+     1
     ],
     "points": 1
    }
@@ -8134,9 +11069,64 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde",
      "Le nuage garde les bons fichiers à coup sûr",
-     "Rien du tout"
+     "Rien du tout",
+     "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "x2",
+    "type": "explorateur",
+    "points": 3,
+    "depart": {
+     "Documents/": "",
+     "Documents/Projet/": "",
+     "Documents/Projet/schema.png": "@schéma",
+     "Documents/Projet/notes.txt": "notes",
+     "Téléchargements/": "",
+     "Clé/": ""
+    },
+    "corbeille": [
+     {
+      "nom": "rapport.odt",
+      "origine": "Documents/Projet/",
+      "contenu": "Rapport du projet"
+     },
+     {
+      "nom": "cadeau-gratuit.exe",
+      "origine": "Téléchargements/",
+      "contenu": "@programme"
+     }
+    ],
+    "verifs": [
+     {
+      "type": "existe",
+      "message": "Le rapport n'est pas revenu dans Documents › Projet.",
+      "chemin": "Documents/Projet/rapport.odt"
+     },
+     {
+      "type": "pasCorbeille",
+      "message": "Le programme piégé est encore dans la corbeille : vide-la.",
+      "nom": "cadeau-gratuit.exe"
+     },
+     {
+      "type": "absent",
+      "message": "Le programme piégé ne doit pas revenir dans Téléchargements !",
+      "chemin": "Téléchargements/cadeau-gratuit.exe"
+     }
+    ]
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Ouvrir l'historique des versions et restaurer celle d'hier",
+     "Tout retaper de mémoire",
+     "Vider la corbeille"
     ],
     "bonnes": [
      0
@@ -8206,17 +11196,30 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Les sites en https",
-     "Le Wi-Fi protégé par un mot de passe",
      "Les messageries chiffrées de bout en bout",
-     "Une affiche dans le couloir"
+     "Une affiche dans le couloir",
+     "Les sites en https",
+     "Le Wi-Fi protégé par un mot de passe"
     ],
     "bonnes": [
      0,
-     1,
-     2
+     2,
+     3
     ],
     "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Si les fichiers sont rangés dans un dossier nommé « Privé »",
+     "Si la clé est chiffrée",
+     "Si les extensions sont masquées"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
    }
   ]
  },
@@ -8273,12 +11276,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Non, pas sans son accord (et celui de ses parents)",
      "Oui, si elle est drôle",
-     "Oui, si je floute le fond"
+     "Oui, si je floute le fond",
+     "Non, pas sans son accord (et celui de ses parents)"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -8286,17 +11289,327 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
+     "Mon avis sur un film",
      "Mon adresse",
      "Ma position en direct",
-     "Le nom de mon école",
-     "Mon avis sur un film"
+     "Le nom de mon école"
     ],
     "bonnes": [
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "sec-06-e1": {
+  "titre": "Les trois piliers et le Wi-Fi",
+  "module": "sec-06",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Confidentialité",
+     "Intégrité",
+     "Disponibilité"
+    ],
+    "droite": [
+     "Seules les personnes autorisées peuvent lire",
+     "L'information n'est pas modifiée en cachette",
+     "L'information est accessible quand on en a besoin"
+    ],
+    "paires": [
      0,
      1,
      2
     ],
     "points": 2
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "Un groupe d'escrocs",
+     "Un curieux",
+     "Un ancien ami fâché"
+    ],
+    "droite": [
+     "Gagner de l'argent : rançon, revente de comptes",
+     "Relever un défi, pour voir si ça marche",
+     "Se venger ou se moquer"
+    ],
+    "paires": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q4",
+    "type": "qcm",
+    "choix": [
+     "C'est faux : mes comptes et mes données se revendent, et servent à piéger mes amis",
+     "C'est vrai : les pirates ne visent que les banques",
+     "C'est vrai : un élève n'a pas de données"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Confidentialité",
+     "Intégrité",
+     "Disponibilité"
+    ],
+    "elements": [
+     "Un logiciel espion lit tes messages",
+     "Quelqu'un change ta note dans le fichier du professeur",
+     "Un rançongiciel bloque tous les fichiers de l'école",
+     "Ton mot de passe circule dans la classe",
+     "Le site de l'école est saturé et ne répond plus",
+     "Un camarade modifie ton exposé sans te le dire"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Sans souci",
+     "À éviter"
+    ],
+    "elements": [
+     "Regarder l'horaire des trains",
+     "Payer un achat avec la carte de tes parents",
+     "Lire la météo",
+     "Taper le mot de passe de ta messagerie sur un site sans https",
+     "Laisser la connexion automatique aux réseaux ouverts"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un réseau forcément plus rapide",
+     "Un faux point d'accès créé par un pirate",
+     "Rien : un nom de réseau ne peut pas être imité"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il supprime les virus de l'appareil",
+     "Il double la vitesse du Wi-Fi",
+     "Il fait passer ta connexion dans un tunnel chiffré"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Choisir un mot de passe Wi-Fi long",
+     "Donner le mot de passe à tout le quartier",
+     "Créer un réseau invité pour les visiteurs",
+     "Changer le mot de passe par défaut du routeur"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "https://astro-ecole.be est chiffrée.",
+      "attendu": [
+       "chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "https://astro-ecole.be"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "http://astro-ecole.be n'est pas chiffrée.",
+      "attendu": [
+       "non chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "http://astro-ecole.be"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Une adresse qui contient https plus loin n'est pas chiffrée pour autant.",
+      "attendu": [
+       "non chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "http://piege.top/https://"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   }
+  ]
+ },
+ "sec-06-e2": {
+  "titre": "Stop au cyberharcèlement",
+  "module": "sec-06",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Bloquer l'auteur et signaler le contenu",
+     "Si c'est grave : porter plainte avec les preuves",
+     "Ne pas répondre",
+     "Montrer les captures à un adulte de confiance",
+     "Faire des captures d'écran"
+    ],
+    "ordre": [
+     2,
+     4,
+     0,
+     3,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "J'aide la victime",
+     "J'aide le harceleur"
+    ],
+    "elements": [
+     "Aimer la publication moqueuse",
+     "Envoyer un message de soutien à la victime",
+     "Partager la photo « pour rire »",
+     "Signaler la publication à la plateforme",
+     "Regarder sans rien dire",
+     "Prévenir un professeur ou un éducateur"
+    ],
+    "solution": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "J'ai besoin de parler, gratuitement et sans donner mon nom",
+     "Un inconnu me fait du chantage avec une photo",
+     "Quelqu'un est en danger immédiat",
+     "J'ai reçu un message d'hameçonnage"
+    ],
+    "droite": [
+     "103",
+     "116 000",
+     "101 ou 112",
+     "suspect@safeonweb.be"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "J'en parle tout de suite à un adulte de confiance",
+     "Je paie une seule fois pour que ça s'arrête",
+     "Je ne paie pas et je n'envoie rien d'autre",
+     "Je garde des preuves et je coupe le contact"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Les messages peuvent disparaître, et sans preuve il est plus difficile d'agir",
+     "La plateforme les exige pour créer un compte",
+     "Pour les montrer à toute la classe"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Non, tant que cela reste en ligne",
+     "Oui, même derrière un pseudonyme",
+     "Seulement si la victime est adulte"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
    }
   ]
  },

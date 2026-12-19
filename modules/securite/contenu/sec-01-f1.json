@@ -44,8 +44,8 @@
    "type": "qcm",
    "consigne": "Que protéger en premier par la double authentification ?",
    "choix": [
-    "Ma messagerie, qui sert à réinitialiser les autres comptes",
     "Mon compte de jeu",
+    "Ma messagerie, qui sert à réinitialiser les autres comptes",
     "Le site météo"
    ],
    "points": 1,

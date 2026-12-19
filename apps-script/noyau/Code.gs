@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-19.1";
+var VERSION_API = "2026-12-19.2";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -263,6 +263,7 @@ var ACTIONS = {
   "admin.publication": actionAdminPublication,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
   "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : estExerciceTheorie(r.exId) ? actionTheorieEntrainementValider(r) : actionEntrainementValider(r); },
+  "mission.medaille": function (r) { return actionMissionMedaille(r); }, // Theorie.gs : missions chronométrées (rover, drone)
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
   "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
   "carte.defi": function (r) { return actionCarteDefi(r); },

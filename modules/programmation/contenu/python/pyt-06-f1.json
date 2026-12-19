@@ -1,0 +1,35 @@
+{
+ "titre": "Formatif : la billetterie de la navette",
+ "enonce": "<p>La navette vers la station a 5 places. Programme sa billetterie, puis sa grille de tarifs.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "La navette a 5 places. Demande un nombre de billets, encore et encore, jusqu'à ce qu'on tape 0. S'il reste assez de places, retire-les et affiche « Réservé, reste 3 » (avec le bon nombre) ; sinon, affiche « Pas assez de places ». Dès qu'il ne reste plus aucune place, affiche « Complet » et arrête de demander. À la fin, affiche « Vendus : 3 » (avec le bon total).",
+   "langage": "python",
+   "points": 7,
+   "depart": "places = 5\nvendus = 0\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction tarif(age, abonne) qui renvoie le prix du billet : 0 pour les moins de 12 ans ; pour les autres, 4 si abonne vaut True et 6 sinon.",
+   "langage": "python",
+   "points": 2,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi tester un programme avec des « cas limites » (0, la valeur maximale, une liste vide) ?",
+   "choix": [
+    "Parce que c'est là que les bugs se cachent le plus souvent",
+    "Pour que le programme soit plus rapide",
+    "Ce n'est pas utile si le cas normal marche"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

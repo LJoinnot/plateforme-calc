@@ -49,14 +49,14 @@
    "type": "qcm",
    "consigne": "Quels signes peuvent indiquer une infection ? (plusieurs réponses)",
    "choix": [
-    "Des publicités s'ouvrent toutes seules",
     "Mes amis reçoivent des messages que je n'ai pas envoyés",
     "L'écran est plus lumineux le matin",
-    "Mes fichiers ont une extension inconnue et ne s'ouvrent plus"
+    "Mes fichiers ont une extension inconnue et ne s'ouvrent plus",
+    "Des publicités s'ouvrent toutes seules"
    ],
    "bonnes": [
     0,
-    1,
+    2,
     3
    ],
    "points": 2

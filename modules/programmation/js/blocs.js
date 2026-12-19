@@ -41,6 +41,7 @@ function definirBlocs(B) {
     { type: "mb_bouton_presse", message0: "bouton %1 est pressé", args0: [{ type: "field_dropdown", name: "BOUTON", options: [["A", "A"], ["B", "B"], ["A+B", "AB"]] }], output: "Boolean", colour: c.entrees },
     { type: "mb_lumiere", message0: "niveau d'intensité lumineuse", output: "Number", colour: c.entrees, tooltip: "De 0 (noir) à 255 (très lumineux)." },
     { type: "mb_temperature", message0: "température (°C)", output: "Number", colour: c.entrees },
+    { type: "mb_son", message0: "niveau sonore", output: "Number", colour: c.entrees, tooltip: "Le bruit mesuré par le microphone : de 0 (silence) à 255 (très fort)." },
     { type: "mb_boussole", message0: "direction de la boussole (°)", output: "Number", colour: c.entrees },
     { type: "mb_acceleration", message0: "accélération (mg) %1", args0: [{ type: "field_dropdown", name: "AXE", options: [["x", "X"], ["y", "Y"], ["z", "Z"], ["force", "STRENGTH"]] }], output: "Number", colour: c.entrees },
     { type: "mb_temps", message0: "temps écoulé (ms)", output: "Number", colour: c.entrees },
@@ -119,7 +120,7 @@ const CATEGORIES = {
     { kind: "block", type: "mb_effacer" }, { kind: "block", type: "mb_pause", inputs: { MS: nb(100) } }] },
   entrees: { name: "Entrées", colour: COULEURS.entrees, contents: [
     { kind: "block", type: "mb_quand_bouton" }, { kind: "block", type: "mb_quand_geste" }, { kind: "block", type: "mb_quand_logo" },
-    { kind: "block", type: "mb_bouton_presse" }, { kind: "block", type: "mb_lumiere" }, { kind: "block", type: "mb_temperature" },
+    { kind: "block", type: "mb_bouton_presse" }, { kind: "block", type: "mb_lumiere" }, { kind: "block", type: "mb_temperature" }, { kind: "block", type: "mb_son" },
     { kind: "block", type: "mb_acceleration" }, { kind: "block", type: "mb_boussole" }, { kind: "block", type: "mb_temps" }] },
   musique: { name: "Musique", colour: COULEURS.musique, contents: [{ kind: "block", type: "mb_jouer_note" }, { kind: "block", type: "mb_silence" }, { kind: "block", type: "mb_melodie" }] },
   led: { name: "LED", colour: COULEURS.led, contents: ["mb_allumer", "mb_eteindre", "mb_inverser", "mb_point"].map((type) => ({ kind: "block", type, inputs: { X: nb(0), Y: nb(0) } })) },
@@ -204,6 +205,7 @@ export function versPython(ws) {
       case "mb_bouton_presse": return ["input.button_is_pressed(Button." + b.getFieldValue("BOUTON") + ")", P.atome];
       case "mb_lumiere": return ["input.light_level()", P.atome];
       case "mb_temperature": return ["input.temperature()", P.atome];
+      case "mb_son": return ["input.sound_level()", P.atome];
       case "mb_boussole": return ["input.compass_heading()", P.atome];
       case "mb_acceleration": return ["input.acceleration(Dimension." + b.getFieldValue("AXE") + ")", P.atome];
       case "mb_temps": return ["input.running_time()", P.atome];

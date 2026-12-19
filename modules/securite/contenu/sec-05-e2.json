@@ -55,12 +55,12 @@
    "type": "qcm",
    "consigne": "Tu as une photo drôle d'un camarade endormi en classe. Peux-tu la publier ?",
    "choix": [
-    "Non, pas sans son accord (et celui de ses parents)",
     "Oui, si elle est drôle",
-    "Oui, si je floute le fond"
+    "Oui, si je floute le fond",
+    "Non, pas sans son accord (et celui de ses parents)"
    ],
    "bonnes": [
-    0
+    2
    ],
    "points": 1
   },
@@ -69,15 +69,15 @@
    "type": "qcm",
    "consigne": "Quelles informations éviter de publier ? (plusieurs réponses)",
    "choix": [
+    "Mon avis sur un film",
     "Mon adresse",
     "Ma position en direct",
-    "Le nom de mon école",
-    "Mon avis sur un film"
+    "Le nom de mon école"
    ],
    "bonnes": [
-    0,
     1,
-    2
+    2,
+    3
    ],
    "points": 2
   }

@@ -1,0 +1,555 @@
+{
+ "titre": "Virages, freinage et ligne",
+ "enonce": "<p>Trois missions de pilote : un virage au chrono, un arrêt de précision et une piste à suivre.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le couloir : avance jusqu'au virage, tourne d'un quart de tour à droite, puis avance jusqu'à l'arrivée et arrête-toi. Sans toucher les murs !",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover ne passe pas par le virage puis par l'arrivée.",
+     "zones": [
+      "virage",
+      "arrivee"
+     ],
+     "scenario": {
+      "arene": {
+       "l": 200,
+       "h": 180,
+       "depart": {
+        "x": 30,
+        "y": 40,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 0,
+         "y": 80,
+         "l": 110,
+         "h": 100
+        }
+       ],
+       "zones": [
+        {
+         "id": "virage",
+         "nom": "Virage",
+         "x": 155,
+         "y": 40,
+         "r": 18
+        },
+        {
+         "id": "arrivee",
+         "nom": "Arrivée",
+         "x": 155,
+         "y": 145,
+         "r": 16
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover touche un mur.",
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 200,
+       "h": 180,
+       "depart": {
+        "x": 30,
+        "y": 40,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 0,
+         "y": 80,
+         "l": 110,
+         "h": 100
+        }
+       ],
+       "zones": [
+        {
+         "id": "virage",
+         "nom": "Virage",
+         "x": 155,
+         "y": 40,
+         "r": 18
+        },
+        {
+         "id": "arrivee",
+         "nom": "Arrivée",
+         "x": 155,
+         "y": 145,
+         "r": 16
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover ne s'arrête pas à la fin.",
+     "arret": true,
+     "scenario": {
+      "arene": {
+       "l": 200,
+       "h": 180,
+       "depart": {
+        "x": 30,
+        "y": 40,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 0,
+         "y": 80,
+         "l": 110,
+         "h": 100
+        }
+       ],
+       "zones": [
+        {
+         "id": "virage",
+         "nom": "Virage",
+         "x": 155,
+         "y": 40,
+         "r": 18
+        },
+        {
+         "id": "arrivee",
+         "nom": "Arrivée",
+         "x": 155,
+         "y": 145,
+         "r": 16
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 200,
+     "h": 180,
+     "depart": {
+      "x": 30,
+      "y": 40,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 0,
+       "y": 80,
+       "l": 110,
+       "h": 100
+      }
+     ],
+     "zones": [
+      {
+       "id": "virage",
+       "nom": "Virage",
+       "x": 155,
+       "y": 40,
+       "r": 18
+      },
+      {
+       "id": "arrivee",
+       "nom": "Arrivée",
+       "x": 155,
+       "y": 145,
+       "r": 16
+      }
+     ]
+    },
+    "duree": 15000
+   },
+   "categories": [
+    "base",
+    "rover"
+   ],
+   "astuce": "Le virage est à 125 cm, l'arrivée 105 cm plus loin. « tourner à droite à 50 % » pendant 250 ms fait environ un quart de tour.",
+   "medailles": {
+    "or": 4500,
+    "argent": 6000
+   }
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Le quai de chargement : arrête le rover SUR le quai (le petit disque), où que soit le mur. Quand le rover est au centre du quai, le mur est à 28 cm devant lui. Attention à la distance de freinage : plus il roule vite, plus il doit freiner tôt !",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover ne s'arrête pas sur le quai.",
+     "arretDans": "quai",
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 200,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "quai",
+         "nom": "Quai",
+         "x": 165,
+         "y": 75,
+         "r": 6
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover touche le mur.",
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 200,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "quai",
+         "nom": "Quai",
+         "x": 165,
+         "y": 75,
+         "r": 6
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Avec le mur plus près, le rover ne s'arrête pas sur le quai : utilise le capteur de distance.",
+     "arretDans": "quai",
+     "sansCollision": true,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 150,
+       "depart": {
+        "x": 20,
+        "y": 75,
+        "cap": 0
+       },
+       "murs": [
+        {
+         "x": 150,
+         "y": 20,
+         "l": 10,
+         "h": 110
+        }
+       ],
+       "zones": [
+        {
+         "id": "quai",
+         "nom": "Quai",
+         "x": 115,
+         "y": 75,
+         "r": 6
+        }
+       ]
+      },
+      "duree": 12000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 150,
+     "depart": {
+      "x": 20,
+      "y": 75,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 200,
+       "y": 20,
+       "l": 10,
+       "h": 110
+      }
+     ],
+     "zones": [
+      {
+       "id": "quai",
+       "nom": "Quai",
+       "x": 165,
+       "y": 75,
+       "r": 6
+      }
+     ]
+    },
+    "duree": 12000
+   },
+   "categories": [
+    "base",
+    "logique",
+    "rover"
+   ],
+   "astuce": "À 40 %, le rover s'arrête presque tout de suite. À 100 %, il glisse encore de plus de 7 cm : il faut donc s'arrêter quand le mur est plus loin.",
+   "medailles": {
+    "or": 2700,
+    "argent": 3900
+   }
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Fais suivre la ligne noire au rover jusqu'au bout de la piste. Ton programme doit marcher sur les deux pistes !",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "rover",
+     "message": "Le rover n'arrive pas au bout de la première piste.",
+     "zone": "fin",
+     "ligneMin": 55,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 160,
+       "depart": {
+        "x": 20,
+        "y": 120,
+        "cap": 0
+       },
+       "piste": [
+        [
+         20,
+         120
+        ],
+        [
+         110,
+         120
+        ],
+        [
+         160,
+         70
+        ],
+        [
+         220,
+         70
+        ]
+       ],
+       "largeurPiste": 3,
+       "zones": [
+        {
+         "id": "fin",
+         "nom": "Bout de la piste",
+         "x": 215,
+         "y": 70,
+         "r": 12
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    },
+    {
+     "type": "rover",
+     "message": "Le rover n'arrive pas au bout de la deuxième piste.",
+     "zone": "fin",
+     "ligneMin": 55,
+     "scenario": {
+      "arene": {
+       "l": 240,
+       "h": 160,
+       "depart": {
+        "x": 20,
+        "y": 40,
+        "cap": 0
+       },
+       "piste": [
+        [
+         20,
+         40
+        ],
+        [
+         100,
+         40
+        ],
+        [
+         150,
+         100
+        ],
+        [
+         220,
+         100
+        ]
+       ],
+       "largeurPiste": 3,
+       "zones": [
+        {
+         "id": "fin",
+         "nom": "Bout de la piste",
+         "x": 215,
+         "y": 100,
+         "r": 12
+        }
+       ]
+      },
+      "duree": 15000
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 160,
+     "depart": {
+      "x": 20,
+      "y": 120,
+      "cap": 0
+     },
+     "piste": [
+      [
+       20,
+       120
+      ],
+      [
+       110,
+       120
+      ],
+      [
+       160,
+       70
+      ],
+      [
+       220,
+       70
+      ]
+     ],
+     "largeurPiste": 3,
+     "zones": [
+      {
+       "id": "fin",
+       "nom": "Bout de la piste",
+       "x": 215,
+       "y": 70,
+       "r": 12
+      }
+     ]
+    },
+    "duree": 15000
+   },
+   "categories": [
+    "base",
+    "logique",
+    "variables",
+    "rover"
+   ],
+   "astuce": "Dans « toujours », quatre cas avec « si… sinon si… sinon » (l'engrenage ⚙) : les deux capteurs voient du noir → avancer ; seulement le gauche → moteurs gauche 0 %, droite 40 % ; seulement le droit → gauche 40 %, droite 0 % ; aucun → avancer doucement.",
+   "medailles": {
+    "or": 8200,
+    "argent": 9100
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Comment le capteur à ultrasons mesure-t-il la distance ?",
+   "choix": [
+    "Il prend une photo du mur",
+    "Il touche le mur avec une antenne",
+    "Il envoie un son très aigu et mesure le temps que met l'écho à revenir"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

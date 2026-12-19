@@ -1,0 +1,190 @@
+{
+ "titre": "Mini-projet : le carnet de notes",
+ "enonce": "<p>Deux fonctions utiles, puis le programme complet du carnet de notes de l'académie.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris une fonction moyenne(notes) qui renvoie la moyenne des nombres de la liste. Attention au cas limite : pour une liste vide, elle renvoie 0.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "moyenne ne renvoie pas le bon résultat.",
+     "nom": "moyenne",
+     "appels": [
+      {
+       "args": [
+        [
+         10,
+         20
+        ]
+       ],
+       "retour": 15
+      },
+      {
+       "args": [
+        [
+         12,
+         15,
+         9
+        ]
+       ],
+       "retour": 12
+      },
+      {
+       "args": [
+        []
+       ],
+       "retour": 0
+      },
+      {
+       "args": [
+        [
+         7
+        ]
+       ],
+       "retour": 7
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "",
+   "astuce": "Diviser par len(notes) quand la liste est vide provoque une erreur : teste ce cas d'abord."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction mention(m) qui renvoie « Excellent » si m vaut au moins 16, « Bien » à partir de 12, « Réussi » à partir de 10, et « À retravailler » sinon.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "mention ne renvoie pas le bon texte.",
+     "nom": "mention",
+     "appels": [
+      {
+       "args": [
+        18
+       ],
+       "retour": "Excellent"
+      },
+      {
+       "args": [
+        16
+       ],
+       "retour": "Excellent"
+      },
+      {
+       "args": [
+        15.5
+       ],
+       "retour": "Bien"
+      },
+      {
+       "args": [
+        12
+       ],
+       "retour": "Bien"
+      },
+      {
+       "args": [
+        10
+       ],
+       "retour": "Réussi"
+      },
+      {
+       "args": [
+        9.9
+       ],
+       "retour": "À retravailler"
+      },
+      {
+       "args": [
+        0
+       ],
+       "retour": "À retravailler"
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le programme complet. Demande des notes jusqu'à ce que l'utilisateur tape -1. Une note qui n'est pas entre 0 et 20 n'est pas gardée : affiche « Note refusée ». À la fin, affiche par exemple « 3 notes, meilleure : 17, moyenne : 13.0 ». S'il n'y a aucune note, affiche « Aucune note ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Avec 12, 17, 10, -1 : « 3 notes, meilleure : 17, moyenne : 13.0 ».",
+     "attendu": [
+      "3 notes, meilleure : 17, moyenne : 13.0"
+     ],
+     "scenario": {
+      "entrees": [
+       "12",
+       "17",
+       "10",
+       "-1"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Avec 25, 8, -1 : « Note refusée », puis « 1 notes, meilleure : 8, moyenne : 8.0 ».",
+     "attendu": [
+      "Note refusée",
+      "1 notes, meilleure : 8, moyenne : 8.0"
+     ],
+     "scenario": {
+      "entrees": [
+       "25",
+       "8",
+       "-1"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Avec -1 tout de suite : « Aucune note ».",
+     "attendu": [
+      "Aucune note"
+     ],
+     "scenario": {
+      "entrees": [
+       "-1"
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle while.",
+     "contient": "while",
+     "min": 1
+    }
+   ],
+   "points": 4,
+   "depart": "notes = []\n",
+   "astuce": "Range les notes acceptées dans la liste avec append. À la fin : len(notes), max(notes) et sum(notes) / len(notes) dans une f-string."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu testes un programme qui accepte les notes de 0 à 20. Quel jeu d'essais vérifie le mieux les cas limites ?",
+   "choix": [
+    "10, 11 et 12",
+    "5 et 15",
+    "0, 20, −1 et 21"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

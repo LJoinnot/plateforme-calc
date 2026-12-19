@@ -137,6 +137,33 @@
    ]
   },
   {
+   "id": "sec-06",
+   "titre": "Sécurité 6 — Réseaux, harcèlement et bons réflexes",
+   "description": "Les trois piliers de la sécurité, le Wi-Fi public, le cyberharcèlement, qui appeler.",
+   "etapes": [
+    {
+     "id": "sec-06-l1",
+     "type": "lecon",
+     "titre": "Réagir comme un pro"
+    },
+    {
+     "id": "sec-06-e1",
+     "type": "entrainement",
+     "titre": "Les trois piliers et le Wi-Fi"
+    },
+    {
+     "id": "sec-06-e2",
+     "type": "entrainement",
+     "titre": "Stop au cyberharcèlement"
+    },
+    {
+     "id": "sec-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : alerte sur la station"
+    }
+   ]
+  },
+  {
    "id": "sec-eval",
    "titre": "Évaluation — Sécurité",
    "description": "Le sommatif, ouvert par ton professeur.",

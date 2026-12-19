@@ -1,0 +1,111 @@
+{
+ "titre": "Réagir comme un pro",
+ "sections": [
+  {
+   "titre": "Les trois piliers de la sécurité",
+   "html": "<p>Protéger une information, c'est garantir trois choses. Les spécialistes les appellent les <strong>trois piliers</strong> de la sécurité :</p><table><tr><th>Pilier</th><th>Ce qui l'attaque</th><th>Ce qui le protège</th></tr><tr><td><strong>Confidentialité</strong><br>Qui a le droit de lire ?</td><td>mot de passe volé, logiciel espion, réseau écouté</td><td>mots de passe solides, chiffrement, droits d'accès</td></tr><tr><td><strong>Intégrité</strong><br>L'information est-elle restée exacte ?</td><td>note modifiée en cachette, faux message envoyé en ton nom</td><td>lecture seule, session verrouillée, sauvegardes</td></tr><tr><td><strong>Disponibilité</strong><br>Puis-je y accéder quand j'en ai besoin ?</td><td>rançongiciel, panne de disque, site saturé</td><td>sauvegardes 3-2-1, mises à jour</td></tr></table><p>Tout ce que tu as appris dans les chapitres précédents protège au moins un de ces piliers. Devant un problème, demande-toi : <em>lequel des trois est touché ?</em></p>"
+  },
+  {
+   "titre": "Qui attaque, et pourquoi ?",
+   "html": "<table><tr><th>Qui ?</th><th>Pourquoi ?</th></tr><tr><td>Des <strong>escrocs organisés</strong><br>la grande majorité</td><td>l'<strong>argent</strong> : rançons, arnaques, comptes et données revendus</td></tr><tr><td>Des <strong>curieux</strong> et des vantards</td><td>le défi, « pour voir si ça marche »</td></tr><tr><td>Un <strong>proche</strong> : camarade, ancien ami</td><td>la vengeance, la jalousie, la moquerie</td></tr></table><p>« Je n'ai rien d'intéressant » ? Faux : tes données <strong>valent de l'argent</strong>. Un compte de jeu et ses objets se revendent, les adresses et mots de passe volés s'achètent par millions, ton carnet d'adresses sert à piéger tes amis, et ton identité peut servir à ouvrir de faux comptes.</p><p>Les pirates ne te visent presque jamais <em>toi</em> : leurs programmes essaient <strong>tout le monde</strong> en même temps et ramassent ceux qui ont laissé une porte ouverte. Fermer ses portes suffit donc souvent à les faire passer leur chemin.</p><p>Et dans l'autre sens : entrer dans le compte ou l'ordinateur de quelqu'un d'autre, même « pour rire », est <strong>puni par la loi</strong>.</p>"
+  },
+  {
+   "titre": "Le Wi-Fi public",
+   "html": "<p>À la gare, au fast-food ou à l'hôtel, le <strong>Wi-Fi public</strong> est pratique… mais tu partages le réseau avec des inconnus. Deux risques :</p><ul><li>sur un réseau <strong>sans mot de passe</strong>, ce qui n'est pas chiffré peut être <strong>observé</strong> par quelqu'un d'autre ;</li><li>un pirate peut créer un <strong>faux point d'accès</strong> au nom rassurant (« Gare_Gratuit ») : tout ce que tu fais passe alors par son ordinateur.</li></ul><p>Les bons réflexes :</p><ul><li>pas de banque, pas d'achat, pas de mot de passe important sur un Wi-Fi public ;</li><li>vérifier le <strong>https</strong> avant de taper quoi que ce soit ;</li><li>préférer les <strong>données mobiles</strong> (4G ou 5G) ou le partage de connexion d'un proche ;</li><li>désactiver la <strong>connexion automatique</strong> aux réseaux ouverts ;</li><li>un <strong>VPN</strong> fait passer toute ta connexion dans un <strong>tunnel chiffré</strong> : les autres personnes du réseau ne voient plus ce que tu fais.</li></ul>"
+  },
+  {
+   "titre": "Le Wi-Fi de la maison",
+   "html": "<p>À la maison, c'est le <strong>routeur</strong> (la « box ») qui garde la porte du réseau :</p><ul><li>changer son <strong>mot de passe d'administration</strong> par défaut (souvent « admin », que tous les pirates connaissent) ;</li><li>choisir un <strong>mot de passe Wi-Fi long</strong> et la protection <strong>WPA2</strong> ou <strong>WPA3</strong> ;</li><li>créer un <strong>réseau invité</strong> pour les visiteurs et les objets connectés : ils ont Internet, mais pas accès à tes appareils ;</li><li>laisser le routeur faire ses <strong>mises à jour</strong>.</li></ul>"
+  },
+  {
+   "titre": "Le cyberharcèlement",
+   "html": "<p>Le <strong>cyberharcèlement</strong>, ce sont des moqueries, insultes, rumeurs, menaces ou mises à l'écart <strong>répétées</strong>, par écran : messages, réseaux sociaux, jeux en ligne. Il fait très mal parce qu'il :</p><ul><li>suit la victime <strong>partout</strong>, jusque dans sa chambre, à toute heure ;</li><li>se passe devant un <strong>public énorme</strong> ;</li><li>laisse des <strong>traces</strong> qui peuvent être recopiées sans fin.</li></ul><p>Ses formes : insultes et menaces, rumeurs, <strong>faux compte</strong> créé à ton nom, photo ou vidéo diffusée <strong>sans accord</strong>, exclusion d'un groupe, <strong>chantage</strong> à la photo.</p><p>Il y a l'auteur, la victime… et les <strong>témoins</strong>, de loin les plus nombreux. <strong>Aimer, partager ou rire, c'est participer.</strong> Se taire, c'est laisser faire. Soutenir la victime et prévenir un adulte, c'est déjà arrêter la machine.</p><p>Le harcèlement est <strong>puni par la loi</strong>, en ligne aussi. Un pseudonyme ne protège pas : les traces permettent de retrouver l'auteur.</p>"
+  },
+  {
+   "titre": "Réagir en 5 étapes",
+   "html": "<ol><li><strong>Ne pas répondre</strong>, ne pas se venger : cela relance l'auteur.</li><li><strong>Garder des preuves</strong> : des captures d'écran où l'on voit le message, le pseudo et la date. À faire <strong>avant</strong> de bloquer, car tout peut disparaître.</li><li><strong>Bloquer</strong> l'auteur et <strong>signaler</strong> le contenu à la plateforme.</li><li><strong>En parler</strong> à un adulte de confiance : parent, professeur, éducateur, centre PMS. Ce n'est pas « balancer » : c'est se protéger, ou protéger quelqu'un.</li><li>Si c'est grave (menaces, chantage, photo intime) : <strong>porter plainte</strong> à la police, avec les preuves.</li></ol><p><strong>Tu es témoin ?</strong> N'aime pas, ne partage pas ; envoie un mot de soutien à la victime, signale le contenu et préviens un adulte.</p><p><strong>On te fait du chantage</strong> avec une photo ? Ne paie jamais, n'envoie rien d'autre, coupe le contact, garde les preuves et parles-en tout de suite à un adulte. Le coupable, ce n'est pas toi.</p>"
+  },
+  {
+   "titre": "Qui contacter en Belgique ?",
+   "html": "<table><tr><th>Contact</th><th>Pour quoi ?</th></tr><tr><td><strong>103</strong><br>Écoute-Enfants</td><td>parler de ce qui te tracasse : gratuit, anonyme, tous les jours de 10 h à minuit</td></tr><tr><td><strong>116 000</strong><br>Child Focus</td><td>photo ou vidéo qui circule, chantage, mauvaise rencontre en ligne : gratuit</td></tr><tr><td><strong>101</strong> ou <strong>112</strong></td><td>danger immédiat : la police (101), les secours (112)</td></tr><tr><td><strong>Courriel</strong></td><td>transférer un message d'hameçonnage à <code>suspect@safeonweb.be</code></td></tr><tr><td><strong>078 170 170</strong></td><td>carte bancaire volée ou arnaque au paiement : un adulte appelle tout de suite pour faire bloquer la carte</td></tr></table><p>Et dans ton école : ton titulaire, un éducateur, la direction ou le centre PMS sont là pour t'aider.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Réagir à des messages blessants",
+  "fichier": "medias/reagir.svg",
+  "etapes": [
+   {
+    "texte": "Dans le groupe de la classe, des messages blessants arrivent, encore et encore. Que faire ?",
+    "allumer": [
+     "#msg1",
+     "#msg3"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "1. Ne pas répondre. L'envie est forte, mais répondre ou se venger relance l'auteur.",
+    "montrer": [
+     "#etape-1",
+     "#pas-repondre"
+    ],
+    "allumer": [
+     "#etape-1"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "2. Garder des preuves : une capture d'écran avec le message, le pseudo et la date, avant que tout disparaisse.",
+    "montrer": [
+     "#etape-2",
+     "#capture"
+    ],
+    "allumer": [
+     "#etape-2"
+    ],
+    "pause": 3600
+   },
+   {
+    "texte": "3. Seulement ensuite : bloquer l'auteur et signaler le contenu à la plateforme.",
+    "montrer": [
+     "#etape-3",
+     "#bloquer"
+    ],
+    "allumer": [
+     "#etape-3"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "4. En parler à un adulte de confiance, captures à l'appui. On ne reste jamais seul avec ça.",
+    "montrer": [
+     "#etape-4"
+    ],
+    "allumer": [
+     "#etape-4"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "5. Si c'est grave (menaces, chantage) : plainte à la police, avec les preuves.",
+    "montrer": [
+     "#etape-5"
+    ],
+    "allumer": [
+     "#etape-5"
+    ],
+    "pause": 3400
+   },
+   {
+    "texte": "Et pour parler à quelqu'un, gratuitement : le 103 ou le 116 000.",
+    "montrer": [
+     "#numeros"
+    ],
+    "allumer": [
+     "#numeros"
+    ],
+    "pause": 4000
+   }
+  ]
+ }
+}

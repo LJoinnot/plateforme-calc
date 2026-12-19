@@ -66,17 +66,31 @@
    "type": "qcm",
    "consigne": "Où le chiffrement te protège-t-il au quotidien ? (plusieurs réponses)",
    "choix": [
-    "Les sites en https",
-    "Le Wi-Fi protégé par un mot de passe",
     "Les messageries chiffrées de bout en bout",
-    "Une affiche dans le couloir"
+    "Une affiche dans le couloir",
+    "Les sites en https",
+    "Le Wi-Fi protégé par un mot de passe"
    ],
    "bonnes": [
     0,
-    1,
-    2
+    2,
+    3
    ],
    "points": 2
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Tu perds ta clé USB dans le bus. Dans quel cas tes fichiers restent-ils secrets ?",
+   "choix": [
+    "Si les fichiers sont rangés dans un dossier nommé « Privé »",
+    "Si la clé est chiffrée",
+    "Si les extensions sont masquées"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
   }
  ]
 }

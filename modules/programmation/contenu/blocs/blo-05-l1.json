@@ -1,148 +1,99 @@
 {
- "titre": "Programmer des robots",
+ "titre": "Penser avant de programmer",
  "sections": [
   {
-   "titre": "Nos deux robots",
-   "html": "<p>En classe, la carte se glisse dans deux robots :</p><ul><li>le <strong>Cutebot Pro</strong>, une petite voiture à deux roues motrices, avec un capteur d'obstacles à ultrasons, deux capteurs de ligne et des phares de couleur ;</li><li>l'<strong>Air:bit V2</strong>, un drone à quatre hélices qu'on pilote avec une deuxième carte (par radio) ou avec un programme.</li></ul><p>Sur la plateforme, tu t'entraînes avec leurs jumeaux simulés : l'<strong>Astro-Rover</strong> et l'<strong>Astro-Drone</strong>.</p>"
+   "titre": "Un algorithme, c'est quoi ?",
+   "html": "<p>Un <strong>algorithme</strong> est une suite d'<strong>étapes précises</strong>, dans un <strong>ordre précis</strong>, pour résoudre un problème. Une recette de cuisine, un itinéraire, la notice de montage d'un meuble sont des algorithmes. Un <strong>programme</strong>, c'est un algorithme écrit dans un langage que la machine comprend : des blocs, du Python…</p><p>Les bons programmeurs <strong>réfléchissent d'abord</strong> : que doit faire la carte ? Dans quel ordre ? Que faut-il tester ? Ensuite seulement, ils assemblent les blocs.</p>"
   },
   {
-   "titre": "Le rover : deux moteurs",
-   "html": "<p>Chaque roue a son moteur, réglé de −100 % (marche arrière) à 100 % :</p><table><tr><th>Bloc</th><th>Mouvement</th></tr><tr><td>avancer à 50 %</td><td>les deux roues vers l'avant</td></tr><tr><td>tourner à droite</td><td>les roues en sens opposés : il pivote sur place</td></tr><tr><td>moteurs gauche 50 % droite 20 %</td><td>la roue gauche va plus vite : il tourne à droite en avançant</td></tr><tr><td>s'arrêter</td><td>les deux moteurs à 0</td></tr></table><p>Le moteur tourne <strong>jusqu'à ce qu'on change l'ordre</strong> : « avancer » puis « pause 2000 » puis « s'arrêter » = avancer pendant 2 secondes.</p>"
+   "titre": "Le logigramme",
+   "html": "<p>Un <strong>logigramme</strong> (ou organigramme) dessine l'algorithme avec des formes reliées par des <strong>flèches</strong>. On le lit en suivant les flèches depuis « Début ».</p><table><tr><th>Forme</th><th>Rôle</th><th>Exemple</th></tr><tr><td><strong>Ovale</strong></td><td>le début ou la fin</td><td>Début</td></tr><tr><td><strong>Rectangle</strong></td><td>une action, un calcul</td><td>score ← score + 1</td></tr><tr><td><strong>Parallélogramme</strong></td><td>une entrée ou une sortie</td><td>Lire la température ; afficher le score</td></tr><tr><td><strong>Losange</strong></td><td>un test : une question à laquelle on répond par oui ou par non</td><td>température &lt; 10 ?</td></tr></table><p>La flèche <code>←</code> se lit « reçoit » : <code>score ← 0</code> veut dire « la variable score reçoit 0 ».</p>"
   },
   {
-   "titre": "Le rover : ses capteurs",
-   "html": "<ul><li>La <strong>distance de l'obstacle</strong> (en cm) est mesurée par ultrasons, comme une chauve-souris : le capteur envoie un son et mesure le temps de l'écho.</li><li>Les <strong>capteurs de ligne</strong>, sous le robot, voient si le sol est noir ou blanc : de quoi suivre une piste.</li></ul><p>On les lit dans une boucle « toujours » : « si distance &lt; 15 alors s'arrêter sinon avancer ».</p>"
+   "titre": "Du logigramme aux blocs",
+   "html": "<ul><li>Des formes l'une sous l'autre : des blocs <strong>empilés</strong>, exécutés dans l'ordre. C'est la <strong>séquence</strong>.</li><li>Un <strong>losange</strong> : un bloc « <strong>si… sinon</strong> ». La flèche « oui » mène aux blocs de « alors », la flèche « non » à ceux de « sinon ».</li><li>Une flèche qui <strong>remonte</strong> : une <strong>boucle</strong>. Si elle remonte toujours : « toujours ». Si elle dépend d'un test : « tant que » ou « répéter ».</li></ul><p>Tout programme, même très long, n'est fait que de ces trois briques : <strong>séquence, condition, boucle</strong>.</p>"
   },
   {
-   "titre": "Le drone : la sécurité d'abord",
-   "html": "<ol><li><strong>Armer</strong> les moteurs : sans cette sécurité, le drone refuse de décoller.</li><li><strong>Décoller</strong> : il monte à 80 cm et reste sur place.</li><li>Se déplacer : avancer, reculer, aller à gauche, à droite, monter, descendre de X cm ; pivoter de X degrés.</li><li><strong>Atterrir</strong>.</li></ol><p>Un vrai drone se pilote dans un espace dégagé, loin des visages, avec les cheveux attachés. Le simulateur, lui, te dit ce qui se serait passé : trop haut, sorti de la zone, batterie vide…</p>"
+   "titre": "Déboguer",
+   "html": "<p>Un <strong>bug</strong> (une « bestiole ») est une erreur dans un programme. Le mot est devenu célèbre en 1947, quand des ingénieurs ont trouvé un papillon de nuit coincé dans leur ordinateur ! <strong>Déboguer</strong>, c'est chercher et corriger les bugs. Tous les programmeurs en font, tous les jours.</p><ol><li><strong>Observer</strong> : que fait vraiment le programme ?</li><li><strong>Comparer</strong> avec ce qui était prévu : à partir de quel moment ça ne va plus ?</li><li><strong>Chercher</strong> le bloc responsable.</li><li><strong>Corriger une seule chose</strong> à la fois.</li><li><strong>Tester à nouveau</strong>, aussi avec des valeurs limites.</li></ol>"
+  },
+  {
+   "titre": "Les bugs les plus courants",
+   "html": "<table><tr><th>Bug</th><th>Symptôme</th></tr><tr><td>Blocs dans le <strong>mauvais ordre</strong></td><td>tout s'affiche, mais pas au bon moment</td></tr><tr><td><strong>Mauvaise valeur</strong></td><td>pause de 100 au lieu de 1000, boucle qui fait un tour de trop ou de moins</td></tr><tr><td><strong>Condition à l'envers</strong></td><td>&lt; au lieu de &gt; : la carte fait le contraire</td></tr><tr><td>Variable <strong>jamais remise à zéro</strong></td><td>le score continue là où il s'était arrêté</td></tr><tr><td>Bloc <strong>au mauvais endroit</strong></td><td>dans « toujours » au lieu de « au démarrage », ou en dehors de tout</td></tr></table><p>L'astuce des pros : <strong>afficher</strong> la valeur d'une variable avec « montrer nombre » pour voir ce que la carte a « en tête ».</p>"
   }
  ],
  "demo": {
-  "type": "programme",
-  "titre": "Le rover s'arrête devant le mur",
-  "langage": "blocs",
-  "monde": {
-   "arene": {
-    "l": 220,
-    "h": 150,
-    "depart": {
-     "x": 20,
-     "y": 75,
-     "cap": 0
-    },
-    "murs": [
-     {
-      "x": 170,
-      "y": 20,
-      "l": 10,
-      "h": 110
-     }
-    ],
-    "zones": [
-     {
-      "id": "pres-du-mur",
-      "x": 150,
-      "y": 75,
-      "r": 13
-     }
-    ]
-   },
-   "duree": 12000
-  },
-  "depart": {
-   "blocks": {
-    "languageVersion": 0,
-    "blocks": [
-     {
-      "type": "mb_toujours",
-      "inputs": {
-       "CORPS": {
-        "block": {
-         "type": "controls_if",
-         "inputs": {
-          "IF0": {
-           "block": {
-            "type": "logic_compare",
-            "fields": {
-             "OP": "LT"
-            },
-            "inputs": {
-             "A": {
-              "block": {
-               "type": "mb_rover_distance"
-              }
-             },
-             "B": {
-              "shadow": {
-               "type": "math_number",
-               "fields": {
-                "NUM": 15
-               }
-              }
-             }
-            }
-           }
-          },
-          "DO0": {
-           "block": {
-            "type": "mb_rover_arreter",
-            "next": {
-             "block": {
-              "type": "mb_rover_phares",
-              "fields": {
-               "COULEUR": "rouge"
-              }
-             }
-            }
-           }
-          },
-          "ELSE": {
-           "block": {
-            "type": "mb_rover_avancer",
-            "inputs": {
-             "V": {
-              "shadow": {
-               "type": "math_number",
-               "fields": {
-                "NUM": 40
-               }
-              }
-             }
-            }
-           }
-          }
-         },
-         "extraState": {
-          "hasElse": true
-         }
-        }
-       }
-      },
-      "x": 20,
-      "y": 20
-     }
-    ]
-   }
-  },
+  "type": "schema",
+  "titre": "Suivre un logigramme",
+  "fichier": "medias/logigramme-serre.svg",
   "etapes": [
    {
-    "texte": "Toujours : on mesure la distance de l'obstacle.",
-    "pause": 2400
+    "texte": "Le chauffage de la serre. On part de « Début » et on suit les flèches.",
+    "allumer": [
+     "#debut"
+    ],
+    "texteDans": {
+     "#valeur": "température = ? °C"
+    }
    },
    {
-    "texte": "Si elle est plus petite que 15 cm : on s'arrête et on allume les phares rouges. Sinon : on avance.",
-    "pause": 3000
+    "texte": "Parallélogramme : une entrée. On lit le capteur : il fait 6 °C.",
+    "allumer": [
+     "#lire"
+    ],
+    "texteDans": {
+     "#valeur": "température = 6 °C"
+    }
    },
    {
-    "texte": "▶ Exécuter.",
-    "action": "executer",
-    "pause": 6500
+    "texte": "Losange : un test. 6 est-il plus petit que 10 ? Oui.",
+    "allumer": [
+     "#test",
+     "#oui"
+    ]
    },
    {
-    "texte": "Le rover s'est arrêté juste avant le mur, sans le toucher.",
-    "action": "arreter",
-    "pause": 2000
+    "texte": "On suit la flèche « oui ». Rectangle : une action. On allume le chauffage.",
+    "allumer": [
+     "#action-oui"
+    ]
+   },
+   {
+    "texte": "La flèche remonte : c'est une boucle. On recommence.",
+    "allumer": [
+     "#boucle"
+    ]
+   },
+   {
+    "texte": "Nouvelle mesure : la serre s'est réchauffée, il fait 14 °C.",
+    "allumer": [
+     "#lire"
+    ],
+    "texteDans": {
+     "#valeur": "température = 14 °C"
+    }
+   },
+   {
+    "texte": "14 est-il plus petit que 10 ? Non.",
+    "allumer": [
+     "#test",
+     "#non"
+    ]
+   },
+   {
+    "texte": "On suit la flèche « non » : on éteint le chauffage. Et on recommence, sans fin.",
+    "allumer": [
+     "#action-non",
+     "#boucle"
+    ]
+   },
+   {
+    "texte": "En blocs : la flèche qui remonte devient « toujours », le losange devient « si… sinon ».",
+    "allumer": [
+     "#test",
+     "#boucle"
+    ],
+    "pause": 4200
    }
   ]
  }

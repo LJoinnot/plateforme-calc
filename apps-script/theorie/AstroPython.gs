@@ -676,14 +676,20 @@
     this.arene = arene;
     var d = arene.depart || { x: 20, y: 20, cap: 0 };
     this.x = d.x; this.y = d.y; this.cap = d.cap || 0; // cap en degrés, 0 = vers la droite (est), sens horaire (y vers le bas)
-    this.vg = 0; this.vd = 0; // vitesse des roues en % (-100…100)
+    this.vg = 0; this.vd = 0; // consigne de vitesse des roues en % (-100…100)
+    this.rg = 0; this.rd = 0; // vitesse réelle des roues en cm/s : elle rejoint la consigne progressivement (inertie)
     this.collisions = 0; this.enCollision = false;
     this.trace = []; this.zones = {}; this.surLigne = 0; this.pasTotal = 0; this.phares = null;
     this.parcouru = 0;
   }
-  var VITESSE_MAX = 60, ENTRAXE = 9.5, RAYON_ROVER = 7;
+  // ACCELERATION : un vrai robot ne démarre pas et ne s'arrête pas net. À 100 % (60 cm/s), il lui faut 0,25 s et 7,5 cm pour s'arrêter.
+  var VITESSE_MAX = 60, ENTRAXE = 9.5, RAYON_ROVER = 7, ACCELERATION = 240;
   Rover.prototype.avancer = function (dt, t) {
-    var vg = this.vg / 100 * VITESSE_MAX, vd = this.vd / 100 * VITESSE_MAX, s = dt / 1000;
+    var s = dt / 1000, dv = ACCELERATION * s;
+    var cg = this.vg / 100 * VITESSE_MAX, cd = this.vd / 100 * VITESSE_MAX;
+    this.rg += Math.max(-dv, Math.min(dv, cg - this.rg));
+    this.rd += Math.max(-dv, Math.min(dv, cd - this.rd));
+    var vg = this.rg, vd = this.rd;
     var v = (vg + vd) / 2, w = (vd - vg) / ENTRAXE; // rad/s (sens trigonométrique, donc on soustrait en repère écran)
     var cap = this.cap * Math.PI / 180;
     var nx = this.x + Math.cos(cap) * v * s, ny = this.y + Math.sin(cap) * v * s;
@@ -916,6 +922,11 @@
       case "global": return null;
       case "import": {
         for (var m = 0; m < s.modules.length; m++) {
+          if (s.modules[m] === "this" && this.mode === "python") { // clin d'œil : comme dans le vrai Python, « import this » affiche le Zen de Python
+            this.ecrireSortie(ZEN_DE_PYTHON.join("\n") + "\n");
+            this.ecrire(s.alias[m] || "this", new PyModule("this", {}), cadre);
+            continue;
+          }
           var mod = this.module(s.modules[m], s.ligne);
           this.ecrire(s.alias[m] || s.modules[m].split(".")[0], mod, cadre);
         }
@@ -933,6 +944,15 @@
     }
     throw erreur("SyntaxError", "instruction inconnue.", s.ligne);
   };
+  // Le Zen de Python (Tim Peters, PEP 20, domaine public), traduit : affiché par « import this ».
+  var ZEN_DE_PYTHON = ["Le Zen de Python, par Tim Peters", "",
+    "Le beau vaut mieux que le laid.", "L'explicite vaut mieux que l'implicite.", "Le simple vaut mieux que le complexe.", "Le complexe vaut mieux que le compliqué.",
+    "À plat vaut mieux qu'imbriqué.", "L'aéré vaut mieux que le dense.", "La lisibilité compte.", "Les cas particuliers ne le sont pas assez pour enfreindre les règles.",
+    "Même si l'aspect pratique l'emporte sur la pureté.", "Les erreurs ne devraient jamais passer sous silence.", "À moins d'avoir été explicitement réduites au silence.",
+    "Face à l'ambiguïté, refuse la tentation de deviner.", "Il devrait y avoir une façon évidente, et de préférence une seule, de faire les choses.",
+    "Même si cette façon n'est pas évidente au premier abord, à moins d'être néerlandais.", "Maintenant vaut mieux que jamais.", "Même si jamais vaut souvent mieux que « tout de suite ».",
+    "Si la solution est difficile à expliquer, c'est une mauvaise idée.", "Si la solution est facile à expliquer, c'est peut-être une bonne idée.",
+    "Les espaces de noms sont une sacrée bonne idée : utilisons-en davantage !"];
   Machine.prototype.module = function (nom, ligne) {
     var m = this.natifs.__modules[nom];
     if (!m) throw erreur("ModuleNotFoundError", "le module « " + nom + " » n'existe pas ici.", ligne);
@@ -1519,7 +1539,7 @@
         if (!d.enVol) return null;
         d.cible = { x: d.x, y: d.y, z: 0 };
         while (d.cible && d.enVol) yield new Signal("attente", PAS_MONDE);
-        d.enVol = false; d.arme = false; d.atterrissages++;
+        d.enVol = false; d.arme = false; d.atterrissages++; d.tAtterri = M.t;
         return null;
       }),
       monter: natifGen("monter", function* (args, kw, ligne) { yield* volerVers(ligne, 0, 0, nombreDe(args[0], ligne), 0); return null; }),
@@ -1616,7 +1636,8 @@
         for (var j = 0; j < this.fibres.length; j++) if (!this.fibres[j].fini && !this.fibres[j].saisie) prochain = Math.min(prochain, this.fibres[j].reveil);
         if (this.prochainEv < this.evenements.length) prochain = Math.min(prochain, this.evenements[this.prochainEv].t);
         for (var k = 0; k < this.boutonsTenus.length; k++) prochain = Math.min(prochain, this.boutonsTenus[k].fin);
-        var actif = (monde.rover && (monde.rover.vg || monde.rover.vd)) || (monde.drone && monde.drone.cible);
+        var rv = monde.rover; // le rover compte comme « actif » tant qu'il freine encore
+        var actif = (rv && (rv.vg || rv.vd || Math.abs(rv.rg) > 0.01 || Math.abs(rv.rd) > 0.01)) || (monde.drone && monde.drone.cible);
         if (prochain === Infinity && !actif) { if (this.fibres.every(function (x) { return x.fini; }) && this.prochainEv >= this.evenements.length) this.termine = true; this.t = Math.max(this.t, Math.min(fin, this.t)); return; }
         var cible = Math.min(prochain, fin);
         if (cible <= this.t) { if (cible >= fin) return; cible = this.t; }
@@ -1809,7 +1830,12 @@
               if (ok && v.zones) ok = v.zones.every(function (z) { return r.zones[z] !== undefined; }) && v.zones.every(function (z, i) { return i === 0 || r.zones[v.zones[i - 1]] <= r.zones[z]; });
               if (ok && v.sansCollision) ok = r.collisions === 0;
               if (ok && v.ligneMin) ok = r.pasTotal > 0 && r.surLigne / r.pasTotal * 100 >= v.ligneMin;
-              if (ok && v.arret) ok = r.vg === 0 && r.vd === 0;
+              if (ok && v.arret) ok = r.vg === 0 && r.vd === 0 && Math.abs(r.rg) < 0.5 && Math.abs(r.rd) < 0.5;
+              if (ok && v.arretDans) { // arrêté, et à l'arrêt DANS la zone (distance de freinage comprise)
+                var za = (r.arene.zones || []).filter(function (z) { return z.id === v.arretDans; })[0];
+                ok = !!za && r.vg === 0 && r.vd === 0 && Math.abs(r.rg) < 0.5 && Math.abs(r.rd) < 0.5 && Math.hypot(r.x - za.x, r.y - za.y) <= (za.r || 10);
+                if (!ok && za && opts.detail && r.vg === 0 && r.vd === 0) detail = "le rover s'arrête à " + Math.round(Math.hypot(r.x - za.x, r.y - za.y)) + " cm du centre de la zone";
+              }
               if (ok && v.parcouruMin) ok = r.parcouru >= v.parcouruMin;
               if (ok && v.phares) ok = r.phares !== null;
               break;
@@ -1830,8 +1856,34 @@
     });
     var rates = resultats.filter(function (r) { return !r.ok; });
     var premiere = Object.keys(cache).map(function (k) { return cache[k].erreur; }).filter(function (e) { return e; })[0];
-    return { ok: !rates.length && resultats.length > 0, resultats: resultats, erreur: premiere ? premiere.texte() : "", message: rates.length ? rates[0].message + (rates[0].detail && opts.detail ? " (" + rates[0].detail + ")" : "") : "" };
+    var bilan = { ok: !rates.length && resultats.length > 0, resultats: resultats, erreur: premiere ? premiere.texte() : "", message: rates.length ? rates[0].message + (rates[0].detail && opts.detail ? " (" + rates[0].detail + ")" : "") : "" };
+    // Mission chronométrée (tache.medailles = { or: ms, argent: ms }) : temps de la mission dans le monde visible de la tâche
+    if (bilan.ok && tache.medailles && tache.monde) {
+      var tps = tempsMission(lancer(tache.monde));
+      if (tps !== null) bilan.mesure = { temps: Math.round(tps), medaille: medailleDe(tache.medailles, tps) };
+    }
+    return bilan;
   }
+  /** Temps (ms virtuelles) auquel la mission du monde est accomplie : dernière zone atteinte (rover) ou atterrissage (drone). null sinon. */
+  function tempsMission(m) {
+    var monde = m && m.monde;
+    if (!monde || m.erreur) return null;
+    var d = monde.drone, r = monde.rover;
+    if (d) {
+      if (d.crash || d.enVol || d.tAtterri === undefined) return null;
+      var bs = d.espace.balises || [];
+      for (var j = 0; j < bs.length; j++) if (d.balises[bs[j].id] === undefined) return null;
+      return d.tAtterri;
+    }
+    if (r) {
+      var zs = r.arene.zones || [], t = 0;
+      if (!zs.length) return null;
+      for (var i = 0; i < zs.length; i++) { if (r.zones[zs[i].id] === undefined) return null; t = Math.max(t, r.zones[zs[i].id]); }
+      return t;
+    }
+    return null;
+  }
+  function medailleDe(seuils, temps) { return temps <= seuils.or ? "or" : temps <= seuils.argent ? "argent" : "bronze"; }
   function sousSuite(vus, attendus) { var i = 0; for (var k = 0; k < vus.length && i < attendus.length; k++) if (vus[k] === attendus[i]) i++; return i === attendus.length; }
   function finCorrespond(lignes, att) {
     // Les lignes attendues doivent être les DERNIÈRES lignes affichées (hors lignes de saisie), dans l'ordre.
@@ -1858,6 +1910,8 @@
     Machine: Machine,
     executer: executer,
     verifier: verifier,
+    tempsMission: tempsMission,
+    medailleDe: medailleDe,
     structure: function (code) { return structure(analyser(code)); },
     enTexte: enTexte,
     ICONES: ICONES, FLECHES: FLECHES, POLICE: POLICE, NOTES: NOTES,

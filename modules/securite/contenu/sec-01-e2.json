@@ -34,12 +34,12 @@
    "type": "qcm",
    "consigne": "Qu'est-ce qui rend un mot de passe le plus difficile à deviner ?",
    "choix": [
-    "Sa longueur",
     "Le fait qu'il contienne mon prénom",
-    "Une majuscule au début"
+    "Une majuscule au début",
+    "Sa longueur"
    ],
    "bonnes": [
-    0
+    2
    ],
    "points": 1
   },

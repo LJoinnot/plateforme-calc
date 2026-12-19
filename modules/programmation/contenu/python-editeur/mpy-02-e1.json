@@ -115,12 +115,12 @@
    "type": "qcm",
    "consigne": "Quelle ligne teste si x est égal à 3 ?",
    "choix": [
-    "if x = 3:",
     "if x == 3:",
+    "if x = 3:",
     "if x === 3"
    ],
    "bonnes": [
-    1
+    0
    ],
    "points": 1
   }

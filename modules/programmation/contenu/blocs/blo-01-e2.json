@@ -104,11 +104,11 @@
    "consigne": "On met « montrer l'icône cœur » puis « montrer l'icône petit cœur » dans « toujours », sans pause. Que voit-on ?",
    "choix": [
     "Le cœur qui bat lentement",
-    "Presque toujours le même dessin, le changement est trop rapide pour l'œil",
-    "Rien du tout"
+    "Rien du tout",
+    "Presque toujours le même dessin, le changement est trop rapide pour l'œil"
    ],
    "bonnes": [
-    1
+    2
    ],
    "points": 1,
    "astuce": "Sans pause, la carte change d'image bien plus vite que ce que l'œil peut suivre."

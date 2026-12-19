@@ -24,8 +24,8 @@
    "type": "qcm",
    "consigne": "La règle 3-2-1, c'est…",
    "choix": [
-    "3 copies, 2 supports différents, 1 copie ailleurs",
     "3 mots de passe, 2 comptes, 1 antivirus",
+    "3 copies, 2 supports différents, 1 copie ailleurs",
     "3 sauvegardes par jour"
    ],
    "points": 1,
@@ -36,9 +36,9 @@
    "type": "qcm",
    "consigne": "Tu partages un exposé pour que ta famille le regarde. Quel droit ?",
    "choix": [
-    "Lecture seule",
     "Modification",
-    "Administrateur"
+    "Administrateur",
+    "Lecture seule"
    ],
    "points": 1,
    "multiple": false

@@ -66,8 +66,8 @@
    "consigne": "Vrai domaine de https://securite.astro-ecole.be.verifier-compte.info/ ?",
    "choix": [
     "astro-ecole.be",
-    "verifier-compte.info",
-    "securite"
+    "securite",
+    "verifier-compte.info"
    ],
    "points": 1,
    "multiple": false

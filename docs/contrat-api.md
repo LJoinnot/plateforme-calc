@@ -95,9 +95,10 @@ côté navigateur et côté serveur) ; `{{B2}}` / `{{G1|%}}` dans la consigne et
 
 ## Académie (Academie.gs) et équipage (Equipage.gs)
 
-- `academie.etat` → `{ prof, cristaux, credits, grade, gradeSuivant, reglages, boutique: [{id, type, nom, description, prix, cristaux, visible, possede}], bareme }`.
+- `academie.etat` → `{ prof, cristaux, credits, grade, gradeSuivant, reglages, medailles: { "<exId>/<tache>": "bronze" | "argent" | "or" }, boutique: [{id, type, nom, description, prix, cristaux, visible, possede}], bareme }`.
 - `academie.acheter` `{article}` : refusé sans les cristaux requis ou sans assez de crédits ; l'article acheté est équipé.
 - `academie.reglages` `{reglages: {theme?, musique?, volume?, grille?}}` : thème et musique seulement s'ils sont possédés.
 - `equipage.etat` (`{classe}` pour le prof) → `{ prof, classes?, energieGains, vaisseau: { classe, effectif, energie, etape, etapes, suivante, distance, mission: {titre, texte, objectif, valeur, reussie, fin, recompense}, equipage: {aides, objectif, recompense, moi}, meteores, journal, energieJour, energieJourMax } }`. Lire l'état donne à l'élève ses récompenses collectives (mission, 80 %) de la semaine et de la précédente s'il a aidé.
 - `admin.equipage.meteores` `{classe | "*", minutes 5…60}` : énergie et plafond du jour doublés jusqu'à la fin.
 - Les gains arrivent seuls avec les réussites (`gainsReussite`, défis shiny, séries, `cmd.sauver` qui renvoie `academie`).
+- `mission.medaille` `{exId, tache, reponse: {code}}` (Theorie.gs) : missions chronométrées des entraînements de programmation (tâche « programme » avec `medailles: {or, argent}` en millisecondes et un `monde`). Le serveur **rejoue** le programme dans AstroPython : le temps et la médaille viennent de sa simulation, jamais du navigateur. Renvoie `{ reussi, medaille, temps, enregistre, gains?, medailles? }`. Chaque niveau n'est payé qu'une fois (sources `medaille:<exId>/<tache>:<niveau>` ; bronze 5 crédits, argent 10, or 15 et 1 cristal) ; le professeur n'enregistre rien.

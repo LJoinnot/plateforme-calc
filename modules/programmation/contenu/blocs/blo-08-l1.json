@@ -1,0 +1,150 @@
+{
+ "titre": "Piloter un drone",
+ "sections": [
+  {
+   "titre": "Notre robot volant",
+   "html": "<p>L'<strong>Air:bit V2</strong> est un drone à <strong>quatre hélices</strong> construit autour de la carte. En classe, on le pilote avec une <strong>deuxième carte</strong> qui sert de télécommande : elle envoie ses ordres par <strong>radio</strong> (souviens-toi du chapitre 6).</p><p>Sur la plateforme, son jumeau simulé, l'<strong>Astro-Drone</strong>, se programme directement avec des blocs simples : décoller, avancer, monter, atterrir.</p>"
+  },
+  {
+   "titre": "La sécurité d'abord",
+   "html": "<p>Un drone, ce sont quatre hélices qui tournent très vite. Avant chaque vol :</p><ol><li>un <strong>espace dégagé</strong>, loin des visages ;</li><li>les <strong>cheveux longs attachés</strong> ;</li><li>une <strong>batterie chargée</strong> ;</li><li>on <strong>arme</strong> les moteurs seulement quand tout le monde est prêt.</li></ol><p><strong>Armer</strong>, c'est déverrouiller les moteurs : sans cette sécurité, le drone refuse de décoller. En cas de problème, un seul réflexe : <strong>atterrir</strong>. Et on ne rattrape jamais un drone en vol avec la main.</p>"
+  },
+  {
+   "titre": "Les quatre commandes du pilote",
+   "html": "<p>Un pilote de drone dose quatre commandes, qui portent des noms d'aviation :</p><table><tr><th>Commande</th><th>Ce que fait le drone</th></tr><tr><td><strong>Gaz</strong></td><td>les quatre hélices tournent plus ou moins vite : il <strong>monte</strong> ou <strong>descend</strong></td></tr><tr><td><strong>Tangage</strong></td><td>son nez pique ou se relève : il <strong>avance</strong> ou <strong>recule</strong></td></tr><tr><td><strong>Roulis</strong></td><td>il penche sur le côté : il glisse <strong>à gauche</strong> ou <strong>à droite</strong></td></tr><tr><td><strong>Lacet</strong></td><td>il <strong>pivote</strong> sur lui-même, comme une toupie</td></tr></table><p>Avec le vrai drone, la télécommande est une <strong>deuxième carte</strong> : on l'<strong>incline</strong> pour le tangage et le roulis (son accéléromètre mesure l'inclinaison), et elle envoie les quatre commandes par <strong>radio</strong>, plusieurs fois par seconde. Chaque équipe règle son propre <strong>groupe radio</strong>, le même sur la télécommande et sur le drone : sinon, on piloterait le drone des voisins !</p><p>Les blocs de l'Astro-Drone dosent ces commandes pour toi : « avancer de 100 cm », c'est du tangage, juste le temps qu'il faut.</p>"
+  },
+  {
+   "titre": "Se déplacer dans l'espace",
+   "html": "<table><tr><th>Bloc</th><th>Effet</th></tr><tr><td>décoller</td><td>monte à 80 cm et reste sur place</td></tr><tr><td>avancer, reculer de … cm</td><td>vers l'avant ou l'arrière</td></tr><tr><td>aller à gauche, à droite de … cm</td><td>sur le côté, sans tourner</td></tr><tr><td>monter, descendre de … cm</td><td>change l'altitude</td></tr><tr><td>pivoter de … °</td><td>tourne sur place (nombre positif : vers la droite)</td></tr><tr><td>atterrir</td><td>descend jusqu'au sol et coupe les moteurs</td></tr></table><p>Les déplacements se font par rapport au <strong>nez du drone</strong> : après un pivot de 90°, « avancer » ne va plus dans la même direction !</p>"
+  },
+  {
+   "titre": "Altitude, obstacles et batterie",
+   "html": "<ul><li>Une <strong>balise</strong> se valide en passant dedans, à la bonne <strong>altitude</strong> (à 30 cm près) : elle est notée sur la carte.</li><li>Un <strong>obstacle</strong> a une hauteur (☄ 110 cm) : on le contourne… ou on passe <strong>par-dessus</strong>.</li><li>Le <strong>plafond</strong> de la salle est à 220 cm : plus haut, c'est l'accident.</li><li>La <strong>batterie</strong> se vide en vol : environ deux minutes d'autonomie. On atterrit avant qu'elle soit vide !</li></ul><p>Le simulateur te dit ce qui se serait passé en vrai : trop haut, sorti de la zone, choc, batterie vide…</p>"
+  },
+  {
+   "titre": "Le plan de vol",
+   "html": "<p>Avant de programmer, les pilotes préparent un <strong>plan de vol</strong> : ils dessinent le trajet, notent les distances et les altitudes, puis testent étape par étape.</p><p>Les exercices marqués 🏁 sont <strong>chronométrés</strong> :</p><ul><li>🥉 <strong>bronze</strong> : mission réussie ;</li><li>🥈 <strong>argent</strong> et 🥇 <strong>or</strong> : mission réussie plus vite.</li></ul><p>Ta meilleure médaille est gardée et rapporte des crédits : tu peux retenter ta chance autant de fois que tu veux. Le drone vole toujours à la même vitesse : pour gagner du temps, il faut trouver le <strong>chemin le plus court</strong>.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Un premier vol",
+  "langage": "blocs",
+  "monde": {
+   "espace": {
+    "l": 400,
+    "h": 240,
+    "depart": {
+     "x": 60,
+     "y": 120
+    },
+    "plafond": 220,
+    "balises": [
+     {
+      "id": "balise",
+      "nom": "Balise",
+      "x": 210,
+      "y": 120,
+      "z": 80,
+      "r": 25
+     }
+    ],
+    "piste": {
+     "x": 360,
+     "y": 120,
+     "r": 30
+    }
+   },
+   "duree": 20000
+  },
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_au_demarrage",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_drone_armer",
+         "next": {
+          "block": {
+           "type": "mb_drone_decoller",
+           "next": {
+            "block": {
+             "type": "mb_drone_deplacer",
+             "fields": {
+              "SENS": "avancer"
+             },
+             "inputs": {
+              "N": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 150
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "mb_drone_deplacer",
+               "fields": {
+                "SENS": "avancer"
+               },
+               "inputs": {
+                "N": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 150
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "mb_drone_atterrir"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "Le plan de vol : armer, décoller, avancer deux fois de 150 cm, atterrir.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter. Le drone s'arme et monte à 80 cm.",
+    "action": "executer",
+    "pause": 3200
+   },
+   {
+    "texte": "Il traverse la balise à la bonne altitude : elle est validée.",
+    "pause": 3600
+   },
+   {
+    "texte": "Puis il rejoint la piste et se pose. Regarde l'altitude et la batterie dans le tableau de bord.",
+    "pause": 5200
+   },
+   {
+    "texte": "Mission accomplie.",
+    "action": "arreter",
+    "pause": 1500
+   }
+  ]
+ }
+}

@@ -6,8 +6,15 @@ import { progression } from "../progression.js";
 import { album, ALBUMS } from "../boosters.js";
 import { remediation, panneauRemediation } from "../remediation.js";
 import { boutonCentre } from "../navigation.js";
+import { academie } from "../academie.js";
 
 const ICONES = { lecon: "📘", entrainement: "🏋️", formatif: "📝", sommatif: "🎯" };
+// Missions chronométrées (galaxie des 4e) : médailles déjà gagnées dans un exercice, de la meilleure à la moins bonne
+const ICONES_MEDAILLES = { or: "🥇", argent: "🥈", bronze: "🥉" };
+function medaillesDe(exId) {
+  const m = (academie.etat() || {}).medailles || {};
+  return Object.keys(m).filter((k) => k.startsWith(exId + "/")).map((k) => m[k]).sort((a, b) => "or argent bronze".indexOf(a) - "or argent bronze".indexOf(b)).map((n) => ICONES_MEDAILLES[n] || "").join("");
+}
 const LIBELLES = { lecon: "Leçon", entrainement: "Entraînement (non noté)", formatif: "Formatif (compte pour la période)", sommatif: "Sommatif (compte pour la délibération) · reprend les formatifs ci-dessus, ouvert par ton professeur" };
 
 let desabonnerAlbum = null;
@@ -74,8 +81,8 @@ export async function vueAccueil(ctx, opts = {}) {
       liste.append(el("li", { className: `etape etape-${e.type} ${classe}${prochaine ? " prochaine" : ""}`, dataset: { etape: e.id } },
         el("a", { href: lien, id: prochaine ? "etapeProchaine" : undefined },
           el("span", { className: "etape-icone", "aria-hidden": "true" }, ICONES[e.type]),
-          el("span", { className: "etape-texte" }, el("strong", {}, e.titre), el("small", {}, LIBELLES[e.type])),
-          el("span", { className: "etape-etat" }, etat || (prochaine ? "▶ À faire maintenant" : "")))));
+          el("span", { className: "etape-texte" }, el("strong", {}, e.titre), el("small", {}, LIBELLES[e.type] + (e.missions ? ` · 🏁 ${e.missions > 1 ? e.missions + " missions chronométrées" : "mission chronométrée"}` : ""))),
+          el("span", { className: "etape-etat" }, [etat || (prochaine ? "▶ À faire maintenant" : ""), e.missions ? medaillesDe(e.id) : ""].filter(Boolean).join(" ")))));
     });
     totalFaits += faits; totalEtapes += comptees;
     const termine = comptees > 0 && faits === comptees;
