@@ -7,7 +7,7 @@
   },
   {
    "titre": "Ce qu'il y a sur la carte",
-   "html": "<table><tr><th>Élément</th><th>Rôle</th></tr><tr><td><strong>25 LED</strong> (5 × 5)</td><td>afficher des nombres, du texte, des icônes, des dessins</td></tr><tr><td><strong>Boutons A et B</strong></td><td>réagir quand on appuie</td></tr><tr><td><strong>Logo tactile</strong></td><td>réagir quand on le touche</td></tr><tr><td><strong>Capteurs</strong></td><td>lumière, température, accéléromètre (secousses, inclinaison), boussole</td></tr><tr><td><strong>Haut-parleur</strong></td><td>jouer des notes et des mélodies</td></tr><tr><td><strong>Radio</strong></td><td>envoyer des messages à d'autres cartes</td></tr><tr><td><strong>Broches</strong></td><td>brancher des moteurs, comme ceux d'un robot</td></tr></table>"
+   "html": "<table><tr><th>Élément</th><th>Rôle</th></tr><tr><td><strong>25 LED</strong> (5 × 5)</td><td>afficher des nombres, du texte, des icônes, des dessins</td></tr><tr><td><strong>Boutons A et B</strong></td><td>réagir quand on appuie</td></tr><tr><td><strong>Logo tactile</strong></td><td>réagir quand on le touche</td></tr><tr><td><strong>Capteurs</strong></td><td>lumière, température, accéléromètre (secousses, inclinaison), boussole, microphone (bruit)</td></tr><tr><td><strong>Haut-parleur</strong></td><td>jouer des notes et des mélodies</td></tr><tr><td><strong>Radio</strong></td><td>envoyer des messages à d'autres cartes</td></tr><tr><td><strong>Broches</strong></td><td>les contacts dorés du bas de la carte : on y branche des capteurs, des moteurs ou un robot entier</td></tr></table>"
   },
   {
    "titre": "L'éditeur par blocs",
@@ -16,6 +16,10 @@
   {
    "titre": "Afficher sur les LED",
    "html": "<table><tr><th>Bloc</th><th>Effet</th></tr><tr><td>montrer nombre</td><td>affiche un nombre (il défile s'il a plusieurs chiffres)</td></tr><tr><td>montrer texte</td><td>fait défiler un texte</td></tr><tr><td>montrer l'icône</td><td>un dessin tout prêt : cœur, smiley…</td></tr><tr><td>montrer LED</td><td>ton propre dessin, case par case</td></tr><tr><td>effacer l'écran</td><td>éteint toutes les LED</td></tr><tr><td><strong>pause (ms)</strong></td><td>attend : <strong>1000 ms = 1 seconde</strong></td></tr></table><p>Sans pause, les images se suivent si vite qu'on ne les voit pas !</p>"
+  },
+  {
+   "titre": "Du simulateur à la vraie carte",
+   "html": "<p>Le simulateur sert à mettre ton programme au point. Pour l'envoyer sur la <strong>vraie carte</strong> :</p><ol><li><strong>teste</strong> d'abord dans le simulateur ;</li><li>clique sur <strong>Télécharger</strong> : l'éditeur fabrique un fichier <code>.hex</code>, ton programme traduit dans le langage du microcontrôleur ;</li><li>branche la carte avec le <strong>câble USB</strong> (elle apparaît comme une clé USB) et <strong>copie</strong> le fichier dessus : le voyant à l'arrière clignote pendant le transfert ;</li><li>le programme <strong>démarre tout seul</strong>.</li></ol><p>Il reste dans la carte, même débranchée : avec son boîtier de piles, elle fonctionne loin de l'ordinateur. Un nouveau programme <strong>remplace</strong> l'ancien, et le bouton à l'arrière relance le programme depuis le début.</p>"
   }
  ],
  "demo": {

@@ -75,11 +75,11 @@
    "consigne": "Que fait ce programme ?<br><code>i = 0<br>while i < 3:<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)</code>",
    "choix": [
     "Il affiche 0, 1, 2",
-    "Il affiche 0 sans fin : i ne change jamais",
-    "Rien"
+    "Rien",
+    "Il affiche 0 sans fin : i ne change jamais"
    ],
    "bonnes": [
-    1
+    2
    ],
    "points": 1
   }

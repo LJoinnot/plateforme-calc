@@ -22,7 +22,7 @@ const selecteurExiste = (sel, texte) => sel.split(",").map((s) => s.trim()).ever
 // Marques et noms réels interdits (règle du professeur) ; les leçons du chapitre « familles de systèmes » sont l'exception.
 const MARQUES = /\b(windows|macos|mac os|linux|android|ios|ipados|chromeos|apple|microsoft|google|intel|amd|nvidia|samsung|word|excel|powerpoint|chrome|firefox|edge|safari|photoshop|vlc|whatsapp|discord|youtube|steam|playstation|xbox|nintendo|usb\s*key)\b/i;
 // Théorie seulement (décision du professeur) : vrais noms des systèmes, la touche du logo du système et les logiciels de traitement de texte connus.
-const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-l2", "log-02-e1", "log-02-e3", "log-02-f1", "cla-04-l1", "txt-01-l1", "dia-01-l1", "blo-01-l1", "blo-05-l1", "mpy-01-l1", "mpy-04-l1"]);
+const EXCEPTIONS_NOMS = new Set(["log-02-l1", "log-02-l2", "log-02-e1", "log-02-e3", "log-02-f1", "cla-04-l1", "txt-01-l1", "dia-01-l1", "blo-01-l1", "mpy-01-l1"]);
 
 for (const [d, pre] of Object.entries(MODULES)) {
   const cat = lire(d, "catalogue");
@@ -98,11 +98,23 @@ const ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesPresentations.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesGalaxie4.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
 const APPS = Object.values(MODULES);
 const cartes = ctx.CARTES.filter((c) => APPS.includes(c.app));
-t("cartes : 24 par module, une légendaire par série", () => {
-  for (const a of APPS) assert.strictEqual(cartes.filter((c) => c.app === a).length, 24, a);
+t("cartes : des séries de 6 (au moins 4 par module), une légendaire par série", () => {
+  const RARETES_SERIE = ["commune", "commune", "peu-commune", "rare", "epique", "legendaire"], GALAXIE_4 = ["blo", "mpy", "pyt", "sec"];
+  for (const a of APPS) {
+    const n = cartes.filter((c) => c.app === a).length;
+    assert.ok(n >= 24 && n % 6 === 0, `${a} : ${n} cartes`);
+  }
+  assert.strictEqual(new Set(cartes.map((c) => c.id)).size, cartes.length, "identifiants de cartes en double");
   ctx.SERIES_CARTES.filter((s) => APPS.includes(s.app)).forEach((s) => {
     const l = cartes.find((c) => c.id === s.legendaire);
     assert.ok(l && l.rarete === "legendaire" && l.serie === s.id, s.id);
+    const raretes = cartes.filter((c) => c.serie === s.id).map((c) => c.rarete);
+    assert.strictEqual(raretes.length, 6, s.id + " : 6 cartes par série");
+    assert.strictEqual(raretes.filter((r) => r === "legendaire").length, 1, s.id + " : une seule légendaire");
+    if (GALAXIE_4.includes(s.app)) assert.strictEqual(raretes.join(" "), RARETES_SERIE.join(" "), s.id);
+    // La série s'ouvre quand l'élève entre dans son chapitre : ce chapitre doit exister dans le catalogue du module.
+    const cat = lire(Object.keys(MODULES).find((d) => MODULES[d] === s.app), "catalogue");
+    assert.ok(cat.modules.some((m) => m.id === s.module), `${s.id} → ${s.module} absent du catalogue`);
   });
   for (const a of APPS) assert.ok(ctx.MODULES_TOUJOURS_OUVERTS.includes(a + "-01"), a);
 });
@@ -163,5 +175,24 @@ t("crédit partiel des simulateurs", () => {
     verifs: [{ type: "complet" }, { type: "min", categorie: "x", attr: "go", valeur: 16 }, { type: "max", attr: "prix", valeur: 20 }] };
   assert.strictEqual(E.gradeTask(k, {}).score, 0);
   assert.strictEqual(E.gradeTask(k, { x: "x1" }).score, 1);
+});
+t("explorateur : corbeille de départ (restaurer, puis vider)", () => {
+  const x = { id: "x", type: "explorateur", points: 4, depart: { "Documents/": "", "Téléchargements/": "" },
+    corbeille: [{ nom: "rapport.odt", origine: "Documents/", contenu: "Rapport" }, { nom: "piege.exe", origine: "Téléchargements/", contenu: "@programme" }],
+    verifs: [{ type: "existe", chemin: "Documents/rapport.odt" }, { type: "pasCorbeille", nom: "piege.exe" }, { type: "absent", chemin: "Téléchargements/piege.exe" }] };
+  const jete = (nom, origine) => ({ nom, origine });
+  const depart = { fichiers: x.depart, corbeille: [jete("rapport.odt", "Documents/"), jete("piege.exe", "Téléchargements/")] };
+  assert.strictEqual(E.gradeTask(x, depart).score, 0, "rien fait : 0");
+  assert.strictEqual(E.gradeTask(x, undefined).score, 0, "rien envoyé = état de départ, corbeille comprise");
+  assert.strictEqual(E.gradeTask(x, { fichiers: x.depart, corbeille: [] }).score, 2, "vidée trop tôt : le rapport est perdu");
+  assert.strictEqual(E.gradeTask(x, { fichiers: Object.assign({ "Documents/rapport.odt": "" }, x.depart), corbeille: [jete("piege.exe", "Téléchargements/")] }).score, 2, "restauré, corbeille pas vidée");
+  assert.strictEqual(E.gradeTask(x, { fichiers: Object.assign({ "Documents/rapport.odt": "", "Téléchargements/piege.exe": "" }, x.depart), corbeille: [] }).score, 2, "le piège restauré aussi : pénalisé");
+  const parfait = E.gradeTask(x, { fichiers: Object.assign({ "Documents/rapport.odt": "" }, x.depart), corbeille: [] });
+  assert.ok(parfait.ok && parfait.score === 4, "restauré puis vidé : tout juste");
+  assert.ok(E.gradeTask(x, reponsesParfaites([x], E, "x").x).ok, "la réponse parfaite des tests tient compte de la corbeille de départ");
+  // Sans le champ « corbeille », rien ne change : la corbeille de départ est vide
+  const y = { id: "y", type: "explorateur", points: 2, depart: { "Documents/": "", "Documents/a.txt": "a" }, verifs: [{ type: "corbeille", nom: "a.txt" }] };
+  assert.strictEqual(E.gradeTask(y, undefined).score, 0);
+  assert.ok(E.gradeTask(y, { fichiers: { "Documents/": "" }, corbeille: [jete("a.txt", "Documents/")] }).ok);
 });
 console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte / Présentations / galaxie des 4e réussis");

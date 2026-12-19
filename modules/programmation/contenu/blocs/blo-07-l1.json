@@ -1,0 +1,158 @@
+{
+ "titre": "Piloter un rover",
+ "sections": [
+  {
+   "titre": "Notre robot roulant",
+   "html": "<p>En classe, la carte se glisse dans le <strong>Cutebot Pro</strong> : une petite voiture à <strong>deux roues motrices</strong>, avec un capteur d'obstacles à <strong>ultrasons</strong> (ses deux « yeux »), deux <strong>capteurs de ligne</strong> sous le châssis et des <strong>phares</strong> de couleur. La carte lui sert de cerveau : par ses <strong>broches</strong>, elle commande les moteurs et lit les capteurs.</p><p>Sur la plateforme, tu t'entraînes avec son jumeau simulé : l'<strong>Astro-Rover</strong>. Le tableau de bord sous l'arène affiche en direct ce que mesurent ses capteurs.</p>"
+  },
+  {
+   "titre": "Deux moteurs",
+   "html": "<p>Chaque roue a son moteur, réglé de −100 % (marche arrière) à 100 % :</p><table><tr><th>Bloc</th><th>Mouvement</th></tr><tr><td>avancer à 50 %</td><td>les deux roues vers l'avant</td></tr><tr><td>tourner à droite</td><td>les roues en sens opposés : il pivote sur place</td></tr><tr><td>moteurs gauche 50 % droite 20 %</td><td>la roue gauche va plus vite : il tourne à droite en avançant</td></tr><tr><td>s'arrêter</td><td>les deux moteurs à 0</td></tr></table><p>Le moteur tourne <strong>jusqu'à ce qu'on change l'ordre</strong> : « avancer », puis « pause 2000 », puis « s'arrêter » = avancer pendant 2 secondes.</p>"
+  },
+  {
+   "titre": "Vitesse, temps, distance",
+   "html": "<p>À 50 %, le rover roule à environ <strong>30 cm par seconde</strong> ; à 100 %, 60 cm par seconde. Pour savoir combien de temps rouler :</p><p><strong>temps = distance ÷ vitesse</strong> : pour 90 cm à 50 %, il faut 90 ÷ 30 = 3 secondes, donc « pause 3000 ».</p><p>Pour un quart de tour sur place : « tourner à 50 % » pendant environ 250 ms.</p><p>Un vrai robot ne démarre pas et ne s'arrête pas d'un coup : il lui faut une <strong>distance de freinage</strong>, d'autant plus longue qu'il roule vite (plus de 7 cm à 100 % !). Ces nombres changent aussi avec les piles et le sol : <strong>essaie, observe, ajuste</strong>.</p>"
+  },
+  {
+   "titre": "Ses capteurs",
+   "html": "<ul><li>La <strong>distance de l'obstacle</strong> (en cm) est mesurée par ultrasons, comme le fait une chauve-souris : le capteur envoie un son très aigu et mesure le temps que met l'écho à revenir.</li><li>Les <strong>capteurs de ligne</strong>, sous le robot, voient si le sol est noir ou blanc : de quoi suivre une piste.</li></ul><p>On les lit dans une boucle « toujours » : « si distance &lt; 15 alors s'arrêter sinon avancer ». Le rover décide alors tout seul : il est <strong>autonome</strong>.</p>"
+  },
+  {
+   "titre": "Du simulateur au vrai robot",
+   "html": "<p>Les blocs du vrai robot ne sont pas dans l'éditeur au départ : on ajoute son <strong>extension</strong> (menu <strong>Extensions</strong>, puis on cherche le nom du robot). Une nouvelle catégorie de blocs apparaît.</p><table><tr><th>Sur la plateforme</th><th>Avec le vrai robot, cherche le bloc qui…</th></tr><tr><td>avancer, reculer, tourner</td><td>fait rouler le robot dans une direction, à une vitesse en %</td></tr><tr><td>moteurs gauche … droite …</td><td>règle la vitesse de chaque roue</td></tr><tr><td>distance de l'obstacle</td><td>donne la distance mesurée par les ultrasons, en cm</td></tr><tr><td>capteur de ligne</td><td>dit ce que voient les capteurs de ligne</td></tr><tr><td>allumer les phares</td><td>choisit la couleur des phares</td></tr></table><p>Les noms changent (ils sont souvent en anglais), mais ton <strong>algorithme</strong> reste le même : reconstruis-le bloc par bloc, transfère le fichier <code>.hex</code>, pose le robot <strong>au sol</strong>… puis ajuste les durées, car les piles et le sol changent tout.</p>"
+  },
+  {
+   "titre": "Les missions chronométrées",
+   "html": "<p>Les exercices marqués 🏁 sont <strong>chronométrés</strong> :</p><ul><li>🥉 <strong>bronze</strong> : mission réussie ;</li><li>🥈 <strong>argent</strong> et 🥇 <strong>or</strong> : mission réussie plus vite.</li></ul><p>Ta meilleure médaille est gardée et rapporte des crédits : tu peux retenter ta chance autant de fois que tu veux. Mais attention : aller vite ne suffit pas, il faut rester précis !</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le rover s'arrête devant le mur",
+  "langage": "blocs",
+  "monde": {
+   "arene": {
+    "l": 220,
+    "h": 150,
+    "depart": {
+     "x": 20,
+     "y": 75,
+     "cap": 0
+    },
+    "murs": [
+     {
+      "x": 170,
+      "y": 20,
+      "l": 10,
+      "h": 110
+     }
+    ],
+    "zones": [
+     {
+      "id": "pres-du-mur",
+      "nom": "Stop ici",
+      "x": 150,
+      "y": 75,
+      "r": 13
+     }
+    ]
+   },
+   "duree": 12000
+  },
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_toujours",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "controls_if",
+         "inputs": {
+          "IF0": {
+           "block": {
+            "type": "logic_compare",
+            "fields": {
+             "OP": "LT"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "mb_rover_distance"
+              }
+             },
+             "B": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 15
+               }
+              }
+             }
+            }
+           }
+          },
+          "DO0": {
+           "block": {
+            "type": "mb_rover_arreter",
+            "next": {
+             "block": {
+              "type": "mb_rover_phares",
+              "fields": {
+               "COULEUR": "rouge"
+              }
+             }
+            }
+           }
+          },
+          "ELSE": {
+           "block": {
+            "type": "mb_rover_avancer",
+            "inputs": {
+             "V": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 40
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "extraState": {
+          "hasElse": true
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "Toujours : on mesure la distance de l'obstacle.",
+    "pause": 2400
+   },
+   {
+    "texte": "Si elle est plus petite que 15 cm : on s'arrête et on allume les phares rouges. Sinon : on avance.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter. Regarde le tableau de bord : la distance diminue.",
+    "action": "executer",
+    "pause": 6500
+   },
+   {
+    "texte": "Le rover s'est arrêté juste avant le mur, sans le toucher.",
+    "action": "arreter",
+    "pause": 2000
+   }
+  ]
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "titre": "Compose ta musique",
+ "enonce": "<p>Fais chanter la carte. Active le son de ton ordinateur !</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, joue les notes Do, Ré, Mi, chacune pendant 1 temps.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "sons",
+     "message": "Il faut Do, Ré, Mi, dans cet ordre.",
+     "notes": [
+      262,
+      294,
+      330
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "musique"
+   ],
+   "astuce": "Musique › « jouer la note … pendant … ». Choisis la note dans la première liste."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "La sirène de la station : répète 4 fois « La pendant 1/2 temps, puis Do aigu pendant 1/2 temps ». Deux blocs de notes seulement : c'est la boucle qui répète.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "sons",
+     "message": "La sirène doit alterner La et Do aigu, 4 fois.",
+     "notes": [
+      440,
+      523,
+      440,
+      523,
+      440,
+      523,
+      440,
+      523
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle « répéter ».",
+     "contient": "for",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Deux blocs « jouer la note » suffisent.",
+     "contient": "appel:music.play_tone",
+     "min": 2,
+     "max": 2,
+     "garde": true
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "musique",
+    "boucles"
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Bouton A : joue la mélodie « power up ». Bouton B : joue la mélodie « power down ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "sons",
+     "message": "Le bouton A doit jouer « power up ».",
+     "notes": [
+      262,
+      330,
+      392,
+      523
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "sons",
+     "message": "Le bouton B doit jouer « power down ».",
+     "notes": [
+      523,
+      392,
+      330,
+      262,
+      196
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "B"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique"
+   ]
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "À 120 temps par minute, combien de millisecondes dure 1 temps ?",
+   "attendu": 500,
+   "tolerance": 0,
+   "points": 1,
+   "unite": "ms",
+   "astuce": "Une minute = 60 000 ms, partagées en 120 temps."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le La vibre 440 fois par seconde, le Do aigu 523 fois. Lequel est le plus aigu ?",
+   "choix": [
+    "Le La",
+    "Ils sont pareils",
+    "Le Do aigu"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

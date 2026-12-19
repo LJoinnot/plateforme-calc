@@ -7,7 +7,7 @@
   },
   {
    "titre": "while : tant que",
-   "html": "<pre class=\"code-lecon\"><code>reponse = \"\"\nwhile reponse != \"stop\":\n    reponse = input(\"Commande ? \")\nprint(\"Fin de la mission.\")</code></pre><p>On utilise <code>while</code> quand on ne sait pas à l'avance combien de tours il faudra. Il faut que quelque chose change dans la boucle, sinon elle ne s'arrête jamais (<code>break</code> permet aussi d'en sortir).</p>"
+   "html": "<pre class=\"code-lecon\"><code>reponse = \"\"\nwhile reponse != \"stop\":\n    reponse = input(\"Commande ? \")\nprint(\"Fin de la mission.\")</code></pre><p>On utilise <code>while</code> quand on ne sait pas à l'avance combien de tours il faudra. Ici, <code>\"stop\"</code> est une <strong>sentinelle</strong> : une valeur spéciale qui annonce la fin. Il faut que quelque chose change dans la boucle, sinon elle ne s'arrête jamais (<code>break</code> permet aussi d'en sortir).</p>"
   },
   {
    "titre": "Compteur et accumulateur",

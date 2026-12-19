@@ -127,12 +127,12 @@
    "type": "qcm",
    "consigne": "Un programme contient seulement « lorsque le bouton A est pressé : montrer l'icône cœur ». Que se passe-t-il au démarrage, si on ne touche à rien ?",
    "choix": [
-    "Le cœur s'affiche",
     "Rien : la carte attend qu'on appuie sur A",
+    "Le cœur s'affiche",
     "Une erreur"
    ],
    "bonnes": [
-    1
+    0
    ],
    "points": 1
   }

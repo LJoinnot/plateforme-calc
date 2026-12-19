@@ -1,0 +1,207 @@
+{
+ "titre": "Les trois piliers et le Wi-Fi",
+ "enonce": "<p>Trouve le pilier attaqué, puis protège ta connexion.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque pilier à ce qu'il garantit.",
+   "gauche": [
+    "Confidentialité",
+    "Intégrité",
+    "Disponibilité"
+   ],
+   "droite": [
+    "Seules les personnes autorisées peuvent lire",
+    "L'information n'est pas modifiée en cachette",
+    "L'information est accessible quand on en a besoin"
+   ],
+   "paires": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "a2",
+   "type": "associer",
+   "consigne": "Qui attaque, et pour quoi faire ?",
+   "gauche": [
+    "Un groupe d'escrocs",
+    "Un curieux",
+    "Un ancien ami fâché"
+   ],
+   "droite": [
+    "Gagner de l'argent : rançon, revente de comptes",
+    "Relever un défi, pour voir si ça marche",
+    "Se venger ou se moquer"
+   ],
+   "paires": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "q4",
+   "type": "qcm",
+   "consigne": "« Je n'ai rien d'intéressant pour un pirate. » Qu'en penses-tu ?",
+   "choix": [
+    "C'est faux : mes comptes et mes données se revendent, et servent à piéger mes amis",
+    "C'est vrai : les pirates ne visent que les banques",
+    "C'est vrai : un élève n'a pas de données"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Quel pilier est attaqué ?",
+   "categories": [
+    "Confidentialité",
+    "Intégrité",
+    "Disponibilité"
+   ],
+   "elements": [
+    "Un logiciel espion lit tes messages",
+    "Quelqu'un change ta note dans le fichier du professeur",
+    "Un rançongiciel bloque tous les fichiers de l'école",
+    "Ton mot de passe circule dans la classe",
+    "Le site de l'école est saturé et ne répond plus",
+    "Un camarade modifie ton exposé sans te le dire"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    0,
+    2,
+    1
+   ],
+   "points": 3,
+   "astuce": "Lire sans permission : confidentialité. Modifier : intégrité. Empêcher d'accéder : disponibilité."
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Sur le Wi-Fi gratuit de la gare : sans souci ou à éviter ?",
+   "categories": [
+    "Sans souci",
+    "À éviter"
+   ],
+   "elements": [
+    "Regarder l'horaire des trains",
+    "Payer un achat avec la carte de tes parents",
+    "Lire la météo",
+    "Taper le mot de passe de ta messagerie sur un site sans https",
+    "Laisser la connexion automatique aux réseaux ouverts"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Deux réseaux gratuits apparaissent : « Gare_Officiel » et « Gare_Gratuit_Rapide ». Que peut cacher le second ?",
+   "choix": [
+    "Un réseau forcément plus rapide",
+    "Un faux point d'accès créé par un pirate",
+    "Rien : un nom de réseau ne peut pas être imité"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que fait un VPN ?",
+   "choix": [
+    "Il supprime les virus de l'appareil",
+    "Il double la vitesse du Wi-Fi",
+    "Il fait passer ta connexion dans un tunnel chiffré"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "À la maison, comment protéger le Wi-Fi ? (plusieurs réponses)",
+   "choix": [
+    "Choisir un mot de passe Wi-Fi long",
+    "Donner le mot de passe à tout le quartier",
+    "Créer un réseau invité pour les visiteurs",
+    "Changer le mot de passe par défaut du routeur"
+   ],
+   "bonnes": [
+    0,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le détecteur de connexion : demande une adresse web. Si elle commence par « https:// », affiche « chiffrée », sinon affiche « non chiffrée ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "https://astro-ecole.be est chiffrée.",
+     "attendu": [
+      "chiffrée"
+     ],
+     "scenario": {
+      "entrees": [
+       "https://astro-ecole.be"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "http://astro-ecole.be n'est pas chiffrée.",
+     "attendu": [
+      "non chiffrée"
+     ],
+     "scenario": {
+      "entrees": [
+       "http://astro-ecole.be"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Une adresse qui contient https plus loin n'est pas chiffrée pour autant.",
+     "attendu": [
+      "non chiffrée"
+     ],
+     "scenario": {
+      "entrees": [
+       "http://piege.top/https://"
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": "",
+   "astuce": "texte.startswith(\"abc\") répond True si le texte commence par abc."
+  }
+ ]
+}

@@ -35,9 +35,9 @@
    "type": "qcm",
    "consigne": "Combien de secondes dure une pause de 2500 ms ?",
    "choix": [
-    "2,5 s",
     "25 s",
-    "0,25 s"
+    "0,25 s",
+    "2,5 s"
    ],
    "points": 1,
    "multiple": false
@@ -47,8 +47,8 @@
    "type": "qcm",
    "consigne": "Un bloc posé tout seul dans la zone de travail, hors de « au démarrage » et de « toujours »…",
    "choix": [
-    "s'exécute quand même",
     "ne fait rien",
+    "s'exécute quand même",
     "s'exécute deux fois"
    ],
    "points": 1,

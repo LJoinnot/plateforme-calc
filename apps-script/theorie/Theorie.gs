@@ -165,6 +165,30 @@ function actionTheorieEntrainementValider(req) {
   });
 }
 
+// Missions chronométrées (entraînements du rover et du drone, tâches « programme » avec medailles = { or, argent } en ms) :
+// le serveur REJOUE le programme (temps virtuel : le résultat ne dépend pas du PC) avant d'inscrire la médaille au profil
+// de l'Académie. Chaque niveau (bronze, argent, or) rapporte une seule fois ; aucun effet sur les notes.
+function actionMissionMedaille(req) {
+  var u = exigerEleve(req);
+  var exId = String(req.exId || ""), tacheId = String(req.tache || "");
+  var ex = typeof THEORIE_ENTRAINEMENTS !== "undefined" ? THEORIE_ENTRAINEMENTS[exId] : null;
+  var t = ex ? ex.taches.filter(function (x) { return x.id === tacheId && x.type === "programme" && x.medailles; })[0] : null;
+  if (!t) throw new ErreurUtilisateur("Mission inconnue.");
+  var rep = {}; rep[t.id] = req.reponse;
+  var d = TheorieEngine.gradeTask(t, TheorieEngine.nettoyerReponses([t], rep)[t.id], {});
+  var rendu = { ok: true, reussi: !!d.ok, medaille: d.ok && d.medaille ? d.medaille : null, temps: d.ok && d.temps !== undefined ? d.temps : null, enregistre: false };
+  if (!rendu.medaille || u.role !== "eleve") return rendu;
+  return avecEleve(u, function () {
+    var gains = NIVEAUX_MEDAILLES.slice(0, NIVEAUX_MEDAILLES.indexOf(rendu.medaille) + 1).map(function (n) {
+      return { source: "medaille:" + exId + "/" + t.id + ":" + n, bareme: "medaille" + n.charAt(0).toUpperCase() + n.slice(1) };
+    });
+    rendu.gains = academieGagner(u, gains);
+    rendu.enregistre = true;
+    rendu.medailles = medaillesDuProfil(profilAcademie(u));
+    return rendu;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Sommatif : mêmes règles que le tableur (ouverture par le professeur, code d'épreuve, PC lié, heure limite, sauvegardes,
 // ramassage). L'élève reçoit l'énoncé SANS les solutions.

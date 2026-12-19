@@ -1,216 +1,146 @@
 {
- "titre": "Le rover",
- "enonce": "<p>Pilote l'Astro-Rover : moteurs, temps et capteur d'obstacle.</p>",
+ "titre": "Lire un logigramme",
+ "enonce": "<p>Lis, complète et traduis des logigrammes.</p>",
  "type": "entrainement",
  "taches": [
   {
-   "id": "p1",
-   "type": "programme",
-   "consigne": "Au démarrage, fais avancer le rover jusqu'à la zone d'arrivée (1 m devant lui), puis arrête-le.",
-   "langage": "blocs",
-   "verifs": [
-    {
-     "type": "rover",
-     "message": "Le rover n'atteint pas la zone d'arrivée.",
-     "zone": "arrivee",
-     "scenario": {
-      "arene": {
-       "l": 200,
-       "h": 150,
-       "depart": {
-        "x": 20,
-        "y": 75,
-        "cap": 0
-       },
-       "zones": [
-        {
-         "id": "arrivee",
-         "x": 120,
-         "y": 75,
-         "r": 15
-        }
-       ]
-      }
-     }
-    },
-    {
-     "type": "rover",
-     "message": "Le rover ne s'arrête pas à la fin.",
-     "arret": true,
-     "scenario": {
-      "arene": {
-       "l": 200,
-       "h": 150,
-       "depart": {
-        "x": 20,
-        "y": 75,
-        "cap": 0
-       },
-       "zones": [
-        {
-         "id": "arrivee",
-         "x": 120,
-         "y": 75,
-         "r": 15
-        }
-       ]
-      }
-     }
-    }
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque forme à son rôle.",
+   "gauche": [
+    "Ovale",
+    "Rectangle",
+    "Losange",
+    "Parallélogramme"
    ],
-   "points": 2,
-   "depart": {
-    "blocks": {
-     "languageVersion": 0,
-     "blocks": [
-      {
-       "type": "mb_au_demarrage",
-       "x": 20,
-       "y": 20
-      },
-      {
-       "type": "mb_toujours",
-       "x": 320,
-       "y": 20
-      }
-     ]
-    }
-   },
-   "monde": {
-    "arene": {
-     "l": 200,
-     "h": 150,
-     "depart": {
-      "x": 20,
-      "y": 75,
-      "cap": 0
-     },
-     "zones": [
-      {
-       "id": "arrivee",
-       "x": 120,
-       "y": 75,
-       "r": 15
-      }
-     ]
-    }
-   },
-   "categories": [
-    "base",
-    "rover"
+   "droite": [
+    "Le début ou la fin",
+    "Une action",
+    "Un test : oui ou non ?",
+    "Une entrée ou une sortie"
    ],
-   "astuce": "À 50 %, le rover parcourt 30 cm par seconde. Combien de millisecondes pour 100 cm ? Essaie, regarde, corrige !"
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
   },
   {
-   "id": "p2",
-   "type": "programme",
-   "consigne": "Le rover doit avancer et s'arrêter à moins de 15 cm du mur, sans le toucher — où que soit le mur !",
-   "langage": "blocs",
-   "verifs": [
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "La veilleuse s'allume quand il fait sombre. Complète son logigramme : que faut-il écrire dans chaque forme ?",
+   "schema": "medias/logigramme-veilleuse.svg",
+   "zones": [
     {
-     "type": "rover",
-     "message": "Le rover ne s'arrête pas près du mur (mur à 1,5 m).",
-     "zone": "pres-du-mur",
-     "arret": true,
-     "scenario": {
-      "arene": {
-       "l": 220,
-       "h": 150,
-       "depart": {
-        "x": 20,
-        "y": 75,
-        "cap": 0
-       },
-       "murs": [
-        {
-         "x": 170,
-         "y": 20,
-         "l": 10,
-         "h": 110
-        }
-       ],
-       "zones": [
-        {
-         "id": "pres-du-mur",
-         "x": 150,
-         "y": 75,
-         "r": 13
-        }
-       ]
-      },
-      "duree": 12000
-     }
+     "x": 50,
+     "y": 8.2
     },
     {
-     "type": "rover",
-     "message": "Le rover touche le mur.",
-     "sansCollision": true,
-     "scenario": {
-      "arene": {
-       "l": 220,
-       "h": 150,
-       "depart": {
-        "x": 20,
-        "y": 75,
-        "cap": 0
-       },
-       "murs": [
-        {
-         "x": 170,
-         "y": 20,
-         "l": 10,
-         "h": 110
-        }
-       ],
-       "zones": [
-        {
-         "id": "pres-du-mur",
-         "x": 150,
-         "y": 75,
-         "r": 13
-        }
-       ]
-      },
-      "duree": 12000
-     }
+     "x": 50,
+     "y": 24.6
     },
     {
-     "type": "rover",
-     "message": "Avec le mur plus près (1 m), le rover ne s'arrête pas devant lui : utilise le capteur de distance, pas un temps fixe.",
-     "zone": "pres-du-mur",
-     "arret": true,
-     "sansCollision": true,
-     "scenario": {
-      "arene": {
-       "l": 220,
-       "h": 150,
-       "depart": {
-        "x": 20,
-        "y": 75,
-        "cap": 0
-       },
-       "murs": [
-        {
-         "x": 120,
-         "y": 20,
-         "l": 10,
-         "h": 110
-        }
-       ],
-       "zones": [
-        {
-         "id": "pres-du-mur",
-         "x": 100,
-         "y": 75,
-         "r": 13
-        }
-       ]
-      },
-      "duree": 12000
-     }
+     "x": 50,
+     "y": 46
+    },
+    {
+     "x": 21.2,
+     "y": 68
+    },
+    {
+     "x": 78.8,
+     "y": 68
     }
+   ],
+   "etiquettes": [
+    "Début",
+    "Lire le niveau de lumière",
+    "lumière < 50 ?",
+    "Allumer la veilleuse",
+    "Éteindre la veilleuse",
+    "Fin"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4
    ],
    "points": 3,
+   "astuce": "La flèche « oui » part à gauche du losange : c'est le cas où il fait sombre."
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Suis ce logigramme avec ton doigt, en notant la valeur de n à chaque tour. Combien de bips entend-on ?",
+   "attendu": 4,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "n vaut 0, puis 1, 2, 3… Le test « n < 4 ? » devient faux quand n vaut 4.",
+   "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-bips.svg' alt='Logigramme : n reçoit 0. Tant que n est plus petit que 4 : jouer un bip, puis n reçoit n + 1. Sinon : fin.'></p>"
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Traduis ce logigramme en blocs : c'est l'alarme du frigo de la station.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "À 12 °C, il faut l'icône « triste ».",
+     "attendu": [
+      "SAD"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 12
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 4 °C, il faut l'icône « content ».",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 4
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 8 °C pile, la réponse au test « température > 8 ? » est non : il faut « content ».",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 8
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "structure",
+     "message": "La flèche qui remonte est une boucle sans fin : il faut « toujours ».",
+     "contient": "appel:basic.forever",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Le losange se traduit par un bloc « si… sinon ».",
+     "contient": "if",
+     "min": 1
+    }
+   ],
+   "points": 5,
    "depart": {
     "blocks": {
      "languageVersion": 0,
@@ -228,55 +158,16 @@
      ]
     }
    },
-   "monde": {
-    "arene": {
-     "l": 220,
-     "h": 150,
-     "depart": {
-      "x": 20,
-      "y": 75,
-      "cap": 0
-     },
-     "murs": [
-      {
-       "x": 170,
-       "y": 20,
-       "l": 10,
-       "h": 110
-      }
-     ],
-     "zones": [
-      {
-       "id": "pres-du-mur",
-       "x": 150,
-       "y": 75,
-       "r": 13
-      }
-     ]
-    },
-    "duree": 12000
-   },
    "categories": [
     "base",
-    "logique",
-    "rover"
+    "entrees",
+    "logique"
    ],
-   "astuce": "Dans « toujours » : si « distance de l'obstacle » < 15 alors s'arrêter, sinon avancer."
-  },
-  {
-   "id": "q1",
-   "type": "qcm",
-   "consigne": "Les moteurs sont réglés à gauche 60 %, droite 20 %. Que fait le rover ?",
-   "choix": [
-    "Il tourne vers la droite en avançant",
-    "Il tourne vers la gauche en avançant",
-    "Il recule"
+   "astuce": "Flèche « oui » : les blocs de « alors ». Flèche « non » : ceux de « sinon ». Teste avec le curseur de température.",
+   "capteurs": [
+    "temperature"
    ],
-   "bonnes": [
-    0
-   ],
-   "points": 1,
-   "astuce": "La roue la plus rapide « pousse » le rover vers l'autre côté."
+   "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-frigo.svg' alt='Logigramme : lire la température. Si elle est plus grande que 8 : afficher l'icône triste, sinon afficher l'icône content. Puis recommencer.'></p>"
   }
  ]
 }

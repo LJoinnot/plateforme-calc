@@ -169,16 +169,119 @@
    "astuce": "L'engrenage ⚙ du bloc « si » ajoute « sinon si » et « sinon ». « au moins 30 » s'écrit ≥ 30."
   },
   {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le détecteur de bruit de la bibliothèque : toujours, si le niveau sonore dépasse 100, affiche l'icône « fâché » ; sinon, l'icône « content ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Dans le calme (bruit 20), il faut l'icône content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 20
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Dans le vacarme (bruit 200), il faut l'icône fâché.",
+     "attendu": [
+      "ANGRY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 200
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Le calme, du bruit, puis le calme : il faut content, fâché, puis content.",
+     "attendu": [
+      "HAPPY",
+      "ANGRY",
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 20
+      },
+      "duree": 6000,
+      "evenements": [
+       {
+        "t": 2000,
+        "capteurs": {
+         "son": 200
+        }
+       },
+       {
+        "t": 4000,
+        "capteurs": {
+         "son": 20
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 100 tout juste, le bruit ne « dépasse » pas 100 : il faut content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 100
+      },
+      "duree": 2000
+     }
+    }
+   ],
+   "points": 4,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique"
+   ],
+   "astuce": "Comme pour la lumière, mais avec le bloc « niveau sonore » et la comparaison « > ». Bouge le curseur 🎤 Bruit pendant que le programme tourne !",
+   "capteurs": [
+    "son"
+   ]
+  },
+  {
    "id": "q1",
    "type": "qcm",
    "consigne": "La condition « température > 20 et lumière < 100 » est vraie quand…",
    "choix": [
     "il fait plus de 20 °C OU il fait sombre",
-    "il fait plus de 20 °C ET il fait sombre",
-    "il fait 20 °C pile"
+    "il fait 20 °C pile",
+    "il fait plus de 20 °C ET il fait sombre"
    ],
    "bonnes": [
-    1
+    2
    ],
    "points": 1
   }

@@ -81,9 +81,67 @@
    "type": "qcm",
    "consigne": "Le dossier de ton ordinateur est synchronisé avec le nuage. Un rançongiciel chiffre tes fichiers. Que se passe-t-il ?",
    "choix": [
-    "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde",
     "Le nuage garde les bons fichiers à coup sûr",
-    "Rien du tout"
+    "Rien du tout",
+    "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "x2",
+   "type": "explorateur",
+   "consigne": "Catastrophe : le rapport du projet a été jeté par erreur ! Ouvre la Corbeille et restaure rapport.odt. Ensuite, supprime pour de bon le programme piégé qui s'y trouve aussi, en vidant la corbeille. Attention à l'ordre !",
+   "points": 3,
+   "depart": {
+    "Documents/": "",
+    "Documents/Projet/": "",
+    "Documents/Projet/schema.png": "@schéma",
+    "Documents/Projet/notes.txt": "notes",
+    "Téléchargements/": "",
+    "Clé/": ""
+   },
+   "corbeille": [
+    {
+     "nom": "rapport.odt",
+     "origine": "Documents/Projet/",
+     "contenu": "Rapport du projet"
+    },
+    {
+     "nom": "cadeau-gratuit.exe",
+     "origine": "Téléchargements/",
+     "contenu": "@programme"
+    }
+   ],
+   "astuce": "Ouvre la Corbeille dans le volet de gauche, clique sur rapport.odt, puis sur « ↩ Restaurer ». Ensuite seulement, « Vider la corbeille » : ce qui s'y trouve encore est supprimé pour de bon.",
+   "verifs": [
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas revenu dans Documents › Projet.",
+     "chemin": "Documents/Projet/rapport.odt"
+    },
+    {
+     "type": "pasCorbeille",
+     "message": "Le programme piégé est encore dans la corbeille : vide-la.",
+     "nom": "cadeau-gratuit.exe"
+    },
+    {
+     "type": "absent",
+     "message": "Le programme piégé ne doit pas revenir dans Téléchargements !",
+     "chemin": "Téléchargements/cadeau-gratuit.exe"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Hier, ton exposé partagé dans le nuage était parfait. Aujourd'hui, un camarade en a effacé la moitié par erreur. Que faire ?",
+   "choix": [
+    "Ouvrir l'historique des versions et restaurer celle d'hier",
+    "Tout retaper de mémoire",
+    "Vider la corbeille"
    ],
    "bonnes": [
     0

@@ -111,28 +111,112 @@
   },
   {
    "id": "blo-05",
-   "titre": "Blocs 5 — Le rover et le drone",
-   "description": "Piloter le rover (moteurs, capteur d'obstacle) et le drone (décoller, voler, atterrir).",
+   "titre": "Blocs 5 — Algorithmes : logigrammes et débogage",
+   "description": "Penser avant de programmer : dessiner un logigramme, le traduire en blocs, chasser les bugs.",
    "etapes": [
     {
      "id": "blo-05-l1",
      "type": "lecon",
-     "titre": "Programmer des robots"
+     "titre": "Penser avant de programmer"
     },
     {
      "id": "blo-05-e1",
      "type": "entrainement",
-     "titre": "Le rover"
+     "titre": "Lire un logigramme"
     },
     {
      "id": "blo-05-e2",
      "type": "entrainement",
-     "titre": "Le drone"
+     "titre": "La chasse aux bugs"
     },
     {
      "id": "blo-05-f1",
      "type": "formatif",
-     "titre": "Formatif : la patrouille"
+     "titre": "Formatif : le sas de la station"
+    }
+   ]
+  },
+  {
+   "id": "blo-06",
+   "titre": "Blocs 6 — Musique et radio",
+   "description": "Jouer des notes et des mélodies, faire communiquer deux cartes par radio.",
+   "etapes": [
+    {
+     "id": "blo-06-l1",
+     "type": "lecon",
+     "titre": "Du son et des ondes"
+    },
+    {
+     "id": "blo-06-e1",
+     "type": "entrainement",
+     "titre": "Compose ta musique"
+    },
+    {
+     "id": "blo-06-e2",
+     "type": "entrainement",
+     "titre": "Deux cartes qui se parlent"
+    },
+    {
+     "id": "blo-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : le talkie-walkie de la base"
+    }
+   ]
+  },
+  {
+   "id": "blo-07",
+   "titre": "Blocs 7 — Le rover",
+   "description": "Piloter le rover : moteurs, vitesse et freinage, capteur d'obstacle, suivi de ligne. Missions chronométrées.",
+   "etapes": [
+    {
+     "id": "blo-07-l1",
+     "type": "lecon",
+     "titre": "Piloter un rover"
+    },
+    {
+     "id": "blo-07-e1",
+     "type": "entrainement",
+     "titre": "Premiers tours de roue",
+     "missions": 2
+    },
+    {
+     "id": "blo-07-e2",
+     "type": "entrainement",
+     "titre": "Virages, freinage et ligne",
+     "missions": 3
+    },
+    {
+     "id": "blo-07-f1",
+     "type": "formatif",
+     "titre": "Formatif : la patrouille du rover"
+    }
+   ]
+  },
+  {
+   "id": "blo-08",
+   "titre": "Blocs 8 — Le drone",
+   "description": "Piloter le drone : sécurité, décollage, déplacements en trois dimensions, plan de vol. Missions chronométrées.",
+   "etapes": [
+    {
+     "id": "blo-08-l1",
+     "type": "lecon",
+     "titre": "Piloter un drone"
+    },
+    {
+     "id": "blo-08-e1",
+     "type": "entrainement",
+     "titre": "Premier vol"
+    },
+    {
+     "id": "blo-08-e2",
+     "type": "entrainement",
+     "titre": "Plans de vol",
+     "missions": 2
+    },
+    {
+     "id": "blo-08-f1",
+     "type": "formatif",
+     "titre": "Formatif : le vol de reconnaissance"
     }
    ]
   },

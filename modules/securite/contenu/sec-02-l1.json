@@ -3,7 +3,7 @@
  "sections": [
   {
    "titre": "L'hameçonnage",
-   "html": "<p>L'<strong>hameçonnage</strong> (en anglais <em>phishing</em>) est un message piège — courriel, SMS, message privé, faux site — qui se fait passer pour une banque, un livreur, l'école, un jeu ou un ami, pour te faire <strong>cliquer</strong>, <strong>donner un mot de passe</strong> ou <strong>payer</strong>. Le pirate ne casse rien : il te <strong>manipule</strong>. C'est de l'<strong>ingénierie sociale</strong>.</p>"
+   "html": "<p>L'<strong>hameçonnage</strong> (en anglais <em>phishing</em>) est un message piège — courriel, SMS, message privé, faux site — qui se fait passer pour une banque, un livreur, l'école, un jeu ou un ami, pour te faire <strong>cliquer</strong>, <strong>donner un mot de passe</strong> ou <strong>payer</strong>. Le pirate ne casse rien : il te <strong>manipule</strong>. C'est de l'<strong>ingénierie sociale</strong>.</p><p>Le piège ne vient pas que par courriel : faux <strong>SMS</strong> de livraison, message d'un ami dont le compte a été piraté, ou <strong>faux support technique</strong> : quelqu'un t'appelle (ou une fenêtre s'affiche) pour annoncer que ton ordinateur est infecté et te faire installer « son » programme de dépannage… qui lui donne la main sur ta machine.</p>"
   },
   {
    "titre": "Les indices qui trahissent le piège",

@@ -1,0 +1,54 @@
+{
+ "titre": "Construire un programme complet",
+ "sections": [
+  {
+   "titre": "Du problème au programme",
+   "html": "<p>Un vrai programme ne s'écrit pas d'une traite. Les développeurs avancent par étapes :</p><ol><li><strong>Comprendre</strong> : que reçoit le programme (les <strong>entrées</strong>) ? Que doit-il afficher (les <strong>sorties</strong>) ?</li><li><strong>Découper</strong> le problème en petites étapes, d'abord en français.</li><li><strong>Programmer une étape à la fois</strong>, et la tester avant de passer à la suivante.</li><li><strong>Améliorer</strong> : des noms de variables clairs, des commentaires, des fonctions.</li></ol><p>C'est exactement ce que tu vas faire dans les mini-projets de ce chapitre : chaque étape ajoute une brique à la précédente.</p>"
+  },
+  {
+   "titre": "Conditions imbriquées",
+   "html": "<p>On peut placer un <code>if</code> <strong>à l'intérieur</strong> d'un autre : le deuxième test n'est fait que si le premier est vrai.</p><pre class=\"code-lecon\"><code>age = int(input(\"Ton âge ? \"))\nif age &gt;= 12:\n    brevet = input(\"As-tu ton brevet de pilote ? (oui/non) \")\n    if brevet == \"oui\":\n        print(\"Embarquement autorisé.\")\n    else:\n        print(\"Passe d'abord ton brevet.\")\nelse:\n    print(\"Trop jeune pour piloter.\")</code></pre><p>Chaque niveau ajoute <strong>4 espaces</strong> de retrait : c'est le retrait qui dit à quel <code>if</code> appartient chaque <code>else</code>. Ici, on ne pose la question du brevet qu'aux personnes assez âgées.</p>"
+  },
+  {
+   "titre": "La boucle principale",
+   "html": "<p>Beaucoup de programmes tournent jusqu'à ce qu'on leur dise d'arrêter : un jeu, un distributeur, un menu. On utilise une boucle « infinie » et <code>break</code> pour en sortir :</p><pre class=\"code-lecon\"><code>while True:\n    choix = input(\"1 = jouer, 0 = quitter : \")\n    if choix == \"0\":\n        break            # on sort de la boucle\n    print(\"C'est parti !\")\nprint(\"Au revoir.\")</code></pre>"
+  },
+  {
+   "titre": "Vérifier ce que tape l'utilisateur",
+   "html": "<p>Un utilisateur se trompe, ou essaie de tricher. Un bon programme <strong>vérifie</strong> chaque saisie et redemande tant qu'elle n'est pas correcte :</p><pre class=\"code-lecon\"><code>note = int(input(\"Note sur 20 ? \"))\nwhile note &lt; 0 or note &gt; 20:\n    print(\"Entre 0 et 20 !\")\n    note = int(input(\"Note sur 20 ? \"))</code></pre><p>Ne jamais faire confiance aux données qui viennent de l'extérieur : c'est aussi une règle d'or de la <strong>sécurité</strong> informatique.</p>"
+  },
+  {
+   "titre": "Tester comme un pro",
+   "html": "<p>Avant de dire « ça marche », on prépare un <strong>jeu d'essais</strong> : des entrées choisies, avec la sortie attendue.</p><table><tr><th>Type d'essai</th><th>Exemple pour une note sur 20</th></tr><tr><td>Un cas <strong>normal</strong></td><td>12</td></tr><tr><td>Les cas <strong>limites</strong></td><td>0, 20, et juste à côté : −1, 21</td></tr><tr><td>Le cas <strong>vide</strong></td><td>aucune note du tout</td></tr></table><p>Les bugs se cachent presque toujours dans les cas limites. C'est aussi là que les vérifications de la plateforme vont chercher !</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le sas d'embarquement",
+  "langage": "python",
+  "depart": "age = int(input(\"Ton âge ? \"))\nif age >= 12:\n    brevet = input(\"As-tu ton brevet de pilote ? (oui/non) \")\n    if brevet == \"oui\":\n        print(\"Embarquement autorisé.\")\n    else:\n        print(\"Passe d'abord ton brevet.\")\nelse:\n    print(\"Trop jeune pour piloter.\")\n",
+  "etapes": [
+   {
+    "texte": "Un if dans un if : la question du brevet n'est posée que si l'âge suffit.",
+    "pause": 3200
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1000
+   },
+   {
+    "texte": "On répond 14 : le premier test est vrai, le programme pose la deuxième question.",
+    "action": "saisie",
+    "valeur": "14",
+    "pause": 2800
+   },
+   {
+    "texte": "On répond « oui » : embarquement autorisé.",
+    "action": "saisie",
+    "valeur": "oui",
+    "pause": 3000
+   }
+  ]
+ }
+}

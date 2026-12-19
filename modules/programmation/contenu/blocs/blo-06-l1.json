@@ -1,0 +1,199 @@
+{
+ "titre": "Du son et des ondes",
+ "sections": [
+  {
+   "titre": "Jouer des notes",
+   "html": "<p>La catégorie <strong>Musique</strong> pilote le haut-parleur de la carte :</p><ul><li>« <strong>jouer la note</strong> Do pendant 1 temps » ;</li><li>« <strong>silence</strong> pendant 1 temps » ;</li><li>« <strong>jouer la mélodie</strong> » : une petite musique toute prête.</li></ul><p>Chaque note est une <strong>fréquence</strong>, en hertz (Hz) : le nombre de vibrations par seconde. Plus la fréquence est grande, plus le son est <strong>aigu</strong>.</p><table><tr><th>Note</th><td>Do</td><td>Ré</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td><td>Do aigu</td></tr><tr><th>Hz</th><td>262</td><td>294</td><td>330</td><td>349</td><td>392</td><td>440</td><td>494</td><td>523</td></tr></table>"
+  },
+  {
+   "titre": "Le rythme",
+   "html": "<p>La durée d'une note se compte en <strong>temps</strong>. Le <strong>tempo</strong> est le nombre de temps par minute : à 120 temps par minute, <strong>1 temps dure 500 ms</strong>, un demi-temps 250 ms, 2 temps 1 seconde.</p><p>Pour répéter un motif (une sirène, un refrain), pense à la boucle « répéter » : deux notes dans la boucle, quatre tours, et voilà huit notes !</p>"
+  },
+  {
+   "titre": "La radio : des cartes qui se parlent",
+   "html": "<p>Chaque carte contient une petite <strong>antenne radio</strong>. Elle peut envoyer un <strong>nombre</strong> ou un <strong>texte</strong> à toutes les cartes des alentours (jusqu'à quelques dizaines de mètres) :</p><ul><li>« radio <strong>envoyer nombre</strong> 1 », « radio <strong>envoyer texte</strong> » ;</li><li>« <strong>quand une donnée est reçue</strong> par radio » : un évènement, comme pour les boutons. Le bloc rond « <strong>nombre reçu</strong> » donne la valeur envoyée par l'autre carte.</li></ul><p>C'est ainsi qu'on fabrique une télécommande : une carte envoie les ordres, l'autre (dans le robot) les reçoit et agit.</p>"
+  },
+  {
+   "titre": "Le groupe radio",
+   "html": "<p>Si toute la classe émet en même temps, c'est la cacophonie ! Chaque équipe choisit donc un <strong>groupe</strong>, un numéro de 0 à 255, avec « <strong>radio définir groupe</strong> » dans « au démarrage ». Seules les cartes du <strong>même groupe</strong> s'entendent.</p><p>Attention : le groupe n'est <strong>pas un secret</strong>. N'importe quelle carte réglée sur ton groupe peut écouter tes messages… ou en envoyer à ta place. Pour garder un secret, il faut le <strong>chiffrer</strong> : rendez-vous sur la planète Sécurité.</p>"
+  },
+  {
+   "titre": "Dans le simulateur",
+   "html": "<p>Dès que ton programme utilise la radio, un panneau <strong>📡 Radio</strong> apparaît sous la carte :</p><ul><li>il montre le <strong>groupe</strong> et chaque message <strong>envoyé</strong> par ta carte ;</li><li>la ligne « L'autre carte envoie » te laisse jouer le rôle de la deuxième carte : tape un nombre ou un texte, puis « Envoyer ».</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Deux cartes qui se parlent",
+  "langage": "blocs",
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_au_demarrage",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_radio_groupe",
+         "inputs": {
+          "N": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 7
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     },
+     {
+      "type": "mb_quand_bouton",
+      "fields": {
+       "BOUTON": "A"
+      },
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_radio_envoyer_nombre",
+         "inputs": {
+          "N": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 1
+            }
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "mb_montrer_icone",
+           "fields": {
+            "ICONE": "YES"
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 320,
+      "y": 20
+     },
+     {
+      "type": "mb_radio_recu_nombre",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "controls_if",
+         "inputs": {
+          "IF0": {
+           "block": {
+            "type": "logic_compare",
+            "fields": {
+             "OP": "EQ"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "mb_radio_nombre"
+              }
+             },
+             "B": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 1
+               }
+              }
+             }
+            }
+           }
+          },
+          "DO0": {
+           "block": {
+            "type": "mb_montrer_icone",
+            "fields": {
+             "ICONE": "HEART"
+            },
+            "next": {
+             "block": {
+              "type": "mb_jouer_note",
+              "fields": {
+               "NOTE": "C5",
+               "DUREE": "HALF"
+              }
+             }
+            }
+           }
+          },
+          "ELSE": {
+           "block": {
+            "type": "mb_montrer_icone",
+            "fields": {
+             "ICONE": "NO"
+            }
+           }
+          }
+         },
+         "extraState": {
+          "hasElse": true
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 190
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "Au démarrage : les deux cartes se règlent sur le groupe 7.",
+    "pause": 2600
+   },
+   {
+    "texte": "Le bouton A envoie le nombre 1 à l'autre carte.",
+    "pause": 2400
+   },
+   {
+    "texte": "Quand un nombre arrive : si c'est 1, un cœur et une note ; sinon, une croix.",
+    "pause": 3200
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1500
+   },
+   {
+    "texte": "On appuie sur A : le panneau Radio montre le message envoyé.",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 2600
+   },
+   {
+    "texte": "L'autre carte nous envoie 1…",
+    "action": "radio",
+    "valeur": 1,
+    "pause": 2800
+   },
+   {
+    "texte": "… puis 5 : ce n'est pas 1, la carte affiche la croix.",
+    "action": "radio",
+    "valeur": 5,
+    "pause": 2600
+   },
+   {
+    "texte": "Fin de la démonstration.",
+    "action": "arreter",
+    "pause": 1200
+   }
+  ]
+ }
+}

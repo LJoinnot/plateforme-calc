@@ -7,7 +7,7 @@
   },
   {
    "titre": "Les capteurs",
-   "html": "<p>Un <strong>capteur</strong> mesure quelque chose et donne un <strong>nombre</strong> au programme :</p><table><tr><th>Bloc</th><th>Valeur</th></tr><tr><td>niveau d'intensité lumineuse</td><td>de 0 (noir) à 255 (très lumineux)</td></tr><tr><td>température (°C)</td><td>la température autour de la carte</td></tr><tr><td>accélération (mg)</td><td>mouvement et inclinaison</td></tr><tr><td>direction de la boussole</td><td>de 0 à 359° (0 = nord)</td></tr></table><p>Ces blocs sont <strong>ronds</strong> : ils se glissent dans un autre bloc, par exemple « montrer nombre ».</p>"
+   "html": "<p>Un <strong>capteur</strong> mesure quelque chose et donne un <strong>nombre</strong> au programme :</p><table><tr><th>Bloc</th><th>Valeur</th></tr><tr><td>niveau d'intensité lumineuse</td><td>de 0 (noir) à 255 (très lumineux)</td></tr><tr><td>température (°C)</td><td>la température autour de la carte</td></tr><tr><td>accélération (mg)</td><td>mouvement et inclinaison</td></tr><tr><td>direction de la boussole</td><td>de 0 à 359° (0 = nord)</td></tr><tr><td>niveau sonore</td><td>de 0 (silence) à 255 (très fort), mesuré par le microphone</td></tr></table><p>Ces blocs sont <strong>ronds</strong> : ils se glissent dans un autre bloc, par exemple « montrer nombre ».</p>"
   },
   {
    "titre": "Entrée → traitement → sortie",

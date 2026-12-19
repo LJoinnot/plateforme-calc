@@ -32,12 +32,12 @@
    "type": "qcm",
    "consigne": "Dans ce programme, que fait la ligne « basic.forever(on_forever) » ?<br><code>def on_forever():<br>&nbsp;&nbsp;&nbsp;&nbsp;basic.show_icon(IconNames.HEART)<br>basic.forever(on_forever)</code>",
    "choix": [
-    "Elle demande à la carte de répéter on_forever sans fin",
     "Elle affiche le mot forever",
-    "Elle arrête le programme"
+    "Elle arrête le programme",
+    "Elle demande à la carte de répéter on_forever sans fin"
    ],
    "bonnes": [
-    0
+    2
    ],
    "points": 1
   },

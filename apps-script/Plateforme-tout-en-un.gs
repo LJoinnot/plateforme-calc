@@ -4070,7 +4070,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-18.1";
+var VERSION_API = "2026-12-19.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -4312,6 +4312,7 @@ var ACTIONS = {
   "admin.publication": actionAdminPublication,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
   "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : estExerciceTheorie(r.exId) ? actionTheorieEntrainementValider(r) : actionEntrainementValider(r); },
+  "mission.medaille": function (r) { return actionMissionMedaille(r); }, // Theorie.gs : missions chronométrées (rover, drone)
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
   "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
   "carte.defi": function (r) { return actionCarteDefi(r); },
@@ -7010,7 +7011,21 @@ var GAINS_ACADEMIE = {
   serie: { cristaux: 3, credits: 50 },        // série de cartes complète
   cmdCristal: { cristaux: 1, credits: 10 },   // cristal ★ trouvé dans le CMD
   cmdSecteur: { cristaux: 0, credits: 25 },   // secteur du CMD débloqué / mission terminée
+  // Missions chronométrées du rover et du drone (galaxie des 4e) : chaque niveau atteint rapporte une fois
+  medailleBronze: { cristaux: 0, credits: 5 },
+  medailleArgent: { cristaux: 0, credits: 10 },
+  medailleOr: { cristaux: 1, credits: 15 },
 };
+var NIVEAUX_MEDAILLES = ["bronze", "argent", "or"];
+/** Meilleure médaille par mission, lue dans les sources de gains du profil : { "blo-07-e1/p1": "argent", … }. */
+function medaillesDuProfil(p) {
+  var m = {};
+  Object.keys((p && p.sources) || {}).forEach(function (s) {
+    var x = /^medaille:([a-z0-9-]+\/[A-Za-z0-9_-]+):(bronze|argent|or)$/.exec(s);
+    if (x && (!m[x[1]] || NIVEAUX_MEDAILLES.indexOf(x[2]) > NIVEAUX_MEDAILLES.indexOf(m[x[1]]))) m[x[1]] = x[2];
+  });
+  return m;
+}
 var CMD_SECTEURS_GAIN = ["s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral", "won", "astral_won"];
 var CMD_CRISTAUX_MAX = 30;
 
@@ -7101,6 +7116,7 @@ function etatAcademie(u) {
     ok: true, prof: prof, cristaux: prof ? null : p.cristaux, credits: prof ? null : p.credits,
     grade: g.nom, gradeSuivant: suivant ? { nom: suivant.nom, cristaux: suivant.cristaux } : null,
     reglages: p.reglages,
+    medailles: prof ? {} : medaillesDuProfil(p), // missions chronométrées (Theorie.gs : mission.medaille)
     parchemin: prof || parcheminDebloque(u), // Parchemin.gs : easter egg final
     boutique: BOUTIQUE.map(function (a) {
       return { id: a.id, type: a.type, nom: a.nom, description: a.description, prix: a.prix, cristaux: a.cristaux,
@@ -9178,7 +9194,7 @@ function projetPourCellule(projet) {
  *   nombre        attendu, tolerance?, unite?                         réponse : texte (« 2,5 »)
  *   texte         acceptes[]                                          réponse : texte
  *   configurateur categories[{ id, nom, options[{ id, nom, prix, … }] }], verifs[]   réponse : { idCategorie: idOption }
- *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), verifs[]  réponse : { fichiers, corbeille[] }
+ *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), corbeille? [{ nom, origine, contenu? }] (déjà jetés), verifs[]  réponse : { fichiers, corbeille[] }
  *   processus     processus[{ id, nom, … }], verifs[]                 réponse : { fermes: [ids] }
  *   frappe        modele (texte à recopier), precision (% minimum), vitesse? (mots/min, entraînements)  réponse : { texte, duree (s) }
  *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
@@ -9726,7 +9742,7 @@ function projetPourCellule(projet) {
         };
         // État de départ (rien choisi, dossiers d'origine, rien fermé) : les conditions déjà remplies au départ
         // (« ne ferme pas… », « reste dans le budget ») ne rapportent rien seules ; les enfreindre divise le score par deux.
-        var depart = t.type === "explorateur" ? { fichiers: t.depart || {}, corbeille: [] } : t.type === "processus" ? { fermes: [] } : {};
+        var depart = t.type === "explorateur" ? { fichiers: t.depart || {}, corbeille: tableau(t.corbeille) } : t.type === "processus" ? { fermes: [] } : {};
         if (t.type === "explorateur" && !(reponse && reponse.fichiers)) reponse = depart; // rien envoyé = rien changé
         var actions = 0, actionsOk = 0, gardeRate = false;
         verifs.forEach(function (v) {
@@ -9802,6 +9818,8 @@ function projetPourCellule(projet) {
         r.ok = total > 0 && bons === total && !enfreintP;
         if (enfreintP) bons = bons / 2;
         r.erreur = vp.erreur || "";
+        // Mission chronométrée : temps de mission et médaille (bronze, argent, or)
+        if (r.ok && vp.mesure) { r.temps = vp.mesure.temps; r.medaille = vp.mesure.medaille; }
         if (!r.ok) r.message = !vp.resultats.length ? vp.message : (vp.erreur && !detail ? "Le programme s'arrête sur une erreur. " : "") + (detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + vp.resultats.length + " à revoir, dont : " + rates[0]);
         if (!r.ok && detail && vp.erreur && rates[0] && rates[0].indexOf(vp.erreur) < 0) r.message = vp.erreur + " — " + r.message;
         break;
@@ -10561,14 +10579,20 @@ function projetPourCellule(projet) {
     this.arene = arene;
     var d = arene.depart || { x: 20, y: 20, cap: 0 };
     this.x = d.x; this.y = d.y; this.cap = d.cap || 0; // cap en degrés, 0 = vers la droite (est), sens horaire (y vers le bas)
-    this.vg = 0; this.vd = 0; // vitesse des roues en % (-100…100)
+    this.vg = 0; this.vd = 0; // consigne de vitesse des roues en % (-100…100)
+    this.rg = 0; this.rd = 0; // vitesse réelle des roues en cm/s : elle rejoint la consigne progressivement (inertie)
     this.collisions = 0; this.enCollision = false;
     this.trace = []; this.zones = {}; this.surLigne = 0; this.pasTotal = 0; this.phares = null;
     this.parcouru = 0;
   }
-  var VITESSE_MAX = 60, ENTRAXE = 9.5, RAYON_ROVER = 7;
+  // ACCELERATION : un vrai robot ne démarre pas et ne s'arrête pas net. À 100 % (60 cm/s), il lui faut 0,25 s et 7,5 cm pour s'arrêter.
+  var VITESSE_MAX = 60, ENTRAXE = 9.5, RAYON_ROVER = 7, ACCELERATION = 240;
   Rover.prototype.avancer = function (dt, t) {
-    var vg = this.vg / 100 * VITESSE_MAX, vd = this.vd / 100 * VITESSE_MAX, s = dt / 1000;
+    var s = dt / 1000, dv = ACCELERATION * s;
+    var cg = this.vg / 100 * VITESSE_MAX, cd = this.vd / 100 * VITESSE_MAX;
+    this.rg += Math.max(-dv, Math.min(dv, cg - this.rg));
+    this.rd += Math.max(-dv, Math.min(dv, cd - this.rd));
+    var vg = this.rg, vd = this.rd;
     var v = (vg + vd) / 2, w = (vd - vg) / ENTRAXE; // rad/s (sens trigonométrique, donc on soustrait en repère écran)
     var cap = this.cap * Math.PI / 180;
     var nx = this.x + Math.cos(cap) * v * s, ny = this.y + Math.sin(cap) * v * s;
@@ -10801,6 +10825,11 @@ function projetPourCellule(projet) {
       case "global": return null;
       case "import": {
         for (var m = 0; m < s.modules.length; m++) {
+          if (s.modules[m] === "this" && this.mode === "python") { // clin d'œil : comme dans le vrai Python, « import this » affiche le Zen de Python
+            this.ecrireSortie(ZEN_DE_PYTHON.join("\n") + "\n");
+            this.ecrire(s.alias[m] || "this", new PyModule("this", {}), cadre);
+            continue;
+          }
           var mod = this.module(s.modules[m], s.ligne);
           this.ecrire(s.alias[m] || s.modules[m].split(".")[0], mod, cadre);
         }
@@ -10818,6 +10847,15 @@ function projetPourCellule(projet) {
     }
     throw erreur("SyntaxError", "instruction inconnue.", s.ligne);
   };
+  // Le Zen de Python (Tim Peters, PEP 20, domaine public), traduit : affiché par « import this ».
+  var ZEN_DE_PYTHON = ["Le Zen de Python, par Tim Peters", "",
+    "Le beau vaut mieux que le laid.", "L'explicite vaut mieux que l'implicite.", "Le simple vaut mieux que le complexe.", "Le complexe vaut mieux que le compliqué.",
+    "À plat vaut mieux qu'imbriqué.", "L'aéré vaut mieux que le dense.", "La lisibilité compte.", "Les cas particuliers ne le sont pas assez pour enfreindre les règles.",
+    "Même si l'aspect pratique l'emporte sur la pureté.", "Les erreurs ne devraient jamais passer sous silence.", "À moins d'avoir été explicitement réduites au silence.",
+    "Face à l'ambiguïté, refuse la tentation de deviner.", "Il devrait y avoir une façon évidente, et de préférence une seule, de faire les choses.",
+    "Même si cette façon n'est pas évidente au premier abord, à moins d'être néerlandais.", "Maintenant vaut mieux que jamais.", "Même si jamais vaut souvent mieux que « tout de suite ».",
+    "Si la solution est difficile à expliquer, c'est une mauvaise idée.", "Si la solution est facile à expliquer, c'est peut-être une bonne idée.",
+    "Les espaces de noms sont une sacrée bonne idée : utilisons-en davantage !"];
   Machine.prototype.module = function (nom, ligne) {
     var m = this.natifs.__modules[nom];
     if (!m) throw erreur("ModuleNotFoundError", "le module « " + nom + " » n'existe pas ici.", ligne);
@@ -11404,7 +11442,7 @@ function projetPourCellule(projet) {
         if (!d.enVol) return null;
         d.cible = { x: d.x, y: d.y, z: 0 };
         while (d.cible && d.enVol) yield new Signal("attente", PAS_MONDE);
-        d.enVol = false; d.arme = false; d.atterrissages++;
+        d.enVol = false; d.arme = false; d.atterrissages++; d.tAtterri = M.t;
         return null;
       }),
       monter: natifGen("monter", function* (args, kw, ligne) { yield* volerVers(ligne, 0, 0, nombreDe(args[0], ligne), 0); return null; }),
@@ -11501,7 +11539,8 @@ function projetPourCellule(projet) {
         for (var j = 0; j < this.fibres.length; j++) if (!this.fibres[j].fini && !this.fibres[j].saisie) prochain = Math.min(prochain, this.fibres[j].reveil);
         if (this.prochainEv < this.evenements.length) prochain = Math.min(prochain, this.evenements[this.prochainEv].t);
         for (var k = 0; k < this.boutonsTenus.length; k++) prochain = Math.min(prochain, this.boutonsTenus[k].fin);
-        var actif = (monde.rover && (monde.rover.vg || monde.rover.vd)) || (monde.drone && monde.drone.cible);
+        var rv = monde.rover; // le rover compte comme « actif » tant qu'il freine encore
+        var actif = (rv && (rv.vg || rv.vd || Math.abs(rv.rg) > 0.01 || Math.abs(rv.rd) > 0.01)) || (monde.drone && monde.drone.cible);
         if (prochain === Infinity && !actif) { if (this.fibres.every(function (x) { return x.fini; }) && this.prochainEv >= this.evenements.length) this.termine = true; this.t = Math.max(this.t, Math.min(fin, this.t)); return; }
         var cible = Math.min(prochain, fin);
         if (cible <= this.t) { if (cible >= fin) return; cible = this.t; }
@@ -11694,7 +11733,12 @@ function projetPourCellule(projet) {
               if (ok && v.zones) ok = v.zones.every(function (z) { return r.zones[z] !== undefined; }) && v.zones.every(function (z, i) { return i === 0 || r.zones[v.zones[i - 1]] <= r.zones[z]; });
               if (ok && v.sansCollision) ok = r.collisions === 0;
               if (ok && v.ligneMin) ok = r.pasTotal > 0 && r.surLigne / r.pasTotal * 100 >= v.ligneMin;
-              if (ok && v.arret) ok = r.vg === 0 && r.vd === 0;
+              if (ok && v.arret) ok = r.vg === 0 && r.vd === 0 && Math.abs(r.rg) < 0.5 && Math.abs(r.rd) < 0.5;
+              if (ok && v.arretDans) { // arrêté, et à l'arrêt DANS la zone (distance de freinage comprise)
+                var za = (r.arene.zones || []).filter(function (z) { return z.id === v.arretDans; })[0];
+                ok = !!za && r.vg === 0 && r.vd === 0 && Math.abs(r.rg) < 0.5 && Math.abs(r.rd) < 0.5 && Math.hypot(r.x - za.x, r.y - za.y) <= (za.r || 10);
+                if (!ok && za && opts.detail && r.vg === 0 && r.vd === 0) detail = "le rover s'arrête à " + Math.round(Math.hypot(r.x - za.x, r.y - za.y)) + " cm du centre de la zone";
+              }
               if (ok && v.parcouruMin) ok = r.parcouru >= v.parcouruMin;
               if (ok && v.phares) ok = r.phares !== null;
               break;
@@ -11715,8 +11759,34 @@ function projetPourCellule(projet) {
     });
     var rates = resultats.filter(function (r) { return !r.ok; });
     var premiere = Object.keys(cache).map(function (k) { return cache[k].erreur; }).filter(function (e) { return e; })[0];
-    return { ok: !rates.length && resultats.length > 0, resultats: resultats, erreur: premiere ? premiere.texte() : "", message: rates.length ? rates[0].message + (rates[0].detail && opts.detail ? " (" + rates[0].detail + ")" : "") : "" };
+    var bilan = { ok: !rates.length && resultats.length > 0, resultats: resultats, erreur: premiere ? premiere.texte() : "", message: rates.length ? rates[0].message + (rates[0].detail && opts.detail ? " (" + rates[0].detail + ")" : "") : "" };
+    // Mission chronométrée (tache.medailles = { or: ms, argent: ms }) : temps de la mission dans le monde visible de la tâche
+    if (bilan.ok && tache.medailles && tache.monde) {
+      var tps = tempsMission(lancer(tache.monde));
+      if (tps !== null) bilan.mesure = { temps: Math.round(tps), medaille: medailleDe(tache.medailles, tps) };
+    }
+    return bilan;
   }
+  /** Temps (ms virtuelles) auquel la mission du monde est accomplie : dernière zone atteinte (rover) ou atterrissage (drone). null sinon. */
+  function tempsMission(m) {
+    var monde = m && m.monde;
+    if (!monde || m.erreur) return null;
+    var d = monde.drone, r = monde.rover;
+    if (d) {
+      if (d.crash || d.enVol || d.tAtterri === undefined) return null;
+      var bs = d.espace.balises || [];
+      for (var j = 0; j < bs.length; j++) if (d.balises[bs[j].id] === undefined) return null;
+      return d.tAtterri;
+    }
+    if (r) {
+      var zs = r.arene.zones || [], t = 0;
+      if (!zs.length) return null;
+      for (var i = 0; i < zs.length; i++) { if (r.zones[zs[i].id] === undefined) return null; t = Math.max(t, r.zones[zs[i].id]); }
+      return t;
+    }
+    return null;
+  }
+  function medailleDe(seuils, temps) { return temps <= seuils.or ? "or" : temps <= seuils.argent ? "argent" : "bronze"; }
   function sousSuite(vus, attendus) { var i = 0; for (var k = 0; k < vus.length && i < attendus.length; k++) if (vus[k] === attendus[i]) i++; return i === attendus.length; }
   function finCorrespond(lignes, att) {
     // Les lignes attendues doivent être les DERNIÈRES lignes affichées (hors lignes de saisie), dans l'ordre.
@@ -11743,6 +11813,8 @@ function projetPourCellule(projet) {
     Machine: Machine,
     executer: executer,
     verifier: verifier,
+    tempsMission: tempsMission,
+    medailleDe: medailleDe,
     structure: function (code) { return structure(analyser(code)); },
     enTexte: enTexte,
     ICONES: ICONES, FLECHES: FLECHES, POLICE: POLICE, NOTES: NOTES,
@@ -15613,12 +15685,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Il exécute ses blocs une seule fois, quand la carte s'allume",
      "Il répète ses blocs sans fin",
+     "Il exécute ses blocs une seule fois, quand la carte s'allume",
      "Il attend qu'on appuie sur A"
     ],
     "bonnes": [
-     0
+     1
     ],
     "points": 1
    },
@@ -15700,6 +15772,23 @@ var THEORIE_ENTRAINEMENTS = {
     "categories": [
      "base"
     ]
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Copier le fichier .hex sur la carte branchée en USB",
+     "Tester le programme dans le simulateur",
+     "Le programme démarre tout seul sur la carte",
+     "Cliquer sur « Télécharger » : on reçoit un fichier .hex"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
    }
   ]
  },
@@ -15804,11 +15893,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "Le cœur qui bat lentement",
-     "Presque toujours le même dessin, le changement est trop rapide pour l'œil",
-     "Rien du tout"
+     "Rien du tout",
+     "Presque toujours le même dessin, le changement est trop rapide pour l'œil"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -15937,12 +16026,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Le cœur s'affiche",
      "Rien : la carte attend qu'on appuie sur A",
+     "Le cœur s'affiche",
      "Une erreur"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -16059,6 +16148,63 @@ var THEORIE_ENTRAINEMENTS = {
     ]
    },
    {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Dans le vacarme (bruit 180), la carte doit afficher 180 après un appui sur A+B.",
+      "attendu": [
+       "180"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 180
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "AB"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Dans le calme (bruit 12), la carte doit afficher 12.",
+      "attendu": [
+       "12"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 12
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "AB"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees"
+    ],
+    "capteurs": [
+     "son"
+    ]
+   },
+   {
     "id": "c1",
     "type": "classer",
     "categories": [
@@ -16071,7 +16217,8 @@ var THEORIE_ENTRAINEMENTS = {
      "Capteur de lumière",
      "LED",
      "Accéléromètre",
-     "Moteur du robot"
+     "Moteur du robot",
+     "Microphone"
     ],
     "solution": [
      0,
@@ -16079,7 +16226,8 @@ var THEORIE_ENTRAINEMENTS = {
      0,
      1,
      0,
-     1
+     1,
+     0
     ],
     "points": 2
    }
@@ -16498,15 +16646,116 @@ var THEORIE_ENTRAINEMENTS = {
     ]
    },
    {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Dans le calme (bruit 20), il faut l'icône content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 20
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Dans le vacarme (bruit 200), il faut l'icône fâché.",
+      "attendu": [
+       "ANGRY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 200
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Le calme, du bruit, puis le calme : il faut content, fâché, puis content.",
+      "attendu": [
+       "HAPPY",
+       "ANGRY",
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 20
+       },
+       "duree": 6000,
+       "evenements": [
+        {
+         "t": 2000,
+         "capteurs": {
+          "son": 200
+         }
+        },
+        {
+         "t": 4000,
+         "capteurs": {
+          "son": 20
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 100 tout juste, le bruit ne « dépasse » pas 100 : il faut content.",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "son": 100
+       },
+       "duree": 2000
+      }
+     }
+    ],
+    "points": 4,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique"
+    ],
+    "capteurs": [
+     "son"
+    ]
+   },
+   {
     "id": "q1",
     "type": "qcm",
     "choix": [
      "il fait plus de 20 °C OU il fait sombre",
-     "il fait plus de 20 °C ET il fait sombre",
-     "il fait 20 °C pile"
+     "il fait 20 °C pile",
+     "il fait plus de 20 °C ET il fait sombre"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -16629,12 +16878,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "4",
      "5",
+     "4",
      "0"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    },
@@ -16765,8 +17014,933 @@ var THEORIE_ENTRAINEMENTS = {
   ]
  },
  "blo-05-e1": {
-  "titre": "Le rover",
+  "titre": "Lire un logigramme",
   "module": "blo-05",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Ovale",
+     "Rectangle",
+     "Losange",
+     "Parallélogramme"
+    ],
+    "droite": [
+     "Le début ou la fin",
+     "Une action",
+     "Un test : oui ou non ?",
+     "Une entrée ou une sortie"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "e1",
+    "type": "etiqueter",
+    "schema": "medias/logigramme-veilleuse.svg",
+    "zones": [
+     {
+      "x": 50,
+      "y": 8.2
+     },
+     {
+      "x": 50,
+      "y": 24.6
+     },
+     {
+      "x": 50,
+      "y": 46
+     },
+     {
+      "x": 21.2,
+      "y": 68
+     },
+     {
+      "x": 78.8,
+      "y": 68
+     }
+    ],
+    "etiquettes": [
+     "Début",
+     "Lire le niveau de lumière",
+     "lumière < 50 ?",
+     "Allumer la veilleuse",
+     "Éteindre la veilleuse",
+     "Fin"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 4,
+    "tolerance": 0,
+    "points": 1,
+    "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-bips.svg' alt='Logigramme : n reçoit 0. Tant que n est plus petit que 4 : jouer un bip, puis n reçoit n + 1. Sinon : fin.'></p>"
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À 12 °C, il faut l'icône « triste ».",
+      "attendu": [
+       "SAD"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 12
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 4 °C, il faut l'icône « content ».",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 4
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 8 °C pile, la réponse au test « température > 8 ? » est non : il faut « content ».",
+      "attendu": [
+       "HAPPY"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 8
+       },
+       "duree": 2000
+      }
+     },
+     {
+      "type": "structure",
+      "message": "La flèche qui remonte est une boucle sans fin : il faut « toujours ».",
+      "contient": "appel:basic.forever",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Le losange se traduit par un bloc « si… sinon ».",
+      "contient": "if",
+      "min": 1
+     }
+    ],
+    "points": 5,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "logique"
+    ],
+    "capteurs": [
+     "temperature"
+    ],
+    "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-frigo.svg' alt='Logigramme : lire la température. Si elle est plus grande que 8 : afficher l'icône triste, sinon afficher l'icône content. Puis recommencer.'></p>"
+   }
+  ]
+ },
+ "blo-05-e2": {
+  "titre": "La chasse aux bugs",
+  "module": "blo-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Corriger une seule chose",
+     "Observer ce que fait le programme",
+     "Tester à nouveau",
+     "Chercher le bloc responsable",
+     "Comparer avec ce qui était prévu"
+    ],
+    "ordre": [
+     1,
+     4,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut 3, 2, 1 puis la flèche nord, dans cet ordre.",
+      "attendu": [
+       "3",
+       "2",
+       "1",
+       "NORTH"
+      ],
+      "exact": true
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "mb_montrer_nombre",
+           "inputs": {
+            "NOMBRE": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 2
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "mb_montrer_fleche",
+             "fields": {
+              "FLECHE": "NORTH"
+             },
+             "next": {
+              "block": {
+               "type": "mb_montrer_nombre",
+               "inputs": {
+                "NOMBRE": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 3
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "mb_montrer_nombre",
+                 "inputs": {
+                  "NOMBRE": {
+                   "shadow": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "À 35 °C, l'alarme doit sonner (note Do).",
+      "notes": [
+       262
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 35
+       },
+       "duree": 1500
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 20 °C, il faut l'icône « oui ».",
+      "attendu": [
+       "YES"
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 20
+       },
+       "duree": 1500
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À 35 °C, la carte ne doit rien afficher : seulement sonner.",
+      "attendu": [],
+      "exact": true,
+      "scenario": {
+       "capteurs": {
+        "temperature": 35
+       },
+       "duree": 1500
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_toujours",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "LT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "mb_temperature"
+                }
+               },
+               "B": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 30
+                 }
+                }
+               }
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "mb_jouer_note",
+              "fields": {
+               "NOTE": "C",
+               "DUREE": "WHOLE"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "mb_montrer_icone",
+              "fields": {
+               "ICONE": "YES"
+              }
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique",
+     "logique"
+    ],
+    "capteurs": [
+     "temperature"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "leds",
+      "message": "La ligne du milieu n'est pas allumée en entier (5 LED, et seulement elles).",
+      "allumees": [
+       "0,2",
+       "1,2",
+       "2,2",
+       "3,2",
+       "4,2"
+      ],
+      "exactes": true
+     },
+     {
+      "type": "structure",
+      "message": "Garde la boucle « pour ».",
+      "contient": "for-range",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "inputs": {
+         "CORPS": {
+          "block": {
+           "type": "mb_pour",
+           "fields": {
+            "VAR": {
+             "id": "index"
+            }
+           },
+           "inputs": {
+            "FIN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 3
+              }
+             }
+            },
+            "CORPS": {
+             "block": {
+              "type": "mb_allumer",
+              "inputs": {
+               "X": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "index"
+                  }
+                 }
+                }
+               },
+               "Y": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 20,
+        "y": 20
+       }
+      ]
+     },
+     "variables": [
+      {
+       "name": "index",
+       "id": "index"
+      }
+     ]
+    },
+    "categories": [
+     "base",
+     "led",
+     "boucles",
+     "variables"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Tout effacer et recommencer",
+     "Changer des blocs au hasard jusqu'à ce que ça marche",
+     "Observer précisément ce qu'il fait et le comparer à ce qui était prévu"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-06-e1": {
+  "titre": "Compose ta musique",
+  "module": "blo-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Il faut Do, Ré, Mi, dans cet ordre.",
+      "notes": [
+       262,
+       294,
+       330
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "musique"
+    ]
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "La sirène doit alterner La et Do aigu, 4 fois.",
+      "notes": [
+       440,
+       523,
+       440,
+       523,
+       440,
+       523,
+       440,
+       523
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle « répéter ».",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Deux blocs « jouer la note » suffisent.",
+      "contient": "appel:music.play_tone",
+      "min": 2,
+      "max": 2,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "musique",
+     "boucles"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Le bouton A doit jouer « power up ».",
+      "notes": [
+       262,
+       330,
+       392,
+       523
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "sons",
+      "message": "Le bouton B doit jouer « power down ».",
+      "notes": [
+       523,
+       392,
+       330,
+       262,
+       196
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 200,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": []
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "musique"
+    ]
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 500,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "ms"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Le La",
+     "Ils sont pareils",
+     "Le Do aigu"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-06-e2": {
+  "titre": "Deux cartes qui se parlent",
+  "module": "blo-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "radio",
+      "message": "A puis B doit envoyer 1 puis 2, sur le groupe 7.",
+      "envoye": [
+       "1",
+       "2"
+      ],
+      "groupe": 7,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut régler le groupe radio au démarrage.",
+      "contient": "appel:radio.set_group",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "À la réception de 1, il faut le cœur.",
+      "attendu": [
+       "HEART"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 1,
+         "groupe": 7
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "À la réception de 2, il faut l'icône « non ».",
+      "attendu": [
+       "NO"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 2,
+         "groupe": 7
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Un message d'un AUTRE groupe ne doit pas être reçu : règle bien le groupe 7.",
+      "attendu": [
+       "HEART"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": 2,
+         "groupe": 3
+        },
+        {
+         "t": 900,
+         "radio": 1,
+         "groupe": 7
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "logique",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "radio",
+      "message": "Secouer doit envoyer le texte SOS.",
+      "envoye": [
+       "SOS"
+      ],
+      "groupe": 7,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "geste": "secouer"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "Un texte reçu (« ALLO ») doit défiler sur la carte.",
+      "attendu": [
+       "ALLO"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "radio": "ALLO",
+         "groupe": 7
+        }
+       ]
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "categories": [
+     "base",
+     "entrees",
+     "radio"
+    ],
+    "radio": true
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Chaque carte reçoit aussi les messages de l'autre équipe",
+     "Rien de spécial",
+     "Les cartes s'éteignent"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Oui, seul le destinataire peut le lire",
+     "Non : toute carte réglée sur le même groupe peut l'écouter",
+     "Oui, grâce au numéro de groupe"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "blo-07-e1": {
+  "titre": "Premiers tours de roue",
+  "module": "blo-07",
   "taches": [
    {
     "id": "p1",
@@ -16789,6 +17963,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "arrivee",
+          "nom": "Arrivée",
           "x": 120,
           "y": 75,
           "r": 15
@@ -16813,6 +17988,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "arrivee",
+          "nom": "Arrivée",
           "x": 120,
           "y": 75,
           "r": 15
@@ -16852,6 +18028,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "arrivee",
+        "nom": "Arrivée",
         "x": 120,
         "y": 75,
         "r": 15
@@ -16862,7 +18039,11 @@ var THEORIE_ENTRAINEMENTS = {
     "categories": [
      "base",
      "rover"
-    ]
+    ],
+    "medailles": {
+     "or": 1700,
+     "argent": 2400
+    }
    },
    {
     "id": "p2",
@@ -16894,6 +18075,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 150,
           "y": 75,
           "r": 13
@@ -16927,6 +18109,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 150,
           "y": 75,
           "r": 13
@@ -16962,6 +18145,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "pres-du-mur",
+          "nom": "Stop ici",
           "x": 100,
           "y": 75,
           "r": 13
@@ -17010,6 +18194,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "pres-du-mur",
+        "nom": "Stop ici",
         "x": 150,
         "y": 75,
         "r": 13
@@ -17022,26 +18207,585 @@ var THEORIE_ENTRAINEMENTS = {
      "base",
      "logique",
      "rover"
-    ]
+    ],
+    "medailles": {
+     "or": 2300,
+     "argent": 3600
+    }
    },
    {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Il tourne vers la droite en avançant",
      "Il tourne vers la gauche en avançant",
+     "Il tourne vers la droite en avançant",
      "Il recule"
     ],
     "bonnes": [
-     0
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 5,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "s"
+   }
+  ]
+ },
+ "blo-07-e2": {
+  "titre": "Virages, freinage et ligne",
+  "module": "blo-07",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover ne passe pas par le virage puis par l'arrivée.",
+      "zones": [
+       "virage",
+       "arrivee"
+      ],
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover touche un mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas à la fin.",
+      "arret": true,
+      "scenario": {
+       "arene": {
+        "l": 200,
+        "h": 180,
+        "depart": {
+         "x": 30,
+         "y": 40,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 0,
+          "y": 80,
+          "l": 110,
+          "h": 100
+         }
+        ],
+        "zones": [
+         {
+          "id": "virage",
+          "nom": "Virage",
+          "x": 155,
+          "y": 40,
+          "r": 18
+         },
+         {
+          "id": "arrivee",
+          "nom": "Arrivée",
+          "x": 155,
+          "y": 145,
+          "r": 16
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 200,
+      "h": 180,
+      "depart": {
+       "x": 30,
+       "y": 40,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 0,
+        "y": 80,
+        "l": 110,
+        "h": 100
+       }
+      ],
+      "zones": [
+       {
+        "id": "virage",
+        "nom": "Virage",
+        "x": 155,
+        "y": 40,
+        "r": 18
+       },
+       {
+        "id": "arrivee",
+        "nom": "Arrivée",
+        "x": 155,
+        "y": 145,
+        "r": 16
+       }
+      ]
+     },
+     "duree": 15000
+    },
+    "categories": [
+     "base",
+     "rover"
+    ],
+    "medailles": {
+     "or": 4500,
+     "argent": 6000
+    }
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover ne s'arrête pas sur le quai.",
+      "arretDans": "quai",
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 200,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 165,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover touche le mur.",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 200,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 165,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Avec le mur plus près, le rover ne s'arrête pas sur le quai : utilise le capteur de distance.",
+      "arretDans": "quai",
+      "sansCollision": true,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 150,
+        "depart": {
+         "x": 20,
+         "y": 75,
+         "cap": 0
+        },
+        "murs": [
+         {
+          "x": 150,
+          "y": 20,
+          "l": 10,
+          "h": 110
+         }
+        ],
+        "zones": [
+         {
+          "id": "quai",
+          "nom": "Quai",
+          "x": 115,
+          "y": 75,
+          "r": 6
+         }
+        ]
+       },
+       "duree": 12000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 240,
+      "h": 150,
+      "depart": {
+       "x": 20,
+       "y": 75,
+       "cap": 0
+      },
+      "murs": [
+       {
+        "x": 200,
+        "y": 20,
+        "l": 10,
+        "h": 110
+       }
+      ],
+      "zones": [
+       {
+        "id": "quai",
+        "nom": "Quai",
+        "x": 165,
+        "y": 75,
+        "r": 6
+       }
+      ]
+     },
+     "duree": 12000
+    },
+    "categories": [
+     "base",
+     "logique",
+     "rover"
+    ],
+    "medailles": {
+     "or": 2700,
+     "argent": 3900
+    }
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la première piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 120,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          120
+         ],
+         [
+          110,
+          120
+         ],
+         [
+          160,
+          70
+         ],
+         [
+          220,
+          70
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "nom": "Bout de la piste",
+          "x": 215,
+          "y": 70,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     },
+     {
+      "type": "rover",
+      "message": "Le rover n'arrive pas au bout de la deuxième piste.",
+      "zone": "fin",
+      "ligneMin": 55,
+      "scenario": {
+       "arene": {
+        "l": 240,
+        "h": 160,
+        "depart": {
+         "x": 20,
+         "y": 40,
+         "cap": 0
+        },
+        "piste": [
+         [
+          20,
+          40
+         ],
+         [
+          100,
+          40
+         ],
+         [
+          150,
+          100
+         ],
+         [
+          220,
+          100
+         ]
+        ],
+        "largeurPiste": 3,
+        "zones": [
+         {
+          "id": "fin",
+          "nom": "Bout de la piste",
+          "x": 215,
+          "y": 100,
+          "r": 12
+         }
+        ]
+       },
+       "duree": 15000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "arene": {
+      "l": 240,
+      "h": 160,
+      "depart": {
+       "x": 20,
+       "y": 120,
+       "cap": 0
+      },
+      "piste": [
+       [
+        20,
+        120
+       ],
+       [
+        110,
+        120
+       ],
+       [
+        160,
+        70
+       ],
+       [
+        220,
+        70
+       ]
+      ],
+      "largeurPiste": 3,
+      "zones": [
+       {
+        "id": "fin",
+        "nom": "Bout de la piste",
+        "x": 215,
+        "y": 70,
+        "r": 12
+       }
+      ]
+     },
+     "duree": 15000
+    },
+    "categories": [
+     "base",
+     "logique",
+     "variables",
+     "rover"
+    ],
+    "medailles": {
+     "or": 8200,
+     "argent": 9100
+    }
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il prend une photo du mur",
+     "Il touche le mur avec une antenne",
+     "Il envoie un son très aigu et mesure le temps que met l'écho à revenir"
+    ],
+    "bonnes": [
+     2
     ],
     "points": 1
    }
   ]
  },
- "blo-05-e2": {
-  "titre": "Le drone",
-  "module": "blo-05",
+ "blo-08-e1": {
+  "titre": "Premier vol",
+  "module": "blo-08",
   "taches": [
    {
     "id": "o1",
@@ -17057,6 +18801,29 @@ var THEORIE_ENTRAINEMENTS = {
      3,
      0,
      2
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Gaz",
+     "Tangage",
+     "Roulis",
+     "Lacet"
+    ],
+    "droite": [
+     "Monter ou descendre",
+     "Avancer ou reculer",
+     "Glisser à gauche ou à droite",
+     "Pivoter sur place"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
     ],
     "points": 2
    },
@@ -17083,6 +18850,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -17119,6 +18887,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -17150,6 +18919,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "balise",
+          "nom": "Balise",
           "x": 210,
           "y": 120,
           "z": 80,
@@ -17196,6 +18966,7 @@ var THEORIE_ENTRAINEMENTS = {
       "balises": [
        {
         "id": "balise",
+        "nom": "Balise",
         "x": 210,
         "y": 120,
         "z": 80,
@@ -17219,14 +18990,386 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "C'est une sécurité : il ne démarre pas par accident",
      "Pour charger la batterie",
-     "Pour allumer la caméra"
+     "Pour allumer la caméra",
+     "C'est une sécurité : il ne démarre pas par accident"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Bon réflexe",
+     "Danger"
+    ],
+    "elements": [
+     "Attacher ses cheveux longs",
+     "Rattraper le drone en vol avec la main",
+     "Voler dans un espace dégagé",
+     "Faire décoller le drone près des visages",
+     "Vérifier la batterie avant le vol"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "blo-08-e2": {
+  "titre": "Plans de vol",
+  "module": "blo-08",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne passe pas par la balise 1 puis par la balise 2.",
+      "balises": [
+       "b1",
+       "b2"
+      ],
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste.",
+      "pose": true,
+      "surPiste": {
+       "x": 350,
+       "y": 120,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 50,
+         "y": 120
+        },
+        "plafond": 220,
+        "balises": [
+         {
+          "id": "b1",
+          "nom": "Balise 1",
+          "x": 150,
+          "y": 60,
+          "z": 80,
+          "r": 25
+         },
+         {
+          "id": "b2",
+          "nom": "Balise 2",
+          "x": 250,
+          "y": 180,
+          "z": 80,
+          "r": 25
+         }
+        ],
+        "piste": {
+         "x": 350,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     }
+    ],
+    "points": 3,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "espace": {
+      "l": 400,
+      "h": 240,
+      "depart": {
+       "x": 50,
+       "y": 120
+      },
+      "plafond": 220,
+      "balises": [
+       {
+        "id": "b1",
+        "nom": "Balise 1",
+        "x": 150,
+        "y": 60,
+        "z": 80,
+        "r": 25
+       },
+       {
+        "id": "b2",
+        "nom": "Balise 2",
+        "x": 250,
+        "y": 180,
+        "z": 80,
+        "r": 25
+       }
+      ],
+      "piste": {
+       "x": 350,
+       "y": 120,
+       "r": 30
+      }
+     },
+     "duree": 30000
+    },
+    "categories": [
+     "base",
+     "drone"
+    ],
+    "medailles": {
+     "or": 12500,
+     "argent": 14300
+    }
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "blocs",
+    "verifs": [
+     {
+      "type": "drone",
+      "message": "Le drone ne se pose pas sur la piste.",
+      "pose": true,
+      "surPiste": {
+       "x": 340,
+       "y": 120,
+       "r": 30
+      },
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "obstacles": [
+         {
+          "x": 190,
+          "y": 40,
+          "l": 20,
+          "h": 160,
+          "z": 110
+         }
+        ],
+        "piste": {
+         "x": 340,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     },
+     {
+      "type": "drone",
+      "message": "Le drone s'est écrasé.",
+      "sansCrash": true,
+      "scenario": {
+       "espace": {
+        "l": 400,
+        "h": 240,
+        "depart": {
+         "x": 60,
+         "y": 120
+        },
+        "plafond": 220,
+        "obstacles": [
+         {
+          "x": 190,
+          "y": 40,
+          "l": 20,
+          "h": 160,
+          "z": 110
+         }
+        ],
+        "piste": {
+         "x": 340,
+         "y": 120,
+         "r": 30
+        }
+       },
+       "duree": 30000
+      }
+     }
+    ],
+    "points": 2,
+    "depart": {
+     "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+       {
+        "type": "mb_au_demarrage",
+        "x": 20,
+        "y": 20
+       },
+       {
+        "type": "mb_toujours",
+        "x": 320,
+        "y": 20
+       }
+      ]
+     }
+    },
+    "monde": {
+     "espace": {
+      "l": 400,
+      "h": 240,
+      "depart": {
+       "x": 60,
+       "y": 120
+      },
+      "plafond": 220,
+      "obstacles": [
+       {
+        "x": 190,
+        "y": 40,
+        "l": 20,
+        "h": 160,
+        "z": 110
+       }
+      ],
+      "piste": {
+       "x": 340,
+       "y": 120,
+       "r": 30
+      }
+     },
+     "duree": 30000
+    },
+    "categories": [
+     "base",
+     "drone"
+    ],
+    "medailles": {
+     "or": 10500,
+     "argent": 11500
+    }
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il s'écrase : trop haut",
+     "Il traverse le plafond",
+     "Il redescend tout seul"
     ],
     "bonnes": [
      0
     ],
     "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 110,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "cm"
    }
   ]
  },
@@ -17261,12 +19404,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Elle demande à la carte de répéter on_forever sans fin",
      "Elle affiche le mot forever",
-     "Elle arrête le programme"
+     "Elle arrête le programme",
+     "Elle demande à la carte de répéter on_forever sans fin"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -17510,12 +19653,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "if x = 3:",
      "if x == 3:",
+     "if x = 3:",
      "if x === 3"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -17623,8 +19766,345 @@ var THEORIE_ENTRAINEMENTS = {
   ]
  },
  "mpy-03-e1": {
-  "titre": "Mes propres fonctions",
+  "titre": "Textes et calculs",
   "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Deux appuis sur A doivent afficher « Score : 1 » puis « Score : 2 ».",
+      "attendu": [
+       "Score : 1",
+       "Score : 2"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 10000,
+         "bouton": "A"
+        }
+       ],
+       "duree": 20000
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut transformer le nombre en texte avec str(…).",
+      "contient": "appel:str",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "score = 0\n\ndef on_button_pressed_a():\n    global score\n    score += 1\n    \ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+    "capteurs": false
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Trois appuis sur A doivent afficher non (1), oui (2), non (3).",
+      "attendu": [
+       "NO",
+       "YES",
+       "NO"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 1500,
+         "bouton": "A"
+        },
+        {
+         "t": 2700,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Utilise le reste de la division : compteur % 2.",
+      "contient": "op:%",
+      "min": 1
+     }
+    ],
+    "points": 2,
+    "depart": "compteur = 0\n",
+    "capteurs": false
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Il faut afficher 2 (minutes), puis 15 (secondes).",
+      "attendu": [
+       "2",
+       "15"
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Utilise la division entière : duree // 60.",
+      "contient": "op://",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Utilise le reste : duree % 60.",
+      "contient": "op:%",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": "duree = 135\n",
+    "capteurs": false
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 3,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 2,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "\"123\"",
+     "15",
+     "Une erreur"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le 5 défile normalement",
+     "Une erreur de type : il faut un texte, par exemple str(5)",
+     "La carte affiche cinq LED"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-03-e2": {
+  "titre": "Les listes",
+  "module": "mpy-03",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "sons",
+      "message": "Il faut jouer 262, 294, 330 puis 349.",
+      "notes": [
+       262,
+       294,
+       330,
+       349
+      ]
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Un seul music.play_tone : c'est la boucle qui répète.",
+      "contient": "appel:music.play_tone",
+      "min": 1,
+      "max": 1,
+      "garde": true
+     }
+    ],
+    "points": 2,
+    "depart": "notes = [262, 294, 330, 349]\n",
+    "capteurs": false
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "globale",
+      "message": "Après deux appuis sur A à 21 °C, la liste mesures doit valoir [21, 21].",
+      "nom": "mesures",
+      "valeur": [
+       21,
+       21
+      ],
+      "scenario": {
+       "capteurs": {
+        "temperature": 21
+       },
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "A"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "A, A, A puis B doit afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "A"
+        },
+        {
+         "t": 900,
+         "bouton": "A"
+        },
+        {
+         "t": 1500,
+         "bouton": "A"
+        },
+        {
+         "t": 2100,
+         "bouton": "B"
+        }
+       ]
+      }
+     },
+     {
+      "type": "affichages",
+      "message": "B tout seul doit afficher 0.",
+      "attendu": [
+       "0"
+      ],
+      "exact": true,
+      "scenario": {
+       "evenements": [
+        {
+         "t": 300,
+         "bouton": "B"
+        }
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": "mesures = []\n",
+    "capteurs": [
+     "temperature"
+    ]
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "makecode",
+    "verifs": [
+     {
+      "type": "affichages",
+      "message": "Trois altitudes dépassent 90 : il faut afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "exact": true
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle for.",
+      "contient": "for",
+      "min": 1
+     },
+     {
+      "type": "structure",
+      "message": "Il faut un if dans la boucle.",
+      "contient": "if",
+      "min": 1
+     }
+    ],
+    "points": 3,
+    "depart": "altitudes = [80, 120, 95, 140, 60]\n",
+    "capteurs": false
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 4,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "262",
+     "294",
+     "330"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "5",
+     "1",
+     "4"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "mpy-04-e1": {
+  "titre": "Mes propres fonctions",
+  "module": "mpy-04",
   "taches": [
    {
     "id": "p1",
@@ -17733,20 +20213,20 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Un paramètre",
      "Une boucle",
-     "Un évènement"
+     "Un évènement",
+     "Un paramètre"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    }
   ]
  },
- "mpy-03-e2": {
+ "mpy-04-e2": {
   "titre": "La radio",
-  "module": "mpy-03",
+  "module": "mpy-04",
   "taches": [
    {
     "id": "p1",
@@ -17776,7 +20256,8 @@ var THEORIE_ENTRAINEMENTS = {
      }
     ],
     "points": 1,
-    "depart": ""
+    "depart": "",
+    "radio": true
    },
    {
     "id": "p2",
@@ -17860,7 +20341,8 @@ var THEORIE_ENTRAINEMENTS = {
      }
     ],
     "points": 4,
-    "depart": ""
+    "depart": "",
+    "radio": true
    },
    {
     "id": "q1",
@@ -17877,9 +20359,9 @@ var THEORIE_ENTRAINEMENTS = {
    }
   ]
  },
- "mpy-04-e1": {
+ "mpy-05-e1": {
   "titre": "Obstacles et ligne",
-  "module": "mpy-04",
+  "module": "mpy-05",
   "taches": [
    {
     "id": "p1",
@@ -18001,6 +20483,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "fin",
+          "nom": "Bout de la piste",
           "x": 215,
           "y": 70,
           "r": 12
@@ -18046,6 +20529,7 @@ var THEORIE_ENTRAINEMENTS = {
         "zones": [
          {
           "id": "fin",
+          "nom": "Bout de la piste",
           "x": 215,
           "y": 100,
           "r": 12
@@ -18089,6 +20573,7 @@ var THEORIE_ENTRAINEMENTS = {
       "zones": [
        {
         "id": "fin",
+        "nom": "Bout de la piste",
         "x": 215,
         "y": 70,
         "r": 12
@@ -18096,13 +20581,17 @@ var THEORIE_ENTRAINEMENTS = {
       ]
      },
      "duree": 15000
+    },
+    "medailles": {
+     "or": 8200,
+     "argent": 9100
     }
    }
   ]
  },
- "mpy-04-e2": {
+ "mpy-05-e2": {
   "titre": "Mission drone",
-  "module": "mpy-04",
+  "module": "mpy-05",
   "taches": [
    {
     "id": "p1",
@@ -18129,6 +20618,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -18136,6 +20626,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -18143,6 +20634,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -18179,6 +20671,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -18186,6 +20679,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -18193,6 +20687,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -18224,6 +20719,7 @@ var THEORIE_ENTRAINEMENTS = {
         "balises": [
          {
           "id": "b1",
+          "nom": "Balise 1",
           "x": 200,
           "y": 250,
           "z": 80,
@@ -18231,6 +20727,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b2",
+          "nom": "Balise 2",
           "x": 200,
           "y": 100,
           "z": 80,
@@ -18238,6 +20735,7 @@ var THEORIE_ENTRAINEMENTS = {
          },
          {
           "id": "b3",
+          "nom": "Balise 3",
           "x": 50,
           "y": 100,
           "z": 80,
@@ -18274,6 +20772,7 @@ var THEORIE_ENTRAINEMENTS = {
       "balises": [
        {
         "id": "b1",
+        "nom": "Balise 1",
         "x": 200,
         "y": 250,
         "z": 80,
@@ -18281,6 +20780,7 @@ var THEORIE_ENTRAINEMENTS = {
        },
        {
         "id": "b2",
+        "nom": "Balise 2",
         "x": 200,
         "y": 100,
         "z": 80,
@@ -18288,6 +20788,7 @@ var THEORIE_ENTRAINEMENTS = {
        },
        {
         "id": "b3",
+        "nom": "Balise 3",
         "x": 50,
         "y": 100,
         "z": 80,
@@ -18301,6 +20802,10 @@ var THEORIE_ENTRAINEMENTS = {
       }
      },
      "duree": 40000
+    },
+    "medailles": {
+     "or": 18300,
+     "argent": 19300
     }
    },
    {
@@ -18898,11 +21403,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "Il affiche 0, 1, 2",
-     "Il affiche 0 sans fin : i ne change jamais",
-     "Rien"
+     "Rien",
+     "Il affiche 0 sans fin : i ne change jamais"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    }
@@ -19239,6 +21744,385 @@ var THEORIE_ENTRAINEMENTS = {
    }
   ]
  },
+ "pyt-06-e1": {
+  "titre": "Mini-projet : le distributeur de la station",
+  "module": "pyt-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Pour le choix 1, il faut afficher 1.",
+      "attendu": [
+       "1"
+      ],
+      "scenario": {
+       "entrees": [
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 3, il faut afficher 3.",
+      "attendu": [
+       "3"
+      ],
+      "scenario": {
+       "entrees": [
+        "3"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 7, il faut « Choix inconnu ».",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "7"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Pour le choix 0, il faut « Choix inconnu » (et pas le dernier prix de la liste !).",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\n"
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Choix 2 avec 5 crédits : « Servi ! » puis « Monnaie : 3 ».",
+      "attendu": [
+       "Servi !",
+       "Monnaie : 3"
+      ],
+      "scenario": {
+       "entrees": [
+        "2",
+        "5"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 3 avec 1 crédit : « Il manque 2 crédit(s) ».",
+      "attendu": [
+       "Il manque 2 crédit(s)"
+      ],
+      "scenario": {
+       "entrees": [
+        "3",
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 1 avec 1 crédit : « Servi ! » puis « Monnaie : 0 ».",
+      "attendu": [
+       "Servi !",
+       "Monnaie : 0"
+      ],
+      "scenario": {
+       "entrees": [
+        "1",
+        "1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 9 : « Choix inconnu », sans demander les crédits.",
+      "attendu": [
+       "Choix inconnu"
+      ],
+      "scenario": {
+       "entrees": [
+        "9"
+       ]
+      }
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\nchoix = int(input(\"Ton choix (1, 2 ou 3) ? \"))\n"
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Choix 1, 3, 2 puis 0 : « Recette : 6 ».",
+      "attendu": [
+       "Recette : 6"
+      ],
+      "scenario": {
+       "entrees": [
+        "1",
+        "3",
+        "2",
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "0 tout de suite : « Recette : 0 ».",
+      "attendu": [
+       "Recette : 0"
+      ],
+      "scenario": {
+       "entrees": [
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Choix 2, 8, 2 puis 0 : « Choix inconnu », puis « Recette : 4 ».",
+      "attendu": [
+       "Choix inconnu",
+       "Recette : 4"
+      ],
+      "scenario": {
+       "entrees": [
+        "2",
+        "8",
+        "2",
+        "0"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": "prix = [1, 2, 3]   # eau, jus, barre\nrecette = 0\n"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Toujours",
+     "Seulement si age vaut au moins 12",
+     "Jamais"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "pyt-06-e2": {
+  "titre": "Mini-projet : le carnet de notes",
+  "module": "pyt-06",
+  "taches": [
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "moyenne ne renvoie pas le bon résultat.",
+      "nom": "moyenne",
+      "appels": [
+       {
+        "args": [
+         [
+          10,
+          20
+         ]
+        ],
+        "retour": 15
+       },
+       {
+        "args": [
+         [
+          12,
+          15,
+          9
+         ]
+        ],
+        "retour": 12
+       },
+       {
+        "args": [
+         []
+        ],
+        "retour": 0
+       },
+       {
+        "args": [
+         [
+          7
+         ]
+        ],
+        "retour": 7
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p2",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "fonction",
+      "message": "mention ne renvoie pas le bon texte.",
+      "nom": "mention",
+      "appels": [
+       {
+        "args": [
+         18
+        ],
+        "retour": "Excellent"
+       },
+       {
+        "args": [
+         16
+        ],
+        "retour": "Excellent"
+       },
+       {
+        "args": [
+         15.5
+        ],
+        "retour": "Bien"
+       },
+       {
+        "args": [
+         12
+        ],
+        "retour": "Bien"
+       },
+       {
+        "args": [
+         10
+        ],
+        "retour": "Réussi"
+       },
+       {
+        "args": [
+         9.9
+        ],
+        "retour": "À retravailler"
+       },
+       {
+        "args": [
+         0
+        ],
+        "retour": "À retravailler"
+       }
+      ]
+     }
+    ],
+    "points": 1,
+    "depart": ""
+   },
+   {
+    "id": "p3",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "Avec 12, 17, 10, -1 : « 3 notes, meilleure : 17, moyenne : 13.0 ».",
+      "attendu": [
+       "3 notes, meilleure : 17, moyenne : 13.0"
+      ],
+      "scenario": {
+       "entrees": [
+        "12",
+        "17",
+        "10",
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec 25, 8, -1 : « Note refusée », puis « 1 notes, meilleure : 8, moyenne : 8.0 ».",
+      "attendu": [
+       "Note refusée",
+       "1 notes, meilleure : 8, moyenne : 8.0"
+      ],
+      "scenario": {
+       "entrees": [
+        "25",
+        "8",
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Avec -1 tout de suite : « Aucune note ».",
+      "attendu": [
+       "Aucune note"
+      ],
+      "scenario": {
+       "entrees": [
+        "-1"
+       ]
+      }
+     },
+     {
+      "type": "structure",
+      "message": "Il faut une boucle while.",
+      "contient": "while",
+      "min": 1
+     }
+    ],
+    "points": 4,
+    "depart": "notes = []\n"
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "10, 11 et 12",
+     "5 et 15",
+     "0, 20, −1 et 21"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
  "sec-01-e1": {
   "titre": "Fort ou faible ?",
   "module": "sec-01",
@@ -19274,15 +22158,15 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Un mot de passe différent pour chaque compte",
      "Donner son mot de passe à son meilleur ami",
      "Activer la double authentification",
      "Écrire son mot de passe sur un post-it collé à l'écran",
-     "Utiliser un gestionnaire de mots de passe"
+     "Utiliser un gestionnaire de mots de passe",
+     "Un mot de passe différent pour chaque compte"
     ],
     "bonnes": [
-     0,
-     2,
+     1,
+     3,
      4
     ],
     "points": 2
@@ -19317,12 +22201,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
      "Parce que c'est interdit par la loi",
+     "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
      "Parce que les sites le refusent"
     ],
     "bonnes": [
-     0
+     1
     ],
     "points": 1
    }
@@ -19357,12 +22241,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Sa longueur",
      "Le fait qu'il contienne mon prénom",
-     "Une majuscule au début"
+     "Une majuscule au début",
+     "Sa longueur"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -19477,14 +22361,16 @@ var THEORIE_ENTRAINEMENTS = {
      "Ton professeur te rappelle l'interro de lundi sur la plateforme de l'école",
      "« Félicitations ! Tu as gagné un téléphone, clique vite ! »",
      "« Je suis bloqué à l'étranger, envoie-moi de l'argent » (de l'adresse d'un ami)",
-     "Le club de foot annonce l'horaire du match sur son site habituel"
+     "Le club de foot annonce l'horaire du match sur son site habituel",
+     "Un « technicien » t'appelle : ton ordinateur serait infecté, il faut vite installer son programme"
     ],
     "solution": [
      0,
      1,
      0,
      0,
-     1
+     1,
+     0
     ],
     "points": 3
    },
@@ -19492,12 +22378,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Je donne mon mot de passe vite",
      "Je ne réponds pas, je signale et je supprime",
+     "Je donne mon mot de passe vite",
      "Je réponds pour demander si c'est vrai"
     ],
     "bonnes": [
-     1
+     0
     ],
     "points": 1
    }
@@ -19588,12 +22474,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "la connexion est chiffrée, mais le site peut quand même être une arnaque",
      "le site est forcément honnête",
-     "le site est vérifié par la police"
+     "le site est vérifié par la police",
+     "la connexion est chiffrée, mais le site peut quand même être une arnaque"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    }
@@ -19646,14 +22532,14 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
-     "Des publicités s'ouvrent toutes seules",
      "Mes amis reçoivent des messages que je n'ai pas envoyés",
      "L'écran est plus lumineux le matin",
-     "Mes fichiers ont une extension inconnue et ne s'ouvrent plus"
+     "Mes fichiers ont une extension inconnue et ne s'ouvrent plus",
+     "Des publicités s'ouvrent toutes seules"
     ],
     "bonnes": [
      0,
-     1,
+     2,
      3
     ],
     "points": 2
@@ -19705,6 +22591,88 @@ var THEORIE_ENTRAINEMENTS = {
      2
     ],
     "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "processus",
+    "points": 3,
+    "processus": [
+     {
+      "id": "noyau",
+      "nom": "Noyau du système",
+      "systeme": true,
+      "cpu": 1.2,
+      "memoire": 310
+     },
+     {
+      "id": "reseau",
+      "nom": "Service réseau",
+      "systeme": true,
+      "cpu": 0.3,
+      "memoire": 60
+     },
+     {
+      "id": "antivirus",
+      "nom": "Antivirus",
+      "icone": "🛡️",
+      "cpu": 0.7,
+      "memoire": 230
+     },
+     {
+      "id": "texte",
+      "nom": "Traitement de texte",
+      "icone": "📝",
+      "cpu": 0.5,
+      "memoire": 250
+     },
+     {
+      "id": "turbo",
+      "nom": "turbo-jeu-gratuit.exe",
+      "icone": "❓",
+      "cpu": 91,
+      "memoire": 1600,
+      "etat": "Éditeur inconnu"
+     },
+     {
+      "id": "navigateur",
+      "nom": "Navigateur web",
+      "icone": "🌐",
+      "cpu": 3.8,
+      "memoire": 880
+     }
+    ],
+    "verifs": [
+     {
+      "type": "ferme",
+      "message": "Le programme suspect tourne toujours.",
+      "id": "turbo"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté l'antivirus : l'ordinateur n'est plus protégé !",
+      "id": "antivirus"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté un processus du système !",
+      "id": "noyau"
+     },
+     {
+      "type": "garde",
+      "message": "Tu as arrêté un processus du système !",
+      "id": "reseau"
+     },
+     {
+      "type": "garde",
+      "message": "Le traitement de texte fonctionnait : le travail non enregistré est perdu.",
+      "id": "texte"
+     },
+     {
+      "type": "garde",
+      "message": "Le navigateur fonctionnait normalement.",
+      "id": "navigateur"
+     }
+    ]
    },
    {
     "id": "q1",
@@ -19790,11 +22758,11 @@ var THEORIE_ENTRAINEMENTS = {
     "type": "qcm",
     "choix": [
      "vacances.jpg",
-     "rapport.pdf.exe",
-     "musique.mp3"
+     "musique.mp3",
+     "rapport.pdf.exe"
     ],
     "bonnes": [
-     1
+     2
     ],
     "points": 1
    },
@@ -19808,6 +22776,45 @@ var THEORIE_ENTRAINEMENTS = {
     ],
     "bonnes": [
      0
+    ],
+    "points": 1
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Lecture",
+     "Modification",
+     "Exécution"
+    ],
+    "elements": [
+     "Regarder une photo",
+     "Corriger une faute dans un document",
+     "Lancer un jeu",
+     "Renommer un fichier",
+     "Écouter une musique",
+     "Démarrer un programme d'installation"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     1,
+     0,
+     2
+    ],
+    "points": 3
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Oui, tout a disparu pour toujours",
+     "Non : il faut réinitialiser l'appareil en effaçant toutes les données",
+     "Oui, si je change aussi le mot de passe"
+    ],
+    "bonnes": [
+     1
     ],
     "points": 1
    }
@@ -19891,9 +22898,64 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde",
      "Le nuage garde les bons fichiers à coup sûr",
-     "Rien du tout"
+     "Rien du tout",
+     "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "x2",
+    "type": "explorateur",
+    "points": 3,
+    "depart": {
+     "Documents/": "",
+     "Documents/Projet/": "",
+     "Documents/Projet/schema.png": "@schéma",
+     "Documents/Projet/notes.txt": "notes",
+     "Téléchargements/": "",
+     "Clé/": ""
+    },
+    "corbeille": [
+     {
+      "nom": "rapport.odt",
+      "origine": "Documents/Projet/",
+      "contenu": "Rapport du projet"
+     },
+     {
+      "nom": "cadeau-gratuit.exe",
+      "origine": "Téléchargements/",
+      "contenu": "@programme"
+     }
+    ],
+    "verifs": [
+     {
+      "type": "existe",
+      "message": "Le rapport n'est pas revenu dans Documents › Projet.",
+      "chemin": "Documents/Projet/rapport.odt"
+     },
+     {
+      "type": "pasCorbeille",
+      "message": "Le programme piégé est encore dans la corbeille : vide-la.",
+      "nom": "cadeau-gratuit.exe"
+     },
+     {
+      "type": "absent",
+      "message": "Le programme piégé ne doit pas revenir dans Téléchargements !",
+      "chemin": "Téléchargements/cadeau-gratuit.exe"
+     }
+    ]
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Ouvrir l'historique des versions et restaurer celle d'hier",
+     "Tout retaper de mémoire",
+     "Vider la corbeille"
     ],
     "bonnes": [
      0
@@ -19963,17 +23025,30 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Les sites en https",
-     "Le Wi-Fi protégé par un mot de passe",
      "Les messageries chiffrées de bout en bout",
-     "Une affiche dans le couloir"
+     "Une affiche dans le couloir",
+     "Les sites en https",
+     "Le Wi-Fi protégé par un mot de passe"
     ],
     "bonnes": [
      0,
-     1,
-     2
+     2,
+     3
     ],
     "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Si les fichiers sont rangés dans un dossier nommé « Privé »",
+     "Si la clé est chiffrée",
+     "Si les extensions sont masquées"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
    }
   ]
  },
@@ -20030,12 +23105,12 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q1",
     "type": "qcm",
     "choix": [
-     "Non, pas sans son accord (et celui de ses parents)",
      "Oui, si elle est drôle",
-     "Oui, si je floute le fond"
+     "Oui, si je floute le fond",
+     "Non, pas sans son accord (et celui de ses parents)"
     ],
     "bonnes": [
-     0
+     2
     ],
     "points": 1
    },
@@ -20043,17 +23118,327 @@ var THEORIE_ENTRAINEMENTS = {
     "id": "q2",
     "type": "qcm",
     "choix": [
+     "Mon avis sur un film",
      "Mon adresse",
      "Ma position en direct",
-     "Le nom de mon école",
-     "Mon avis sur un film"
+     "Le nom de mon école"
     ],
     "bonnes": [
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "sec-06-e1": {
+  "titre": "Les trois piliers et le Wi-Fi",
+  "module": "sec-06",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Confidentialité",
+     "Intégrité",
+     "Disponibilité"
+    ],
+    "droite": [
+     "Seules les personnes autorisées peuvent lire",
+     "L'information n'est pas modifiée en cachette",
+     "L'information est accessible quand on en a besoin"
+    ],
+    "paires": [
      0,
      1,
      2
     ],
     "points": 2
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "Un groupe d'escrocs",
+     "Un curieux",
+     "Un ancien ami fâché"
+    ],
+    "droite": [
+     "Gagner de l'argent : rançon, revente de comptes",
+     "Relever un défi, pour voir si ça marche",
+     "Se venger ou se moquer"
+    ],
+    "paires": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "q4",
+    "type": "qcm",
+    "choix": [
+     "C'est faux : mes comptes et mes données se revendent, et servent à piéger mes amis",
+     "C'est vrai : les pirates ne visent que les banques",
+     "C'est vrai : un élève n'a pas de données"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Confidentialité",
+     "Intégrité",
+     "Disponibilité"
+    ],
+    "elements": [
+     "Un logiciel espion lit tes messages",
+     "Quelqu'un change ta note dans le fichier du professeur",
+     "Un rançongiciel bloque tous les fichiers de l'école",
+     "Ton mot de passe circule dans la classe",
+     "Le site de l'école est saturé et ne répond plus",
+     "Un camarade modifie ton exposé sans te le dire"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Sans souci",
+     "À éviter"
+    ],
+    "elements": [
+     "Regarder l'horaire des trains",
+     "Payer un achat avec la carte de tes parents",
+     "Lire la météo",
+     "Taper le mot de passe de ta messagerie sur un site sans https",
+     "Laisser la connexion automatique aux réseaux ouverts"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Un réseau forcément plus rapide",
+     "Un faux point d'accès créé par un pirate",
+     "Rien : un nom de réseau ne peut pas être imité"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il supprime les virus de l'appareil",
+     "Il double la vitesse du Wi-Fi",
+     "Il fait passer ta connexion dans un tunnel chiffré"
+    ],
+    "bonnes": [
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Choisir un mot de passe Wi-Fi long",
+     "Donner le mot de passe à tout le quartier",
+     "Créer un réseau invité pour les visiteurs",
+     "Changer le mot de passe par défaut du routeur"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "p1",
+    "type": "programme",
+    "langage": "python",
+    "verifs": [
+     {
+      "type": "sortie",
+      "message": "https://astro-ecole.be est chiffrée.",
+      "attendu": [
+       "chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "https://astro-ecole.be"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "http://astro-ecole.be n'est pas chiffrée.",
+      "attendu": [
+       "non chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "http://astro-ecole.be"
+       ]
+      }
+     },
+     {
+      "type": "sortie",
+      "message": "Une adresse qui contient https plus loin n'est pas chiffrée pour autant.",
+      "attendu": [
+       "non chiffrée"
+      ],
+      "scenario": {
+       "entrees": [
+        "http://piege.top/https://"
+       ]
+      }
+     }
+    ],
+    "points": 3,
+    "depart": ""
+   }
+  ]
+ },
+ "sec-06-e2": {
+  "titre": "Stop au cyberharcèlement",
+  "module": "sec-06",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Bloquer l'auteur et signaler le contenu",
+     "Si c'est grave : porter plainte avec les preuves",
+     "Ne pas répondre",
+     "Montrer les captures à un adulte de confiance",
+     "Faire des captures d'écran"
+    ],
+    "ordre": [
+     2,
+     4,
+     0,
+     3,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "J'aide la victime",
+     "J'aide le harceleur"
+    ],
+    "elements": [
+     "Aimer la publication moqueuse",
+     "Envoyer un message de soutien à la victime",
+     "Partager la photo « pour rire »",
+     "Signaler la publication à la plateforme",
+     "Regarder sans rien dire",
+     "Prévenir un professeur ou un éducateur"
+    ],
+    "solution": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "J'ai besoin de parler, gratuitement et sans donner mon nom",
+     "Un inconnu me fait du chantage avec une photo",
+     "Quelqu'un est en danger immédiat",
+     "J'ai reçu un message d'hameçonnage"
+    ],
+    "droite": [
+     "103",
+     "116 000",
+     "101 ou 112",
+     "suspect@safeonweb.be"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "J'en parle tout de suite à un adulte de confiance",
+     "Je paie une seule fois pour que ça s'arrête",
+     "Je ne paie pas et je n'envoie rien d'autre",
+     "Je garde des preuves et je coupe le contact"
+    ],
+    "bonnes": [
+     0,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Les messages peuvent disparaître, et sans preuve il est plus difficile d'agir",
+     "La plateforme les exige pour créer un compte",
+     "Pour les montrer à toute la classe"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Non, tant que cela reste en ligne",
+     "Oui, même derrière un pseudonyme",
+     "Seulement si la victime est adulte"
+    ],
+    "bonnes": [
+     1
+    ],
+    "points": 1
    }
   ]
  }
@@ -20716,25 +24101,34 @@ SERIES_CARTES.push(
   {"id": "blo-carte", "app": "blo", "module": "blo-01", "nom": "La carte AstroBit", "icone": "🟩", "legendaire": "blo-bbc"},
   {"id": "blo-evenements", "app": "blo", "module": "blo-02", "nom": "Évènements et capteurs", "icone": "👆", "legendaire": "blo-boussole"},
   {"id": "blo-logique", "app": "blo", "module": "blo-03", "nom": "Variables, conditions, boucles", "icone": "🔀", "legendaire": "blo-lovelace"},
-  {"id": "blo-robots", "app": "blo", "module": "blo-05", "nom": "Rover et drone", "icone": "🤖", "legendaire": "blo-mars"},
+  {"id": "blo-boucles", "app": "blo", "module": "blo-04", "nom": "Les boucles", "icone": "🔁", "legendaire": "blo-jacquard"},
+  {"id": "blo-algo", "app": "blo", "module": "blo-05", "nom": "Algorithmes et bugs", "icone": "🧭", "legendaire": "blo-khwarizmi"},
+  {"id": "blo-ondes", "app": "blo", "module": "blo-06", "nom": "Musique et radio", "icone": "🎵", "legendaire": "blo-hertz"},
+  {"id": "blo-rover", "app": "blo", "module": "blo-07", "nom": "Le rover", "icone": "🚙", "legendaire": "blo-premier-rover"},
+  {"id": "blo-drone", "app": "blo", "module": "blo-08", "nom": "Le drone", "icone": "🚁", "legendaire": "blo-mars"},
   {"id": "mpy-traduction", "app": "mpy", "module": "mpy-01", "nom": "Des blocs au texte", "icone": "🔤", "legendaire": "mpy-hopper"},
   {"id": "mpy-logique", "app": "mpy", "module": "mpy-02", "nom": "Python : la logique", "icone": "🐍", "legendaire": "mpy-boucle-infinie"},
-  {"id": "mpy-radio", "app": "mpy", "module": "mpy-03", "nom": "Fonctions et radio", "icone": "📡", "legendaire": "mpy-morse"},
-  {"id": "mpy-autonome", "app": "mpy", "module": "mpy-04", "nom": "Robots autonomes", "icone": "🛰️", "legendaire": "mpy-robot"},
+  {"id": "mpy-donnees", "app": "mpy", "module": "mpy-03", "nom": "Textes, nombres et listes", "icone": "🧮", "legendaire": "mpy-boite-noire"},
+  {"id": "mpy-radio", "app": "mpy", "module": "mpy-04", "nom": "Fonctions et radio", "icone": "📡", "legendaire": "mpy-morse"},
+  {"id": "mpy-autonome", "app": "mpy", "module": "mpy-05", "nom": "Robots autonomes", "icone": "🛰️", "legendaire": "mpy-robot"},
   {"id": "pyt-bases", "app": "pyt", "module": "pyt-01", "nom": "Les bases de Python", "icone": "🐍", "legendaire": "pyt-guido"},
+  {"id": "pyt-conditions", "app": "pyt", "module": "pyt-02", "nom": "Les conditions", "icone": "🔀", "legendaire": "pyt-boole"},
   {"id": "pyt-controle", "app": "pyt", "module": "pyt-03", "nom": "Conditions et boucles", "icone": "🔁", "legendaire": "pyt-dichotomie"},
   {"id": "pyt-listes", "app": "pyt", "module": "pyt-04", "nom": "Les listes", "icone": "📋", "legendaire": "pyt-hamilton"},
   {"id": "pyt-fonctions", "app": "pyt", "module": "pyt-05", "nom": "Fonctions et textes", "icone": "🔣", "legendaire": "pyt-turing"},
+  {"id": "pyt-projets", "app": "pyt", "module": "pyt-06", "nom": "Mini-projets", "icone": "🧩", "legendaire": "pyt-zen"},
   {"id": "sec-mdp", "app": "sec", "module": "sec-01", "nom": "Mots de passe", "icone": "🔑", "legendaire": "sec-123456"},
   {"id": "sec-pieges", "app": "sec", "module": "sec-02", "nom": "Hameçonnage", "icone": "🎣", "legendaire": "sec-mitnick"},
   {"id": "sec-maliciels", "app": "sec", "module": "sec-03", "nom": "Maliciels", "icone": "🦠", "legendaire": "sec-morris"},
-  {"id": "sec-donnees", "app": "sec", "module": "sec-05", "nom": "Données et vie privée", "icone": "🛡️", "legendaire": "sec-enigma"}
+  {"id": "sec-fichiers", "app": "sec", "module": "sec-04", "nom": "Fichiers et droits", "icone": "📁", "legendaire": "sec-film-sauve"},
+  {"id": "sec-donnees", "app": "sec", "module": "sec-05", "nom": "Données et vie privée", "icone": "🛡️", "legendaire": "sec-enigma"},
+  {"id": "sec-reagir", "app": "sec", "module": "sec-06", "nom": "Réseaux et bons réflexes", "icone": "🧯", "legendaire": "sec-premier-message"}
 );
 CARTES.push(
   { id: "blo-microcontroleur", app: "blo", serie: "blo-carte", rarete: "commune", nom: "Le microcontrôleur", icone: "🧠",
     theorie: "Un microcontrôleur est un ordinateur minuscule sur une seule puce : processeur, mémoire et entrées-sorties. Il fait tourner UN programme, celui que tu lui envoies.",
     exemple: { etapes: ["Processeur + mémoire", "Entrées : boutons, capteurs", "Sorties : LED, son, moteurs"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qu'un microcontrôleur ?", ["Un ordinateur minuscule sur une puce", "Un écran tactile", "Une pile"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qu'un microcontrôleur ?", ["Un écran tactile", "Un ordinateur minuscule sur une puce", "Une pile"], [1])]) },
   { id: "blo-led", app: "blo", serie: "blo-carte", rarete: "commune", nom: "La matrice de LED", icone: "🔴",
     theorie: "25 LED en carré de 5 × 5 : assez pour un chiffre, une lettre, une icône ou un petit dessin. Un texte plus long défile de droite à gauche.",
     exemple: { etapes: ["5 × 5 = 25 LED", "Un texte long défile", "Chaque LED a sa luminosité"] },
@@ -20770,7 +24164,7 @@ CARTES.push(
   { id: "blo-temperature", app: "blo", serie: "blo-evenements", rarete: "rare", nom: "Le thermomètre", icone: "🌡️",
     theorie: "Le processeur mesure sa température : c'est à peu près celle de la pièce. Elle est donnée en degrés Celsius.",
     exemple: { etapes: ["En °C", "Mesurée par le processeur", "≈ température de la pièce"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("En quelle unité est donnée la température ?", ["Degrés Celsius", "Degrés Fahrenheit", "Kelvins"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle unité est donnée la température ?", ["Degrés Fahrenheit", "Kelvins", "Degrés Celsius"], [2])]) },
   { id: "blo-ets", app: "blo", serie: "blo-evenements", rarete: "epique", nom: "Entrée, traitement, sortie", icone: "🔁",
     theorie: "Tout programme suit le même chemin : une ENTRÉE (bouton, capteur), un TRAITEMENT (calcul, décision), une SORTIE (LED, son, moteur).",
     exemple: { etapes: ["Entrée", "Traitement", "Sortie"] },
@@ -20786,7 +24180,7 @@ CARTES.push(
   { id: "blo-si", app: "blo", serie: "blo-logique", rarete: "commune", nom: "Si… sinon", icone: "🔀",
     theorie: "Le bloc « si » teste une condition vraie ou fausse : il exécute « alors » si elle est vraie, sinon le « sinon ». L'engrenage ajoute des « sinon si ».",
     exemple: { etapes: ["si condition", "alors…", "sinon…"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Lumière = 30. « si lumière < 50 alors endormi sinon content » affiche…", ["endormi", "content"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Lumière = 30. « si lumière < 50 alors endormi sinon content » affiche…", ["content", "endormi"], [1])]) },
   { id: "blo-et-ou", app: "blo", serie: "blo-logique", rarete: "peu-commune", nom: "Et, ou, non", icone: "🧩",
     theorie: "« et » : les deux conditions vraies. « ou » : au moins une. « non » : l'inverse.",
     exemple: { etapes: ["A et B", "A ou B", "non A"] },
@@ -20803,27 +24197,123 @@ CARTES.push(
     theorie: "En 1843, Ada Lovelace écrit le premier programme de l'histoire, pour une machine à calculer mécanique qui n'a jamais été construite. Elle avait déjà compris qu'une machine pourrait faire de la musique.",
     exemple: { etapes: ["1843", "Une machine mécanique", "Elle imaginait la musique"] },
     defi: defiTheorie_("Quiz.", [tQcm_("Qui a écrit le premier programme ?", ["Ada Lovelace", "Marie Curie", "Isaac Newton"], [0])]) },
-  { id: "blo-roues", app: "blo", serie: "blo-robots", rarete: "commune", nom: "Deux roues motrices", icone: "🛞",
+  { id: "blo-repeter", app: "blo", serie: "blo-boucles", rarete: "commune", nom: "Répéter", icone: "🔂",
+    theorie: "« répéter 4 fois » exécute 4 fois de suite les blocs qu'il contient. Sans lui, il faudrait recopier les mêmes blocs encore et encore.",
+    exemple: { etapes: ["répéter 4 fois", "Les blocs à l'intérieur", "4 passages"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Un « répéter 3 fois » contient 2 blocs. Combien de blocs sont exécutés en tout ?", 6, "")]) },
+  { id: "blo-index", app: "blo", serie: "blo-boucles", rarete: "commune", nom: "L'index", icone: "🔢",
+    theorie: "Dans « pour index de 0 à 4 », la variable index vaut 0, puis 1, 2, 3 et 4 : cinq tours. On s'en sert pour allumer la LED numéro index, compter, calculer…",
+    exemple: { etapes: ["index = 0", "puis 1, 2, 3", "enfin 4 : cinq tours"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Quelle est la dernière valeur de index dans « pour index de 0 à 4 » ?", 4, "")]) },
+  { id: "blo-tant-que", app: "blo", serie: "blo-boucles", rarete: "peu-commune", nom: "Tant que", icone: "⏳",
+    theorie: "« tant que » répète aussi longtemps que sa condition est vraie. On l'utilise quand on ne sait pas à l'avance combien de tours il faudra.",
+    exemple: { etapes: ["Condition vraie : on répète", "Condition fausse : on sort"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle boucle choisir quand on ne connaît pas le nombre de tours ?", ["tant que", "répéter 10 fois"], [0])]) },
+  { id: "blo-imbriquees", app: "blo", serie: "blo-boucles", rarete: "rare", nom: "Boucles imbriquées", icone: "🪆",
+    theorie: "Une boucle dans une boucle : pour chaque ligne y, on parcourt chaque colonne x. 5 lignes × 5 colonnes : les 25 LED s'allument avec seulement trois blocs.",
+    exemple: { etapes: ["pour y de 0 à 4", "pour x de 0 à 4", "allumer x, y"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Deux boucles « de 0 à 4 » imbriquées : combien de LED sont allumées ?", 25, "")]) },
+  { id: "blo-rebours", app: "blo", serie: "blo-boucles", rarete: "epique", nom: "Le compte à rebours", icone: "🚀",
+    theorie: "Pour compter à l'envers, on calcule : afficher 9 − index donne 9, 8, 7… pendant que index monte de 0 à 9.",
+    exemple: { etapes: ["index monte", "9 − index descend", "Décollage à 0"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("index vaut 3. Que vaut 9 − index ?", 6, "")]) },
+  { id: "blo-jacquard", app: "blo", serie: "blo-boucles", rarete: "legendaire", nom: "Le métier à tisser", icone: "🧵",
+    theorie: "En 1804, à Lyon, Joseph-Marie Jacquard met au point un métier à tisser commandé par des cartes perforées : la machine répète le motif toute seule. Ces cartes inspireront les premiers ordinateurs.",
+    exemple: { etapes: ["1804, Lyon", "Cartes perforées", "Le motif se répète"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui commandait le métier à tisser de Jacquard ?", ["Des cartes perforées", "Un clavier", "Une boîte à musique"], [0])]) },
+  { id: "blo-algorithme", app: "blo", serie: "blo-algo", rarete: "commune", nom: "L'algorithme", icone: "📋",
+    theorie: "Un algorithme est une suite d'étapes précises, dans le bon ordre, pour résoudre un problème : une recette, un itinéraire… Le programme est sa traduction pour la machine.",
+    exemple: { etapes: ["Des étapes précises", "Dans le bon ordre", "Puis on programme"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un algorithme, c'est…", ["Un langage de programmation", "Une suite d'étapes précises pour résoudre un problème", "Une pièce de l'ordinateur"], [1])]) },
+  { id: "blo-logigramme", app: "blo", serie: "blo-algo", rarete: "commune", nom: "Le logigramme", icone: "🔷",
+    theorie: "Le logigramme dessine l'algorithme avec des formes reliées par des flèches : ovale pour le début et la fin, rectangle pour une action, parallélogramme pour une entrée ou une sortie, losange pour une question.",
+    exemple: { etapes: ["Ovale : début, fin", "Rectangle : action", "Losange : question"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe chaque forme.", [["Ovale", "Début ou fin"], ["Rectangle", "Action"], ["Losange", "Question"], ["Parallélogramme", "Entrée ou sortie"]])]) },
+  { id: "blo-losange", app: "blo", serie: "blo-algo", rarete: "peu-commune", nom: "Le losange", icone: "🔶",
+    theorie: "Le losange pose une question à laquelle on répond par oui ou par non : deux flèches en sortent. En blocs, il devient un « si… sinon » ou la condition d'une boucle.",
+    exemple: { etapes: ["Une question", "Deux sorties : oui, non", "Bloc « si… sinon »"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de flèches sortent d'un losange ?", 2, "")]) },
+  { id: "blo-debogage", app: "blo", serie: "blo-algo", rarete: "rare", nom: "Le débogage", icone: "🐞",
+    theorie: "Déboguer, c'est chercher pourquoi le programme ne fait pas ce qu'on voulait : on observe, on cherche l'étape fautive, on corrige UNE seule chose, puis on reteste.",
+    exemple: { etapes: ["Observer", "Trouver l'étape fautive", "Corriger une chose", "Retester"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Observer ce qui se passe", "Trouver l'étape fautive", "Corriger une seule chose", "Tester à nouveau"], [2, 0, 3, 1])]) },
+  { id: "blo-trois-bugs", app: "blo", serie: "blo-algo", rarete: "epique", nom: "Trois bugs classiques", icone: "🪲",
+    theorie: "Les blocs dans le mauvais ordre, la condition à l'envers (< au lieu de >), la boucle qui fait un tour de trop ou de moins : la plupart des pannes viennent de là.",
+    exemple: { etapes: ["Mauvais ordre", "Condition inversée", "Un tour de trop"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel bug ?", ["Ordre", "Condition", "Boucle"], [["Le score s'affiche avant d'être augmenté", 0], ["L'alarme sonne quand il fait froid au lieu de chaud", 1], ["Le compte à rebours s'arrête à 1 au lieu de 0", 2]])]) },
+  { id: "blo-khwarizmi", app: "blo", serie: "blo-algo", rarete: "legendaire", nom: "Le père des algorithmes", icone: "📜",
+    theorie: "Le mot « algorithme » vient du nom d'Al-Khwârizmî, un savant de Bagdad qui, au IXe siècle, décrivait pas à pas des méthodes de calcul. Les algorithmes existaient donc mille ans avant les ordinateurs !",
+    exemple: { etapes: ["IXe siècle", "Bagdad", "Des méthodes pas à pas"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le mot « algorithme » ?", ["D'un mot anglais qui veut dire ordinateur", "D'une ancienne machine à calculer", "Du nom d'un savant du IXe siècle"], [2])]) },
+  { id: "blo-note", app: "blo", serie: "blo-ondes", rarete: "commune", nom: "La note", icone: "🎵",
+    theorie: "Un son est une vibration. Plus elle est rapide, plus la note est aiguë. La fréquence se compte en hertz (Hz) : le La de référence vibre 440 fois par seconde.",
+    exemple: { etapes: ["Vibration", "Hz = fois par seconde", "La = 440 Hz"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de vibrations par seconde pour le La de référence ?", 440, "Hz")]) },
+  { id: "blo-tempo", app: "blo", serie: "blo-ondes", rarete: "commune", nom: "Le tempo", icone: "🥁",
+    theorie: "Le tempo compte les temps par minute. À 120 temps par minute, un temps dure une demi-seconde (500 ms) ; à 60, une seconde entière.",
+    exemple: { etapes: ["120 par minute : 500 ms", "60 par minute : 1 s"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("À 60 temps par minute, combien de millisecondes dure un temps ?", 1000, "ms")]) },
+  { id: "blo-silence", app: "blo", serie: "blo-ondes", rarete: "peu-commune", nom: "Le silence", icone: "🤫",
+    theorie: "En musique, le silence se programme aussi : le bloc « silence » sépare deux notes identiques et donne son rythme à la mélodie.",
+    exemple: { etapes: ["Note", "Silence", "Note"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("À quoi sert le bloc « silence » entre deux notes identiques ?", ["À les entendre comme deux notes séparées", "À jouer plus fort", "À changer de note"], [0])]) },
+  { id: "blo-emetteur", app: "blo", serie: "blo-ondes", rarete: "rare", nom: "Émetteur et récepteur", icone: "📡",
+    theorie: "La radio a toujours deux côtés : une carte ENVOIE un nombre ou un texte, l'autre le REÇOIT et réagit. Les deux doivent avoir choisi le même groupe radio.",
+    exemple: { etapes: ["Même groupe", "L'une envoie", "L'autre reçoit et réagit"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Émetteur ou récepteur ?", ["Émetteur", "Récepteur"], [["envoyer le nombre 1 par radio", 0], ["quand un nombre est reçu", 1], ["envoyer le texte « SOS »", 0]])]) },
+  { id: "blo-gigahertz", app: "blo", serie: "blo-ondes", rarete: "epique", nom: "Les ondes radio", icone: "🌊",
+    theorie: "La radio de la carte utilise des ondes à 2,4 gigahertz, comme le Wi-Fi : elles oscillent 2,4 milliards de fois par seconde et traversent l'air à la vitesse de la lumière.",
+    exemple: { etapes: ["2,4 gigahertz", "Comme le Wi-Fi", "Vitesse de la lumière"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle autre technologie utilise aussi des ondes à 2,4 gigahertz ?", ["Le téléphone à fil", "Le Wi-Fi", "La télévision par câble"], [1])]) },
+  { id: "blo-hertz", app: "blo", serie: "blo-ondes", rarete: "legendaire", nom: "Monsieur Hertz", icone: "⚡",
+    theorie: "À la fin des années 1880, le physicien allemand Heinrich Hertz prouve que les ondes radio existent. On raconte qu'il n'y voyait aucune utilité… Son nom est devenu l'unité de fréquence : le hertz.",
+    exemple: { etapes: ["Années 1880", "Les ondes radio existent", "Le hertz (Hz)"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle unité porte le nom de celui qui a prouvé l'existence des ondes radio ?", ["Le watt", "Le volt", "Le hertz"], [2])]) },
+  { id: "blo-roues", app: "blo", serie: "blo-rover", rarete: "commune", nom: "Deux roues motrices", icone: "🛞",
     theorie: "Le rover a deux moteurs, un par roue. Même vitesse : tout droit. Vitesses différentes : un virage. Sens opposés : il pivote sur place.",
     exemple: { etapes: ["Même vitesse : tout droit", "Différentes : virage", "Opposées : pivot"] },
     defi: defiTheorie_("Classe.", [tClasser_("Quel mouvement ?", ["Tout droit", "Virage", "Pivot sur place"], [["50 % / 50 %", 0], ["60 % / 20 %", 1], ["-40 % / 40 %", 2]])]) },
-  { id: "blo-ultrasons", app: "blo", serie: "blo-robots", rarete: "commune", nom: "Le sonar", icone: "🦇",
+  { id: "blo-ultrasons", app: "blo", serie: "blo-rover", rarete: "commune", nom: "Le sonar", icone: "🦇",
     theorie: "Le capteur à ultrasons envoie un son trop aigu pour nous et mesure le temps de l'écho, comme une chauve-souris. Le son fait environ 343 m par seconde.",
     exemple: { etapes: ["Envoyer un son", "Écouter l'écho", "Temps → distance"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Quel animal utilise aussi l'écho pour se repérer ?", ["La chauve-souris", "Le chat", "La tortue"], [0])]) },
-  { id: "blo-ligne", app: "blo", serie: "blo-robots", rarete: "peu-commune", nom: "Les capteurs de ligne", icone: "➖",
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel animal utilise aussi l'écho pour se repérer ?", ["Le chat", "La chauve-souris", "La tortue"], [1])]) },
+  { id: "blo-ligne", app: "blo", serie: "blo-rover", rarete: "peu-commune", nom: "Les capteurs de ligne", icone: "➖",
     theorie: "Sous le rover, deux capteurs infrarouges voient si le sol est noir ou blanc. Le noir renvoie peu de lumière : c'est la ligne.",
     exemple: { etapes: ["Infrarouge", "Noir : peu de lumière", "Deux capteurs, gauche et droite"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Seul le capteur gauche voit la ligne. Où va-t-elle ?", ["À gauche", "À droite", "Tout droit"], [0])]) },
-  { id: "blo-armer", app: "blo", serie: "blo-robots", rarete: "rare", nom: "Armer le drone", icone: "🔐",
+    defi: defiTheorie_("Quiz.", [tQcm_("Seul le capteur gauche voit la ligne. Où va-t-elle ?", ["À droite", "Tout droit", "À gauche"], [2])]) },
+  { id: "blo-vitesse", app: "blo", serie: "blo-rover", rarete: "rare", nom: "Distance = vitesse × temps", icone: "⏱️",
+    theorie: "À 30 cm par seconde pendant 2 secondes, le rover parcourt 60 cm. Pour viser une distance, on règle la vitesse OU le temps.",
+    exemple: { etapes: ["30 cm/s", "× 2 s", "= 60 cm"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("À 20 cm par seconde pendant 3 secondes, combien de centimètres ?", 60, "cm")]) },
+  { id: "blo-freinage", app: "blo", serie: "blo-rover", rarete: "epique", nom: "Le freinage", icone: "🛑",
+    theorie: "Un rover lancé ne s'arrête pas net : il roule encore quelques centimètres. Plus il va vite, plus il faut couper les moteurs tôt pour s'arrêter pile sur la cible.",
+    exemple: { etapes: ["Couper les moteurs", "Il roule encore un peu", "Plus vite = plus tôt"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("À grande vitesse, pour s'arrêter pile sur la cible, il faut couper les moteurs…", ["plus tôt", "plus tard", "au même moment"], [0])]) },
+  { id: "blo-premier-rover", app: "blo", serie: "blo-rover", rarete: "legendaire", nom: "Le premier rover sur Mars", icone: "🪐",
+    theorie: "En 1997, Sojourner, un rover d'une dizaine de kilos à peine plus grand qu'un four à micro-ondes, roule sur Mars. Les ordres mettant plusieurs minutes à arriver, il évitait seul les obstacles.",
+    exemple: { etapes: ["1997", "Une dizaine de kilos", "Il évite seul les obstacles"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle année le premier rover a-t-il roulé sur Mars ?", ["1969", "1997", "2021"], [1])]) },
+  { id: "blo-armer", app: "blo", serie: "blo-drone", rarete: "commune", nom: "Armer le drone", icone: "🔐",
     theorie: "Un drone n'obéit à « décoller » que s'il a été armé : c'est une sécurité pour qu'il ne démarre jamais par accident, hélices près des doigts.",
     exemple: { etapes: ["Armer", "Décoller", "Voler", "Atterrir"] },
     defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Armer", "Décoller", "Avancer", "Atterrir"], [3, 1, 0, 2])]) },
-  { id: "blo-helices", app: "blo", serie: "blo-robots", rarete: "epique", nom: "Quatre hélices", icone: "🚁",
+  { id: "blo-helices", app: "blo", serie: "blo-drone", rarete: "commune", nom: "Quatre hélices", icone: "🚁",
     theorie: "Le quadricoptère a 4 hélices : 2 tournent dans un sens, 2 dans l'autre pour qu'il ne tourne pas sur lui-même. Pour avancer, il penche légèrement vers l'avant.",
     exemple: { etapes: ["2 dans un sens", "2 dans l'autre", "Pencher pour avancer"] },
     defi: defiTheorie_("Calcule.", [tNombre_("Combien d'hélices tournent dans le sens des aiguilles d'une montre sur un quadricoptère ?", 2, "")]) },
-  { id: "blo-mars", app: "blo", serie: "blo-robots", rarete: "legendaire", nom: "Un drone sur Mars", icone: "🪐",
+  { id: "blo-altitude", app: "blo", serie: "blo-drone", rarete: "peu-commune", nom: "La troisième dimension", icone: "↕️",
+    theorie: "Le rover se déplace à plat : avant, arrière, gauche, droite. Le drone ajoute la hauteur : monter et descendre. Un vol se pense en trois dimensions.",
+    exemple: { etapes: ["Avant, arrière", "Gauche, droite", "Monter, descendre"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("En combien de dimensions un drone se déplace-t-il ?", 3, "")]) },
+  { id: "blo-plan-de-vol", app: "blo", serie: "blo-drone", rarete: "rare", nom: "Le plan de vol", icone: "🗺️",
+    theorie: "Avant de voler, le pilote prépare son trajet : décoller, monter au-dessus des obstacles, rejoindre chaque balise, revenir, atterrir sur la piste.",
+    exemple: { etapes: ["Décoller", "Passer les balises", "Atterrir sur la piste"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets le vol dans l'ordre.", ["Armer et décoller", "Monter au-dessus de l'obstacle", "Rejoindre la balise", "Atterrir sur la piste"], [2, 0, 3, 1])]) },
+  { id: "blo-autonomie", app: "blo", serie: "blo-drone", rarete: "epique", nom: "L'autonomie", icone: "🔋",
+    theorie: "Les hélices consomment beaucoup : un petit drone ne vole que quelques minutes. Chaque détour coûte de la batterie, alors on choisit le trajet le plus court.",
+    exemple: { etapes: ["Quelques minutes de vol", "Chaque détour coûte", "Trajet court"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi choisir le trajet le plus court ?", ["Pour faire plus de bruit", "Pour économiser la batterie", "Parce que le drone ne sait pas tourner"], [1])]) },
+  { id: "blo-mars", app: "blo", serie: "blo-drone", rarete: "legendaire", nom: "Un drone sur Mars", icone: "🪐",
     theorie: "En 2021, le petit hélicoptère Ingenuity a fait le premier vol motorisé sur une autre planète, sur Mars, où l'air est 100 fois moins épais que sur Terre.",
     exemple: { etapes: ["2021", "Mars", "Air 100 fois moins épais"] },
     defi: defiTheorie_("Quiz.", [tQcm_("Sur quelle planète un hélicoptère a-t-il volé en 2021 ?", ["Mars", "Vénus", "Jupiter"], [0])]) },
@@ -20834,7 +24324,7 @@ CARTES.push(
   { id: "mpy-guillemets", app: "mpy", serie: "mpy-traduction", rarete: "commune", nom: "Les guillemets", icone: "❝",
     theorie: "Un texte se met entre guillemets : basic.show_string(\"Salut\"). Sans guillemets, Python cherche une variable nommée Salut !",
     exemple: { etapes: ["\"Salut\" : un texte", "Salut : une variable", "Guillemet oublié : erreur"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne affiche le texte Bonjour ?", ["basic.show_string(Bonjour)", "basic.show_string(\"Bonjour\")"], [1])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne affiche le texte Bonjour ?", ["basic.show_string(\"Bonjour\")", "basic.show_string(Bonjour)"], [0])]) },
   { id: "mpy-retrait", app: "mpy", serie: "mpy-traduction", rarete: "peu-commune", nom: "Le retrait", icone: "⇥",
     theorie: "En Python, le décalage de 4 espaces (le retrait) montre ce qui fait partie d'une fonction, d'un if ou d'une boucle. Un mauvais retrait change tout le programme.",
     exemple: { etapes: ["4 espaces", "Touche Tab", "Il définit les blocs"] },
@@ -20846,7 +24336,7 @@ CARTES.push(
   { id: "mpy-commentaire", app: "mpy", serie: "mpy-traduction", rarete: "epique", nom: "Le commentaire", icone: "#",
     theorie: "Tout ce qui suit # est ignoré par la machine : c'est une note pour les humains qui liront le programme (dont toi, dans 3 mois).",
     exemple: { etapes: ["# pour les humains", "Ignoré par la carte"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("À quoi sert # ?", ["Écrire un commentaire", "Multiplier", "Afficher"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("À quoi sert # ?", ["Multiplier", "Afficher", "Écrire un commentaire"], [2])]) },
   { id: "mpy-hopper", app: "mpy", serie: "mpy-traduction", rarete: "legendaire", nom: "Le premier bug", icone: "🐛",
     theorie: "En 1947, l'équipe de Grace Hopper trouve un vrai papillon de nuit coincé dans un relais de l'ordinateur Mark II : il est collé dans le carnet de bord comme « premier bug trouvé ».",
     exemple: { etapes: ["1947", "Un papillon de nuit", "Le mot bug"] },
@@ -20858,7 +24348,7 @@ CARTES.push(
   { id: "mpy-global", app: "mpy", serie: "mpy-logique", rarete: "commune", nom: "global", icone: "🌍",
     theorie: "Dans une fonction, pour MODIFIER une variable créée en dehors, il faut écrire global nom. Sans lui, Python se plaint d'une variable utilisée avant d'avoir une valeur.",
     exemple: { etapes: ["score = 0 (dehors)", "global score (dedans)", "score += 1"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi écrire global score dans une fonction ?", ["Pour modifier la variable score créée en dehors", "Pour l'afficher", "Pour l'effacer"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi écrire global score dans une fonction ?", ["Pour l'afficher", "Pour modifier la variable score créée en dehors", "Pour l'effacer"], [1])]) },
   { id: "mpy-range", app: "mpy", serie: "mpy-logique", rarete: "peu-commune", nom: "range", icone: "📏",
     theorie: "range(5) donne 0, 1, 2, 3, 4. range(2, 6) donne 2, 3, 4, 5. La fin n'est jamais comprise. range(10, 0, -2) : 10, 8, 6, 4, 2.",
     exemple: { etapes: ["range(5)", "range(2, 6)", "range(10, 0, -2)"] },
@@ -20866,7 +24356,7 @@ CARTES.push(
   { id: "mpy-elif", app: "mpy", serie: "mpy-logique", rarete: "rare", nom: "elif", icone: "🪜",
     theorie: "elif (« sinon si ») teste un autre cas si le précédent était faux. Python s'arrête au premier cas vrai.",
     exemple: { etapes: ["if", "elif", "else"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("x = 50. if x > 10: A / elif x > 40: B / else: C. Qu'affiche-t-on ?", ["A", "B", "A et B"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("x = 50. if x > 10: A / elif x > 40: B / else: C. Qu'affiche-t-on ?", ["B", "A et B", "A"], [2])]) },
   { id: "mpy-modulo", app: "mpy", serie: "mpy-logique", rarete: "epique", nom: "Le modulo", icone: "➗",
     theorie: "% donne le reste de la division : 7 % 2 = 1 (impair), 8 % 2 = 0 (pair). Parfait pour faire quelque chose « un tour sur trois ».",
     exemple: { etapes: ["7 % 2 = 1", "8 % 2 = 0", "n % 3 == 0 : multiple de 3"] },
@@ -20874,7 +24364,31 @@ CARTES.push(
   { id: "mpy-boucle-infinie", app: "mpy", serie: "mpy-logique", rarete: "legendaire", nom: "La boucle infinie", icone: "♾️",
     theorie: "while True ne s'arrête jamais : c'est voulu pour un robot (il tourne tant qu'il est allumé), mais c'est un bug dans un calcul qui devait finir.",
     exemple: { etapes: ["while True:", "Voulue pour un robot", "Bug dans un calcul"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("i = 0 / while i < 3: print(i). Que se passe-t-il ?", ["0 s'affiche sans fin", "0, 1, 2"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("i = 0 / while i < 3: print(i). Que se passe-t-il ?", ["0, 1, 2", "0 s'affiche sans fin"], [1])]) },
+  { id: "mpy-str", app: "mpy", serie: "mpy-donnees", rarete: "commune", nom: "str()", icone: "🔤",
+    theorie: "str(7) transforme le nombre 7 en texte \"7\". On peut alors le coller à un autre texte avec + : \"Score : \" + str(7) donne \"Score : 7\".",
+    exemple: { etapes: ["str(7) → \"7\"", "\"a\" + \"b\" → \"ab\""] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que donne \"1\" + \"2\" ?", ["3", "Une erreur", "\"12\""], [2])]) },
+  { id: "mpy-division-entiere", app: "mpy", serie: "mpy-donnees", rarete: "commune", nom: "La division entière", icone: "➗",
+    theorie: "17 // 5 = 3 : combien de fois 5 rentre dans 17. Avec le reste (17 % 5 = 2), on convertit : 135 secondes, c'est 135 // 60 minutes et 135 % 60 secondes.",
+    exemple: { etapes: ["17 // 5 = 3", "17 % 5 = 2", "135 s = 2 min 15 s"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de minutes entières dans 200 secondes (200 // 60) ?", 3, "")]) },
+  { id: "mpy-liste", app: "mpy", serie: "mpy-donnees", rarete: "peu-commune", nom: "La liste", icone: "📋",
+    theorie: "Une liste range plusieurs valeurs sous un seul nom, entre crochets : notes = [262, 294, 330]. Le premier élément a l'indice 0 : notes[0] vaut 262.",
+    exemple: { etapes: ["Entre crochets", "Indice 0 : le premier", "notes[0]"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("notes = [262, 294, 330]. Que vaut notes[2] ?", 330, "")]) },
+  { id: "mpy-append", app: "mpy", serie: "mpy-donnees", rarete: "rare", nom: "append et len", icone: "➕",
+    theorie: "liste.append(x) ajoute x à la fin ; len(liste) compte les éléments. Parfait pour enregistrer des mesures une à une.",
+    exemple: { etapes: ["mesures = []", "mesures.append(21)", "len(mesures)"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("mesures = [] puis trois append. Que vaut len(mesures) ?", 3, "")]) },
+  { id: "mpy-parcours", app: "mpy", serie: "mpy-donnees", rarete: "epique", nom: "Parcourir une liste", icone: "🔁",
+    theorie: "for m in mesures: passe sur chaque élément. Avec un total, on calcule une moyenne ; avec un if, on compte ou on cherche le plus grand.",
+    exemple: { etapes: ["for m in mesures:", "total += m", "total // len(mesures)"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Quel est le total des éléments de [18, 21, 24] ?", 63, "")]) },
+  { id: "mpy-boite-noire", app: "mpy", serie: "mpy-donnees", rarete: "legendaire", nom: "La boîte noire", icone: "✈️",
+    theorie: "Les avions de ligne emportent un enregistreur de vol qui note sans cesse altitude, vitesse et cap, comme une très longue liste de mesures. Malgré son surnom de « boîte noire », il est orange vif, pour être retrouvé plus facilement.",
+    exemple: { etapes: ["Altitude, vitesse, cap", "Une longue liste de mesures", "Orange vif"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("De quelle couleur est la « boîte noire » d'un avion ?", ["Orange vif", "Noire", "Blanche"], [0])]) },
   { id: "mpy-def", app: "mpy", serie: "mpy-radio", rarete: "commune", nom: "def", icone: "🛠️",
     theorie: "def nom(paramètres): crée une fonction. On l'écrit une fois, on l'appelle autant qu'on veut. Le programme est plus court et plus facile à corriger.",
     exemple: { etapes: ["def clignoter(fois):", "clignoter(3)"] },
@@ -20894,7 +24408,7 @@ CARTES.push(
   { id: "mpy-pas-secret", app: "mpy", serie: "mpy-radio", rarete: "epique", nom: "La radio n'est pas secrète", icone: "👂",
     theorie: "Les messages radio de la carte ne sont pas chiffrés : toute carte du même groupe les entend. On n'y envoie jamais de mot de passe.",
     exemple: { etapes: ["Pas chiffrée", "Tout le groupe entend"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Peut-on envoyer un mot de passe par la radio de la carte ?", ["Non, elle n'est pas chiffrée", "Oui, c'est sûr"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Peut-on envoyer un mot de passe par la radio de la carte ?", ["Oui, c'est sûr", "Non, elle n'est pas chiffrée"], [1])]) },
   { id: "mpy-morse", app: "mpy", serie: "mpy-radio", rarete: "legendaire", nom: "Le télégraphe", icone: "📟",
     theorie: "En 1844, Samuel Morse envoie le premier message télégraphique entre deux villes. Son code de points et de traits a servi plus de 150 ans en mer : SOS = ··· ––– ···.",
     exemple: { etapes: ["1844", "Points et traits", "SOS"] },
@@ -20910,7 +24424,7 @@ CARTES.push(
   { id: "mpy-obstacle", app: "mpy", serie: "mpy-autonome", rarete: "peu-commune", nom: "Éviter l'obstacle", icone: "🧱",
     theorie: "Si l'obstacle est trop près : reculer un peu, pivoter, repartir. Sinon : avancer. Le seuil de distance dépend de la vitesse : plus on va vite, plus on freine tôt.",
     exemple: { etapes: ["Trop près : reculer", "Pivoter", "Repartir"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Plus le rover va vite, plus le seuil de freinage doit être…", ["grand", "petit"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Plus le rover va vite, plus le seuil de freinage doit être…", ["petit", "grand"], [1])]) },
   { id: "mpy-carre", app: "mpy", serie: "mpy-autonome", rarete: "rare", nom: "Le vol en carré", icone: "⬛",
     theorie: "for i in range(4): avancer, puis pivoter de 90°. Quatre côtés, quatre virages, et le drone est revenu à son point de départ.",
     exemple: { etapes: ["4 côtés", "4 × 90° = 360°"] },
@@ -20926,11 +24440,11 @@ CARTES.push(
   { id: "pyt-print", app: "pyt", serie: "pyt-bases", rarete: "commune", nom: "print", icone: "🖨️",
     theorie: "print(\"Bonjour\") écrit une ligne dans la console. Plusieurs valeurs séparées par des virgules s'affichent séparées par des espaces.",
     exemple: { etapes: ["print(\"Bonjour\")", "print(\"a\", 3) → a 3"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Qu'affiche print(\"Score :\", 12) ?", ["Score : 12", "Score :12", "\"Score :\", 12"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'affiche print(\"Score :\", 12) ?", ["Score :12", "Score : 12", "\"Score :\", 12"], [1])]) },
   { id: "pyt-input", app: "pyt", serie: "pyt-bases", rarete: "commune", nom: "input", icone: "⌨️",
     theorie: "input(\"Question ? \") attend la réponse et la renvoie TOUJOURS sous forme de texte. Pour calculer : int(input(…)).",
     exemple: { etapes: ["input renvoie un texte", "int(…) pour un entier", "float(…) pour un décimal"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Que renvoie input ?", ["Un texte", "Un nombre"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que renvoie input ?", ["Un nombre", "Un texte"], [1])]) },
   { id: "pyt-types", app: "pyt", serie: "pyt-bases", rarete: "peu-commune", nom: "Les types", icone: "🏷️",
     theorie: "int : entier. float : nombre à virgule (avec un point). str : texte. bool : True ou False. type(x) dit le type de x.",
     exemple: { etapes: ["int", "float", "str", "bool"] },
@@ -20946,7 +24460,31 @@ CARTES.push(
   { id: "pyt-guido", app: "pyt", serie: "pyt-bases", rarete: "legendaire", nom: "Le père de Python", icone: "🎭",
     theorie: "Python a été créé en 1991 par le Néerlandais Guido van Rossum. Son nom vient d'une troupe de comiques anglais, pas du serpent !",
     exemple: { etapes: ["1991", "Pays-Bas", "Une troupe de comiques"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le nom de Python ?", ["D'une troupe de comiques", "Du serpent", "D'une montagne"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le nom de Python ?", ["Du serpent", "D'une montagne", "D'une troupe de comiques"], [2])]) },
+  { id: "pyt-if", app: "pyt", serie: "pyt-conditions", rarete: "commune", nom: "if", icone: "🚦",
+    theorie: "if condition: exécute le bloc décalé seulement si la condition est vraie. N'oublie ni les deux-points, ni le retrait de 4 espaces.",
+    exemple: { etapes: ["if condition:", "4 espaces", "Le bloc décalé"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne est correcte ?", ["if age >= 12", "if age >= 12:", "if (age >= 12) then"], [1])]) },
+  { id: "pyt-else", app: "pyt", serie: "pyt-conditions", rarete: "commune", nom: "else", icone: "↔️",
+    theorie: "else: donne le plan B, exécuté quand la condition du if est fausse. Il n'a jamais de condition à lui.",
+    exemple: { etapes: ["if … :", "else:", "Jamais de condition"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("age = 10. if age >= 12: print(\"A\") puis else: print(\"B\"). Qu'affiche-t-on ?", ["A", "B"], [1])]) },
+  { id: "pyt-ordre-cas", app: "pyt", serie: "pyt-conditions", rarete: "peu-commune", nom: "L'ordre des cas", icone: "🪜",
+    theorie: "Python teste les cas de haut en bas et s'arrête au premier qui est vrai. On range donc les seuils dans l'ordre : note >= 16, puis >= 12, puis >= 10.",
+    exemple: { etapes: ["De haut en bas", "Premier cas vrai", "Seuils dans l'ordre"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("note = 17. if note >= 10: « Réussi » puis elif note >= 16: « Excellent ». Qu'affiche-t-on ?", ["Réussi", "Excellent"], [0])]) },
+  { id: "pyt-and-or", app: "pyt", serie: "pyt-conditions", rarete: "rare", nom: "and, or, not", icone: "🧩",
+    theorie: "and : les deux conditions doivent être vraies. or : une seule suffit. not : inverse. Python accepte aussi 12 <= age <= 17.",
+    exemple: { etapes: ["and : les deux", "or : au moins une", "not : l'inverse"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("age = 15. Que vaut age >= 12 and age < 15 ?", ["True", "False"], [1])]) },
+  { id: "pyt-bool", app: "pyt", serie: "pyt-conditions", rarete: "epique", nom: "True et False", icone: "✅",
+    theorie: "Une comparaison donne un booléen : True ou False, avec une majuscule. On peut le ranger dans une variable : majeur = age >= 18.",
+    exemple: { etapes: ["True", "False", "majeur = age >= 18"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que vaut 3 > 5 ?", ["True", "False"], [1])]) },
+  { id: "pyt-boole", app: "pyt", serie: "pyt-conditions", rarete: "legendaire", nom: "L'algèbre de Boole", icone: "🎓",
+    theorie: "En 1854, le mathématicien anglais George Boole montre qu'on peut calculer avec seulement deux valeurs, vrai et faux. Un siècle plus tard, tous les ordinateurs fonctionnent ainsi : « booléen » vient de son nom.",
+    exemple: { etapes: ["1854", "Vrai et faux", "Booléen"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("D'où vient le mot « booléen » ?", ["D'un mot anglais qui veut dire boucle", "D'une ancienne machine à calculer", "Du nom du mathématicien George Boole"], [2])]) },
   { id: "pyt-comparer", app: "pyt", serie: "pyt-controle", rarete: "commune", nom: "Comparer", icone: "⚖️",
     theorie: "== égal, != différent, < > plus petit, plus grand, <= >= ou égal. Python sait aussi écrire 12 <= age <= 18.",
     exemple: { etapes: ["==", "!=", "<=", ">="] },
@@ -20958,7 +24496,7 @@ CARTES.push(
   { id: "pyt-while", app: "pyt", serie: "pyt-controle", rarete: "peu-commune", nom: "while", icone: "⏳",
     theorie: "while condition: répète tant que la condition est vraie. On l'utilise quand on ne connaît pas le nombre de tours : deviner un nombre, attendre « fin ».",
     exemple: { etapes: ["Nombre de tours inconnu", "Quelque chose doit changer"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Pour « demander jusqu'à ce qu'on tape fin », on utilise…", ["while", "for i in range(10)"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pour « demander jusqu'à ce qu'on tape fin », on utilise…", ["for i in range(10)", "while"], [1])]) },
   { id: "pyt-accumulateur", app: "pyt", serie: "pyt-controle", rarete: "rare", nom: "L'accumulateur", icone: "🧮",
     theorie: "total = 0 avant la boucle, total += x dedans : à la fin, total contient la somme. Pour un produit, on commence à 1.",
     exemple: { etapes: ["total = 0", "total += x", "produit = 1"] },
@@ -20974,7 +24512,7 @@ CARTES.push(
   { id: "pyt-indice", app: "pyt", serie: "pyt-listes", rarete: "commune", nom: "L'indice 0", icone: "0️⃣",
     theorie: "Le premier élément d'une liste a l'indice 0 ! liste[0] est le premier, liste[-1] le dernier.",
     exemple: { etapes: ["liste[0] : le premier", "liste[-1] : le dernier"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("l = [\"a\", \"b\", \"c\"]. Que vaut l[1] ?", ["\"a\"", "\"b\"", "\"c\""], [1])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("l = [\"a\", \"b\", \"c\"]. Que vaut l[1] ?", ["\"b\"", "\"a\"", "\"c\""], [0])]) },
   { id: "pyt-append", app: "pyt", serie: "pyt-listes", rarete: "commune", nom: "append", icone: "➕",
     theorie: "liste.append(x) ajoute x à la fin. liste.remove(x) retire x. x in liste dit si x y est.",
     exemple: { etapes: ["append", "remove", "in"] },
@@ -20986,7 +24524,7 @@ CARTES.push(
   { id: "pyt-tranche", app: "pyt", serie: "pyt-listes", rarete: "rare", nom: "Les tranches", icone: "🍰",
     theorie: "liste[1:3] donne les éléments d'indices 1 et 2 (la fin n'est pas comprise). liste[:2] : les deux premiers.",
     exemple: { etapes: ["l[1:3]", "l[:2]", "l[2:]"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("l = [10, 20, 30, 40]. Que donne l[1:3] ?", ["[20, 30]", "[10, 20, 30]", "[20, 30, 40]"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("l = [10, 20, 30, 40]. Que donne l[1:3] ?", ["[10, 20, 30]", "[20, 30]", "[20, 30, 40]"], [1])]) },
   { id: "pyt-indexerror", app: "pyt", serie: "pyt-listes", rarete: "epique", nom: "IndexError", icone: "💥",
     theorie: "Demander un indice qui n'existe pas provoque IndexError : une liste de 4 éléments va de l'indice 0 à 3.",
     exemple: { etapes: ["4 éléments : 0 à 3", "l[4] : erreur"] },
@@ -20994,7 +24532,7 @@ CARTES.push(
   { id: "pyt-hamilton", app: "pyt", serie: "pyt-listes", rarete: "legendaire", nom: "Le code de la Lune", icone: "🌙",
     theorie: "En 1969, Margaret Hamilton dirige l'équipe qui écrit le logiciel de vol d'Apollo 11. Une photo célèbre la montre à côté d'une pile de listings aussi haute qu'elle.",
     exemple: { etapes: ["1969", "Apollo 11", "Une pile de code"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Qui a dirigé l'écriture du logiciel d'Apollo 11 ?", ["Margaret Hamilton", "Ada Lovelace", "Grace Hopper"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qui a dirigé l'écriture du logiciel d'Apollo 11 ?", ["Ada Lovelace", "Grace Hopper", "Margaret Hamilton"], [2])]) },
   { id: "pyt-parametres", app: "pyt", serie: "pyt-fonctions", rarete: "commune", nom: "Les paramètres", icone: "🎛️",
     theorie: "def aire(l, L): a deux paramètres. À l'appel aire(3, 4), l vaut 3 et L vaut 4 : l'ordre compte.",
     exemple: { etapes: ["def aire(l, L):", "aire(3, 4)"] },
@@ -21014,11 +24552,35 @@ CARTES.push(
   { id: "pyt-cesar", app: "pyt", serie: "pyt-fonctions", rarete: "epique", nom: "Le chiffre de César", icone: "🏛️",
     theorie: "César décalait chaque lettre de 3 : A → D, B → E… En Python : chr((ord(c) - 65 + 3) % 26 + 65). Le % 26 repart au début de l'alphabet.",
     exemple: { etapes: ["A → D", "X → A", "% 26 : on boucle"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Avec César clé 3, Z devient…", ["C", "A", "W"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Avec César clé 3, Z devient…", ["A", "C", "W"], [1])]) },
   { id: "pyt-turing", app: "pyt", serie: "pyt-fonctions", rarete: "legendaire", nom: "Casser Enigma", icone: "🗝️",
     theorie: "Pendant la Seconde Guerre mondiale, Alan Turing et l'équipe de Bletchley Park cassent les messages chiffrés par la machine Enigma, avec l'aide de travaux de mathématiciens polonais.",
     exemple: { etapes: ["Enigma", "Bletchley Park", "Mathématiciens polonais"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Quelle machine de chiffrement Alan Turing a-t-il aidé à casser ?", ["Enigma", "Apollo", "Mark II"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle machine de chiffrement Alan Turing a-t-il aidé à casser ?", ["Apollo", "Mark II", "Enigma"], [2])]) },
+  { id: "pyt-decouper", app: "pyt", serie: "pyt-projets", rarete: "commune", nom: "Découper le problème", icone: "✂️",
+    theorie: "Un gros programme fait peur ; trois petits, non. On découpe : lire les entrées, calculer, afficher le résultat, avec une fonction par tâche.",
+    exemple: { etapes: ["Entrées", "Calculs", "Sorties"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Lire les entrées", "Calculer", "Afficher le résultat"], [1, 2, 0])]) },
+  { id: "pyt-tester", app: "pyt", serie: "pyt-projets", rarete: "commune", nom: "Tester", icone: "🧪",
+    theorie: "Un programme n'est pas fini quand il s'exécute, mais quand il a été testé : un cas normal, les valeurs pile sur la frontière, et une saisie inattendue.",
+    exemple: { etapes: ["Un cas normal", "La frontière", "L'inattendu"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("« Gratuit pour les moins de 12 ans. » Quel âge faut-il tester en priorité ?", ["12", "40", "7"], [0])]) },
+  { id: "pyt-imbrique", app: "pyt", serie: "pyt-projets", rarete: "peu-commune", nom: "Conditions imbriquées", icone: "🪆",
+    theorie: "Un if peut en contenir un autre : d'abord « a-t-il un billet ? », puis seulement « est-il mineur ? ». Chaque niveau se décale de 4 espaces de plus.",
+    exemple: { etapes: ["if billet:", "    if age < 18:", "8 espaces au 2e niveau"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("De combien d'espaces est décalé le contenu d'un if placé dans un autre if ?", 8, "")]) },
+  { id: "pyt-saisie", app: "pyt", serie: "pyt-projets", rarete: "rare", nom: "Vérifier une saisie", icone: "🛡️",
+    theorie: "Ne fais jamais confiance à ce que tape l'utilisateur : une boucle while redemande tant que la réponse n'est pas valable.",
+    exemple: { etapes: ["Demander", "Mauvaise réponse ?", "Redemander"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle boucle pour redemander tant que la saisie est mauvaise ?", ["for i in range(3)", "while"], [1])]) },
+  { id: "pyt-menu", app: "pyt", serie: "pyt-projets", rarete: "epique", nom: "Le menu", icone: "📋",
+    theorie: "Afficher les choix, lire la réponse, agir, recommencer jusqu'à « quitter » : la boucle de menu est le squelette de très nombreux programmes.",
+    exemple: { etapes: ["Afficher les choix", "Lire le choix", "Agir, puis recommencer"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets la boucle de menu dans l'ordre.", ["Afficher les choix", "Lire le choix", "Exécuter l'action", "Recommencer ou quitter"], [3, 1, 0, 2])]) },
+  { id: "pyt-zen", app: "pyt", serie: "pyt-projets", rarete: "legendaire", nom: "Le Zen de Python", icone: "🧘",
+    theorie: "Tape import this dans Python : un poème caché apparaît. Ses 19 principes guident les programmeurs, comme « Simple vaut mieux que complexe » et « La lisibilité compte ».",
+    exemple: { etapes: ["import this", "19 principes", "La lisibilité compte"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelle ligne affiche le poème caché de Python ?", ["print(zen)", "import this", "help(poeme)"], [1])]) },
   { id: "sec-longueur", app: "sec", serie: "sec-mdp", rarete: "commune", nom: "La longueur", icone: "📏",
     theorie: "Chaque caractère de plus multiplie le nombre de possibilités. Un mot de passe de 12 caractères variés résiste des siècles ; un de 6, quelques secondes.",
     exemple: { etapes: ["12 caractères minimum", "Longueur > complexité"] },
@@ -21034,7 +24596,7 @@ CARTES.push(
   { id: "sec-gestionnaire", app: "sec", serie: "sec-mdp", rarete: "rare", nom: "Le gestionnaire", icone: "🗄️",
     theorie: "Un gestionnaire de mots de passe est un coffre-fort chiffré : il retient et génère tous tes mots de passe. Tu ne retiens plus qu'un mot de passe maître.",
     exemple: { etapes: ["Coffre chiffré", "Un seul mot de passe maître", "Génère des mots de passe"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Combien de mots de passe dois-tu retenir avec un gestionnaire ?", ["Un seul", "Tous"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Combien de mots de passe dois-tu retenir avec un gestionnaire ?", ["Tous", "Un seul"], [1])]) },
   { id: "sec-2fa", app: "sec", serie: "sec-mdp", rarete: "epique", nom: "La double authentification", icone: "📲",
     theorie: "Deux preuves de types différents : ce que je sais (mot de passe), ce que j'ai (téléphone, clé), ce que je suis (empreinte). Un mot de passe volé ne suffit plus.",
     exemple: { etapes: ["Ce que je sais", "Ce que j'ai", "Ce que je suis"] },
@@ -21046,7 +24608,7 @@ CARTES.push(
   { id: "sec-hamecon", app: "sec", serie: "sec-pieges", rarete: "commune", nom: "L'hameçonnage", icone: "🎣",
     theorie: "Un faux message (courriel, SMS, message privé) qui imite une banque, un livreur ou un ami pour te faire cliquer, donner un mot de passe ou payer.",
     exemple: { etapes: ["Faux message", "Cliquer, donner, payer"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Un vrai service te demande-t-il ton mot de passe par message ?", ["Jamais", "Parfois"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un vrai service te demande-t-il ton mot de passe par message ?", ["Parfois", "Jamais"], [1])]) },
   { id: "sec-urgence", app: "sec", serie: "sec-pieges", rarete: "commune", nom: "L'urgence", icone: "⏰",
     theorie: "« Ton compte sera bloqué dans 24 heures ! » La peur et la précipitation empêchent de réfléchir : c'est exactement ce que veut le pirate.",
     exemple: { etapes: ["Peur", "Délai court", "On ne réfléchit plus"] },
@@ -21066,7 +24628,7 @@ CARTES.push(
   { id: "sec-mitnick", app: "sec", serie: "sec-pieges", rarete: "legendaire", nom: "Le pirate du téléphone", icone: "☎️",
     theorie: "Dans les années 1980-1990, l'un des pirates les plus recherchés des États-Unis obtenait la plupart de ses accès… en téléphonant et en se faisant passer pour un collègue. Il est devenu ensuite consultant en sécurité.",
     exemple: { etapes: ["Se faire passer pour un collègue", "Ingénierie sociale"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Comment ce célèbre pirate obtenait-il la plupart de ses accès ?", ["En manipulant les gens au téléphone", "Avec des superordinateurs"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Comment ce célèbre pirate obtenait-il la plupart de ses accès ?", ["Avec des superordinateurs", "En manipulant les gens au téléphone"], [1])]) },
   { id: "sec-virus", app: "sec", serie: "sec-maliciels", rarete: "commune", nom: "Le virus", icone: "🦠",
     theorie: "Un virus s'accroche à un fichier ou un programme et se recopie chaque fois qu'on l'ouvre, comme un virus biologique d'une cellule à l'autre.",
     exemple: { etapes: ["S'accroche à un fichier", "Se recopie"] },
@@ -21074,7 +24636,7 @@ CARTES.push(
   { id: "sec-troie", app: "sec", serie: "sec-maliciels", rarete: "commune", nom: "Le cheval de Troie", icone: "🐴",
     theorie: "Comme le cheval de bois de la légende, il se cache dans un cadeau : jeu gratuit, triche, générateur de pièces… et ouvre la porte au pirate.",
     exemple: { etapes: ["Un cadeau piégé", "Ouvre une porte"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Où se cache souvent un cheval de Troie ?", ["Dans une « triche » ou un jeu gratuit téléchargé n'importe où", "Dans la mise à jour officielle"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Où se cache souvent un cheval de Troie ?", ["Dans la mise à jour officielle", "Dans une « triche » ou un jeu gratuit téléchargé n'importe où"], [1])]) },
   { id: "sec-rancon", app: "sec", serie: "sec-maliciels", rarete: "peu-commune", nom: "Le rançongiciel", icone: "💰",
     theorie: "Il chiffre tous tes fichiers et réclame une rançon. Payer ne garantit rien ; la vraie parade, ce sont les sauvegardes.",
     exemple: { etapes: ["Chiffre tout", "Réclame de l'argent", "Parade : sauvegardes"] },
@@ -21082,7 +24644,7 @@ CARTES.push(
   { id: "sec-maj", app: "sec", serie: "sec-maliciels", rarete: "rare", nom: "Les mises à jour", icone: "⬆️",
     theorie: "Les mises à jour bouchent des failles que les pirates connaissent et exploitent. Les retarder, c'est laisser une fenêtre ouverte.",
     exemple: { etapes: ["Bouchent les failles", "Les installer vite"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi installer vite les mises à jour ?", ["Elles bouchent des failles connues", "Pour avoir des couleurs"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Pourquoi installer vite les mises à jour ?", ["Pour avoir des couleurs", "Elles bouchent des failles connues"], [1])]) },
   { id: "sec-ver", app: "sec", serie: "sec-maliciels", rarete: "epique", nom: "Le ver", icone: "🪱",
     theorie: "Un ver se propage tout seul, d'ordinateur en ordinateur, par le réseau, sans qu'on ouvre quoi que ce soit. En 2017, un rançongiciel-ver a touché 200 000 ordinateurs en quelques jours.",
     exemple: { etapes: ["Seul", "Par le réseau", "200 000 ordinateurs"] },
@@ -21091,6 +24653,30 @@ CARTES.push(
     theorie: "En 1988, un étudiant lance par erreur un ver qui paralyse une grande partie de l'Internet de l'époque : environ un ordinateur connecté sur dix.",
     exemple: { etapes: ["1988", "1 ordinateur sur 10"] },
     defi: defiTheorie_("Quiz.", [tQcm_("En quelle année le premier grand ver d'Internet est-il apparu ?", ["1988", "2008"], [0])]) },
+  { id: "sec-extension", app: "sec", serie: "sec-fichiers", rarete: "commune", nom: "L'extension", icone: "🏷️",
+    theorie: "Les lettres après le dernier point disent ce qu'est vraiment un fichier : .jpg une image, .pdf un document, .exe un programme. Affiche toujours les extensions !",
+    exemple: { etapes: [".jpg : image", ".pdf : document", ".exe : programme"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que peut faire le fichier vacances.jpg.exe ?", ["Lancer un programme", "Seulement afficher une photo"], [0])]) },
+  { id: "sec-droits", app: "sec", serie: "sec-fichiers", rarete: "commune", nom: "Les droits d'accès", icone: "🔏",
+    theorie: "Lire, modifier, supprimer : chaque fichier partagé a ses droits. On donne « lecture seule » par défaut, et « modification » seulement à ceux qui travaillent avec nous.",
+    exemple: { etapes: ["Lecture seule", "Modification", "Seulement si nécessaire"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel droit donner ?", ["Lecture seule", "Modification"], [["Le document à faire lire à la classe", 0], ["Le diaporama préparé à deux", 1], ["Les photos montrées à la famille", 0]])]) },
+  { id: "sec-moindre-privilege", app: "sec", serie: "sec-fichiers", rarete: "peu-commune", nom: "Le moindre privilège", icone: "🪪",
+    theorie: "Chacun reçoit seulement les droits dont il a besoin, pas plus. Au quotidien : un compte standard ; le compte administrateur sert uniquement à installer.",
+    exemple: { etapes: ["Juste les droits utiles", "Compte standard", "Administrateur : pour installer"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel compte utiliser tous les jours ?", ["Le compte administrateur", "Un compte standard"], [1])]) },
+  { id: "sec-verrouiller", app: "sec", serie: "sec-fichiers", rarete: "rare", nom: "Verrouiller sa session", icone: "🔒",
+    theorie: "Tu quittes ton poste, même deux minutes ? Verrouille ta session. Un écran ouvert, c'est une porte ouverte : message envoyé en ton nom, travail supprimé, fichiers copiés…",
+    exemple: { etapes: ["Je pars", "Je verrouille", "À la fin : je me déconnecte"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Tu quittes ton poste 2 minutes. Que fais-tu ?", ["Je verrouille ma session", "Je laisse tout ouvert"], [0])]) },
+  { id: "sec-synchro", app: "sec", serie: "sec-fichiers", rarete: "epique", nom: "Synchroniser ≠ sauvegarder", icone: "🔄",
+    theorie: "La synchronisation recopie tout, erreurs comprises : un fichier effacé ou chiffré par un rançongiciel l'est aussi dans le nuage. Une sauvegarde garde une copie à part.",
+    exemple: { etapes: ["Synchroniser : un miroir", "Sauvegarder : une copie à part"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un fichier effacé dans un dossier synchronisé…", ["reste toujours dans le nuage", "est effacé aussi dans le nuage"], [1])]) },
+  { id: "sec-film-sauve", app: "sec", serie: "sec-fichiers", rarete: "legendaire", nom: "Le film sauvé par une copie", icone: "🎬",
+    theorie: "En 1998, une mauvaise commande efface presque tout un célèbre film d'animation en préparation, et les sauvegardes du studio ne fonctionnaient plus. Le film est sauvé par une copie qu'une responsable gardait chez elle pour travailler à la maison.",
+    exemple: { etapes: ["1998", "Sauvegardes en panne", "Une copie ailleurs"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui a sauvé le film ?", ["Un antivirus", "Un mot de passe", "Une copie gardée ailleurs"], [2])]) },
   { id: "sec-chiffrer", app: "sec", serie: "sec-donnees", rarete: "commune", nom: "Chiffrer", icone: "🔐",
     theorie: "Chiffrer rend un message illisible sans la clé. On dit chiffrer et déchiffrer, pas « crypter ».",
     exemple: { etapes: ["Texte clair", "Clé", "Texte chiffré"] },
@@ -21106,7 +24692,7 @@ CARTES.push(
   { id: "sec-rgpd", app: "sec", serie: "sec-donnees", rarete: "rare", nom: "Le RGPD", icone: "🇪🇺",
     theorie: "Depuis 2018, le règlement européen te donne le droit de savoir, de corriger et de faire effacer les données qu'une entreprise garde sur toi.",
     exemple: { etapes: ["2018", "Accès", "Rectification", "Effacement"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Depuis quelle année le RGPD s'applique-t-il ?", ["2018", "1998"], [0])]) },
+    defi: defiTheorie_("Quiz.", [tQcm_("Depuis quelle année le RGPD s'applique-t-il ?", ["1998", "2018"], [1])]) },
   { id: "sec-empreinte", app: "sec", serie: "sec-donnees", rarete: "epique", nom: "L'empreinte numérique", icone: "👣",
     theorie: "Tout ce que tu publies, aimes ou cherches laisse des traces. Une photo copiée en une seconde peut ne jamais disparaître.",
     exemple: { etapes: ["Publier", "Aimer", "Chercher"] },
@@ -21114,7 +24700,31 @@ CARTES.push(
   { id: "sec-enigma", app: "sec", serie: "sec-donnees", rarete: "legendaire", nom: "La machine Enigma", icone: "⚙️",
     theorie: "La machine Enigma offrait environ 150 milliards de milliards de réglages. Elle a pourtant été cassée, grâce aux erreurs humaines de ses utilisateurs et au génie des cryptologues.",
     exemple: { etapes: ["150 milliards de milliards", "Erreurs humaines", "Cryptologues"] },
-    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui a aidé à casser Enigma ?", ["Les erreurs humaines de ses utilisateurs", "Une panne d'électricité"], [0])]) }
+    defi: defiTheorie_("Quiz.", [tQcm_("Qu'est-ce qui a aidé à casser Enigma ?", ["Une panne d'électricité", "Les erreurs humaines de ses utilisateurs"], [1])]) },
+  { id: "sec-piliers", app: "sec", serie: "sec-reagir", rarete: "commune", nom: "Les trois piliers", icone: "🏛️",
+    theorie: "Confidentialité : seuls les bons yeux lisent. Intégrité : rien n'est modifié en cachette. Disponibilité : c'est accessible quand il le faut. Toute attaque vise au moins un des trois.",
+    exemple: { etapes: ["Confidentialité", "Intégrité", "Disponibilité"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel pilier est attaqué ?", ["Confidentialité", "Intégrité", "Disponibilité"], [["Un espion lit tes messages", 0], ["Ta note est modifiée en cachette", 1], ["Le site est bloqué", 2]])]) },
+  { id: "sec-numeros", app: "sec", serie: "sec-reagir", rarete: "commune", nom: "Les numéros qui aident", icone: "☎️",
+    theorie: "En Belgique : le 103 pour parler, gratuit et anonyme ; le 116 000 pour une photo qui circule ou un chantage ; le 101 ou le 112 en cas de danger immédiat. Personne ne doit rester seul avec ça.",
+    exemple: { etapes: ["103 : parler", "116 000 : photo, chantage", "101 ou 112 : danger"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Qui contacter ?", [["Besoin de parler, sans donner mon nom", "103"], ["Chantage à la photo", "116 000"], ["Danger immédiat", "101 ou 112"]])]) },
+  { id: "sec-wifi-public", app: "sec", serie: "sec-reagir", rarete: "peu-commune", nom: "Le Wi-Fi public", icone: "📶",
+    theorie: "Pratique, mais partagé avec des inconnus : pas de banque, pas d'achat, pas de mot de passe important. Un pirate peut créer un faux réseau au nom rassurant ; un VPN chiffre ta connexion.",
+    exemple: { etapes: ["Réseau partagé", "Faux point d'accès", "VPN : tunnel chiffré"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que vaut-il mieux éviter sur un Wi-Fi public ?", ["Payer un achat", "Lire la météo"], [0])]) },
+  { id: "sec-preuves", app: "sec", serie: "sec-reagir", rarete: "rare", nom: "Les preuves d'abord", icone: "📸",
+    theorie: "Face à des messages blessants : capture d'écran AVANT de bloquer. On doit y voir le message, le pseudo et la date. Sans preuve, il est bien plus difficile d'agir.",
+    exemple: { etapes: ["Ne pas répondre", "Capture d'écran", "Bloquer et signaler", "En parler"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets dans l'ordre.", ["Ne pas répondre", "Faire une capture d'écran", "Bloquer et signaler", "En parler à un adulte"], [2, 0, 3, 1])]) },
+  { id: "sec-temoin", app: "sec", serie: "sec-reagir", rarete: "epique", nom: "Le témoin", icone: "🤝",
+    theorie: "Les témoins sont les plus nombreux, et ce sont eux qui font pencher la balance : aimer ou partager aide le harceleur ; soutenir la victime et prévenir un adulte arrête la machine.",
+    exemple: { etapes: ["Ne pas partager", "Soutenir la victime", "Prévenir un adulte"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Qui aides-tu ?", ["La victime", "Le harceleur"], [["Partager « pour rire »", 1], ["Envoyer un message de soutien", 0], ["Prévenir un adulte", 0]])]) },
+  { id: "sec-premier-message", app: "sec", serie: "sec-reagir", rarete: "legendaire", nom: "LO : le premier message", icone: "🌐",
+    theorie: "Le 29 octobre 1969, le tout premier message envoyé sur l'ancêtre d'Internet devait être « LOGIN ». Le système a planté après deux lettres : le premier message du réseau fut donc « LO ».",
+    exemple: { etapes: ["29 octobre 1969", "« LOGIN » prévu", "« LO » reçu"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel fut le premier message envoyé sur l'ancêtre d'Internet ?", ["LO", "HELLO", "SOS"], [0])]) }
 );
 
 
@@ -21283,6 +24893,30 @@ function actionTheorieEntrainementValider(req) {
       if (reussi && !(avant && avant.etat === "reussi")) gains = gainsReussite(u, req.exId, avant ? "entrainement" : "parfait");
     }
     return { ok: true, enregistre: true, reussi: reussi, score: correction.total, max: correction.max, activites: progressionActivites(u.code), gains: gains, remediation: [] };
+  });
+}
+
+// Missions chronométrées (entraînements du rover et du drone, tâches « programme » avec medailles = { or, argent } en ms) :
+// le serveur REJOUE le programme (temps virtuel : le résultat ne dépend pas du PC) avant d'inscrire la médaille au profil
+// de l'Académie. Chaque niveau (bronze, argent, or) rapporte une seule fois ; aucun effet sur les notes.
+function actionMissionMedaille(req) {
+  var u = exigerEleve(req);
+  var exId = String(req.exId || ""), tacheId = String(req.tache || "");
+  var ex = typeof THEORIE_ENTRAINEMENTS !== "undefined" ? THEORIE_ENTRAINEMENTS[exId] : null;
+  var t = ex ? ex.taches.filter(function (x) { return x.id === tacheId && x.type === "programme" && x.medailles; })[0] : null;
+  if (!t) throw new ErreurUtilisateur("Mission inconnue.");
+  var rep = {}; rep[t.id] = req.reponse;
+  var d = TheorieEngine.gradeTask(t, TheorieEngine.nettoyerReponses([t], rep)[t.id], {});
+  var rendu = { ok: true, reussi: !!d.ok, medaille: d.ok && d.medaille ? d.medaille : null, temps: d.ok && d.temps !== undefined ? d.temps : null, enregistre: false };
+  if (!rendu.medaille || u.role !== "eleve") return rendu;
+  return avecEleve(u, function () {
+    var gains = NIVEAUX_MEDAILLES.slice(0, NIVEAUX_MEDAILLES.indexOf(rendu.medaille) + 1).map(function (n) {
+      return { source: "medaille:" + exId + "/" + t.id + ":" + n, bareme: "medaille" + n.charAt(0).toUpperCase() + n.slice(1) };
+    });
+    rendu.gains = academieGagner(u, gains);
+    rendu.enregistre = true;
+    rendu.medailles = medaillesDuProfil(profilAcademie(u));
+    return rendu;
   });
 }
 

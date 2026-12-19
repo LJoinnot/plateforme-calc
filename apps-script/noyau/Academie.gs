@@ -39,7 +39,21 @@ var GAINS_ACADEMIE = {
   serie: { cristaux: 3, credits: 50 },        // série de cartes complète
   cmdCristal: { cristaux: 1, credits: 10 },   // cristal ★ trouvé dans le CMD
   cmdSecteur: { cristaux: 0, credits: 25 },   // secteur du CMD débloqué / mission terminée
+  // Missions chronométrées du rover et du drone (galaxie des 4e) : chaque niveau atteint rapporte une fois
+  medailleBronze: { cristaux: 0, credits: 5 },
+  medailleArgent: { cristaux: 0, credits: 10 },
+  medailleOr: { cristaux: 1, credits: 15 },
 };
+var NIVEAUX_MEDAILLES = ["bronze", "argent", "or"];
+/** Meilleure médaille par mission, lue dans les sources de gains du profil : { "blo-07-e1/p1": "argent", … }. */
+function medaillesDuProfil(p) {
+  var m = {};
+  Object.keys((p && p.sources) || {}).forEach(function (s) {
+    var x = /^medaille:([a-z0-9-]+\/[A-Za-z0-9_-]+):(bronze|argent|or)$/.exec(s);
+    if (x && (!m[x[1]] || NIVEAUX_MEDAILLES.indexOf(x[2]) > NIVEAUX_MEDAILLES.indexOf(m[x[1]]))) m[x[1]] = x[2];
+  });
+  return m;
+}
 var CMD_SECTEURS_GAIN = ["s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral", "won", "astral_won"];
 var CMD_CRISTAUX_MAX = 30;
 
@@ -130,6 +144,7 @@ function etatAcademie(u) {
     ok: true, prof: prof, cristaux: prof ? null : p.cristaux, credits: prof ? null : p.credits,
     grade: g.nom, gradeSuivant: suivant ? { nom: suivant.nom, cristaux: suivant.cristaux } : null,
     reglages: p.reglages,
+    medailles: prof ? {} : medaillesDuProfil(p), // missions chronométrées (Theorie.gs : mission.medaille)
     parchemin: prof || parcheminDebloque(u), // Parchemin.gs : easter egg final
     boutique: BOUTIQUE.map(function (a) {
       return { id: a.id, type: a.type, nom: a.nom, description: a.description, prix: a.prix, cristaux: a.cristaux,

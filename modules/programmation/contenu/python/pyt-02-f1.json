@@ -16,9 +16,9 @@
    "type": "qcm",
    "consigne": "Quelle condition est vraie quand n est un multiple de 3 ?",
    "choix": [
-    "n % 3 == 0",
     "n / 3 == 0",
-    "n // 3 == 3"
+    "n // 3 == 3",
+    "n % 3 == 0"
    ],
    "points": 1,
    "multiple": false

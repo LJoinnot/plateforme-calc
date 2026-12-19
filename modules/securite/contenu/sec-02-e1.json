@@ -66,14 +66,16 @@
     "Ton professeur te rappelle l'interro de lundi sur la plateforme de l'école",
     "« Félicitations ! Tu as gagné un téléphone, clique vite ! »",
     "« Je suis bloqué à l'étranger, envoie-moi de l'argent » (de l'adresse d'un ami)",
-    "Le club de foot annonce l'horaire du match sur son site habituel"
+    "Le club de foot annonce l'horaire du match sur son site habituel",
+    "Un « technicien » t'appelle : ton ordinateur serait infecté, il faut vite installer son programme"
    ],
    "solution": [
     0,
     1,
     0,
     0,
-    1
+    1,
+    0
    ],
    "points": 3
   },
@@ -82,12 +84,12 @@
    "type": "qcm",
    "consigne": "Tu reçois : « Ton compte de jeu sera supprimé, donne-nous ton mot de passe pour le vérifier ». Que fais-tu ?",
    "choix": [
-    "Je donne mon mot de passe vite",
     "Je ne réponds pas, je signale et je supprime",
+    "Je donne mon mot de passe vite",
     "Je réponds pour demander si c'est vrai"
    ],
    "bonnes": [
-    1
+    0
    ],
    "points": 1
   }

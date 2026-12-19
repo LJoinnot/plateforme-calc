@@ -21,6 +21,12 @@ const extension = (nom) => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(nom); return
 const nomDe = (ch) => ch.replace(/\/$/, "").split("/").pop();
 const parentDe = (ch) => { const p = ch.replace(/\/$/, "").split("/"); p.pop(); return p.length ? p.join("/") + "/" : ""; };
 const estDossier = (ch) => ch.endsWith("/");
+/** Corbeille d'une activité ou d'une réponse enregistrée : [{ nom, origine, dossier?, contenu? }] → éléments restaurables.
+ *  « contenu » est le texte du fichier jeté (activité) ou la table { chemin relatif: contenu } gardée pendant la séance. */
+function corbeilleDe(liste) {
+  return (Array.isArray(liste) ? liste : []).filter((x) => x && x.nom).map((x) => ({ nom: String(x.nom), origine: String(x.origine || ""), dossier: !!x.dossier,
+    contenu: x.contenu && typeof x.contenu === "object" ? x.contenu : x.dossier || x.contenu == null ? {} : { [String(x.nom)]: String(x.contenu) } }));
+}
 function typeDe(ch) { if (estDossier(ch)) return ["Dossier de fichiers", "📁"]; const t = TYPES[extension(nomDe(ch))]; return t || [extension(nomDe(ch)) ? `Fichier ${extension(nomDe(ch)).toUpperCase()}` : "Fichier", "📄"]; }
 function taille(contenu, ch) {
   if (estDossier(ch)) return "";
@@ -31,7 +37,7 @@ function taille(contenu, ch) {
 }
 
 export class Explorateur {
-  constructor(hote, { depart = {}, onChange = () => {}, extensions = false, lectureSeule = false } = {}) {
+  constructor(hote, { depart = {}, corbeille = [], onChange = () => {}, extensions = false, lectureSeule = false } = {}) {
     this.hote = hote;
     this.onChange = onChange;
     this.fichiers = {};
@@ -44,6 +50,7 @@ export class Explorateur {
     this.message = "";
     this.renommage = null;
     this.charger(depart);
+    this.corbeille = corbeilleDe(corbeille); // éléments déjà jetés au départ (activité « restaurer »)
     this.construire();
     this.dessiner();
   }
@@ -54,11 +61,13 @@ export class Explorateur {
     // Dossiers parents implicites
     Object.keys(this.fichiers).forEach((c) => { let p = parentDe(c); while (p) { if (!(p in this.fichiers)) this.fichiers[p] = ""; p = parentDe(p); } });
   }
-  etat() { return { fichiers: Object.assign({}, this.fichiers), corbeille: this.corbeille.map((x) => ({ nom: x.nom, origine: x.origine, dossier: x.dossier })) }; }
+  // « contenu » suit la corbeille dans le brouillon : un dossier jeté retrouve ses fichiers si on le restaure après avoir
+  // quitté la page (le moteur de correction ne lit que nom, origine et dossier).
+  etat() { return { fichiers: Object.assign({}, this.fichiers), corbeille: this.corbeille.map((x) => ({ nom: x.nom, origine: x.origine, dossier: x.dossier, contenu: Object.assign({}, x.contenu) })) }; }
   restaurer(v) {
     if (!v || typeof v !== "object" || !v.fichiers) return;
     this.charger(v.fichiers);
-    this.corbeille = (v.corbeille || []).map((x) => ({ nom: x.nom, origine: x.origine, dossier: !!x.dossier, contenu: x.contenu || {} }));
+    this.corbeille = corbeilleDe(v.corbeille);
     if (this.dossier !== "🗑" && this.dossier && !(this.dossier in this.fichiers)) this.dossier = "";
     this.selection.clear(); this.dessiner();
   }

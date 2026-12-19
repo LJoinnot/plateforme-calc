@@ -1,0 +1,97 @@
+{
+ "titre": "Formatif : le vol de reconnaissance",
+ "enonce": "<p>Le drone part en reconnaissance au-dessus de la base.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Arme, décolle, monte de 60 cm, avance de 150 cm (balise), puis redescends de 60 cm et atterris sur la piste (encore 150 cm plus loin).",
+   "langage": "blocs",
+   "points": 5,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "espace": {
+     "l": 400,
+     "h": 240,
+     "depart": {
+      "x": 60,
+      "y": 120
+     },
+     "plafond": 220,
+     "balises": [
+      {
+       "id": "haute",
+       "nom": "Balise haute",
+       "x": 210,
+       "y": 120,
+       "z": 140,
+       "r": 25
+      }
+     ],
+     "piste": {
+      "x": 360,
+      "y": 120,
+      "r": 30
+     }
+    },
+    "duree": 25000
+   },
+   "categories": [
+    "base",
+    "drone"
+   ]
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets la préparation du vol dans l'ordre.",
+   "elements": [
+    "Décoller",
+    "Vérifier la batterie",
+    "Dégager l'espace de vol",
+    "Armer les moteurs"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Après « pivoter de 90° », que fait le bloc « avancer de 100 cm » ?",
+   "choix": [
+    "Le drone avance dans la direction du départ",
+    "Le drone avance dans sa nouvelle direction, celle de son nez",
+    "Le drone monte"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Une balise est à 140 cm de haut. Le drone vole à 80 cm. La balise est-elle validée quand il passe dessous ?",
+   "choix": [
+    "Oui",
+    "Non : il doit être à la bonne altitude, à 30 cm près"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "titre": "Plans de vol",
+ "enonce": "<p>Deux missions de pilote : à toi de trouver le chemin le plus court.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le slalom : passe par la balise 1, puis par la balise 2, et pose-toi sur la piste. Les balises sont à 80 cm de haut.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "drone",
+     "message": "Le drone ne passe pas par la balise 1 puis par la balise 2.",
+     "balises": [
+      "b1",
+      "b2"
+     ],
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 50,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 150,
+         "y": 60,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 250,
+         "y": 180,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 350,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 30000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone ne se pose pas sur la piste.",
+     "pose": true,
+     "surPiste": {
+      "x": 350,
+      "y": 120,
+      "r": 30
+     },
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 50,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 150,
+         "y": 60,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 250,
+         "y": 180,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 350,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 30000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone s'est écrasé.",
+     "sansCrash": true,
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 50,
+        "y": 120
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 150,
+         "y": 60,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 250,
+         "y": 180,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 350,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 30000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "espace": {
+     "l": 400,
+     "h": 240,
+     "depart": {
+      "x": 50,
+      "y": 120
+     },
+     "plafond": 220,
+     "balises": [
+      {
+       "id": "b1",
+       "nom": "Balise 1",
+       "x": 150,
+       "y": 60,
+       "z": 80,
+       "r": 25
+      },
+      {
+       "id": "b2",
+       "nom": "Balise 2",
+       "x": 250,
+       "y": 180,
+       "z": 80,
+       "r": 25
+      }
+     ],
+     "piste": {
+      "x": 350,
+      "y": 120,
+      "r": 30
+     }
+    },
+    "duree": 30000
+   },
+   "categories": [
+    "base",
+    "drone"
+   ],
+   "astuce": "La balise 1 est 100 cm devant et 60 cm à gauche. Une balise est validée dès que le drone entre dans son cercle : pas besoin de viser le centre !",
+   "medailles": {
+    "or": 12500,
+    "argent": 14300
+   }
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "La muraille : une muraille de 110 cm de haut barre la route. Rejoins la piste de l'autre côté et pose-toi, sans rien toucher.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "drone",
+     "message": "Le drone ne se pose pas sur la piste.",
+     "pose": true,
+     "surPiste": {
+      "x": 340,
+      "y": 120,
+      "r": 30
+     },
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 60,
+        "y": 120
+       },
+       "plafond": 220,
+       "obstacles": [
+        {
+         "x": 190,
+         "y": 40,
+         "l": 20,
+         "h": 160,
+         "z": 110
+        }
+       ],
+       "piste": {
+        "x": 340,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 30000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone s'est écrasé.",
+     "sansCrash": true,
+     "scenario": {
+      "espace": {
+       "l": 400,
+       "h": 240,
+       "depart": {
+        "x": 60,
+        "y": 120
+       },
+       "plafond": 220,
+       "obstacles": [
+        {
+         "x": 190,
+         "y": 40,
+         "l": 20,
+         "h": 160,
+         "z": 110
+        }
+       ],
+       "piste": {
+        "x": 340,
+        "y": 120,
+        "r": 30
+       }
+      },
+      "duree": 30000
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "espace": {
+     "l": 400,
+     "h": 240,
+     "depart": {
+      "x": 60,
+      "y": 120
+     },
+     "plafond": 220,
+     "obstacles": [
+      {
+       "x": 190,
+       "y": 40,
+       "l": 20,
+       "h": 160,
+       "z": 110
+      }
+     ],
+     "piste": {
+      "x": 340,
+      "y": 120,
+      "r": 30
+     }
+    },
+    "duree": 30000
+   },
+   "categories": [
+    "base",
+    "drone"
+   ],
+   "astuce": "Après le décollage, le drone est à 80 cm : trop bas pour passer. Par-dessus ou par le côté ? Le plus court gagne.",
+   "medailles": {
+    "or": 10500,
+    "argent": 11500
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le drone monte plus haut que le plafond de la salle. Que se passe-t-il dans le simulateur ?",
+   "choix": [
+    "Il s'écrase : trop haut",
+    "Il traverse le plafond",
+    "Il redescend tout seul"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Le drone est à 80 cm d'altitude. Il monte de 60 cm, puis descend de 30 cm. Quelle est son altitude ?",
+   "attendu": 110,
+   "tolerance": 0,
+   "points": 1,
+   "unite": "cm"
+  }
+ ]
+}

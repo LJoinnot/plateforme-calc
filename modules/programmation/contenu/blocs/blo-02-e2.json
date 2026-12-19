@@ -113,6 +113,65 @@
    ]
   },
   {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le sonomètre : quand on appuie sur A+B (les deux boutons ensemble), affiche le niveau sonore.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Dans le vacarme (bruit 180), la carte doit afficher 180 après un appui sur A+B.",
+     "attendu": [
+      "180"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 180
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "AB"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Dans le calme (bruit 12), la carte doit afficher 12.",
+     "attendu": [
+      "12"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 12
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "AB"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees"
+   ],
+   "astuce": "Entrées › « lorsque le bouton A est pressé » : choisis A+B dans la liste. Le bloc rond « niveau sonore » se glisse dans « montrer nombre ». Pour essayer, bouge le curseur 🎤 Bruit du simulateur.",
+   "capteurs": [
+    "son"
+   ]
+  },
+  {
    "id": "c1",
    "type": "classer",
    "consigne": "Entrée ou sortie ?",
@@ -126,7 +185,8 @@
     "Capteur de lumière",
     "LED",
     "Accéléromètre",
-    "Moteur du robot"
+    "Moteur du robot",
+    "Microphone"
    ],
    "solution": [
     0,
@@ -134,7 +194,8 @@
     0,
     1,
     0,
-    1
+    1,
+    0
    ],
    "points": 2
   }

@@ -39,7 +39,7 @@ export class Demo {
     if (d.type === "schema") {
       await this.chargerSchema(d.fichier);
     } else if (d.type === "explorateur") {
-      this.sim = new Explorateur(this.scene, { depart: d.depart, extensions: !!d.extensions });
+      this.sim = new Explorateur(this.scene, { depart: d.depart, corbeille: d.corbeille, extensions: !!d.extensions });
       this.sim.verrouiller(true);
     } else if (d.type === "processus") {
       this.sim = new Gestionnaire(this.scene, { processus: d.processus });
@@ -245,6 +245,12 @@ export class Demo {
         break;
       }
       case "secouer": ev({ geste: "secouer", duree: 300 }); break;
+      case "geste": ev({ geste: p.valeur || "secouer", duree: 300 }); break; // TILT_LEFT, LOGO_UP…
+      case "logo": ev({ logo: true, duree: 200 }); break;
+      case "radio": { // une autre carte envoie un nombre ou un texte (affiché dans le panneau radio)
+        if (a.radio && !a.radio.noeud.hidden) a.radio.recevoir(p.valeur); else ev({ radio: p.valeur });
+        break;
+      }
       case "capteur": ev({ capteurs: { [p.nom]: p.valeur } }); break;
       case "code": a.restaurer({ code: p.valeur }); break;
       case "taper": { // écrit du code à la fin, caractère par caractère

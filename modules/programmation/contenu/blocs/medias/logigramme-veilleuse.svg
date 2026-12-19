@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" font-family="Segoe UI, Arial, sans-serif">
+<title>Logigramme à compléter</title><defs><marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker></defs><rect width="800" height="560" fill="#f8fafc"/>
+<g id="debut"><rect class="s-contour" x="315.0" y="23.0" width="170" height="46" rx="23.0" fill="#0f766e" stroke="#0f172a" stroke-width="2"/><text x="400" y="52.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold"></text></g>
+<path d="M400 69 L400 108" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<g id="lire"><polygon class="s-contour" points="290.0,109.0 530.0,109.0 510.0,167.0 270.0,167.0" fill="#7c3aed" stroke="#0f172a" stroke-width="2"/><text x="400" y="144.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold"></text></g>
+<path d="M400 167 L400 206" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<g id="test"><polygon class="s-contour" points="400,208.0 525.0,258 400,308.0 275.0,258" fill="#b45309" stroke="#0f172a" stroke-width="2"/><text x="400" y="264.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold"></text></g>
+<g id="oui"><path d="M275 258 L170 258 L170 350" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/><text x="222" y="246" font-size="17" font-weight="bold" fill="#15803d" text-anchor="middle">oui</text></g>
+<g id="non"><path d="M525 258 L630 258 L630 350" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/><text x="578" y="246" font-size="17" font-weight="bold" fill="#b91c1c" text-anchor="middle">non</text></g>
+<g id="action-oui"><rect class="s-contour" x="45.0" y="352.0" width="250" height="58" rx="5" fill="#1d4ed8" stroke="#0f172a" stroke-width="2"/><text x="170" y="387.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold"></text></g>
+<g id="action-non"><rect class="s-contour" x="505.0" y="352.0" width="250" height="58" rx="5" fill="#1d4ed8" stroke="#0f172a" stroke-width="2"/><text x="630" y="387.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold"></text></g>
+<g id="boucle"><path d="M170 410 L170 470 L400 470" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round"/><path d="M630 410 L630 470 L400 470" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round"/><path d="M400 470 L400 520 L36 520 L36 90 L396 90" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/></g>
+<text x="218" y="544" font-size="14" font-weight="bold" fill="#475569" text-anchor="middle">La flèche qui remonte : on recommence</text>
+</svg>

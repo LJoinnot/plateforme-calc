@@ -137,6 +137,33 @@
    ]
   },
   {
+   "id": "pyt-06",
+   "titre": "Python 6 — Mini-projets",
+   "description": "Construire un programme complet : découper le problème, conditions imbriquées, menu, saisies vérifiées, tests.",
+   "etapes": [
+    {
+     "id": "pyt-06-l1",
+     "type": "lecon",
+     "titre": "Construire un programme complet"
+    },
+    {
+     "id": "pyt-06-e1",
+     "type": "entrainement",
+     "titre": "Mini-projet : le distributeur de la station"
+    },
+    {
+     "id": "pyt-06-e2",
+     "type": "entrainement",
+     "titre": "Mini-projet : le carnet de notes"
+    },
+    {
+     "id": "pyt-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : la billetterie de la navette"
+    }
+   ]
+  },
+  {
    "id": "pyt-eval",
    "titre": "Évaluation — Python",
    "description": "Le sommatif, ouvert par ton professeur.",

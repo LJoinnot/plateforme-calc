@@ -22,8 +22,8 @@
    "type": "qcm",
    "consigne": "Que renvoie input ?",
    "choix": [
-    "Toujours un texte (str)",
     "Toujours un nombre",
+    "Toujours un texte (str)",
     "Ça dépend de ce qu'on tape"
    ],
    "points": 1,

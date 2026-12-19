@@ -15,7 +15,7 @@
  *   nombre        attendu, tolerance?, unite?                         réponse : texte (« 2,5 »)
  *   texte         acceptes[]                                          réponse : texte
  *   configurateur categories[{ id, nom, options[{ id, nom, prix, … }] }], verifs[]   réponse : { idCategorie: idOption }
- *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), verifs[]  réponse : { fichiers, corbeille[] }
+ *   explorateur   depart { chemin: contenu } (dossiers finissent par « / »), corbeille? [{ nom, origine, contenu? }] (déjà jetés), verifs[]  réponse : { fichiers, corbeille[] }
  *   processus     processus[{ id, nom, … }], verifs[]                 réponse : { fermes: [ids] }
  *   frappe        modele (texte à recopier), precision (% minimum), vitesse? (mots/min, entraînements)  réponse : { texte, duree (s) }
  *   raccourci     acceptes[] (« Ctrl+C »…)                            réponse : combinaison (« Ctrl+C »)
@@ -563,7 +563,7 @@
         };
         // État de départ (rien choisi, dossiers d'origine, rien fermé) : les conditions déjà remplies au départ
         // (« ne ferme pas… », « reste dans le budget ») ne rapportent rien seules ; les enfreindre divise le score par deux.
-        var depart = t.type === "explorateur" ? { fichiers: t.depart || {}, corbeille: [] } : t.type === "processus" ? { fermes: [] } : {};
+        var depart = t.type === "explorateur" ? { fichiers: t.depart || {}, corbeille: tableau(t.corbeille) } : t.type === "processus" ? { fermes: [] } : {};
         if (t.type === "explorateur" && !(reponse && reponse.fichiers)) reponse = depart; // rien envoyé = rien changé
         var actions = 0, actionsOk = 0, gardeRate = false;
         verifs.forEach(function (v) {
@@ -639,6 +639,8 @@
         r.ok = total > 0 && bons === total && !enfreintP;
         if (enfreintP) bons = bons / 2;
         r.erreur = vp.erreur || "";
+        // Mission chronométrée : temps de mission et médaille (bronze, argent, or)
+        if (r.ok && vp.mesure) { r.temps = vp.mesure.temps; r.medaille = vp.mesure.medaille; }
         if (!r.ok) r.message = !vp.resultats.length ? vp.message : (vp.erreur && !detail ? "Le programme s'arrête sur une erreur. " : "") + (detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + vp.resultats.length + " à revoir, dont : " + rates[0]);
         if (!r.ok && detail && vp.erreur && rates[0] && rates[0].indexOf(vp.erreur) < 0) r.message = vp.erreur + " — " + r.message;
         break;
