@@ -8299,5 +8299,2401 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 2
    }
   ]
+ },
+ "res-01-e1": {
+  "titre": "Le vocabulaire du réseau",
+  "module": "res-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Switch",
+     "Routeur",
+     "Point d'accès",
+     "Carte réseau",
+     "Pare-feu"
+    ],
+    "droite": [
+     "Relie les appareils d'un réseau local, envoie au bon destinataire",
+     "Relie des réseaux différents et choisit le chemin",
+     "Relie les appareils sans fil au réseau câblé",
+     "La prise de l'appareil, avec son adresse MAC",
+     "Filtre ce qui entre et sort selon des règles"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "PAN",
+     "LAN",
+     "MAN",
+     "WAN"
+    ],
+    "elements": [
+     "Une montre connectée à un téléphone",
+     "Les PC de la salle informatique",
+     "Les écoles d'une ville reliées en fibre",
+     "Les agences d'une banque dans tout le pays",
+     "Le réseau de la maison",
+     "Des écouteurs sans fil"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "le client",
+     "le serveur",
+     "un pair"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "C'est un réseau de réseaux",
+     "C'est un seul énorme serveur",
+     "C'est un logiciel",
+     "C'est un LAN"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 16,
+    "tolerance": 0,
+    "points": 2,
+    "unite": "secondes"
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Un câble en cuivre",
+     "Une fibre optique",
+     "Les ondes radio",
+     "Un câble d'alimentation électrique seul"
+    ],
+    "bonnes": [
+     0,
+     1,
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-01-e2": {
+  "titre": "Mon premier réseau local",
+  "module": "res-01",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 16,
+       "y": 28,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 84,
+       "y": 28,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "appareils",
+      "message": "Ajoute un switch (bouton « Switch »).",
+      "typeAppareil": "switch",
+      "min": 1
+     },
+     {
+      "type": "relie",
+      "message": "PC1 n'est pas relié au switch.",
+      "a": "PC1",
+      "typeB": "switch"
+     },
+     {
+      "type": "relie",
+      "message": "PC2 n'est pas relié au switch.",
+      "a": "PC2",
+      "typeB": "switch"
+     },
+     {
+      "type": "ping",
+      "message": "PC1 n'arrive pas à joindre PC2 (vérifie le type de câble : un lien rouge est éteint).",
+      "de": "PC1",
+      "vers": "192.168.1.2"
+     }
+    ],
+    "points": 4,
+    "palette": [
+     "switch",
+     "hub"
+    ]
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 50,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 85,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 62,
+       "cfg": {},
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC3 doit avoir une adresse du réseau 192.168.1.0 avec le masque 255.255.255.0.",
+      "appareil": "PC3",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Deux appareils ont la même adresse IP : conflit !"
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC doivent pouvoir se joindre (teste avec ping)."
+     }
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "res-02-e1": {
+  "titre": "Reconnaître les topologies",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "etiqueter",
+    "schema": "medias/topologies.svg",
+    "zones": [
+     {
+      "id": "bus",
+      "x": 17,
+      "y": 25
+     },
+     {
+      "id": "anneau",
+      "x": 50,
+      "y": 24
+     },
+     {
+      "id": "etoile",
+      "x": 83,
+      "y": 24
+     },
+     {
+      "id": "arbre",
+      "x": 17,
+      "y": 75
+     },
+     {
+      "id": "maille",
+      "x": 50,
+      "y": 74
+     }
+    ],
+    "etiquettes": [
+     "Bus",
+     "Anneau",
+     "Étoile",
+     "Arbre (étoile étendue)",
+     "Maillée",
+     "Pair-à-pair"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Tout le réseau tombe",
+     "Seul ce poste est coupé",
+     "Les données passent ailleurs"
+    ],
+    "elements": [
+     "Bus",
+     "Étoile",
+     "Maillée",
+     "Anneau simple"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 15,
+    "tolerance": 0,
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "L'étoile (ou l'arbre)",
+     "Le bus",
+     "L'anneau"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le switch central : s'il tombe, tout s'arrête",
+     "Chaque câble coupé arrête tout",
+     "On ne peut pas ajouter de poste"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-02-e2": {
+  "titre": "Construire une étoile",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.3",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "etoile",
+      "message": "Ce n'est pas encore une étoile : chaque PC doit avoir UN câble, vers le même switch central.",
+      "min": 4
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Un câble est rouge : mauvais type."
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC ne se joignent pas."
+     }
+    ],
+    "points": 3,
+    "palette": [
+     "switch",
+     "hub"
+    ]
+   }
+  ]
+ },
+ "res-02-e3": {
+  "titre": "L'étoile étendue",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 22,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 10,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 70,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 90,
+       "y": 22,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.3",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 90,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW2",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "relie",
+      "message": "SW1 et SW2 ne sont pas reliés.",
+      "a": "SW1",
+      "b": "SW2"
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Le câble entre les switchs est éteint : quel type faut-il entre deux switchs ?"
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 doit pouvoir joindre PC4."
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Arbre (étoile étendue)",
+     "Bus",
+     "Anneau"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e1": {
+  "titre": "Convertir en binaire",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 10,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 255,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n3",
+    "type": "nombre",
+    "attendu": 168,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "t1",
+    "type": "texte",
+    "acceptes": [
+     "10101100"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "texte",
+    "acceptes": [
+     "00001111"
+    ],
+    "points": 1
+   },
+   {
+    "id": "n4",
+    "type": "nombre",
+    "attendu": 1024,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "32",
+     "8",
+     "48",
+     "128"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e2": {
+  "titre": "Masques et réseaux",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "texte",
+    "acceptes": [
+     "192.168.5.0"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "texte",
+    "acceptes": [
+     "10.4.2.255"
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 254,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 62,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "texte",
+    "acceptes": [
+     "255.255.0.0"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "192.168.1.200",
+     "192.168.2.10",
+     "192.168.1.1",
+     "192.169.1.10"
+    ],
+    "bonnes": [
+     0,
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Privée",
+     "Publique"
+    ],
+    "elements": [
+     "192.168.0.12",
+     "10.8.3.1",
+     "8.8.8.8",
+     "172.20.1.5",
+     "193.190.10.5"
+    ],
+    "solution": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il n'a pas trouvé de serveur DHCP",
+     "Tout va bien",
+     "Il est sur Internet"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e3": {
+  "titre": "Adresser un réseau",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC1 : adresse ou masque incorrect.",
+      "appareil": "PC1",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC2 : adresse ou masque incorrect.",
+      "appareil": "PC2",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC3 : adresse ou masque incorrect.",
+      "appareil": "PC3",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC4 : adresse ou masque incorrect.",
+      "appareil": "PC4",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Deux PC ont la même adresse."
+     },
+     {
+      "type": "joignables",
+      "message": "Les PC ne se joignent pas tous."
+     }
+    ],
+    "points": 6
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.255",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC3 a une adresse interdite : laquelle est réservée ?",
+      "appareil": "PC3",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC4 n'est pas dans le bon réseau.",
+      "appareil": "PC4",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Conflit d'adresses."
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC doivent se joindre."
+     },
+     {
+      "type": "config",
+      "message": "Ne change pas l'adresse de PC1.",
+      "appareil": "PC1",
+      "champ": "ip",
+      "valeur": "192.168.1.1",
+      "garde": true
+     },
+     {
+      "type": "config",
+      "message": "Ne change pas l'adresse de PC2.",
+      "appareil": "PC2",
+      "champ": "ip",
+      "valeur": "192.168.1.2",
+      "garde": true
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "res-04-e1": {
+  "titre": "Les couches dans l'ordre",
+  "module": "res-04",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Transport",
+     "Application",
+     "Physique",
+     "Présentation",
+     "Liaison",
+     "Session",
+     "Réseau"
+    ],
+    "ordre": [
+     2,
+     4,
+     6,
+     0,
+     5,
+     3,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "o2",
+    "type": "ordonner",
+    "elements": [
+     "Paquet",
+     "Bits",
+     "Données",
+     "Trame",
+     "Segment"
+    ],
+    "ordre": [
+     2,
+     4,
+     0,
+     3,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Hub",
+     "Switch",
+     "Routeur"
+    ],
+    "droite": [
+     "1 — Physique",
+     "2 — Liaison",
+     "3 — Réseau"
+    ],
+    "paires": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "Application",
+     "Transport",
+     "Internet",
+     "Accès réseau"
+    ],
+    "droite": [
+     "Couches 5, 6 et 7",
+     "Couche 4",
+     "Couche 3",
+     "Couches 1 et 2"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-04-e2": {
+  "titre": "Protocoles et ports",
+  "module": "res-04",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "HTTP",
+     "HTTPS",
+     "DNS",
+     "SSH",
+     "FTP"
+    ],
+    "droite": [
+     "80",
+     "443",
+     "53",
+     "22",
+     "21"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "DHCP",
+     "DNS",
+     "SMTP",
+     "IMAP"
+    ],
+    "droite": [
+     "Donner une adresse IP automatiquement",
+     "Traduire un nom en adresse IP",
+     "Envoyer un courriel",
+     "Lire ses courriels sur le serveur"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Plutôt TCP (fiable)",
+     "Plutôt UDP (rapide)"
+    ],
+    "elements": [
+     "Télécharger un fichier",
+     "Appel vidéo en direct",
+     "Envoyer un courriel",
+     "Jeu en ligne rapide",
+     "Afficher une page web"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Application",
+     "Transport",
+     "Internet",
+     "Accès réseau"
+    ],
+    "elements": [
+     "HTTP",
+     "TCP",
+     "IP",
+     "Ethernet",
+     "DNS",
+     "UDP"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "désigner le programme destinataire sur l'appareil",
+     "désigner l'appareil sur le réseau",
+     "brancher le câble"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-05-e1": {
+  "titre": "Le bon câble",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "bleu",
+     "blanc-orange",
+     "marron",
+     "blanc-vert",
+     "vert",
+     "orange",
+     "blanc-marron",
+     "blanc-bleu"
+    ],
+    "ordre": [
+     1,
+     5,
+     3,
+     0,
+     7,
+     4,
+     6,
+     2
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Câble droit",
+     "Câble croisé"
+    ],
+    "elements": [
+     "PC ↔ switch",
+     "Switch ↔ switch",
+     "PC ↔ PC",
+     "Routeur ↔ switch",
+     "PC ↔ routeur",
+     "Serveur ↔ switch"
+    ],
+    "solution": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 100,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "mètres"
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Paire torsadée",
+     "Fibre optique",
+     "Wi-Fi"
+    ],
+    "elements": [
+     "Relier deux bâtiments à 800 m",
+     "Brancher un PC fixe dans la classe",
+     "Connecter des tablettes qui se déplacent",
+     "Câble près de grosses machines électriques"
+    ],
+    "solution": [
+     1,
+     0,
+     2,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il envoie chaque trame seulement vers le bon port grâce aux adresses MAC",
+     "Il amplifie le signal",
+     "Il donne des adresses IP"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "WPA3 (ou WPA2) avec un mot de passe solide",
+     "Réseau ouvert sans mot de passe",
+     "Cacher le point d'accès dans un placard"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-05-e2": {
+  "titre": "Câbler la salle",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 10,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 55,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 75,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "192.168.2.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 92,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.2.1",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "relie",
+      "message": "PC1 doit être branché sur SW1.",
+      "a": "PC1",
+      "b": "SW1"
+     },
+     {
+      "type": "relie",
+      "message": "PC2 doit être branché sur SW1.",
+      "a": "PC2",
+      "b": "SW1"
+     },
+     {
+      "type": "relie",
+      "message": "SW1 doit être relié à SW2.",
+      "a": "SW1",
+      "b": "SW2"
+     },
+     {
+      "type": "relie",
+      "message": "SW2 doit être relié au routeur.",
+      "a": "SW2",
+      "b": "R1"
+     },
+     {
+      "type": "relie",
+      "message": "PC3 doit être branché directement sur le routeur.",
+      "a": "PC3",
+      "b": "R1"
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Au moins un lien est rouge : mauvais type de câble."
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 doit pouvoir joindre PC3 à travers le routeur.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3"
+      ]
+     }
+    ],
+    "points": 7
+   }
+  ]
+ },
+ "res-05-e3": {
+  "titre": "Ajouter du Wi-Fi",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 45,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "LAP1",
+       "type": "portable",
+       "nom": "LAP1",
+       "x": 75,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.21",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "LAP2",
+       "type": "portable",
+       "nom": "LAP2",
+       "x": 88,
+       "y": 62,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.22",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "appareils",
+      "message": "Ajoute un point d'accès.",
+      "typeAppareil": "ap",
+      "min": 1
+     },
+     {
+      "type": "relie",
+      "message": "Le point d'accès doit être relié au switch.",
+      "a": "SW1",
+      "typeB": "ap"
+     },
+     {
+      "type": "relie",
+      "message": "LAP1 n'est pas connecté au point d'accès.",
+      "a": "LAP1",
+      "typeB": "ap"
+     },
+     {
+      "type": "relie",
+      "message": "LAP2 n'est pas connecté au point d'accès.",
+      "a": "LAP2",
+      "typeB": "ap"
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 et les portables ne se joignent pas."
+     }
+    ],
+    "points": 5,
+    "palette": [
+     "ap",
+     "switch"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "2,4 GHz",
+     "5 GHz",
+     "6 GHz"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-06-e1": {
+  "titre": "Le routeur et la passerelle",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 8,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 27,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 50,
+       "y": 50,
+       "cfg": {
+        "interfaces": {},
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 73,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 92,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 92,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.11",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "SW1",
+       "b": "R1",
+       "type": "droit"
+      },
+      {
+       "a": "R1",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW2",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ping",
+      "message": "PC1 ne joint pas le routeur : l'interface g0 doit avoir une adresse du réseau de gauche (192.168.1.1).",
+      "de": "PC1",
+      "vers": "192.168.1.1"
+     },
+     {
+      "type": "ping",
+      "message": "PC3 ne joint pas le routeur : l'interface g1 doit avoir une adresse du réseau de droite (192.168.2.1).",
+      "de": "PC3",
+      "vers": "192.168.2.1"
+     },
+     {
+      "type": "config",
+      "message": "La passerelle de PC1 doit être l'adresse du routeur dans son réseau.",
+      "appareil": "PC1",
+      "champ": "passerelle",
+      "valeur": "192.168.1.1"
+     },
+     {
+      "type": "config",
+      "message": "La passerelle de PC4 doit être l'adresse du routeur dans son réseau.",
+      "appareil": "PC4",
+      "champ": "passerelle",
+      "valeur": "192.168.2.1"
+     },
+     {
+      "type": "joignables",
+      "message": "Les 4 PC ne se joignent pas encore."
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 33,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.10.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.252"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "R2",
+       "type": "routeur",
+       "nom": "R2",
+       "x": 67,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "10.0.0.2",
+          "masque": "255.255.255.252"
+         },
+         "g1": {
+          "ip": "192.168.20.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 92,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.20.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.20.1",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "R1",
+       "type": "croise"
+      },
+      {
+       "a": "R1",
+       "b": "R2",
+       "type": "croise"
+      },
+      {
+       "a": "R2",
+       "b": "PC2",
+       "type": "croise"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ping",
+      "message": "PC1 ne joint pas PC2 : R1 sait-il où est le réseau 192.168.20.0 ?",
+      "de": "PC1",
+      "vers": "192.168.20.10"
+     },
+     {
+      "type": "ping",
+      "message": "PC2 ne joint pas PC1 : R2 a aussi besoin d'une route (le retour !).",
+      "de": "PC2",
+      "vers": "192.168.10.10"
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-06-e2": {
+  "titre": "DHCP et DNS",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SRV",
+       "type": "serveur",
+       "nom": "SRV",
+       "x": 50,
+       "y": 15,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 50,
+       "y": 82,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "SRV",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "dhcp",
+      "message": "PC1 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC1"
+     },
+     {
+      "type": "dhcp",
+      "message": "PC2 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC2"
+     },
+     {
+      "type": "dhcp",
+      "message": "PC3 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC3"
+     },
+     {
+      "type": "joignables",
+      "message": "Les PC et le serveur doivent se joindre.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3",
+       "SRV"
+      ]
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 12,
+       "y": 30,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "192.168.1.2"
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 45,
+       "y": 55,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "DNS",
+       "type": "serveur",
+       "nom": "DNS",
+       "x": 80,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "WEB",
+       "type": "serveur",
+       "nom": "WEB",
+       "x": 80,
+       "y": 82,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.80",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "",
+        "web": true
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "DNS",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "WEB",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "nomResolu",
+      "message": "PC1 n'obtient pas l'adresse de www.station.astro.",
+      "de": "PC1",
+      "nom": "www.station.astro"
+     },
+     {
+      "type": "ping",
+      "message": "Le ping par le nom ne marche pas encore.",
+      "de": "PC1",
+      "vers": "www.station.astro"
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Request",
+     "Discover",
+     "Ack",
+     "Offer"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-06-e3": {
+  "titre": "La station en panne",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 8,
+       "y": 52,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.12",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 8,
+       "y": 86,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.12",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 32,
+       "y": 52,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 55,
+       "y": 52,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.10.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "192.168.20.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 76,
+       "y": 52,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SRV",
+       "type": "serveur",
+       "nom": "SRV",
+       "x": 92,
+       "y": 30,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.20.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.20.254",
+        "dns": "",
+        "annuaire": [
+         {
+          "nom": "intranet.station.astro",
+          "ip": "192.168.20.10"
+         }
+        ],
+        "web": true
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "croise"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "SW1",
+       "b": "R1",
+       "type": "droit"
+      },
+      {
+       "a": "R1",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "SW2",
+       "b": "SRV",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "cablesCorrects",
+      "message": "Panne 1 : un câble est éteint (rouge)."
+     },
+     {
+      "type": "ipUniques",
+      "message": "Panne 2 : deux PC ont la même adresse IP."
+     },
+     {
+      "type": "config",
+      "message": "Panne 3 : un PC n'a pas de passerelle.",
+      "appareil": "PC2",
+      "champ": "passerelle",
+      "valeur": "192.168.10.1"
+     },
+     {
+      "type": "config",
+      "message": "Panne 4 : la passerelle du serveur n'est pas l'adresse du routeur.",
+      "appareil": "SRV",
+      "champ": "passerelle",
+      "valeur": "192.168.20.1"
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les appareils ne se joignent pas encore.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3",
+       "SRV"
+      ]
+     },
+     {
+      "type": "nomResolu",
+      "message": "PC1 ne trouve pas intranet.station.astro.",
+      "de": "PC1",
+      "nom": "intranet.station.astro"
+     }
+    ],
+    "points": 6
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "ping de la passerelle",
+     "Vérifier le câble et le voyant",
+     "ping d'un nom",
+     "ipconfig",
+     "ping d'une adresse extérieure",
+     "ping 127.0.0.1"
+    ],
+    "ordre": [
+     1,
+     3,
+     5,
+     0,
+     4,
+     2
+    ],
+    "points": 2
+   }
+  ]
  }
 };

@@ -1,0 +1,79 @@
+{
+ "titre": "L'adresse IP et le masque",
+ "sections": [
+  {
+   "titre": "L'adresse IP",
+   "html": "<p>Chaque appareil d'un réseau reçoit une <strong>adresse IP</strong> (<em>Internet Protocol</em>), comme une adresse postale. En <strong>IPv4</strong>, elle compte 32 bits, écrits en 4 nombres de 0 à 255 : <code>192.168.10.37</code>. Il en existe environ 4,3 milliards (2<sup>32</sup>) : c'est trop peu pour tous les appareils de la planète, d'où l'<strong>IPv6</strong> (128 bits, écrite en hexadécimal : <code>2001:db8::1</code>).</p><p>L'adresse IP est <strong>logique</strong> : elle dépend du réseau où l'on est branché et peut changer. L'adresse <strong>MAC</strong> est <strong>physique</strong> : gravée dans la carte réseau (48 bits, en hexadécimal : <code>02-A5-7E-12-34-56</code>), elle ne change pas. Comme un numéro de châssis de voiture (MAC) et l'adresse du garage où elle est garée (IP).</p>"
+  },
+  {
+   "titre": "Le masque : la rue et le numéro",
+   "html": "<p>Une adresse IP a deux parties : la partie <strong>réseau</strong> (la rue) et la partie <strong>hôte</strong> (le numéro de la maison). Le <strong>masque</strong> dit où est la frontière : les bits à 1 du masque couvrent la partie réseau.</p><table><tr><th>Masque</th><th>Notation courte</th><th>Partie réseau</th><th>Appareils possibles</th></tr><tr><td>255.0.0.0</td><td>/8</td><td>1er octet</td><td>16 777 214</td></tr><tr><td>255.255.0.0</td><td>/16</td><td>2 premiers octets</td><td>65 534</td></tr><tr><td>255.255.255.0</td><td>/24</td><td>3 premiers octets</td><td>254</td></tr><tr><td>255.255.255.192</td><td>/26</td><td>26 bits</td><td>62</td></tr></table><p>Deux appareils sont dans le <strong>même réseau</strong> si leur partie réseau est identique : ils se parlent directement par le switch. Sinon, il faut passer par un <strong>routeur</strong>.</p>"
+  },
+  {
+   "titre": "Adresse du réseau, diffusion, hôtes",
+   "html": "<p>Dans chaque réseau, deux adresses sont réservées :</p><ul><li>l'adresse du <strong>réseau</strong> : partie hôte toute à 0 (<code>192.168.10.0</code>) ; elle désigne le réseau lui-même ;</li><li>l'adresse de <strong>diffusion</strong> (<em>broadcast</em>) : partie hôte toute à 1 (<code>192.168.10.255</code>) ; un message envoyé là arrive à TOUS les appareils du réseau.</li></ul><p>On ne les donne jamais à un appareil. Avec h bits d'hôte, il reste <strong>2<sup>h</sup> − 2</strong> adresses utilisables : en /24, h = 8 → 254 ; en /26, h = 6 → 62.</p>"
+  },
+  {
+   "titre": "Adresses privées et publiques",
+   "html": "<ul><li><strong>Privées</strong> : utilisables librement dans un réseau local, jamais sur Internet : <code>10.x.x.x</code>, <code>172.16.x.x</code> à <code>172.31.x.x</code>, <code>192.168.x.x</code>. Ta maison et l'école en utilisent.</li><li><strong>Publique</strong> : unique au monde, donnée par le fournisseur d'accès. La box « traduit » les adresses privées de la maison en son adresse publique : c'est le <strong>NAT</strong>.</li><li>Spéciales : <code>127.0.0.1</code> = « moi-même » (boucle locale) ; <code>169.254.x.x</code> = adresse que l'ordinateur se donne tout seul quand il ne trouve <strong>pas de serveur DHCP</strong> : signe d'un problème !</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Lire une adresse IP et son masque",
+  "fichier": "medias/adresse-ip.svg",
+  "etapes": [
+   {
+    "texte": "Une adresse IPv4 : 4 octets. Ici 192.168.10.37 avec le masque /24.",
+    "allumer": [
+     "#octets"
+    ]
+   },
+   {
+    "texte": "/24 = 24 bits à 1 : le masque est 255.255.255.0.",
+    "montrer": [
+     "#masque"
+    ],
+    "allumer": [
+     "#masque"
+    ]
+   },
+   {
+    "texte": "Les 3 premiers octets (sous les 255) forment la partie réseau ; le dernier, la partie hôte.",
+    "montrer": [
+     "#parties"
+    ],
+    "allumer": [
+     "#parties"
+    ]
+   },
+   {
+    "texte": "Partie hôte à 0 : c'est l'adresse du réseau, 192.168.10.0.",
+    "montrer": [
+     "#adr-reseau"
+    ],
+    "allumer": [
+     "#adr-reseau"
+    ]
+   },
+   {
+    "texte": "Partie hôte à 255 : c'est l'adresse de diffusion, pour parler à tous.",
+    "montrer": [
+     "#adr-diffusion"
+    ],
+    "allumer": [
+     "#adr-diffusion"
+    ]
+   },
+   {
+    "texte": "Il reste 254 adresses pour les appareils : de .1 à .254.",
+    "montrer": [
+     "#hotes"
+    ],
+    "allumer": [
+     "#hotes"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "titre": "Formatif : le câblage du hangar",
+ "enonce": "<p>Le hangar de la station a été câblé à la va-vite. Termine et répare le câblage.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Ordre T568B des 4 premières broches ?",
+   "elements": [
+    "blanc-vert",
+    "blanc-orange",
+    "bleu",
+    "orange"
+   ],
+   "points": 2
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Droit ou croisé ?",
+   "categories": [
+    "Droit",
+    "Croisé"
+   ],
+   "elements": [
+    "Routeur ↔ routeur",
+    "PC ↔ switch",
+    "Switch ↔ point d'accès",
+    "Routeur ↔ switch"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de domaines de diffusion dans un réseau local avec 3 switchs et aucun routeur ?",
+   "choix": [
+    "1",
+    "3",
+    "Un par port"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Répare les câbles éteints, relie SW2 au routeur R1 et branche PC3 directement sur R1. PC1, PC2 et PC3 doivent tous se joindre.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 10,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.5.0.11",
+       "masque": "255.255.255.0",
+       "passerelle": "10.5.0.1",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 10,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.5.0.12",
+       "masque": "255.255.255.0",
+       "passerelle": "10.5.0.1",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 32,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "SW2",
+      "type": "switch",
+      "nom": "SW2",
+      "x": 62,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "R1",
+      "type": "routeur",
+      "nom": "R1",
+      "x": 88,
+      "y": 22,
+      "cfg": {
+       "interfaces": {
+        "g0": {
+         "ip": "10.5.0.1",
+         "masque": "255.255.255.0"
+        },
+        "g1": {
+         "ip": "10.6.0.1",
+         "masque": "255.255.255.0"
+        }
+       },
+       "routes": []
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 88,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.6.0.10",
+       "masque": "255.255.255.0",
+       "passerelle": "10.6.0.1",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "croise"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "SW1",
+      "b": "SW2",
+      "type": "droit"
+     }
+    ]
+   },
+   "points": 6
+  }
+ ]
+}

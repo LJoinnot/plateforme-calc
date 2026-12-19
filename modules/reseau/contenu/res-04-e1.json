@@ -1,0 +1,97 @@
+{
+ "titre": "Les couches dans l'ordre",
+ "enonce": "<p>De la couche 1 (le câble) à la couche 7 (l'application).</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les 7 couches du modèle OSI dans l'ordre, de la couche 1 à la couche 7.",
+   "elements": [
+    "Transport",
+    "Application",
+    "Physique",
+    "Présentation",
+    "Liaison",
+    "Session",
+    "Réseau"
+   ],
+   "ordre": [
+    2,
+    4,
+    6,
+    0,
+    5,
+    3,
+    1
+   ],
+   "points": 3,
+   "astuce": "« Pour Le Réseau, Tout Se Passe Automatiquement »."
+  },
+  {
+   "id": "o2",
+   "type": "ordonner",
+   "consigne": "Remets les étapes de l'encapsulation dans l'ordre (au départ).",
+   "elements": [
+    "Paquet",
+    "Bits",
+    "Données",
+    "Trame",
+    "Segment"
+   ],
+   "ordre": [
+    2,
+    4,
+    0,
+    3,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "À quelle couche OSI travaille chaque équipement ?",
+   "gauche": [
+    "Hub",
+    "Switch",
+    "Routeur"
+   ],
+   "droite": [
+    "1 — Physique",
+    "2 — Liaison",
+    "3 — Réseau"
+   ],
+   "paires": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "a2",
+   "type": "associer",
+   "consigne": "Associe chaque couche TCP/IP aux couches OSI.",
+   "gauche": [
+    "Application",
+    "Transport",
+    "Internet",
+    "Accès réseau"
+   ],
+   "droite": [
+    "Couches 5, 6 et 7",
+    "Couche 4",
+    "Couche 3",
+    "Couches 1 et 2"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

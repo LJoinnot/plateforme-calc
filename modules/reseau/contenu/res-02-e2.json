@@ -1,0 +1,97 @@
+{
+ "titre": "Construire une étoile",
+ "enonce": "<p>Une étoile : un point central, un câble par poste.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Construis une topologie en étoile : un switch au centre, chaque PC relié directement au switch par un câble droit. Vérifie avec ping que tout le monde se joint.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.0.0.1",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 85,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.0.0.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 15,
+      "y": 78,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.0.0.3",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC4",
+      "type": "pc",
+      "nom": "PC4",
+      "x": 85,
+      "y": 78,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.0.0.4",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": []
+   },
+   "verifs": [
+    {
+     "type": "etoile",
+     "message": "Ce n'est pas encore une étoile : chaque PC doit avoir UN câble, vers le même switch central.",
+     "min": 4
+    },
+    {
+     "type": "cablesCorrects",
+     "message": "Un câble est rouge : mauvais type."
+    },
+    {
+     "type": "joignables",
+     "message": "Tous les PC ne se joignent pas."
+    }
+   ],
+   "points": 3,
+   "palette": [
+    "switch",
+    "hub"
+   ]
+  }
+ ]
+}

@@ -7,13 +7,15 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const E = require("../modules/theorie/js/moteur/theorie-engine.js");
-const { reponsesParfaites, SOLUTIONS_PROGRAMMES } = require("./aide-theorie.js");
+const { reponsesParfaites, SOLUTIONS_PROGRAMMES, SOLUTIONS_RESEAUX } = require("./aide-theorie.js");
 global.AstroPython = require("../modules/programmation/js/moteur/astro-python.js");
+global.AstroReseau = require("../modules/reseau/js/moteur/astro-reseau.js");
+if (!SOLUTIONS_RESEAUX) console.warn("(tests/.solutions-reseaux.json absent : activités « reseau » non vérifiées — lancer le générateur privé galaxie6)");
 if (!SOLUTIONS_PROGRAMMES) console.warn("(tests/.solutions-programmes.json absent : activités « programme » non vérifiées — lancer le générateur privé galaxie4)");
 let n = 0; function t(name, fn) { try { fn(); n++; } catch (e) { console.error("ÉCHEC:", name, "\n ", e.stack); process.exitCode = 1; } }
 const racine = path.join(__dirname, "..");
 const MODULES = { materiel: "mat", logiciels: "log", clavier: "cla", "traitement-texte": "txt", presentations: "dia",
-  "programmation/contenu/blocs": "blo", "programmation/contenu/python-editeur": "mpy", "programmation/contenu/python": "pyt", securite: "sec" };
+  "programmation/contenu/blocs": "blo", "programmation/contenu/python-editeur": "mpy", "programmation/contenu/python": "pyt", securite: "sec", reseau: "res" };
 const dossier = (d) => d.includes("/") ? path.join(racine, "modules", d) : path.join(racine, "modules", d, "contenu");
 const lire = (d, id) => JSON.parse(fs.readFileSync(path.join(dossier(d), id + ".json"), "utf8"));
 const media = (d, f) => fs.readFileSync(path.join(dossier(d), f), "utf8");
@@ -69,7 +71,7 @@ for (const [d, pre] of Object.entries(MODULES)) {
     }
     if (e.type === "entrainement") {
       t(`${e.id} : réponse parfaite = tous les points, vide = aucun`, () => {
-        const verifiables = SOLUTIONS_PROGRAMMES ? ex.taches : ex.taches.filter((x) => x.type !== "programme");
+        const verifiables = ex.taches.filter((x) => (x.type !== "programme" || SOLUTIONS_PROGRAMMES) && (x.type !== "reseau" || SOLUTIONS_RESEAUX));
         const r = E.gradeAll(verifiables, reponsesParfaites(verifiables, E, e.id), { detail: true });
         assert.strictEqual(r.score, r.max, JSON.stringify(r.details.filter((x) => !x.ok)));
         const v = E.gradeAll(ex.taches, {}, { detail: true });
@@ -95,7 +97,7 @@ for (const [d, pre] of Object.entries(MODULES)) {
 
 // ---------------------------------------------------------------------------- Cartes
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesPresentations.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesGalaxie4.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
+vm.runInContext(fs.readFileSync(path.join(racine, "apps-script/noyau/Cartes.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesTheorie.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesClavierTexte.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesPresentations.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesGalaxie4.gs"), "utf8") + "\n" + fs.readFileSync(path.join(racine, "apps-script/theorie/CartesReseau.gs"), "utf8") + "\nthis.CARTES = CARTES; this.SERIES_CARTES = SERIES_CARTES; this.MODULES_TOUJOURS_OUVERTS = MODULES_TOUJOURS_OUVERTS;", ctx);
 const APPS = Object.values(MODULES);
 const cartes = ctx.CARTES.filter((c) => APPS.includes(c.app));
 t("cartes : 24 par module, une légendaire par série", () => {
@@ -123,7 +125,7 @@ for (const c of cartes) {
 }
 // Simulateurs : aucun nom réel
 t("simulateurs sans marque", () => {
-  for (const f of ["theorie/js/explorateur.js", "theorie/js/processus.js", "theorie/js/activites.js", "theorie/js/demo.js", "clavier/js/clavier-virtuel.js", "clavier/js/activites-clavier.js", "traitement-texte/js/astrotexte.js", "presentations/js/astrodiapo.js", "programmation/js/blocs.js", "programmation/js/atelier.js", "programmation/js/simulateur.js", "programmation/js/moteur/astro-python.js"]) {
+  for (const f of ["theorie/js/explorateur.js", "theorie/js/processus.js", "theorie/js/activites.js", "theorie/js/demo.js", "clavier/js/clavier-virtuel.js", "clavier/js/activites-clavier.js", "traitement-texte/js/astrotexte.js", "presentations/js/astrodiapo.js", "programmation/js/blocs.js", "programmation/js/atelier.js", "programmation/js/simulateur.js", "programmation/js/moteur/astro-python.js", "reseau/js/astroreseau.js", "reseau/js/moteur/astro-reseau.js"]) {
     const m = MARQUES.exec(fs.readFileSync(path.join(racine, "modules", f), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""));
     assert.ok(!m, f + " : " + (m && m[0]));
   }
@@ -164,4 +166,4 @@ t("crédit partiel des simulateurs", () => {
   assert.strictEqual(E.gradeTask(k, {}).score, 0);
   assert.strictEqual(E.gradeTask(k, { x: "x1" }).score, 1);
 });
-console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte / Présentations / galaxie des 4e réussis");
+console.log(n + " tests contenus Matériel / Logiciels / Clavier / Texte / Présentations / galaxies des 4e et des 6e réussis");

@@ -1,0 +1,75 @@
+{
+ "titre": "Convertir en binaire",
+ "enonce": "<p>Les puissances de 2 : 128, 64, 32, 16, 8, 4, 2, 1.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien vaut 00001010 en décimal ?",
+   "attendu": 10,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "8 + 2."
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Combien vaut 11111111 en décimal ?",
+   "attendu": 255,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "n3",
+   "type": "nombre",
+   "consigne": "Combien vaut 10101000 en décimal ?",
+   "attendu": 168,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "t1",
+   "type": "texte",
+   "consigne": "Écris 172 en binaire, sur 8 bits (sans espace).",
+   "acceptes": [
+    "10101100"
+   ],
+   "points": 1,
+   "astuce": "172 − 128 = 44 ; 44 − 32 = 12 ; 12 − 8 = 4 ; 4 − 4 = 0."
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "consigne": "Écris 15 en binaire, sur 8 bits.",
+   "acceptes": [
+    "00001111"
+   ],
+   "points": 1
+  },
+  {
+   "id": "n4",
+   "type": "nombre",
+   "consigne": "Combien de valeurs différentes peut-on écrire avec 10 bits ?",
+   "attendu": 1024,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "2 puissance 10."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de bits compte une adresse IPv4 ?",
+   "choix": [
+    "32",
+    "8",
+    "48",
+    "128"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

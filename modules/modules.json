@@ -1,6 +1,6 @@
 {
  "version": 1,
- "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ». Le matériel et Logiciels et systèmes partagent le noyau modules/theorie/ (serveur : apps-script/theorie/). Carte stellaire des 3e : un arbre qui part du Clavier (champ parent) ; deux branches : Matériel → Logiciels → CMD → Programmation et Traitement de texte → Tableur → Présentations → Web. Champ annee : année d'études du parcours, une galaxie par année sur l'accueil (3e, 4e ; 5e et 6e viendront). Galaxie des 4e : Programmation par blocs → Python de l'éditeur → Python, et Sécurité (branche depuis les blocs).",
+ "commentaire": "Registre des modules de la plateforme (ordre d'affichage sur l'accueil). etat : actif (tuile cliquable sur l'accueil, vers « entree »), bientot (annoncé, pas cliquable) ou masque (invisible pour les élèves ; le professeur voit une tuile « En préparation » si « apercu » est rempli). Le contenu d'un module vit dans modules/<dossier>/ ; son code serveur dans apps-script/<dossier>/ ; ses onglets du classeur sont préfixés par « <onglets> - ». Le matériel et Logiciels et systèmes partagent le noyau modules/theorie/ (serveur : apps-script/theorie/). Carte stellaire des 3e : un arbre qui part du Clavier (champ parent) ; deux branches : Matériel → Logiciels → CMD → Programmation et Traitement de texte → Tableur → Présentations → Web. Champ annee : année d'études du parcours, une galaxie par année sur l'accueil (3e, 4e, 5e, 6e ; le champ « galaxies » liste celles que le professeur voit, même vides). Galaxie des 4e : Programmation par blocs → Python de l'éditeur → Python, et Sécurité (branche depuis les blocs). Galaxie des 5e : vide pour l'instant. Galaxie des 6e : Réseau (puis Programmation orientée objet et Projet, à venir).",
  "modules": [
   {
    "id": "clavier",
@@ -173,6 +173,47 @@
    "description": "Protéger ses comptes, ses fichiers et ses données.",
    "annee": "4e",
    "parent": "blocs"
+  },
+  {
+   "id": "reseau",
+   "titre": "Réseau",
+   "icone": "🌐",
+   "dossier": "reseau",
+   "onglets": "Réseau",
+   "etat": "masque",
+   "catalogue": "modules/reseau/contenu/catalogue.json",
+   "entree": "#/reseau",
+   "apercu": "#/reseau",
+   "description": "Construire, adresser et dépanner un réseau dans le simulateur AstroRéseau.",
+   "annee": "6e"
+  },
+  {
+   "id": "poo",
+   "titre": "Programmation orientée objet",
+   "icone": "🧱",
+   "dossier": "poo",
+   "onglets": "POO",
+   "etat": "masque",
+   "description": "Classes, objets et projets (à venir).",
+   "annee": "6e",
+   "parent": "reseau"
+  },
+  {
+   "id": "projet-6e",
+   "titre": "Projet",
+   "icone": "🗂️",
+   "dossier": "projet",
+   "onglets": "Projet",
+   "etat": "masque",
+   "description": "Projet en équipe avec l'outil de gestion de tâches (à venir).",
+   "annee": "6e",
+   "parent": "reseau"
   }
+ ],
+ "galaxies": [
+  "3e",
+  "4e",
+  "5e",
+  "6e"
  ]
 }

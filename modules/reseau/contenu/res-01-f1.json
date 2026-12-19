@@ -1,0 +1,118 @@
+{
+ "titre": "Formatif : la salle informatique de la station",
+ "enonce": "<p>La station orbitale ouvre sa salle informatique. Monte le réseau local et vérifie qu'il marche.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque situation au bon équipement.",
+   "gauche": [
+    "Relier la salle à Internet",
+    "Brancher les 20 PC de la salle ensemble",
+    "Connecter les portables sans câble",
+    "Stocker les fichiers de tous les élèves"
+   ],
+   "droite": [
+    "Routeur",
+    "Switch",
+    "Point d'accès",
+    "Serveur"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le serveur de fichiers tombe en panne. Que se passe-t-il dans un réseau client-serveur ?",
+   "choix": [
+    "Plus personne n'accède aux fichiers partagés",
+    "Rien du tout",
+    "Les PC s'éteignent"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien de bits dans 3 octets ?",
+   "points": 1
+  },
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Relie les trois PC et le serveur de fichiers par un switch, puis donne aux PC une adresse dans le réseau 192.168.20.0 (masque 255.255.255.0). Tout le monde doit pouvoir joindre tout le monde.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 12,
+      "y": 22,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 37,
+      "y": 15,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 63,
+      "y": 15,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "SRV",
+      "type": "serveur",
+      "nom": "Fichiers",
+      "x": 88,
+      "y": 22,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.20.10",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": []
+   },
+   "points": 7,
+   "palette": [
+    "switch",
+    "hub"
+   ]
+  }
+ ]
+}

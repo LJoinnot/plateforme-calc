@@ -6,7 +6,8 @@
 //   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
 //   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban) ;
 //   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations) ;
-//   programme   : l'atelier de programmation (blocs ou Python) montre un programme, l'écrit, l'exécute, appuie sur les boutons de la carte.
+//   programme   : l'atelier de programmation (blocs ou Python) montre un programme, l'écrit, l'exécute, appuie sur les boutons de la carte ;
+//   reseau      : l'atelier AstroRéseau pose des appareils, tire des câbles, règle les adresses et tape des commandes (les paquets voyagent).
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
 import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
@@ -67,6 +68,12 @@ export class Demo {
       this.sim = new Atelier({ langage: d.langage || "blocs", depart: d.depart || "", monde: d.monde || {}, voirPython: d.voirPython !== false, capteurs: d.capteurs }, { lectureSeule: true });
       this.scene.append(this.sim.noeud);
       await this.sim.monter();
+    } else if (d.type === "reseau") {
+      await chargerCss("modules/reseau/css/reseau.css");
+      const { AtelierReseau, chargerMoteurReseau } = await import("../../reseau/js/astroreseau.js");
+      await chargerMoteurReseau();
+      this.sim = new AtelierReseau({ depart: d.depart || { appareils: [], cables: [] } }, { lectureSeule: true });
+      this.scene.append(this.sim.noeud);
     }
   }
 
@@ -97,6 +104,7 @@ export class Demo {
       else if (this.demo.type === "document") await this.actionDocument(pas, signal);
       else if (this.demo.type === "diaporama") await this.actionDiaporama(pas, signal);
       else if (this.demo.type === "programme") await this.actionProgramme(pas, signal);
+      else if (this.demo.type === "reseau") await this.actionReseau(pas, signal);
       await attendre(pas.pause || 2600);
     }
     if (!signal.annule) this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
@@ -231,6 +239,30 @@ export class Demo {
     }
   }
 
+
+  // Réseau : { action: ajouter (type, id, x, y, nom, cfg) | relier (a, b, cable) | configurer (id, cfg) | selectionner (id)
+  //            | commande (de, valeur : « ping 192.168.1.2 »…) | debrancher (a, b) | allumer ([ids]) | deplacer (id, x, y) }
+  async actionReseau(p, signal) {
+    const a = this.sim;
+    if (!a || signal.annule) return;
+    a.calqueApp.querySelectorAll(".allume").forEach((n) => n.classList.remove("allume"));
+    switch (p.action) {
+      case "ajouter": a.ajouter(p.type, { id: p.id, x: p.x, y: p.y, nom: p.nom, cfg: p.cfg }); break;
+      case "relier": a.relier(p.a, p.b, p.cable || "droit"); break;
+      case "debrancher": a.etat.cables = a.etat.cables.filter((c) => !((c.a === p.a && c.b === p.b) || (c.a === p.b && c.b === p.a))); a.changer(); break;
+      case "configurer": a.configurer(p.id, p.cfg || {}); a.selectionner(p.id); break;
+      case "selectionner": a.selectionner(p.id || null); break;
+      case "deplacer": { const x = a.app(p.id); if (x) { x.x = p.x; x.y = p.y; a.dessiner(); } break; }
+      case "commande": {
+        if (p.de) { a.consoleDe = p.de; a.majConsole(); }
+        for (const car of [...String(p.valeur || "")]) { if (signal.annule) return; a.champ.value += car; await attendre(45); }
+        const c = a.champ.value; a.champ.value = "";
+        await a.executer(c);
+        break;
+      }
+    }
+    (p.allumer || []).forEach((id) => { const n = a.calqueApp.querySelector(`[data-id="${id}"]`); if (n) n.classList.add("allume"); });
+  }
 
   async actionProgramme(p, signal) {
     const a = this.sim;

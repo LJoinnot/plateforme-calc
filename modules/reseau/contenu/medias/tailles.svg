@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="460" fill="#07101f"/>
+<g id="wan" data-demo-cache="1"><ellipse cx="400" cy="235" rx="385" ry="215" fill="#0f2a1f" stroke="#22c55e" stroke-width="2"/><text x="400" y="45" font-size="18" fill="#86efac" text-anchor="middle" font-weight="bold">WAN : pays, continents… (Internet)</text></g>
+<g id="man" data-demo-cache="1"><ellipse cx="400" cy="250" rx="290" ry="165" fill="#132a45" stroke="#38bdf8" stroke-width="2"/><text x="400" y="112" font-size="17" fill="#7dd3fc" text-anchor="middle" font-weight="bold">MAN : une ville</text></g>
+<g id="lan" data-demo-cache="1"><ellipse cx="400" cy="265" rx="190" ry="110" fill="#2a1f45" stroke="#a78bfa" stroke-width="2"/><text x="400" y="184" font-size="16" fill="#c4b5fd" text-anchor="middle" font-weight="bold">LAN : une maison, une école</text></g>
+<g id="pan" data-demo-cache="1"><ellipse cx="400" cy="285" rx="95" ry="55" fill="#45301f" stroke="#fbbf24" stroke-width="2"/><text x="400" y="280" font-size="15" fill="#fde68a" text-anchor="middle" font-weight="bold">PAN : autour de moi</text><text x="400" y="302" font-size="12" fill="#fde68a" text-anchor="middle">montre, écouteurs</text></g>
+</svg>

@@ -1,6 +1,7 @@
 // Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
 // « Traitement de texte » (txt-…), « Présentations » (dia-…) et, pour la galaxie des 4e, « Blocs » (blo-…),
-// « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…) : correction côté serveur. Les activités « programme » sont exécutées par AstroPython.gs.
+// « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…) et, pour la galaxie des 6e, « Réseau » (res-…) : correction côté serveur.
+// Les activités « programme » sont exécutées par AstroPython.gs, les activités « reseau » simulées par AstroReseau.gs.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -13,8 +14,8 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec"];
-function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia|blo|mpy|pyt|sec)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec", "res"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia|blo|mpy|pyt|sec|res)-/.test(String(exId || "")); }
 function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
@@ -59,7 +60,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-…, dia-…, blo-…, mpy-…, pyt-… ou sec-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-…, dia-…, blo-…, mpy-…, pyt-…, sec-… ou res-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];

@@ -17,8 +17,10 @@ export async function vuePortail() {
 
   // Une galaxie par année (champ « annee » du registre) : celle de la classe de l'élève s'ouvre d'abord
   // (une galaxie dont toutes les planètes sont encore masquées n'apparaît qu'au professeur)
-  const annees = [...new Set(registre.modules.filter((m) => prof || m.etat !== "masque").map((m) => m.annee || "3e"))].sort();
-  const deLaClasse = /^\s*4/.test(String(u.classe || "")) ? "4e" : "3e";
+  // Le professeur voit aussi les galaxies encore vides (champ « galaxies » du registre : la 5e pour l'instant).
+  const annees = [...new Set(registre.modules.filter((m) => prof || m.etat !== "masque").map((m) => m.annee || "3e").concat(prof ? registre.galaxies || [] : []))].sort();
+  const chiffre = (/^\s*([3-6])/.exec(String(u.classe || "")) || [])[1];
+  const deLaClasse = chiffre ? chiffre + "e" : "3e";
   let annee = sessionStorage.getItem("plateforme-calc:galaxie") || deLaClasse;
   if (!annees.includes(annee)) annee = annees[0];
   const NOMS_GALAXIES = { "3e": "Galaxie des 3e", "4e": "Galaxie des 4e", "5e": "Galaxie des 5e", "6e": "Galaxie des 6e" };

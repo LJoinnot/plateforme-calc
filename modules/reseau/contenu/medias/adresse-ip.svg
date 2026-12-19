@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="420" fill="#07101f"/>
+<text x="400" y="40" font-size="22" fill="#f1f5f9" text-anchor="middle" font-weight="bold">192.168.10.37 / 24</text>
+<g id="octets"><g font-family="monospace" font-size="26" font-weight="bold" text-anchor="middle">
+<rect x="40" y="70" width="170" height="54" rx="8" fill="#1e3a8a"/><text x="125" y="107" fill="#fff">192</text>
+<rect x="225" y="70" width="170" height="54" rx="8" fill="#1e3a8a"/><text x="310" y="107" fill="#fff">168</text>
+<rect x="410" y="70" width="170" height="54" rx="8" fill="#1e3a8a"/><text x="495" y="107" fill="#fff">10</text>
+<rect x="595" y="70" width="170" height="54" rx="8" fill="#065f46"/><text x="680" y="107" fill="#fff">37</text></g></g>
+<g id="masque" data-demo-cache="1"><g font-family="monospace" font-size="22" text-anchor="middle">
+<text x="125" y="160" fill="#7dd3fc">255</text><text x="310" y="160" fill="#7dd3fc">255</text><text x="495" y="160" fill="#7dd3fc">255</text><text x="680" y="160" fill="#86efac">0</text></g>
+<text x="20" y="160" font-size="13" fill="#94a3b8">masque</text></g>
+<g id="parties" data-demo-cache="1"><path d="M40 182 L580 182" stroke="#38bdf8" stroke-width="5"/><text x="310" y="208" font-size="17" fill="#7dd3fc" text-anchor="middle">partie RÉSEAU (24 bits) : la rue</text>
+<path d="M595 182 L765 182" stroke="#22c55e" stroke-width="5"/><text x="680" y="208" font-size="17" fill="#86efac" text-anchor="middle">partie HÔTE : le numéro</text></g>
+<g id="adr-reseau" data-demo-cache="1"><rect x="40" y="240" width="350" height="70" rx="10" fill="#0b1628" stroke="#38bdf8"/><text x="215" y="268" font-size="15" fill="#cbd5e1" text-anchor="middle">Adresse du réseau (hôte à 0)</text><text x="215" y="296" font-size="22" fill="#7dd3fc" text-anchor="middle" font-family="monospace">192.168.10.0</text></g>
+<g id="adr-diffusion" data-demo-cache="1"><rect x="410" y="240" width="355" height="70" rx="10" fill="#0b1628" stroke="#f472b6"/><text x="587" y="268" font-size="15" fill="#cbd5e1" text-anchor="middle">Diffusion (hôte à 255) : à tous</text><text x="587" y="296" font-size="22" fill="#f9a8d4" text-anchor="middle" font-family="monospace">192.168.10.255</text></g>
+<g id="hotes" data-demo-cache="1"><text x="400" y="352" font-size="18" fill="#fde68a" text-anchor="middle">Adresses utilisables : 192.168.10.1 → 192.168.10.254</text><text x="400" y="384" font-size="18" fill="#fde68a" text-anchor="middle">soit 2⁸ − 2 = 254 appareils</text></g>
+</svg>

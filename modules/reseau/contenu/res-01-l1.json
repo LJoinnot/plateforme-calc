@@ -1,0 +1,134 @@
+{
+ "titre": "Les réseaux autour de nous",
+ "sections": [
+  {
+   "titre": "Un réseau, c'est quoi ?",
+   "html": "<p>Un <strong>réseau informatique</strong>, ce sont des appareils (ordinateurs, téléphones, imprimantes, serveurs, consoles, caméras…) <strong>reliés entre eux</strong> pour <strong>échanger des données</strong>.</p><p>À quoi ça sert ? À <strong>partager</strong> : des fichiers, une imprimante, une connexion Internet ; à <strong>communiquer</strong> : messagerie, appels vidéo, jeux en ligne ; à <strong>centraliser</strong> : les comptes et les documents des élèves sur le serveur de l'école, les sauvegardes…</p><p>Chaque appareil branché au réseau s'appelle un <strong>hôte</strong> (ou un <strong>nœud</strong>). Pour se parler, tous doivent respecter les mêmes règles : les <strong>protocoles</strong>.</p>"
+  },
+  {
+   "titre": "Petits et grands réseaux",
+   "html": "<table><tr><th>Sigle</th><th>Nom</th><th>Taille</th><th>Exemple</th></tr><tr><td><strong>PAN</strong></td><td>réseau personnel</td><td>quelques mètres</td><td>téléphone + montre + écouteurs sans fil</td></tr><tr><td><strong>LAN</strong></td><td>réseau local</td><td>une maison, une école, une entreprise</td><td>la salle informatique</td></tr><tr><td><strong>MAN</strong></td><td>réseau métropolitain</td><td>une ville</td><td>les écoles d'une commune reliées en fibre</td></tr><tr><td><strong>WAN</strong></td><td>réseau étendu</td><td>pays, continents</td><td>le réseau d'une banque entre ses agences</td></tr></table><p><strong>Internet</strong> est le plus grand des WAN : c'est un <strong>réseau de réseaux</strong>, des millions de réseaux qui ont accepté de s'interconnecter et d'utiliser les mêmes protocoles (TCP/IP).</p>"
+  },
+  {
+   "titre": "Client-serveur ou pair-à-pair ?",
+   "html": "<ul><li><strong>Client-serveur</strong> : un <strong>serveur</strong> (ordinateur puissant, toujours allumé) <strong>offre un service</strong> ; les <strong>clients</strong> le demandent. Ton navigateur (client) demande une page au serveur web ; ton PC demande tes fichiers au serveur de l'école. Avantage : tout est centralisé (sauvegardes, droits). Inconvénient : si le serveur tombe, plus personne n'a le service.</li><li><strong>Pair-à-pair</strong> (<em>peer-to-peer</em>) : chaque ordinateur est à la fois client et serveur ; les échanges se font directement d'un pair à l'autre (partage entre deux PC, certains jeux, certains logiciels de partage). Pas de point central, mais pas non plus de gestion centralisée.</li></ul>"
+  },
+  {
+   "titre": "Les équipements du réseau",
+   "html": "<table><tr><th>Équipement</th><th>Son rôle</th></tr><tr><td><strong>Carte réseau</strong></td><td>dans chaque appareil : la « prise » qui envoie et reçoit les données (filaire ou sans fil). Elle a une adresse physique unique : l'adresse <strong>MAC</strong>.</td></tr><tr><td><strong>Switch</strong> (commutateur)</td><td>relie les appareils d'un même réseau local et envoie chaque message <strong>seulement</strong> au bon destinataire.</td></tr><tr><td><strong>Hub</strong> (concentrateur)</td><td>ancêtre du switch : répète tout à tout le monde. Il ne s'utilise plus.</td></tr><tr><td><strong>Routeur</strong></td><td>relie des <strong>réseaux différents</strong> entre eux (ton réseau local et Internet) et choisit le chemin des paquets.</td></tr><tr><td><strong>Point d'accès Wi-Fi</strong></td><td>relie les appareils sans fil au réseau câblé.</td></tr><tr><td><strong>Box / modem</strong></td><td>à la maison : routeur + switch + point d'accès + modem (qui transforme le signal du câble, de la fibre ou de la ligne téléphonique) en un seul boîtier.</td></tr><tr><td><strong>Pare-feu</strong></td><td>filtre ce qui entre et sort, selon des règles.</td></tr><tr><td><strong>Serveur</strong></td><td>ordinateur qui rend un service : fichiers, pages web, courriels, impression, adresses (DHCP), noms (DNS)…</td></tr></table>"
+  },
+  {
+   "titre": "Les supports et le débit",
+   "html": "<p>Les données voyagent sous forme de <strong>bits</strong> (0 et 1) :</p><ul><li>dans un <strong>câble en cuivre</strong> (paire torsadée, prise RJ45) : des impulsions électriques ;</li><li>dans une <strong>fibre optique</strong> : des éclairs de lumière, très vite et très loin ;</li><li>dans l'<strong>air</strong> : des ondes radio (Wi-Fi, Bluetooth, 4G-5G).</li></ul><p>Le <strong>débit</strong> est la quantité de données transmise par seconde, en <strong>bits par seconde</strong> : kbit/s, <strong>Mbit/s</strong> (millions), <strong>Gbit/s</strong> (milliards). Attention : un <strong>octet</strong> (o) = <strong>8 bits</strong> (b). Un fichier de 50 Mo = 400 Mbit : avec une connexion à 100 Mbit/s, il faut au mieux <strong>4 secondes</strong>.</p>"
+  }
+ ],
+ "demo": {
+  "type": "reseau",
+  "titre": "Construire un petit réseau local",
+  "depart": {
+   "appareils": [
+    {
+     "id": "PC1",
+     "type": "pc",
+     "nom": "PC1",
+     "x": 18,
+     "y": 30,
+     "cfg": {
+      "mode": "statique",
+      "ip": "",
+      "masque": "",
+      "passerelle": "",
+      "dns": ""
+     }
+    },
+    {
+     "id": "PC2",
+     "type": "pc",
+     "nom": "PC2",
+     "x": 82,
+     "y": 30,
+     "cfg": {
+      "mode": "statique",
+      "ip": "",
+      "masque": "",
+      "passerelle": "",
+      "dns": ""
+     }
+    }
+   ],
+   "cables": []
+  },
+  "etapes": [
+   {
+    "texte": "Deux ordinateurs veulent échanger des fichiers. Pour l'instant, ils ne sont reliés à rien.",
+    "pause": 2600,
+    "allumer": [
+     "PC1",
+     "PC2"
+    ]
+   },
+   {
+    "texte": "On ajoute un switch : il va relier les appareils du réseau local.",
+    "action": "ajouter",
+    "type": "switch",
+    "id": "SW1",
+    "x": 50,
+    "y": 62,
+    "allumer": [
+     "SW1"
+    ]
+   },
+   {
+    "texte": "Un câble droit relie PC1 au switch : le lien s'allume en vert.",
+    "action": "relier",
+    "a": "PC1",
+    "b": "SW1",
+    "cable": "droit"
+   },
+   {
+    "texte": "Même chose pour PC2.",
+    "action": "relier",
+    "a": "PC2",
+    "b": "SW1",
+    "cable": "droit"
+   },
+   {
+    "texte": "Chaque PC reçoit une adresse IP du même réseau : 192.168.1.1 pour PC1…",
+    "action": "configurer",
+    "id": "PC1",
+    "cfg": {
+     "mode": "statique",
+     "ip": "192.168.1.1",
+     "masque": "255.255.255.0"
+    }
+   },
+   {
+    "texte": "… et 192.168.1.2 pour PC2, avec le même masque 255.255.255.0.",
+    "action": "configurer",
+    "id": "PC2",
+    "cfg": {
+     "mode": "statique",
+     "ip": "192.168.1.2",
+     "masque": "255.255.255.0"
+    }
+   },
+   {
+    "texte": "Test : depuis PC1, « ping 192.168.1.2 ». Le paquet part, traverse le switch… et la réponse revient !",
+    "action": "commande",
+    "de": "PC1",
+    "valeur": "ping 192.168.1.2",
+    "pause": 3600
+   },
+   {
+    "texte": "Les deux ordinateurs forment un réseau local (LAN). Ils peuvent maintenant partager des fichiers.",
+    "action": "selectionner",
+    "id": "SW1",
+    "allumer": [
+     "PC1",
+     "SW1",
+     "PC2"
+    ]
+   }
+  ]
+ }
+}

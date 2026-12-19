@@ -1,0 +1,120 @@
+{
+ "titre": "Le bon câble",
+ "enonce": "<p>Normes, familles d'appareils et supports.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les fils dans l'ordre de la norme T568B (broche 1 à 8).",
+   "elements": [
+    "bleu",
+    "blanc-orange",
+    "marron",
+    "blanc-vert",
+    "vert",
+    "orange",
+    "blanc-marron",
+    "blanc-bleu"
+   ],
+   "ordre": [
+    1,
+    5,
+    3,
+    0,
+    7,
+    4,
+    6,
+    2
+   ],
+   "points": 3,
+   "astuce": "Orange d'abord (1-2), bleu au milieu (4-5), marron à la fin (7-8)."
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Câble droit ou croisé ?",
+   "categories": [
+    "Câble droit",
+    "Câble croisé"
+   ],
+   "elements": [
+    "PC ↔ switch",
+    "Switch ↔ switch",
+    "PC ↔ PC",
+    "Routeur ↔ switch",
+    "PC ↔ routeur",
+    "Serveur ↔ switch"
+   ],
+   "solution": [
+    0,
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "points": 3
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Longueur maximale d'un câble en paire torsadée (en mètres) ?",
+   "attendu": 100,
+   "tolerance": 0,
+   "points": 1,
+   "unite": "mètres"
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Quel support choisir ?",
+   "categories": [
+    "Paire torsadée",
+    "Fibre optique",
+    "Wi-Fi"
+   ],
+   "elements": [
+    "Relier deux bâtiments à 800 m",
+    "Brancher un PC fixe dans la classe",
+    "Connecter des tablettes qui se déplacent",
+    "Câble près de grosses machines électriques"
+   ],
+   "solution": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que fait un switch qu'un hub ne fait pas ?",
+   "choix": [
+    "Il envoie chaque trame seulement vers le bon port grâce aux adresses MAC",
+    "Il amplifie le signal",
+    "Il donne des adresses IP"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle sécurité choisir pour un réseau Wi-Fi ?",
+   "choix": [
+    "WPA3 (ou WPA2) avec un mot de passe solide",
+    "Réseau ouvert sans mot de passe",
+    "Cacher le point d'accès dans un placard"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

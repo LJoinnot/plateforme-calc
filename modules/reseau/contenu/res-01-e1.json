@@ -1,0 +1,120 @@
+{
+ "titre": "Le vocabulaire du réseau",
+ "enonce": "<p>Les mots du réseau : équipements, tailles, modèles.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque équipement à son rôle.",
+   "gauche": [
+    "Switch",
+    "Routeur",
+    "Point d'accès",
+    "Carte réseau",
+    "Pare-feu"
+   ],
+   "droite": [
+    "Relie les appareils d'un réseau local, envoie au bon destinataire",
+    "Relie des réseaux différents et choisit le chemin",
+    "Relie les appareils sans fil au réseau câblé",
+    "La prise de l'appareil, avec son adresse MAC",
+    "Filtre ce qui entre et sort selon des règles"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3,
+   "astuce": "Le routeur est celui qui fait le lien entre TON réseau et Internet."
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Quelle taille de réseau ?",
+   "categories": [
+    "PAN",
+    "LAN",
+    "MAN",
+    "WAN"
+   ],
+   "elements": [
+    "Une montre connectée à un téléphone",
+    "Les PC de la salle informatique",
+    "Les écoles d'une ville reliées en fibre",
+    "Les agences d'une banque dans tout le pays",
+    "Le réseau de la maison",
+    "Des écouteurs sans fil"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    1,
+    0
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu regardes une vidéo en ligne. Ton navigateur est…",
+   "choix": [
+    "le client",
+    "le serveur",
+    "un pair"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1,
+   "astuce": "Celui qui DEMANDE un service est le client."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que dit-on d'Internet ?",
+   "choix": [
+    "C'est un réseau de réseaux",
+    "C'est un seul énorme serveur",
+    "C'est un logiciel",
+    "C'est un LAN"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Un fichier de 200 Mo est téléchargé à 100 Mbit/s. Combien de secondes faut-il au minimum ?",
+   "attendu": 16,
+   "tolerance": 0,
+   "points": 2,
+   "unite": "secondes",
+   "astuce": "1 octet = 8 bits : 200 Mo = 1 600 Mbit, puis on divise par le débit."
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Quels supports transportent des bits ? (plusieurs réponses)",
+   "choix": [
+    "Un câble en cuivre",
+    "Une fibre optique",
+    "Les ondes radio",
+    "Un câble d'alimentation électrique seul"
+   ],
+   "bonnes": [
+    0,
+    1,
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

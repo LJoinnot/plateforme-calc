@@ -1,0 +1,148 @@
+{
+ "titre": "Câbler la salle",
+ "enonce": "<p>Tous les réglages sont faits : il ne manque que les câbles !</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Câble le réseau : PC1 et PC2 sur SW1, SW1 relié à SW2, SW2 relié au routeur R1 (interface g0), et PC3 branché directement sur R1. Choisis à chaque fois le bon type de câble.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 10,
+      "y": 18,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.10",
+       "masque": "255.255.255.0",
+       "passerelle": "192.168.1.1",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 10,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.11",
+       "masque": "255.255.255.0",
+       "passerelle": "192.168.1.1",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 30,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "SW2",
+      "type": "switch",
+      "nom": "SW2",
+      "x": 55,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "R1",
+      "type": "routeur",
+      "nom": "R1",
+      "x": 75,
+      "y": 50,
+      "cfg": {
+       "interfaces": {
+        "g0": {
+         "ip": "192.168.1.1",
+         "masque": "255.255.255.0"
+        },
+        "g1": {
+         "ip": "192.168.2.1",
+         "masque": "255.255.255.0"
+        }
+       },
+       "routes": []
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 92,
+      "y": 18,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.2.10",
+       "masque": "255.255.255.0",
+       "passerelle": "192.168.2.1",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": []
+   },
+   "verifs": [
+    {
+     "type": "relie",
+     "message": "PC1 doit être branché sur SW1.",
+     "a": "PC1",
+     "b": "SW1"
+    },
+    {
+     "type": "relie",
+     "message": "PC2 doit être branché sur SW1.",
+     "a": "PC2",
+     "b": "SW1"
+    },
+    {
+     "type": "relie",
+     "message": "SW1 doit être relié à SW2.",
+     "a": "SW1",
+     "b": "SW2"
+    },
+    {
+     "type": "relie",
+     "message": "SW2 doit être relié au routeur.",
+     "a": "SW2",
+     "b": "R1"
+    },
+    {
+     "type": "relie",
+     "message": "PC3 doit être branché directement sur le routeur.",
+     "a": "PC3",
+     "b": "R1"
+    },
+    {
+     "type": "cablesCorrects",
+     "message": "Au moins un lien est rouge : mauvais type de câble."
+    },
+    {
+     "type": "joignables",
+     "message": "PC1 doit pouvoir joindre PC3 à travers le routeur.",
+     "appareils": [
+      "PC1",
+      "PC2",
+      "PC3"
+     ]
+    }
+   ],
+   "points": 7,
+   "astuce": "Relie d'abord SW2 à R1 : le routeur prend g0, puis PC3 prendra g1. PC ↔ routeur : même famille."
+  }
+ ]
+}

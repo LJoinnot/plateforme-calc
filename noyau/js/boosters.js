@@ -77,12 +77,13 @@ export const ALBUMS = {
   mpy: { route: "#/python-editeur/album", parcours: "#/python-editeur", titre: "du Python de l'éditeur", nom: "Python de l'éditeur" },
   pyt: { route: "#/python/album", parcours: "#/python", titre: "du Python", nom: "Python" },
   sec: { route: "#/securite/album", parcours: "#/securite", titre: "de la sécurité", nom: "Sécurité" },
+  res: { route: "#/reseau/album", parcours: "#/reseau", titre: "du réseau", nom: "Réseau" },
 };
 /** Album du module affiché, d'après l'adresse (#/web…, #/materiel…, #/logiciels…), tableur ailleurs. */
 export function appCourante() {
   const h = location.hash || "";
   return h.startsWith("#/web") ? "web" : h.startsWith("#/materiel") ? "mat" : h.startsWith("#/logiciels") ? "log" : h.startsWith("#/clavier") ? "cla" : h.startsWith("#/traitement-texte") ? "txt" : h.startsWith("#/presentations") ? "dia" :
-    h.startsWith("#/blocs") ? "blo" : h.startsWith("#/python-editeur") ? "mpy" : h.startsWith("#/python") ? "pyt" : h.startsWith("#/securite") ? "sec" : "calc";
+    h.startsWith("#/blocs") ? "blo" : h.startsWith("#/python-editeur") ? "mpy" : h.startsWith("#/python") ? "pyt" : h.startsWith("#/securite") ? "sec" : h.startsWith("#/reseau") ? "res" : "calc";
 }
 
 /** Lien de l'en-tête « Album » (album du module en cours) avec le nombre de boosters à ouvrir. */

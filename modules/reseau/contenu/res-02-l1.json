@@ -1,0 +1,124 @@
+{
+ "titre": "La forme d'un réseau",
+ "sections": [
+  {
+   "titre": "Topologie physique et logique",
+   "html": "<p>La <strong>topologie</strong> d'un réseau, c'est sa forme. On distingue :</p><ul><li>la topologie <strong>physique</strong> : comment les câbles et les appareils sont <strong>réellement</strong> branchés ;</li><li>la topologie <strong>logique</strong> : comment les données <strong>circulent</strong> (diffusées à tous, passées de main en main, envoyées directement…).</li></ul><p>Les deux peuvent être différentes : un vieux hub est câblé en étoile (physique) mais répète tout à tout le monde comme un bus (logique).</p>"
+  },
+  {
+   "titre": "Bus et anneau : les ancêtres",
+   "html": "<ul><li><strong>Bus</strong> : un seul câble principal sur lequel tous les appareils sont branchés, avec un bouchon à chaque bout. Simple et peu cher, mais un seul message à la fois (collisions) et si le câble est coupé, <strong>tout le réseau tombe</strong>.</li><li><strong>Anneau</strong> : chaque appareil est relié à deux voisins et les données font le tour, de poste en poste, souvent avec un « jeton » qui donne le droit de parler. Une seule coupure peut <strong>arrêter tout l'anneau</strong>.</li></ul><p>Ces deux formes ont presque disparu des réseaux locaux, mais l'anneau existe encore dans de grands réseaux en fibre (avec un double anneau de secours).</p>"
+  },
+  {
+   "titre": "L'étoile et l'arbre : les réseaux d'aujourd'hui",
+   "html": "<ul><li><strong>Étoile</strong> : chaque appareil a son propre câble vers un <strong>point central</strong> (switch). Si un câble casse, un seul appareil est coupé ; on ajoute facilement un poste. Faiblesse : si le switch central tombe, tout s'arrête. C'est la topologie de presque tous les réseaux locaux.</li><li><strong>Arbre</strong> (ou <strong>étoile étendue</strong>) : des étoiles reliées entre elles, en étages. Un switch principal dans la baie de l'école, un switch par étage, un par classe… Entre deux switchs, on utilise un câble croisé (ou un port prévu pour) ou, de plus en plus, de la fibre.</li></ul>"
+  },
+  {
+   "titre": "La maillée : plusieurs chemins",
+   "html": "<p>Dans une topologie <strong>maillée</strong>, les équipements sont reliés par <strong>plusieurs chemins</strong>. Si un lien casse, les données passent par un autre : c'est la <strong>redondance</strong>. Internet est un immense maillage de routeurs.</p><ul><li>maillage <strong>complet</strong> : chacun est relié à tous les autres. Pour n équipements, il faut <strong>n × (n − 1) ÷ 2</strong> câbles : 5 équipements → 10 câbles, 10 → 45. Très solide mais très cher ;</li><li>maillage <strong>partiel</strong> : seulement les liens importants sont doublés.</li></ul><p>Entre switchs, une boucle ferait tourner les messages en rond sans fin : un protocole spécial (le <em>spanning tree</em>) coupe automatiquement les liens en trop et les rallume en cas de panne.</p>"
+  },
+  {
+   "titre": "Comparer",
+   "html": "<table><tr><th>Topologie</th><th>Si un câble casse</th><th>Coût</th><th>Usage</th></tr><tr><td>Bus</td><td>tout tombe</td><td>faible</td><td>ancien</td></tr><tr><td>Anneau</td><td>tout tombe (sauf double anneau)</td><td>moyen</td><td>ancien, grands réseaux fibre</td></tr><tr><td>Étoile</td><td>un seul poste coupé</td><td>moyen</td><td>réseaux locaux</td></tr><tr><td>Arbre</td><td>une branche coupée</td><td>moyen</td><td>écoles, entreprises</td></tr><tr><td>Maillée</td><td>un autre chemin existe</td><td>élevé</td><td>Internet, cœur des réseaux</td></tr></table>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Cinq formes de réseaux",
+  "fichier": "medias/topologies.svg",
+  "etapes": [
+   {
+    "texte": "Le bus : un câble principal, tous branchés dessus.",
+    "montrer": [
+     "#bus"
+    ],
+    "allumer": [
+     "#bus"
+    ]
+   },
+   {
+    "texte": "Mais si le câble principal casse… tout le réseau tombe.",
+    "montrer": [
+     "#panne-bus"
+    ],
+    "allumer": [
+     "#panne-bus"
+    ]
+   },
+   {
+    "texte": "L'anneau : les données font le tour, de voisin en voisin.",
+    "montrer": [
+     "#anneau"
+    ],
+    "allumer": [
+     "#anneau"
+    ]
+   },
+   {
+    "texte": "Une seule coupure et l'anneau est bloqué.",
+    "montrer": [
+     "#panne-anneau"
+    ],
+    "allumer": [
+     "#panne-anneau"
+    ]
+   },
+   {
+    "texte": "L'étoile : chacun a son câble vers le switch central.",
+    "montrer": [
+     "#etoile"
+    ],
+    "allumer": [
+     "#etoile"
+    ]
+   },
+   {
+    "texte": "Un câble casse : un seul PC est coupé, les autres continuent.",
+    "montrer": [
+     "#panne-etoile"
+    ],
+    "allumer": [
+     "#panne-etoile"
+    ]
+   },
+   {
+    "texte": "Mais si c'est le switch central qui tombe, toute l'étoile s'arrête.",
+    "montrer": [
+     "#panne-centre"
+    ],
+    "allumer": [
+     "#panne-centre"
+    ]
+   },
+   {
+    "texte": "L'arbre (étoile étendue) : des étoiles reliées entre elles, comme dans une école.",
+    "montrer": [
+     "#arbre"
+    ],
+    "allumer": [
+     "#arbre"
+    ]
+   },
+   {
+    "texte": "La maillée : plusieurs chemins. Ici, 5 routeurs tous reliés : 5 × 4 ÷ 2 = 10 câbles.",
+    "montrer": [
+     "#maille"
+    ],
+    "allumer": [
+     "#maille"
+    ]
+   },
+   {
+    "texte": "Un lien casse ? Les données prennent un autre chemin : c'est la redondance.",
+    "montrer": [
+     "#panne-maille",
+     "#pannes"
+    ],
+    "allumer": [
+     "#panne-maille",
+     "#pannes"
+    ]
+   }
+  ]
+ }
+}

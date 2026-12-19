@@ -1,0 +1,107 @@
+{
+ "titre": "Masques et réseaux",
+ "enonce": "<p>Partie réseau, partie hôte, adresses réservées.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "texte",
+   "consigne": "Quelle est l'adresse du réseau de 192.168.5.77 / 24 ?",
+   "acceptes": [
+    "192.168.5.0"
+   ],
+   "points": 1,
+   "astuce": "La partie hôte (le dernier octet en /24) passe à 0."
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "consigne": "Quelle est l'adresse de diffusion du réseau 10.4.2.0 / 24 ?",
+   "acceptes": [
+    "10.4.2.255"
+   ],
+   "points": 1
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien d'appareils au maximum dans un réseau /24 ?",
+   "attendu": 254,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Combien d'appareils au maximum dans un réseau /26 ?",
+   "attendu": 62,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "32 − 26 = 6 bits d'hôte : 2⁶ − 2."
+  },
+  {
+   "id": "t3",
+   "type": "texte",
+   "consigne": "Quel masque correspond à /16 ? (en 4 nombres)",
+   "acceptes": [
+    "255.255.0.0"
+   ],
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Masque 255.255.255.0. Quelles adresses sont dans le même réseau que 192.168.1.10 ? (plusieurs réponses)",
+   "choix": [
+    "192.168.1.200",
+    "192.168.2.10",
+    "192.168.1.1",
+    "192.169.1.10"
+   ],
+   "bonnes": [
+    0,
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Privée ou publique ?",
+   "categories": [
+    "Privée",
+    "Publique"
+   ],
+   "elements": [
+    "192.168.0.12",
+    "10.8.3.1",
+    "8.8.8.8",
+    "172.20.1.5",
+    "193.190.10.5"
+   ],
+   "solution": [
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 2,
+   "astuce": "Privées : 10.…, 172.16 à 172.31.…, 192.168.…"
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Un PC affiche l'adresse 169.254.31.7. Que se passe-t-il ?",
+   "choix": [
+    "Il n'a pas trouvé de serveur DHCP",
+    "Tout va bien",
+    "Il est sur Internet"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

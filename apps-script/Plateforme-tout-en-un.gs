@@ -1,5 +1,5 @@
 // Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.
-// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo, Blocs, Python éditeur, Python, Sécurité) (jamais ici) :
+// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo, Blocs, Python éditeur, Python, Sécurité, Réseau) (jamais ici) :
 // ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,
 // utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).
 
@@ -4070,7 +4070,7 @@ var CryptoEpreuve = (function () {
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-18.1";
+var VERSION_API = "2026-12-19.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -4156,6 +4156,13 @@ var ONGLETS = {
   SEC_SOMMATIF: "Sécurité - Sommatif",
   SEC_BROUILLONS: "Sécurité - Brouillons",
   SEC_CONNEXIONS: "Sécurité - Connexions sommatif",
+  // Galaxie des 6e : « Réseau » (res-…). Simulateur AstroRéseau ; réseaux corrigés par AstroReseau.gs. Même serveur (Theorie.gs), mêmes colonnes.
+  RES_FORMATIF: "Réseau - Formatif",
+  RES_PROGRESSION: "Réseau - Progression",
+  RES_CORRIGES: "Réseau - Corrigés",
+  RES_SOMMATIF: "Réseau - Sommatif",
+  RES_BROUILLONS: "Réseau - Brouillons",
+  RES_CONNEXIONS: "Réseau - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -4177,7 +4184,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG", "CLA", "TXT", "DIA", "BLO", "MPY", "PYT", "SEC"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT", "DIA", "BLO", "MPY", "PYT", "SEC", "RES"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -4197,6 +4204,7 @@ var ONGLETS_MODULES = {
   mpy: { formatif: ONGLETS.MPY_FORMATIF, progression: ONGLETS.MPY_PROGRESSION, corriges: ONGLETS.MPY_CORRIGES, sommatif: ONGLETS.MPY_SOMMATIF, brouillons: ONGLETS.MPY_BROUILLONS, connexions: ONGLETS.MPY_CONNEXIONS },
   pyt: { formatif: ONGLETS.PYT_FORMATIF, progression: ONGLETS.PYT_PROGRESSION, corriges: ONGLETS.PYT_CORRIGES, sommatif: ONGLETS.PYT_SOMMATIF, brouillons: ONGLETS.PYT_BROUILLONS, connexions: ONGLETS.PYT_CONNEXIONS },
   sec: { formatif: ONGLETS.SEC_FORMATIF, progression: ONGLETS.SEC_PROGRESSION, corriges: ONGLETS.SEC_CORRIGES, sommatif: ONGLETS.SEC_SOMMATIF, brouillons: ONGLETS.SEC_BROUILLONS, connexions: ONGLETS.SEC_CONNEXIONS },
+  res: { formatif: ONGLETS.RES_FORMATIF, progression: ONGLETS.RES_PROGRESSION, corriges: ONGLETS.RES_CORRIGES, sommatif: ONGLETS.RES_SOMMATIF, brouillons: ONGLETS.RES_BROUILLONS, connexions: ONGLETS.RES_CONNEXIONS },
   txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
@@ -5668,7 +5676,7 @@ function formatifConnu(exId) {
   return !!(FORMATIFS[exId] || (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]));
 }
 function tousLesFormatifs() {
-  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations", blo: "Blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité" };
+  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations", blo: "Blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité", res: "Réseau" };
   var sources = [FORMATIFS, typeof WEB_FORMATIFS !== "undefined" ? WEB_FORMATIFS : {}, typeof THEORIE_FORMATIFS !== "undefined" ? THEORIE_FORMATIFS : {}];
   var liste = [];
   sources.forEach(function (src) {
@@ -6305,7 +6313,7 @@ function boostersDe(code) { return lignesEleve(ONGLETS.BOOSTERS, code); } // COL
 // Album (module) d'un booster, d'après sa source : exercice web-…, bonus « bonus3j:web:… », série « serie:<id> », sinon tableur.
 function appDuBooster(source) {
   source = String(source || "");
-  var a = /^(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec):/.exec(source);
+  var a = /^(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec|res)-/.exec(source) || /^(?:bonus3j|cadeau):(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec|res):/.exec(source);
   if (a) return a[1]; // HTML et CSS (web), Le matériel (mat), Logiciels et systèmes (log)
   var m = /^serie:(.+)$/.exec(source);
   if (m) { var s = SERIES_CARTES.filter(function (x) { return x.id === m[1]; })[0]; if (s) return s.app; }
@@ -7407,11 +7415,11 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations", blo: "Programmation par blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations", blo: "Programmation par blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité", res: "Réseau" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = ["blo", "mpy", "pyt", "sec"]; // albums des modules encore masqués (ne comptent pas pour le parchemin)
-// blo, mpy, pyt et sec appartiennent à la galaxie des 4e : ils ne comptent jamais pour le parchemin des 3e.
+var ALBUMS_HORS_PARCHEMIN = ["blo", "mpy", "pyt", "sec", "res"]; // albums des modules encore masqués (ne comptent pas pour le parchemin)
+// blo, mpy, pyt et sec appartiennent à la galaxie des 4e, res à celle des 6e : ils ne comptent jamais pour le parchemin des 3e.
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {
@@ -9188,6 +9196,9 @@ function projetPourCellule(projet) {
  *   programme     langage ("blocs" | "makecode" | "python"), depart (code ou blocs de départ), verifs[]  réponse : { code, blocs? }
  *                 Le programme est EXÉCUTÉ par AstroPython (modules/programmation/js/moteur/astro-python.js, AstroPython.gs)
  *                 sur les scénarios des vérifications (entrées, boutons, arène du rover, espace du drone).
+ *   reseau        depart (réseau de départ), palette[] (appareils ajoutables), verifs[]  réponse : réseau { appareils, cables }
+ *                 Le réseau est SIMULÉ par AstroReseau (modules/reseau/js/moteur/astro-reseau.js, AstroReseau.gs) :
+ *                 câbles, adresses, routage, DHCP, DNS ; les vérifications font de vrais « ping ».
  *
  * Les champs de solution (bonnes, paires, solution, ordre, attendu, tolerance, acceptes, verifs) ne sont publics que pour
  * les entraînements (sans enjeu). Pour les formatifs et les sommatifs, ils ne vivent que dans les onglets cachés
@@ -9197,7 +9208,7 @@ function projetPourCellule(projet) {
   "use strict";
 
   var CHAMPS_SOLUTION = ["bonnes", "paires", "solution", "ordre", "attendu", "tolerance", "acceptes", "verifs", "astuce"];
-  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1, programme: 1 };
+  var MULTI = { associer: 1, classer: 1, etiqueter: 1, configurateur: 1, explorateur: 1, processus: 1, document: 1, diaporama: 1, frappe: 1, programme: 1, reseau: 1 };
 
   function sansAccents(s) {
     return String(s == null ? "" : s).normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s == null ? "" : s);
@@ -9806,6 +9817,25 @@ function projetPourCellule(projet) {
         if (!r.ok && detail && vp.erreur && rates[0] && rates[0].indexOf(vp.erreur) < 0) r.message = vp.erreur + " — " + r.message;
         break;
       }
+      case "reseau": {
+        // Vérifs « garde » (ex. « garde le réseau de départ ») : les enfreindre coûte la moitié des points gagnés.
+        var AR = root.AstroReseau;
+        if (!AR) { r.message = "Le simulateur de réseau n'est pas chargé."; break; }
+        // Comme les autres simulateurs : une condition déjà remplie par le réseau de départ (« pas de conflit d'adresses »…)
+        // ne rapporte rien seule ; l'enfreindre coûte la moitié des points gagnés.
+        var vr = AR.verifier(t, reponse), v0 = AR.verifier(t, t.depart || {});
+        if (vr.vide) { r.message = "Le réseau est vide."; break; }
+        var enfreintR = 0;
+        vr.resultats.forEach(function (x, k) {
+          if (x.garde || (v0.resultats[k] && v0.resultats[k].ok)) { if (!x.ok) { enfreintR++; rates.push(x.message); } return; }
+          total++;
+          if (x.ok) bons++; else rates.push(x.message);
+        });
+        r.ok = total > 0 && bons === total && !enfreintR;
+        if (enfreintR) bons = bons / 2;
+        if (!r.ok) r.message = detail || rates.length === 1 ? rates[0] + (detail && rates.length > 1 ? " (et " + (rates.length - 1) + " autre(s) point(s) à revoir)" : "") : rates.length + " point(s) sur " + vr.resultats.length + " à revoir, dont : " + rates[0];
+        break;
+      }
       default:
         r.message = "Type d'activité inconnu.";
     }
@@ -9850,12 +9880,13 @@ function projetPourCellule(projet) {
       else if (t.type === "document") propres[t.id] = nettoyerDocument(v);
       else if (t.type === "diaporama") propres[t.id] = nettoyerDiaporama(v);
       else if (t.type === "programme") propres[t.id] = { code: String(v && typeof v === "object" ? v.code || "" : v).slice(0, 20000) };
+      else if (t.type === "reseau") propres[t.id] = root.AstroReseau ? root.AstroReseau.nettoyer(v) : { appareils: [], cables: [] };
       else propres[t.id] = tableau(v).slice(0, 60).map(entier);
     });
     return propres;
   }
 
-  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation", programme: "Programmer" };
+  var COMPETENCES = { qcm: "Connaissances", associer: "Associer les notions", classer: "Classer", ordonner: "Étapes dans l'ordre", etiqueter: "Reconnaître sur un schéma", nombre: "Calculer et convertir", texte: "Vocabulaire", configurateur: "Choisir du matériel", explorateur: "Gérer fichiers et dossiers", processus: "Entretenir son ordinateur", frappe: "Taper juste", raccourci: "Raccourcis clavier", touche: "Connaître le clavier", document: "Mettre en forme un document", diaporama: "Créer une présentation", programme: "Programmer", reseau: "Construire et dépanner un réseau" };
   function competence(t) { return t.competence || COMPETENCES[t.type] || "Autre"; }
 
   var TheorieEngine = {
@@ -11751,6 +11782,530 @@ function projetPourCellule(projet) {
   };
   root.AstroPython = AstroPython;
   if (typeof module !== "undefined" && module.exports) module.exports = AstroPython;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
+// ===== AstroReseau.gs =====
+// AstroReseau.gs — COPIE AUTOMATIQUE de modules/reseau/js/moteur/astro-reseau.js (ne pas modifier ici : lancer node tools/sync-engine.js)
+/*
+ * astro-reseau.js — Simulateur de réseau AstroRéseau (galaxie des 6e, planète « Réseau ») : calcul de ce qui marche ou pas
+ * dans un réseau dessiné par l'élève (câbles, adresses IP, masques, passerelles, routeurs, DHCP, DNS) et correction des
+ * activités « reseau ».
+ *
+ * Ce fichier est PARTAGÉ entre :
+ *   - le site (chargé par <script src="modules/reseau/js/moteur/astro-reseau.js">) ;
+ *   - Google Apps Script (copie identique dans apps-script/theorie/AstroReseau.gs, par tools/sync-engine.js).
+ * Il ne doit donc utiliser ni DOM, ni modules ES, ni API propre au navigateur.
+ *
+ * Réseau : { appareils: [appareil], cables: [câble] }
+ *   appareil : { id, type, nom, x, y (0 à 100, position sur le plan), cfg }
+ *     type : pc, portable, serveur (une carte réseau « eth0 », ou « wifi0 » pour le portable)
+ *            switch (8 ports p1…p8), hub (4 ports), ap (point d'accès : 4 ports + sans-fil), routeur (3 interfaces g0, g1, g2)
+ *     cfg d'un hôte : { mode: "statique" | "dhcp", ip, masque, passerelle, dns }
+ *       + services d'un serveur : { dhcp: { debut, fin, masque, passerelle, dns }, dns: [{ nom, ip }], web: true }
+ *     cfg d'un routeur : { interfaces: { g0: { ip, masque }, … }, routes: [{ reseau, masque, via }], dhcp: { debut, fin, masque, passerelle, dns } }
+ *   câble : { a, pa, b, pb, type: "droit" | "croise" | "fibre" | "wifi" } (pa, pb : ports ; choisis tout seuls s'ils manquent)
+ *
+ * Règles du simulateur (comme le vrai matériel ancien, sans détection automatique) :
+ *   - câble droit entre appareils de familles différentes (hôte, routeur ou point d'accès ↔ switch ou hub) ;
+ *   - câble croisé entre appareils de la même famille (PC ↔ PC, switch ↔ switch, PC ↔ routeur) ;
+ *   - fibre entre deux équipements réseau (switch, routeur) ; sans-fil entre un portable et un point d'accès.
+ *   Un mauvais câble = lien éteint (rouge sur le plan).
+ *
+ * Activité « reseau » : { depart: réseau de départ, palette: [types ajoutables], verifs: [vérification] }   réponse : réseau
+ *   vérification : { type, message, garde? } ; types : ping, joignables, appareils, relie, etoile, cablesCorrects, ipDans,
+ *   config, ipUniques, dhcp, nomResolu, maille, liensActifs.
+ */
+(function (root) {
+  "use strict";
+
+  var HOTES = { pc: 1, portable: 1, serveur: 1 };
+  var NIVEAU2 = { "switch": 1, hub: 1, ap: 1 };
+  var PORTS = { pc: ["eth0"], portable: ["wifi0", "eth0"], serveur: ["eth0"], "switch": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"], hub: ["p1", "p2", "p3", "p4"], ap: ["p1", "p2", "p3", "p4", "wifi"], routeur: ["g0", "g1", "g2"] };
+  var NOMS_TYPES = { pc: "PC", portable: "Portable", serveur: "Serveur", "switch": "Switch", hub: "Hub", ap: "Point d'accès", routeur: "Routeur" };
+  var TYPES_CABLES = { droit: 1, croise: 1, fibre: 1, wifi: 1 };
+  var NOMS_CABLES = { droit: "câble droit", croise: "câble croisé", fibre: "fibre optique", wifi: "liaison sans fil" };
+
+  function tableau(v) { return Object.prototype.toString.call(v) === "[object Array]" ? v : []; }
+  function texte(v, n) { return String(v == null ? "" : v).slice(0, n || 60); }
+  function liste(noms) { return noms.length <= 1 ? noms.join("") : noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1]; }
+
+  // ---------------------------------------------------------------------------------------------- adresses IPv4
+  function ipVersNombre(ip) {
+    var m = /^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*$/.exec(String(ip == null ? "" : ip));
+    if (!m) return null;
+    var n = 0;
+    for (var i = 1; i <= 4; i++) { var o = Number(m[i]); if (o > 255 || (m[i].length > 1 && m[i].charAt(0) === "0")) return null; n = n * 256 + o; }
+    return n;
+  }
+  function nombreVersIp(n) { return [Math.floor(n / 16777216) % 256, Math.floor(n / 65536) % 256, Math.floor(n / 256) % 256, n % 256].join("."); }
+  /** Masque : « 255.255.255.0 » ou « /24 » ou « 24 » → nombre de bits (null si invalide). */
+  function bitsMasque(m) {
+    var s = String(m == null ? "" : m).trim();
+    if (/^\/?\d{1,2}$/.test(s)) { var b = Number(s.replace("/", "")); return b >= 0 && b <= 32 ? b : null; }
+    var n = ipVersNombre(s);
+    if (n === null) return null;
+    for (var k = 0; k <= 32; k++) if (n === masqueDeBits(k)) return k;
+    return null; // masque non contigu
+  }
+  function masqueDeBits(b) { return b === 0 ? 0 : (Math.pow(2, 32) - Math.pow(2, 32 - b)); }
+  function masqueTexte(b) { return nombreVersIp(masqueDeBits(b)); }
+  function reseauDe(ipN, b) { var t = Math.pow(2, 32 - b); return Math.floor(ipN / t) * t; }
+  function diffusionDe(ipN, b) { return reseauDe(ipN, b) + Math.pow(2, 32 - b) - 1; }
+  function nbHotes(b) { return b >= 31 ? 0 : Math.pow(2, 32 - b) - 2; }
+  function memeReseau(a, b, bits) { return reseauDe(a, bits) === reseauDe(b, bits); }
+  /** « 192.168.1.0/24 » → { reseau, bits } */
+  function lireCidr(s) {
+    var m = /^\s*([\d.]+)\s*\/\s*(\d{1,2})\s*$/.exec(String(s || ""));
+    if (!m) return null;
+    var n = ipVersNombre(m[1]), b = Number(m[2]);
+    return n === null || b > 32 ? null : { reseau: reseauDe(n, b), bits: b };
+  }
+  function classePrivee(n) {
+    return (n >= ipVersNombre("10.0.0.0") && n <= ipVersNombre("10.255.255.255")) || (n >= ipVersNombre("172.16.0.0") && n <= ipVersNombre("172.31.255.255")) ||
+      (n >= ipVersNombre("192.168.0.0") && n <= ipVersNombre("192.168.255.255"));
+  }
+  function binaire(n, l) { var s = Number(n).toString(2); while (s.length < (l || 8)) s = "0" + s; return s; }
+  function ipBinaire(ip) { var n = ipVersNombre(ip); return n === null ? "" : nombreVersIp(n).split(".").map(function (o) { return binaire(Number(o)); }).join("."); }
+
+  // ---------------------------------------------------------------------------------------------- nettoyage
+  function nettoyerCfg(type, c) {
+    c = c && typeof c === "object" ? c : {};
+    if (HOTES[type]) {
+      var h = { mode: c.mode === "dhcp" ? "dhcp" : "statique", ip: texte(c.ip, 20), masque: texte(c.masque, 20), passerelle: texte(c.passerelle, 20), dns: texte(c.dns, 20) };
+      if (type === "serveur") {
+        if (c.dhcp && typeof c.dhcp === "object") h.dhcp = nettoyerDhcp(c.dhcp);
+        h.annuaire = tableau(c.annuaire).slice(0, 20).map(function (e) { return { nom: texte(e && e.nom, 60).toLowerCase().trim(), ip: texte(e && e.ip, 20) }; }).filter(function (e) { return e.nom; });
+        h.web = !!c.web;
+        if (!h.annuaire.length) delete h.annuaire;
+        if (!h.web) delete h.web;
+      }
+      return h;
+    }
+    if (type === "routeur") {
+      var r = { interfaces: {}, routes: [] };
+      PORTS.routeur.forEach(function (p) { var i = c.interfaces && c.interfaces[p]; if (i) r.interfaces[p] = { ip: texte(i.ip, 20), masque: texte(i.masque, 20) }; });
+      r.routes = tableau(c.routes).slice(0, 10).map(function (x) { return { reseau: texte(x && x.reseau, 20), masque: texte(x && x.masque, 20), via: texte(x && x.via, 20) }; });
+      if (c.dhcp && typeof c.dhcp === "object") r.dhcp = nettoyerDhcp(c.dhcp);
+      return r;
+    }
+    return {};
+  }
+  function nettoyerDhcp(d) { return { debut: texte(d.debut, 20), fin: texte(d.fin, 20), masque: texte(d.masque, 20), passerelle: texte(d.passerelle, 20), dns: texte(d.dns, 20) }; }
+
+  /** Réseau propre (taille bornée, ports choisis, câbles impossibles retirés). */
+  function nettoyer(etat) {
+    etat = etat && typeof etat === "object" ? etat : {};
+    var vus = {}, appareils = [];
+    tableau(etat.appareils).slice(0, 40).forEach(function (a) {
+      if (!a || !PORTS[a.type]) return;
+      var id = texte(a.id, 20).replace(/[^\w-]/g, "");
+      if (!id || vus[id]) return;
+      vus[id] = 1;
+      appareils.push({ id: id, type: a.type, nom: texte(a.nom || id, 30), x: Math.max(0, Math.min(100, Number(a.x) || 0)), y: Math.max(0, Math.min(100, Number(a.y) || 0)), cfg: nettoyerCfg(a.type, a.cfg) });
+    });
+    var parId = {};
+    appareils.forEach(function (a) { parId[a.id] = a; });
+    var occupes = {}, cables = [];
+    function libre(id, voulu, wifi) {
+      var ports = PORTS[parId[id].type];
+      if (voulu && ports.indexOf(voulu) >= 0 && !occupes[id + ":" + voulu]) return voulu;
+      for (var i = 0; i < ports.length; i++) {
+        var p = ports[i], estWifi = p.indexOf("wifi") === 0;
+        if (wifi !== estWifi) continue;
+        if (p === "wifi" && wifi) return p; // un point d'accès accepte plusieurs portables
+        if (!occupes[id + ":" + p]) return p;
+      }
+      return null;
+    }
+    tableau(etat.cables).slice(0, 80).forEach(function (c) {
+      if (!c || !parId[c.a] || !parId[c.b] || c.a === c.b) return;
+      var type = TYPES_CABLES[c.type] ? c.type : "droit", wifi = type === "wifi";
+      if (wifi && !((parId[c.a].type === "portable" && parId[c.b].type === "ap") || (parId[c.b].type === "portable" && parId[c.a].type === "ap"))) return;
+      var pa = libre(c.a, c.pa, wifi), pb = libre(c.b, c.pb, wifi);
+      if (!pa || !pb) return;
+      occupes[c.a + ":" + pa] = 1; occupes[c.b + ":" + pb] = 1;
+      cables.push({ a: c.a, pa: pa, b: c.b, pb: pb, type: type });
+    });
+    return { appareils: appareils, cables: cables };
+  }
+
+  // ---------------------------------------------------------------------------------------------- liens et segments
+  // Familles pour le choix du câble : B = switch et hub ; A = hôtes, routeurs et point d'accès (sa prise réseau se branche comme un PC).
+  function famille(type) { return type === "switch" || type === "hub" ? "B" : "A"; }
+  /** Le câble convient-il ? { ok, raison } */
+  function cableCorrect(r, c) {
+    var A = trouverAppareil(r, c.a), B = trouverAppareil(r, c.b);
+    if (!A || !B) return { ok: false, raison: "appareil manquant" };
+    if (c.type === "wifi") return { ok: true };
+    if (c.type === "fibre") {
+      var eq = function (t) { return t === "switch" || t === "routeur"; };
+      return eq(A.type) && eq(B.type) ? { ok: true } : { ok: false, raison: "la fibre relie ici deux switchs ou un switch et un routeur" };
+    }
+    var meme = famille(A.type) === famille(B.type);
+    if (meme && c.type === "droit") return { ok: false, raison: NOMS_TYPES[A.type] + " ↔ " + NOMS_TYPES[B.type] + " : il faut un câble croisé" };
+    if (!meme && c.type === "croise") return { ok: false, raison: NOMS_TYPES[A.type] + " ↔ " + NOMS_TYPES[B.type] + " : il faut un câble droit" };
+    return { ok: true };
+  }
+  function trouverAppareil(r, id) {
+    for (var i = 0; i < r.appareils.length; i++) if (r.appareils[i].id === id) return r.appareils[i];
+    var k = String(id || "").toLowerCase();
+    for (var j = 0; j < r.appareils.length; j++) if (r.appareils[j].nom.toLowerCase() === k) return r.appareils[j];
+    return null;
+  }
+
+  /** Segments de niveau 2 (domaines de diffusion) : chaque interface « id:port » reliée → numéro de segment. */
+  function segments(r) {
+    var parent = {};
+    function cle(id, p) { return id + ":" + p; }
+    function racine(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    function unir(x, y) { parent[racine(x)] = racine(y); }
+    r.appareils.forEach(function (a) { PORTS[a.type].forEach(function (p) { parent[cle(a.id, p)] = cle(a.id, p); }); });
+    r.appareils.forEach(function (a) { if (NIVEAU2[a.type]) { var ps = PORTS[a.type]; for (var i = 1; i < ps.length; i++) unir(cle(a.id, ps[i]), cle(a.id, ps[0])); } });
+    r.cables.forEach(function (c) { if (cableCorrect(r, c).ok) unir(cle(c.a, c.pa), cle(c.b, c.pb)); });
+    var seg = {};
+    Object.keys(parent).forEach(function (k) { seg[k] = racine(k); });
+    return seg;
+  }
+  function portsRelies(r) {
+    var p = {};
+    r.cables.forEach(function (c) { if (cableCorrect(r, c).ok) { p[c.a + ":" + c.pa] = c; p[c.b + ":" + c.pb] = c; } });
+    return p;
+  }
+
+  // ---------------------------------------------------------------------------------------------- configuration effective
+  /** Interfaces de niveau 3 : [{ appareil, port, ip (nombre), bits, passerelle, dns, dhcp?, apipa? }] après DHCP. */
+  function interfaces(r) {
+    if (r._interfaces) return r._interfaces;
+    var seg = segments(r), relies = portsRelies(r), res = [], hotesDhcp = [];
+    r.appareils.forEach(function (a) {
+      if (HOTES[a.type]) {
+        var port = a.type === "portable" ? (relies[a.id + ":wifi0"] ? "wifi0" : "eth0") : "eth0";
+        var c = a.cfg;
+        var i = { appareil: a.id, port: port, relie: !!relies[a.id + ":" + port], seg: seg[a.id + ":" + port], ip: null, bits: null, passerelle: null, dns: null };
+        if (c.mode === "dhcp") hotesDhcp.push(i);
+        else { i.ip = ipVersNombre(c.ip); i.bits = bitsMasque(c.masque); i.passerelle = ipVersNombre(c.passerelle); i.dns = ipVersNombre(c.dns); if (i.ip === null || i.bits === null) i.ip = null; }
+        res.push(i);
+      } else if (a.type === "routeur") {
+        PORTS.routeur.forEach(function (p) {
+          var x = a.cfg.interfaces[p];
+          if (!x) return;
+          var ip = ipVersNombre(x.ip), b = bitsMasque(x.masque);
+          if (ip === null || b === null) return;
+          res.push({ appareil: a.id, port: p, relie: !!relies[a.id + ":" + p], seg: seg[a.id + ":" + p], ip: ip, bits: b, routeur: true });
+        });
+      }
+    });
+    // DHCP : un serveur (ou un routeur) distribue des adresses aux hôtes de SON domaine de diffusion (les routeurs arrêtent la diffusion)
+    var fournisseurs = [];
+    r.appareils.forEach(function (a) {
+      var d = a.cfg && a.cfg.dhcp;
+      if (!d) return;
+      var debut = ipVersNombre(d.debut), fin = ipVersNombre(d.fin), b = bitsMasque(d.masque);
+      if (debut === null || fin === null || b === null || fin < debut) return;
+      var segs = res.filter(function (i) { return i.appareil === a.id && i.ip !== null && i.relie && (a.type !== "routeur" || memeReseau(i.ip, debut, i.bits)); }).map(function (i) { return i.seg; });
+      if (segs.length) fournisseurs.push({ seg: segs[0], debut: debut, fin: fin, bits: b, passerelle: ipVersNombre(d.passerelle), dns: ipVersNombre(d.dns), suivant: debut, par: a.id });
+    });
+    hotesDhcp.sort(function (x, y) { return x.appareil < y.appareil ? -1 : 1; });
+    hotesDhcp.forEach(function (i) {
+      var f = i.relie ? fournisseurs.filter(function (x) { return x.seg === i.seg; })[0] : null;
+      if (f) {
+        while (f.suivant <= f.fin && res.some(function (j) { return j.ip === f.suivant && j.seg === f.seg; })) f.suivant++;
+        if (f.suivant <= f.fin) { i.ip = f.suivant++; i.bits = f.bits; i.passerelle = f.passerelle; i.dns = f.dns; i.dhcp = f.par; return; }
+      }
+      // Pas de serveur DHCP joignable : adresse automatique privée (169.254.x.y), comme un vrai ordinateur
+      var h = 0, s = i.appareil;
+      for (var k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) % 65000;
+      i.ip = ipVersNombre("169.254.0.0") + 256 + h; i.bits = 16; i.apipa = true;
+    });
+    Object.defineProperty(r, "_interfaces", { value: res, enumerable: false, configurable: true });
+    return res;
+  }
+  function interfaceHote(r, id) { return interfaces(r).filter(function (i) { return i.appareil === id && !i.routeur; })[0] || null; }
+
+  // ---------------------------------------------------------------------------------------------- chemin physique
+  /** Chemin d'appareils entre deux interfaces du même segment (traverse switchs, hubs et points d'accès). */
+  function cheminNiveau2(r, deId, dePort, versId, versPort) {
+    var depart = deId + ":" + dePort, but = versId + ":" + versPort;
+    var voisins = {};
+    function lier(x, y) { (voisins[x] = voisins[x] || []).push(y); (voisins[y] = voisins[y] || []).push(x); }
+    r.cables.forEach(function (c) { if (cableCorrect(r, c).ok) lier(c.a + ":" + c.pa, c.b + ":" + c.pb); });
+    r.appareils.forEach(function (a) { if (NIVEAU2[a.type]) { var ps = PORTS[a.type]; for (var i = 0; i < ps.length; i++) for (var j = i + 1; j < ps.length; j++) lier(a.id + ":" + ps[i], a.id + ":" + ps[j]); } });
+    var prec = {}, file = [depart];
+    prec[depart] = null;
+    while (file.length) {
+      var x = file.shift();
+      if (x === but) break;
+      (voisins[x] || []).forEach(function (y) { if (!(y in prec)) { prec[y] = x; file.push(y); } });
+    }
+    if (!(but in prec)) return null;
+    var ids = [], k = but;
+    while (k !== null) { var id = k.split(":")[0]; if (ids[0] !== id) ids.unshift(id); k = prec[k]; }
+    return ids;
+  }
+
+  // ---------------------------------------------------------------------------------------------- envoi d'un paquet
+  /**
+   * Un paquet de l'interface « src » vers l'adresse « dst » (nombre). Renvoie { ok, chemin: [ids d'appareils], sauts: [ids des routeurs],
+   * arrivee (interface), erreur: "pas-ip" | "debranche" | "pas-passerelle" | "passerelle-ailleurs" | "delai" | "injoignable" | "ttl", par (routeur qui répond) }.
+   */
+  function envoyer(r, src, dst) {
+    var its = interfaces(r), chemin = [src.appareil], sauts = [];
+    if (src.ip === null) return { ok: false, erreur: "pas-ip", chemin: chemin };
+    var local = its.filter(function (i) { return i.appareil === src.appareil && i.ip === dst; })[0];
+    if (local) return { ok: true, chemin: chemin, sauts: sauts, arrivee: local };
+    if (!src.relie && !src.routeur) return { ok: false, erreur: "debranche", chemin: chemin };
+    // Décision d'un routeur : par quelle interface sortir, vers quel prochain saut ?
+    function router(routeur) {
+      var sorties = its.filter(function (i) { return i.appareil === routeur && i.relie; });
+      var direct = sorties.filter(function (i) { return memeReseau(i.ip, dst, i.bits); })[0];
+      if (direct) return { appareil: routeur, port: direct.port, seg: direct.seg, ip: direct.ip, bits: direct.bits, routeur: true, suivant: dst };
+      var app = trouverAppareil(r, routeur), meilleure = null;
+      tableau(app.cfg.routes).forEach(function (rt) {
+        var n = ipVersNombre(rt.reseau), b = bitsMasque(rt.masque), via = ipVersNombre(rt.via);
+        if (n === null || b === null || via === null || !memeReseau(n, dst, b)) return;
+        if (!meilleure || b > meilleure.b) meilleure = { b: b, via: via };
+      });
+      if (!meilleure) return null;
+      var sortie = sorties.filter(function (i) { return memeReseau(i.ip, meilleure.via, i.bits); })[0];
+      return sortie ? { appareil: routeur, port: sortie.port, seg: sortie.seg, ip: sortie.ip, bits: sortie.bits, routeur: true, suivant: meilleure.via } : null;
+    }
+    var cour = src, ttl = 16;
+    if (src.routeur) { cour = router(src.appareil); if (!cour) return { ok: false, erreur: "injoignable", chemin: chemin, par: src.appareil }; }
+    while (ttl-- > 0) {
+      var suivant, estRouteur = !!cour.routeur;
+      if (!estRouteur) {
+        if (memeReseau(cour.ip, dst, cour.bits)) suivant = dst;
+        else if (cour.passerelle === null || cour.passerelle === undefined) return { ok: false, erreur: "pas-passerelle", chemin: chemin };
+        else if (!memeReseau(cour.ip, cour.passerelle, cour.bits)) return { ok: false, erreur: "passerelle-ailleurs", chemin: chemin };
+        else suivant = cour.passerelle;
+      } else suivant = cour.suivant;
+      // « ARP » : qui, dans mon segment, porte l'adresse du prochain saut ?
+      var depuis = cour;
+      var cible = its.filter(function (i) { return i.seg === depuis.seg && i.relie && i.ip === suivant && !(i.appareil === depuis.appareil && i.port === depuis.port); })[0];
+      if (!cible) return { ok: false, erreur: "delai", chemin: chemin, par: estRouteur ? cour.appareil : null };
+      var morceau = cheminNiveau2(r, cour.appareil, cour.port, cible.appareil, cible.port) || [cour.appareil, cible.appareil];
+      chemin = chemin.concat(morceau.slice(1));
+      if (cible.ip === dst) return { ok: true, chemin: chemin, sauts: sauts, arrivee: cible };
+      if (!cible.routeur) return { ok: false, erreur: "delai", chemin: chemin };
+      var routeur = cible.appareil;
+      sauts.push(routeur);
+      var sienne = its.filter(function (i) { return i.appareil === routeur && i.ip === dst; })[0];
+      if (sienne) return { ok: true, chemin: chemin, sauts: sauts, arrivee: sienne };
+      cour = router(routeur);
+      if (!cour) return { ok: false, erreur: "injoignable", chemin: chemin, par: routeur };
+    }
+    return { ok: false, erreur: "ttl", chemin: chemin };
+  }
+
+  /** Résolution d'un nom par le serveur DNS de l'hôte. */
+  function resoudre(r, src, nom) {
+    nom = String(nom || "").toLowerCase().trim();
+    if (src.dns === null || src.dns === undefined) return { ok: false, erreur: "pas-dns" };
+    var aller = envoyer(r, src, src.dns);
+    if (!aller.ok) return { ok: false, erreur: "dns-injoignable" };
+    var serveur = trouverAppareil(r, aller.arrivee.appareil);
+    var retour = envoyer(r, aller.arrivee, src.ip);
+    if (!serveur || !retour.ok) return { ok: false, erreur: "dns-injoignable" };
+    var e = tableau(serveur.cfg.annuaire).filter(function (x) { return x.nom === nom; })[0];
+    if (!e) return { ok: false, erreur: "nom-inconnu" };
+    var ip = ipVersNombre(e.ip);
+    return ip === null ? { ok: false, erreur: "nom-inconnu" } : { ok: true, ip: ip };
+  }
+
+  /** Cible d'un ping : adresse IP, nom DNS ou (pour la correction seulement) identifiant d'appareil. */
+  function cibleDe(r, src, vers, parIdentifiant) {
+    var n = ipVersNombre(vers);
+    if (n !== null) return { ip: n };
+    if (parIdentifiant) {
+      var a = trouverAppareil(r, vers), i = a && (interfaceHote(r, a.id) || interfaces(r).filter(function (x) { return x.appareil === a.id; })[0]);
+      if (i && i.ip !== null) return { ip: i.ip };
+      if (a) return { erreur: "cible-sans-ip" };
+    }
+    var d = resoudre(r, src, vers);
+    return d.ok ? { ip: d.ip, nom: String(vers).toLowerCase() } : { erreur: d.erreur };
+  }
+
+  /** Ping complet (aller + retour). { ok, aller, retour, erreur, lignes: [texte de la console] } */
+  function ping(etat, deId, vers, opts) {
+    opts = opts || {};
+    var r = etat && etat._propre ? etat : propre(etat);
+    var src = interfaceHote(r, deId) || interfaces(r).filter(function (i) { return i.appareil === deId; })[0];
+    var lignes = [], affiche = String(vers || "");
+    if (!src) return { ok: false, erreur: "pas-ip", lignes: ["Échec de la transmission. Défaillance générale."] };
+    var c = cibleDe(r, src, vers, opts.parIdentifiant);
+    if (c.erreur) {
+      lignes.push(c.erreur === "cible-sans-ip" ? "Cet appareil n'a pas d'adresse IP." : "La requête Ping n'a pas pu trouver l'hôte " + affiche + ". Vérifiez le nom et essayez à nouveau.");
+      return { ok: false, erreur: c.erreur, lignes: lignes };
+    }
+    var ip = nombreVersIp(c.ip);
+    var aller = envoyer(r, src, c.ip), retour = aller.ok ? envoyer(r, aller.arrivee, src.ip) : null;
+    var ok = aller.ok && retour.ok;
+    lignes.push("Envoi d'une requête 'Ping'  " + (c.nom ? c.nom + " [" + ip + "]" : ip) + " avec 32 octets de données :");
+    var ligne;
+    if (ok) ligne = "Réponse de " + ip + " : octets=32 temps<1ms TTL=" + (128 - aller.sauts.length);
+    else {
+      var e = aller.ok ? retour.erreur : aller.erreur, par = aller.ok ? retour.par : aller.par;
+      if (e === "pas-ip" || e === "debranche") ligne = "Échec de la transmission. Défaillance générale.";
+      else if (e === "pas-passerelle" || e === "passerelle-ailleurs") ligne = "Échec de la transmission. Hôte de destination inaccessible.";
+      else if (e === "injoignable" && par && !aller.ok) { var ir = interfaces(r).filter(function (i) { return i.appareil === par; })[0]; ligne = "Réponse de " + (ir ? nombreVersIp(ir.ip) : "?") + " : Impossible de joindre l'hôte de destination."; }
+      else ligne = "Délai d'attente de la demande dépassé.";
+    }
+    for (var k = 0; k < 4; k++) lignes.push(ligne);
+    lignes.push("", "Statistiques Ping pour " + ip + ":", "    Paquets : envoyés = 4, reçus = " + (ok ? 4 : 0) + ", perdus = " + (ok ? 0 : 4) + " (perte " + (ok ? 0 : 100) + "%),");
+    return { ok: ok, aller: aller, retour: retour, erreur: ok ? "" : (aller.ok ? retour.erreur : aller.erreur), lignes: lignes, ip: ip };
+  }
+
+  function tracert(etat, deId, vers) {
+    var r = propre(etat), src = interfaceHote(r, deId);
+    if (!src) return { lignes: ["Impossible : cet appareil n'a pas de carte réseau configurée."] };
+    var c = cibleDe(r, src, vers, false);
+    if (c.erreur) return { lignes: ["Impossible de résoudre le nom du système cible " + vers + "."] };
+    var aller = envoyer(r, src, c.ip), lignes = ["Détermination de l'itinéraire vers " + nombreVersIp(c.ip) + " avec un maximum de 30 sauts.", ""];
+    var n = 0;
+    (aller.sauts || []).forEach(function (rt) {
+      n++;
+      var i = interfaces(r).filter(function (x) { return x.appareil === rt; })[0];
+      lignes.push("  " + n + "    <1 ms    <1 ms    <1 ms  " + (i ? nombreVersIp(i.ip) : "?") + "  [" + trouverAppareil(r, rt).nom + "]");
+    });
+    if (aller.ok) lignes.push("  " + (n + 1) + "    <1 ms    <1 ms    <1 ms  " + nombreVersIp(c.ip));
+    else lignes.push("  " + (n + 1) + "     *        *        *     Délai d'attente de la demande dépassé.");
+    lignes.push("", "Itinéraire déterminé.");
+    return { lignes: lignes, ok: aller.ok, chemin: aller.chemin };
+  }
+
+  function ipconfig(etat, id, tout) {
+    var r = propre(etat), a = trouverAppareil(r, id), i = a && interfaceHote(r, a.id);
+    if (!a || !HOTES[a.type]) return { lignes: ["Commande disponible sur un PC, un portable ou un serveur."] };
+    var l = ["Configuration IP", "", "Carte " + (i.port === "wifi0" ? "réseau sans fil Wi-Fi" : "Ethernet") + " :"];
+    if (!i.relie) { l.push("  Statut du média. . . . : Média déconnecté"); return { lignes: l }; }
+    if (tout) l.push("  DHCP activé. . . . . . : " + (a.cfg.mode === "dhcp" ? "Oui" : "Non"));
+    if (i.ip === null) { l.push("  (aucune adresse IP valide)"); return { lignes: l }; }
+    l.push("  Adresse IPv4 . . . . . : " + nombreVersIp(i.ip) + (i.apipa ? " (adresse automatique, aucun serveur DHCP trouvé)" : ""));
+    l.push("  Masque de sous-réseau  : " + masqueTexte(i.bits));
+    l.push("  Passerelle par défaut  : " + (i.passerelle !== null && i.passerelle !== undefined ? nombreVersIp(i.passerelle) : ""));
+    if (tout) {
+      l.push("  Serveur DHCP . . . . . : " + (i.dhcp ? (interfaces(r).filter(function (x) { return x.appareil === i.dhcp; }).map(function (x) { return nombreVersIp(x.ip); })[0] || "") : ""));
+      l.push("  Serveurs DNS . . . . . : " + (i.dns !== null && i.dns !== undefined ? nombreVersIp(i.dns) : ""));
+      l.push("  Adresse physique . . . : " + adresseMac(a.id));
+    }
+    return { lignes: l };
+  }
+  /** Adresse MAC inventée mais stable pour un appareil. */
+  function adresseMac(id) {
+    var h = 7;
+    for (var k = 0; k < id.length; k++) h = (h * 131 + id.charCodeAt(k)) % 16777216;
+    var o = [0x02, 0xa5, 0x7e, Math.floor(h / 65536), Math.floor(h / 256) % 256, h % 256];
+    return o.map(function (x) { return (x < 16 ? "0" : "") + x.toString(16).toUpperCase(); }).join("-");
+  }
+
+  function propre(etat) {
+    if (etat && etat._propre) return etat;
+    var r = nettoyer(etat);
+    Object.defineProperty(r, "_propre", { value: true, enumerable: false });
+    return r;
+  }
+
+  /** Bilan d'un réseau pour l'affichage : liens (actif ou non, raison), interfaces effectives, conflits d'adresses. */
+  function bilan(etat) {
+    var r = propre(etat), its = interfaces(r);
+    var liens = r.cables.map(function (c) { var k = cableCorrect(r, c); return { a: c.a, b: c.b, pa: c.pa, pb: c.pb, type: c.type, ok: k.ok, raison: k.raison || "" }; });
+    var conflits = [];
+    its.forEach(function (i, n) { its.forEach(function (j, m) { if (m > n && i.ip !== null && i.ip === j.ip && i.seg === j.seg) conflits.push(nombreVersIp(i.ip)); }); });
+    var adresses = {};
+    its.forEach(function (i) { if (i.ip !== null) (adresses[i.appareil] = adresses[i.appareil] || []).push({ port: i.port, ip: nombreVersIp(i.ip), cidr: "/" + i.bits, apipa: !!i.apipa, dhcp: !!i.dhcp }); });
+    return { liens: liens, conflits: conflits, adresses: adresses };
+  }
+
+  // ---------------------------------------------------------------------------------------------- vérifications
+  function hotesDe(r) { return r.appareils.filter(function (a) { return HOTES[a.type]; }).map(function (a) { return a.id; }); }
+  function relieDirect(r, a, b) {
+    return r.cables.some(function (c) { return cableCorrect(r, c).ok && ((c.a === a && c.b === b) || (c.a === b && c.b === a)); });
+  }
+  function verif(v, r) {
+    var its = interfaces(r), A, i, n;
+    switch (v.type) {
+      case "ping": { var p = ping(r, (trouverAppareil(r, v.de) || {}).id, v.vers, { parIdentifiant: !/^[\d.]+$/.test(String(v.vers)) && !!trouverAppareil(r, v.vers) }); return v.ok === false ? !p.ok : p.ok; }
+      case "joignables": {
+        var ids = tableau(v.appareils).length ? tableau(v.appareils) : hotesDe(r);
+        if (ids.length < 2) return false;
+        for (var x = 0; x < ids.length; x++) for (var y = 0; y < ids.length; y++) if (x !== y && !ping(r, (trouverAppareil(r, ids[x]) || {}).id, ids[y], { parIdentifiant: true }).ok) return false;
+        return true;
+      }
+      case "appareils": n = r.appareils.filter(function (a) { return !v.typeAppareil || a.type === v.typeAppareil; }).length; return n >= (v.min || 0) && (v.max == null || n <= v.max);
+      case "relie": {
+        A = trouverAppareil(r, v.a);
+        if (!A) return false;
+        if (v.b) { var B = trouverAppareil(r, v.b); return !!B && relieDirect(r, A.id, B.id); }
+        return r.appareils.some(function (z) { return z.type === v.typeB && relieDirect(r, A.id, z.id); });
+      }
+      case "etoile": { // tous les hôtes reliés par UN câble à un même switch (ou point d'accès), et à rien d'autre
+        var hs = hotesDe(r);
+        if (hs.length < (v.min || 3)) return false;
+        return r.appareils.some(function (c) {
+          if (!(c.type === "switch" || c.type === "hub" || c.type === "ap")) return false;
+          return hs.every(function (h) { var cs = r.cables.filter(function (k) { return k.a === h || k.b === h; }); return cs.length === 1 && relieDirect(r, h, c.id); });
+        });
+      }
+      case "maille": { // chaque équipement réseau relié à au moins deux autres équipements réseau
+        var eqs = r.appareils.filter(function (z) { return z.type === "switch" || z.type === "routeur"; });
+        if (eqs.length < (v.min || 3)) return false;
+        return eqs.every(function (z) { return eqs.filter(function (w) { return w !== z && relieDirect(r, z.id, w.id); }).length >= 2; });
+      }
+      case "cablesCorrects": return r.cables.length > 0 && r.cables.every(function (c) { return cableCorrect(r, c).ok; });
+      case "liensActifs": return r.cables.filter(function (c) { return cableCorrect(r, c).ok; }).length >= (v.min || 1);
+      case "ipDans": {
+        A = trouverAppareil(r, v.appareil); var cidr = lireCidr(v.reseau);
+        if (!A || !cidr) return false;
+        i = its.filter(function (z) { return z.appareil === A.id && (!v.port || z.port === v.port) && z.ip !== null; })[0];
+        return !!i && i.bits === cidr.bits && reseauDe(i.ip, cidr.bits) === cidr.reseau && i.ip !== cidr.reseau && i.ip !== diffusionDe(cidr.reseau, cidr.bits);
+      }
+      case "config": {
+        A = trouverAppareil(r, v.appareil);
+        if (!A) return false;
+        i = its.filter(function (z) { return z.appareil === A.id && (!v.port || z.port === v.port); })[0];
+        if (v.champ === "mode") return A.cfg.mode === v.valeur;
+        if (!i || i.ip === null) return false;
+        if (v.champ === "ip") return i.ip === ipVersNombre(v.valeur);
+        if (v.champ === "masque") return i.bits === bitsMasque(v.valeur);
+        if (v.champ === "passerelle") return i.passerelle === ipVersNombre(v.valeur);
+        if (v.champ === "dns") return i.dns === ipVersNombre(v.valeur);
+        return false;
+      }
+      case "ipUniques": {
+        var vues = {};
+        return its.filter(function (z) { return z.ip !== null; }).every(function (z) { var k = z.ip; if (vues[k]) return false; vues[k] = 1; return true; });
+      }
+      case "dhcp": A = trouverAppareil(r, v.appareil); i = A && interfaceHote(r, A.id); return !!i && !!i.dhcp;
+      case "nomResolu": A = trouverAppareil(r, v.de); i = A && interfaceHote(r, A.id); return !!i && i.ip !== null && resoudre(r, i, v.nom).ok;
+    }
+    return false;
+  }
+
+  /** Correction d'une activité « reseau » : { vide, resultats: [{ ok, garde, message }] } */
+  function verifier(t, reponse) {
+    var r = propre(reponse && reponse.appareils ? reponse : t.depart || {});
+    var vide = !r.appareils.length;
+    var resultats = tableau(t.verifs).map(function (v) {
+      var ok = false;
+      try { ok = !vide && verif(v, r); } catch (e) { ok = false; }
+      return { ok: ok, garde: !!v.garde, message: v.message || "Une condition n'est pas remplie." };
+    });
+    return { vide: vide, resultats: resultats };
+  }
+
+  var AstroReseau = {
+    nettoyer: nettoyer, propre: propre, bilan: bilan, ping: ping, tracert: tracert, ipconfig: ipconfig, verifier: verifier,
+    cableCorrect: function (etat, c) { return cableCorrect(propre(etat), c); },
+    interfaces: function (etat) { return interfaces(propre(etat)); },
+    adresseMac: adresseMac,
+    resoudreNom: function (etat, id, nom) { var r = propre(etat), i = interfaceHote(r, id); return i ? resoudre(r, i, nom) : { ok: false }; },
+    ipVersNombre: ipVersNombre, nombreVersIp: nombreVersIp, bitsMasque: bitsMasque, masqueTexte: masqueTexte, reseauDe: reseauDe, diffusionDe: diffusionDe,
+    nbHotes: nbHotes, lireCidr: lireCidr, classePrivee: classePrivee, binaire: binaire, ipBinaire: ipBinaire,
+    PORTS: PORTS, NOMS_TYPES: NOMS_TYPES, NOMS_CABLES: NOMS_CABLES, HOTES: HOTES, liste: liste,
+  };
+  root.AstroReseau = AstroReseau;
+  if (typeof module !== "undefined" && module.exports) module.exports = AstroReseau;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 
@@ -20056,6 +20611,2402 @@ var THEORIE_ENTRAINEMENTS = {
     "points": 2
    }
   ]
+ },
+ "res-01-e1": {
+  "titre": "Le vocabulaire du réseau",
+  "module": "res-01",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Switch",
+     "Routeur",
+     "Point d'accès",
+     "Carte réseau",
+     "Pare-feu"
+    ],
+    "droite": [
+     "Relie les appareils d'un réseau local, envoie au bon destinataire",
+     "Relie des réseaux différents et choisit le chemin",
+     "Relie les appareils sans fil au réseau câblé",
+     "La prise de l'appareil, avec son adresse MAC",
+     "Filtre ce qui entre et sort selon des règles"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "PAN",
+     "LAN",
+     "MAN",
+     "WAN"
+    ],
+    "elements": [
+     "Une montre connectée à un téléphone",
+     "Les PC de la salle informatique",
+     "Les écoles d'une ville reliées en fibre",
+     "Les agences d'une banque dans tout le pays",
+     "Le réseau de la maison",
+     "Des écouteurs sans fil"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "le client",
+     "le serveur",
+     "un pair"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "C'est un réseau de réseaux",
+     "C'est un seul énorme serveur",
+     "C'est un logiciel",
+     "C'est un LAN"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 16,
+    "tolerance": 0,
+    "points": 2,
+    "unite": "secondes"
+   },
+   {
+    "id": "q3",
+    "type": "qcm",
+    "choix": [
+     "Un câble en cuivre",
+     "Une fibre optique",
+     "Les ondes radio",
+     "Un câble d'alimentation électrique seul"
+    ],
+    "bonnes": [
+     0,
+     1,
+     2
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-01-e2": {
+  "titre": "Mon premier réseau local",
+  "module": "res-01",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 16,
+       "y": 28,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 84,
+       "y": 28,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "appareils",
+      "message": "Ajoute un switch (bouton « Switch »).",
+      "typeAppareil": "switch",
+      "min": 1
+     },
+     {
+      "type": "relie",
+      "message": "PC1 n'est pas relié au switch.",
+      "a": "PC1",
+      "typeB": "switch"
+     },
+     {
+      "type": "relie",
+      "message": "PC2 n'est pas relié au switch.",
+      "a": "PC2",
+      "typeB": "switch"
+     },
+     {
+      "type": "ping",
+      "message": "PC1 n'arrive pas à joindre PC2 (vérifie le type de câble : un lien rouge est éteint).",
+      "de": "PC1",
+      "vers": "192.168.1.2"
+     }
+    ],
+    "points": 4,
+    "palette": [
+     "switch",
+     "hub"
+    ]
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 50,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 85,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 62,
+       "cfg": {},
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC3 doit avoir une adresse du réseau 192.168.1.0 avec le masque 255.255.255.0.",
+      "appareil": "PC3",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Deux appareils ont la même adresse IP : conflit !"
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC doivent pouvoir se joindre (teste avec ping)."
+     }
+    ],
+    "points": 3
+   }
+  ]
+ },
+ "res-02-e1": {
+  "titre": "Reconnaître les topologies",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "etiqueter",
+    "schema": "medias/topologies.svg",
+    "zones": [
+     {
+      "id": "bus",
+      "x": 17,
+      "y": 25
+     },
+     {
+      "id": "anneau",
+      "x": 50,
+      "y": 24
+     },
+     {
+      "id": "etoile",
+      "x": 83,
+      "y": 24
+     },
+     {
+      "id": "arbre",
+      "x": 17,
+      "y": 75
+     },
+     {
+      "id": "maille",
+      "x": 50,
+      "y": 74
+     }
+    ],
+    "etiquettes": [
+     "Bus",
+     "Anneau",
+     "Étoile",
+     "Arbre (étoile étendue)",
+     "Maillée",
+     "Pair-à-pair"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Tout le réseau tombe",
+     "Seul ce poste est coupé",
+     "Les données passent ailleurs"
+    ],
+    "elements": [
+     "Bus",
+     "Étoile",
+     "Maillée",
+     "Anneau simple"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 15,
+    "tolerance": 0,
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "L'étoile (ou l'arbre)",
+     "Le bus",
+     "L'anneau"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Le switch central : s'il tombe, tout s'arrête",
+     "Chaque câble coupé arrête tout",
+     "On ne peut pas ajouter de poste"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-02-e2": {
+  "titre": "Construire une étoile",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.3",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.0.0.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "etoile",
+      "message": "Ce n'est pas encore une étoile : chaque PC doit avoir UN câble, vers le même switch central.",
+      "min": 4
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Un câble est rouge : mauvais type."
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC ne se joignent pas."
+     }
+    ],
+    "points": 3,
+    "palette": [
+     "switch",
+     "hub"
+    ]
+   }
+  ]
+ },
+ "res-02-e3": {
+  "titre": "L'étoile étendue",
+  "module": "res-02",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 22,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 10,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 70,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 90,
+       "y": 22,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.3",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 90,
+       "y": 78,
+       "cfg": {
+        "mode": "statique",
+        "ip": "10.1.0.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW2",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "relie",
+      "message": "SW1 et SW2 ne sont pas reliés.",
+      "a": "SW1",
+      "b": "SW2"
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Le câble entre les switchs est éteint : quel type faut-il entre deux switchs ?"
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 doit pouvoir joindre PC4."
+     }
+    ],
+    "points": 3
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Arbre (étoile étendue)",
+     "Bus",
+     "Anneau"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e1": {
+  "titre": "Convertir en binaire",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 10,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 255,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n3",
+    "type": "nombre",
+    "attendu": 168,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "t1",
+    "type": "texte",
+    "acceptes": [
+     "10101100"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "texte",
+    "acceptes": [
+     "00001111"
+    ],
+    "points": 1
+   },
+   {
+    "id": "n4",
+    "type": "nombre",
+    "attendu": 1024,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "32",
+     "8",
+     "48",
+     "128"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e2": {
+  "titre": "Masques et réseaux",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "t1",
+    "type": "texte",
+    "acceptes": [
+     "192.168.5.0"
+    ],
+    "points": 1
+   },
+   {
+    "id": "t2",
+    "type": "texte",
+    "acceptes": [
+     "10.4.2.255"
+    ],
+    "points": 1
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 254,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "n2",
+    "type": "nombre",
+    "attendu": 62,
+    "tolerance": 0,
+    "points": 1
+   },
+   {
+    "id": "t3",
+    "type": "texte",
+    "acceptes": [
+     "255.255.0.0"
+    ],
+    "points": 1
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "192.168.1.200",
+     "192.168.2.10",
+     "192.168.1.1",
+     "192.169.1.10"
+    ],
+    "bonnes": [
+     0,
+     2
+    ],
+    "points": 1
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Privée",
+     "Publique"
+    ],
+    "elements": [
+     "192.168.0.12",
+     "10.8.3.1",
+     "8.8.8.8",
+     "172.20.1.5",
+     "193.190.10.5"
+    ],
+    "solution": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "Il n'a pas trouvé de serveur DHCP",
+     "Tout va bien",
+     "Il est sur Internet"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-03-e3": {
+  "titre": "Adresser un réseau",
+  "module": "res-03",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC1 : adresse ou masque incorrect.",
+      "appareil": "PC1",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC2 : adresse ou masque incorrect.",
+      "appareil": "PC2",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC3 : adresse ou masque incorrect.",
+      "appareil": "PC3",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC4 : adresse ou masque incorrect.",
+      "appareil": "PC4",
+      "reseau": "172.16.5.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Deux PC ont la même adresse."
+     },
+     {
+      "type": "joignables",
+      "message": "Les PC ne se joignent pas tous."
+     }
+    ],
+    "points": 6
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 85,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.255",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.4",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ipDans",
+      "message": "PC3 a une adresse interdite : laquelle est réservée ?",
+      "appareil": "PC3",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipDans",
+      "message": "PC4 n'est pas dans le bon réseau.",
+      "appareil": "PC4",
+      "reseau": "192.168.1.0/24"
+     },
+     {
+      "type": "ipUniques",
+      "message": "Conflit d'adresses."
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les PC doivent se joindre."
+     },
+     {
+      "type": "config",
+      "message": "Ne change pas l'adresse de PC1.",
+      "appareil": "PC1",
+      "champ": "ip",
+      "valeur": "192.168.1.1",
+      "garde": true
+     },
+     {
+      "type": "config",
+      "message": "Ne change pas l'adresse de PC2.",
+      "appareil": "PC2",
+      "champ": "ip",
+      "valeur": "192.168.1.2",
+      "garde": true
+     }
+    ],
+    "points": 4
+   }
+  ]
+ },
+ "res-04-e1": {
+  "titre": "Les couches dans l'ordre",
+  "module": "res-04",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Transport",
+     "Application",
+     "Physique",
+     "Présentation",
+     "Liaison",
+     "Session",
+     "Réseau"
+    ],
+    "ordre": [
+     2,
+     4,
+     6,
+     0,
+     5,
+     3,
+     1
+    ],
+    "points": 3
+   },
+   {
+    "id": "o2",
+    "type": "ordonner",
+    "elements": [
+     "Paquet",
+     "Bits",
+     "Données",
+     "Trame",
+     "Segment"
+    ],
+    "ordre": [
+     2,
+     4,
+     0,
+     3,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "Hub",
+     "Switch",
+     "Routeur"
+    ],
+    "droite": [
+     "1 — Physique",
+     "2 — Liaison",
+     "3 — Réseau"
+    ],
+    "paires": [
+     0,
+     1,
+     2
+    ],
+    "points": 2
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "Application",
+     "Transport",
+     "Internet",
+     "Accès réseau"
+    ],
+    "droite": [
+     "Couches 5, 6 et 7",
+     "Couche 4",
+     "Couche 3",
+     "Couches 1 et 2"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-04-e2": {
+  "titre": "Protocoles et ports",
+  "module": "res-04",
+  "taches": [
+   {
+    "id": "a1",
+    "type": "associer",
+    "gauche": [
+     "HTTP",
+     "HTTPS",
+     "DNS",
+     "SSH",
+     "FTP"
+    ],
+    "droite": [
+     "80",
+     "443",
+     "53",
+     "22",
+     "21"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "points": 3
+   },
+   {
+    "id": "a2",
+    "type": "associer",
+    "gauche": [
+     "DHCP",
+     "DNS",
+     "SMTP",
+     "IMAP"
+    ],
+    "droite": [
+     "Donner une adresse IP automatiquement",
+     "Traduire un nom en adresse IP",
+     "Envoyer un courriel",
+     "Lire ses courriels sur le serveur"
+    ],
+    "paires": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "points": 2
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Plutôt TCP (fiable)",
+     "Plutôt UDP (rapide)"
+    ],
+    "elements": [
+     "Télécharger un fichier",
+     "Appel vidéo en direct",
+     "Envoyer un courriel",
+     "Jeu en ligne rapide",
+     "Afficher une page web"
+    ],
+    "solution": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 2
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Application",
+     "Transport",
+     "Internet",
+     "Accès réseau"
+    ],
+    "elements": [
+     "HTTP",
+     "TCP",
+     "IP",
+     "Ethernet",
+     "DNS",
+     "UDP"
+    ],
+    "solution": [
+     0,
+     1,
+     2,
+     3,
+     0,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "désigner le programme destinataire sur l'appareil",
+     "désigner l'appareil sur le réseau",
+     "brancher le câble"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-05-e1": {
+  "titre": "Le bon câble",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "bleu",
+     "blanc-orange",
+     "marron",
+     "blanc-vert",
+     "vert",
+     "orange",
+     "blanc-marron",
+     "blanc-bleu"
+    ],
+    "ordre": [
+     1,
+     5,
+     3,
+     0,
+     7,
+     4,
+     6,
+     2
+    ],
+    "points": 3
+   },
+   {
+    "id": "c1",
+    "type": "classer",
+    "categories": [
+     "Câble droit",
+     "Câble croisé"
+    ],
+    "elements": [
+     "PC ↔ switch",
+     "Switch ↔ switch",
+     "PC ↔ PC",
+     "Routeur ↔ switch",
+     "PC ↔ routeur",
+     "Serveur ↔ switch"
+    ],
+    "solution": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "points": 3
+   },
+   {
+    "id": "n1",
+    "type": "nombre",
+    "attendu": 100,
+    "tolerance": 0,
+    "points": 1,
+    "unite": "mètres"
+   },
+   {
+    "id": "c2",
+    "type": "classer",
+    "categories": [
+     "Paire torsadée",
+     "Fibre optique",
+     "Wi-Fi"
+    ],
+    "elements": [
+     "Relier deux bâtiments à 800 m",
+     "Brancher un PC fixe dans la classe",
+     "Connecter des tablettes qui se déplacent",
+     "Câble près de grosses machines électriques"
+    ],
+    "solution": [
+     1,
+     0,
+     2,
+     1
+    ],
+    "points": 2
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "Il envoie chaque trame seulement vers le bon port grâce aux adresses MAC",
+     "Il amplifie le signal",
+     "Il donne des adresses IP"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   },
+   {
+    "id": "q2",
+    "type": "qcm",
+    "choix": [
+     "WPA3 (ou WPA2) avec un mot de passe solide",
+     "Réseau ouvert sans mot de passe",
+     "Cacher le point d'accès dans un placard"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-05-e2": {
+  "titre": "Câbler la salle",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 10,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 55,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 75,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "192.168.2.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 92,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.2.1",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": []
+    },
+    "verifs": [
+     {
+      "type": "relie",
+      "message": "PC1 doit être branché sur SW1.",
+      "a": "PC1",
+      "b": "SW1"
+     },
+     {
+      "type": "relie",
+      "message": "PC2 doit être branché sur SW1.",
+      "a": "PC2",
+      "b": "SW1"
+     },
+     {
+      "type": "relie",
+      "message": "SW1 doit être relié à SW2.",
+      "a": "SW1",
+      "b": "SW2"
+     },
+     {
+      "type": "relie",
+      "message": "SW2 doit être relié au routeur.",
+      "a": "SW2",
+      "b": "R1"
+     },
+     {
+      "type": "relie",
+      "message": "PC3 doit être branché directement sur le routeur.",
+      "a": "PC3",
+      "b": "R1"
+     },
+     {
+      "type": "cablesCorrects",
+      "message": "Au moins un lien est rouge : mauvais type de câble."
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 doit pouvoir joindre PC3 à travers le routeur.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3"
+      ]
+     }
+    ],
+    "points": 7
+   }
+  ]
+ },
+ "res-05-e3": {
+  "titre": "Ajouter du Wi-Fi",
+  "module": "res-05",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 30,
+       "y": 45,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 10,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "LAP1",
+       "type": "portable",
+       "nom": "LAP1",
+       "x": 75,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.21",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "LAP2",
+       "type": "portable",
+       "nom": "LAP2",
+       "x": 88,
+       "y": 62,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.22",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "appareils",
+      "message": "Ajoute un point d'accès.",
+      "typeAppareil": "ap",
+      "min": 1
+     },
+     {
+      "type": "relie",
+      "message": "Le point d'accès doit être relié au switch.",
+      "a": "SW1",
+      "typeB": "ap"
+     },
+     {
+      "type": "relie",
+      "message": "LAP1 n'est pas connecté au point d'accès.",
+      "a": "LAP1",
+      "typeB": "ap"
+     },
+     {
+      "type": "relie",
+      "message": "LAP2 n'est pas connecté au point d'accès.",
+      "a": "LAP2",
+      "typeB": "ap"
+     },
+     {
+      "type": "joignables",
+      "message": "PC1 et les portables ne se joignent pas."
+     }
+    ],
+    "points": 5,
+    "palette": [
+     "ap",
+     "switch"
+    ]
+   },
+   {
+    "id": "q1",
+    "type": "qcm",
+    "choix": [
+     "2,4 GHz",
+     "5 GHz",
+     "6 GHz"
+    ],
+    "bonnes": [
+     0
+    ],
+    "points": 1
+   }
+  ]
+ },
+ "res-06-e1": {
+  "titre": "Le routeur et la passerelle",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 8,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 27,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 50,
+       "y": 50,
+       "cfg": {
+        "interfaces": {},
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 73,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 92,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC4",
+       "type": "pc",
+       "nom": "PC4",
+       "x": 92,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.2.11",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "SW1",
+       "b": "R1",
+       "type": "droit"
+      },
+      {
+       "a": "R1",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "PC4",
+       "b": "SW2",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ping",
+      "message": "PC1 ne joint pas le routeur : l'interface g0 doit avoir une adresse du réseau de gauche (192.168.1.1).",
+      "de": "PC1",
+      "vers": "192.168.1.1"
+     },
+     {
+      "type": "ping",
+      "message": "PC3 ne joint pas le routeur : l'interface g1 doit avoir une adresse du réseau de droite (192.168.2.1).",
+      "de": "PC3",
+      "vers": "192.168.2.1"
+     },
+     {
+      "type": "config",
+      "message": "La passerelle de PC1 doit être l'adresse du routeur dans son réseau.",
+      "appareil": "PC1",
+      "champ": "passerelle",
+      "valeur": "192.168.1.1"
+     },
+     {
+      "type": "config",
+      "message": "La passerelle de PC4 doit être l'adresse du routeur dans son réseau.",
+      "appareil": "PC4",
+      "champ": "passerelle",
+      "valeur": "192.168.2.1"
+     },
+     {
+      "type": "joignables",
+      "message": "Les 4 PC ne se joignent pas encore."
+     }
+    ],
+    "points": 5
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 33,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.10.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.252"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "R2",
+       "type": "routeur",
+       "nom": "R2",
+       "x": 67,
+       "y": 50,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "10.0.0.2",
+          "masque": "255.255.255.252"
+         },
+         "g1": {
+          "ip": "192.168.20.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 92,
+       "y": 25,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.20.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.20.1",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "R1",
+       "type": "croise"
+      },
+      {
+       "a": "R1",
+       "b": "R2",
+       "type": "croise"
+      },
+      {
+       "a": "R2",
+       "b": "PC2",
+       "type": "croise"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "ping",
+      "message": "PC1 ne joint pas PC2 : R1 sait-il où est le réseau 192.168.20.0 ?",
+      "de": "PC1",
+      "vers": "192.168.20.10"
+     },
+     {
+      "type": "ping",
+      "message": "PC2 ne joint pas PC1 : R2 a aussi besoin d'une route (le retour !).",
+      "de": "PC2",
+      "vers": "192.168.10.10"
+     }
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-06-e2": {
+  "titre": "DHCP et DNS",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "SRV",
+       "type": "serveur",
+       "nom": "SRV",
+       "x": 50,
+       "y": 15,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 50,
+       "y": 50,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 15,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 50,
+       "y": 82,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 85,
+       "y": 80,
+       "cfg": {
+        "mode": "statique",
+        "ip": "",
+        "masque": "",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "SRV",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "dhcp",
+      "message": "PC1 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC1"
+     },
+     {
+      "type": "dhcp",
+      "message": "PC2 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC2"
+     },
+     {
+      "type": "dhcp",
+      "message": "PC3 n'a pas reçu d'adresse du serveur DHCP.",
+      "appareil": "PC3"
+     },
+     {
+      "type": "joignables",
+      "message": "Les PC et le serveur doivent se joindre.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3",
+       "SRV"
+      ]
+     }
+    ],
+    "points": 4
+   },
+   {
+    "id": "r2",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 12,
+       "y": 30,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "192.168.1.2"
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 45,
+       "y": 55,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "DNS",
+       "type": "serveur",
+       "nom": "DNS",
+       "x": 80,
+       "y": 20,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.2",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": ""
+       },
+       "fixe": true
+      },
+      {
+       "id": "WEB",
+       "type": "serveur",
+       "nom": "WEB",
+       "x": 80,
+       "y": 82,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.1.80",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "",
+        "web": true
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "DNS",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "WEB",
+       "b": "SW1",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "nomResolu",
+      "message": "PC1 n'obtient pas l'adresse de www.station.astro.",
+      "de": "PC1",
+      "nom": "www.station.astro"
+     },
+     {
+      "type": "ping",
+      "message": "Le ping par le nom ne marche pas encore.",
+      "de": "PC1",
+      "vers": "www.station.astro"
+     }
+    ],
+    "points": 2
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "Request",
+     "Discover",
+     "Ack",
+     "Offer"
+    ],
+    "ordre": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "points": 2
+   }
+  ]
+ },
+ "res-06-e3": {
+  "titre": "La station en panne",
+  "module": "res-06",
+  "taches": [
+   {
+    "id": "r1",
+    "type": "reseau",
+    "depart": {
+     "appareils": [
+      {
+       "id": "PC1",
+       "type": "pc",
+       "nom": "PC1",
+       "x": 8,
+       "y": 18,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC2",
+       "type": "pc",
+       "nom": "PC2",
+       "x": 8,
+       "y": 52,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.12",
+        "masque": "255.255.255.0",
+        "passerelle": "",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "PC3",
+       "type": "pc",
+       "nom": "PC3",
+       "x": 8,
+       "y": 86,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.10.12",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.10.1",
+        "dns": "192.168.20.10"
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW1",
+       "type": "switch",
+       "nom": "SW1",
+       "x": 32,
+       "y": 52,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "R1",
+       "type": "routeur",
+       "nom": "R1",
+       "x": 55,
+       "y": 52,
+       "cfg": {
+        "interfaces": {
+         "g0": {
+          "ip": "192.168.10.1",
+          "masque": "255.255.255.0"
+         },
+         "g1": {
+          "ip": "192.168.20.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       "fixe": true
+      },
+      {
+       "id": "SW2",
+       "type": "switch",
+       "nom": "SW2",
+       "x": 76,
+       "y": 52,
+       "cfg": {},
+       "fixe": true
+      },
+      {
+       "id": "SRV",
+       "type": "serveur",
+       "nom": "SRV",
+       "x": 92,
+       "y": 30,
+       "cfg": {
+        "mode": "statique",
+        "ip": "192.168.20.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.20.254",
+        "dns": "",
+        "annuaire": [
+         {
+          "nom": "intranet.station.astro",
+          "ip": "192.168.20.10"
+         }
+        ],
+        "web": true
+       },
+       "fixe": true
+      }
+     ],
+     "cables": [
+      {
+       "a": "PC1",
+       "b": "SW1",
+       "type": "croise"
+      },
+      {
+       "a": "PC2",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "PC3",
+       "b": "SW1",
+       "type": "droit"
+      },
+      {
+       "a": "SW1",
+       "b": "R1",
+       "type": "droit"
+      },
+      {
+       "a": "R1",
+       "b": "SW2",
+       "type": "droit"
+      },
+      {
+       "a": "SW2",
+       "b": "SRV",
+       "type": "droit"
+      }
+     ]
+    },
+    "verifs": [
+     {
+      "type": "cablesCorrects",
+      "message": "Panne 1 : un câble est éteint (rouge)."
+     },
+     {
+      "type": "ipUniques",
+      "message": "Panne 2 : deux PC ont la même adresse IP."
+     },
+     {
+      "type": "config",
+      "message": "Panne 3 : un PC n'a pas de passerelle.",
+      "appareil": "PC2",
+      "champ": "passerelle",
+      "valeur": "192.168.10.1"
+     },
+     {
+      "type": "config",
+      "message": "Panne 4 : la passerelle du serveur n'est pas l'adresse du routeur.",
+      "appareil": "SRV",
+      "champ": "passerelle",
+      "valeur": "192.168.20.1"
+     },
+     {
+      "type": "joignables",
+      "message": "Tous les appareils ne se joignent pas encore.",
+      "appareils": [
+       "PC1",
+       "PC2",
+       "PC3",
+       "SRV"
+      ]
+     },
+     {
+      "type": "nomResolu",
+      "message": "PC1 ne trouve pas intranet.station.astro.",
+      "de": "PC1",
+      "nom": "intranet.station.astro"
+     }
+    ],
+    "points": 6
+   },
+   {
+    "id": "o1",
+    "type": "ordonner",
+    "elements": [
+     "ping de la passerelle",
+     "Vérifier le câble et le voyant",
+     "ping d'un nom",
+     "ipconfig",
+     "ping d'une adresse extérieure",
+     "ping 127.0.0.1"
+    ],
+    "ordre": [
+     1,
+     3,
+     5,
+     0,
+     4,
+     2
+    ],
+    "points": 2
+   }
+  ]
  }
 };
 
@@ -21118,10 +24069,125 @@ CARTES.push(
 );
 
 
+// ===== CartesReseau.gs =====
+/**
+ * CartesReseau.gs — Album de la planète « Réseau » de la galaxie des 6e (res).
+ * Même principe que CartesTheorie.gs : une carte = un morceau de matière + un défi corrigé par le serveur ; réussir le défi rend la carte SHINY.
+ * À charger APRÈS CartesTheorie.gs (réutilise tQcm_, tClasser_, tAssocier_, tOrdonner_, tNombre_, defiTheorie_). Généré par le générateur privé de la galaxie des 6e.
+ */
+MODULES_TOUJOURS_OUVERTS.push("res-01");
+
+SERIES_CARTES.push(
+  {"id": "res-bases", "app": "res", "module": "res-01", "nom": "Les bases du réseau", "icone": "🌐", "legendaire": "res-arpanet"},
+  {"id": "res-topologies", "app": "res", "module": "res-02", "nom": "Topologies et supports", "icone": "🕸️", "legendaire": "res-cables-sous-marins"},
+  {"id": "res-adresses", "app": "res", "module": "res-03", "nom": "Bits et adresses", "icone": "🔢", "legendaire": "res-ipv4-epuise"},
+  {"id": "res-services", "app": "res", "module": "res-06", "nom": "Protocoles et services", "icone": "📡", "legendaire": "res-web"}
+);
+CARTES.push(
+  { id: "res-lan", app: "res", serie: "res-bases", rarete: "commune", nom: "Le réseau local", icone: "🏠",
+    theorie: "Un LAN relie les appareils d'une maison, d'une école ou d'une entreprise. Un PAN tient autour de toi, un MAN couvre une ville, un WAN des pays entiers.",
+    exemple: { etapes: ["PAN : autour de moi", "LAN : la maison, l'école", "MAN : la ville", "WAN : le monde"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quelle taille ?", ["LAN", "WAN"], [["La salle informatique", 0], ["Les agences d'une banque dans tout le pays", 1], ["Le réseau de la maison", 0]])]) },
+  { id: "res-client-serveur", app: "res", serie: "res-bases", rarete: "commune", nom: "Client et serveur", icone: "🤝",
+    theorie: "Le client demande, le serveur répond. Ton navigateur demande une page ; le serveur web l'envoie. Si le serveur tombe, plus personne n'a le service.",
+    exemple: { etapes: ["Le client demande", "Le serveur répond", "Serveur en panne : plus de service"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Ton navigateur qui affiche une page est…", ["le client", "le serveur"], [0])]) },
+  { id: "res-switch", app: "res", serie: "res-bases", rarete: "peu-commune", nom: "Le switch", icone: "🔀",
+    theorie: "Le switch relie les appareils d'un même réseau local. Il lit l'adresse MAC de chaque trame et l'envoie seulement sur le bon port.",
+    exemple: { etapes: ["Relie le réseau local", "Lit les adresses MAC", "Envoie au bon port"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Un switch envoie une trame connue…", ["seulement sur le bon port", "sur tous les ports"], [0])]) },
+  { id: "res-routeur", app: "res", serie: "res-bases", rarete: "rare", nom: "Le routeur", icone: "🛰️",
+    theorie: "Le routeur relie des réseaux différents, par exemple ton réseau local et Internet. Il lit l'adresse IP de destination et choisit le chemin.",
+    exemple: { etapes: ["Relie des réseaux", "Lit l'adresse IP", "Choisit le chemin"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["Routeur", "Relie des réseaux différents"], ["Switch", "Relie les appareils d'un réseau local"], ["Point d'accès", "Relie les appareils sans fil"]])]) },
+  { id: "res-debit", app: "res", serie: "res-bases", rarete: "epique", nom: "Le débit", icone: "🚀",
+    theorie: "Le débit se mesure en bits par seconde. Attention : 1 octet = 8 bits. Un fichier de 100 Mo à 100 Mbit/s prend au moins 8 secondes.",
+    exemple: { etapes: ["1 octet = 8 bits", "Mbit/s, Gbit/s", "100 Mo à 100 Mbit/s : 8 s"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de secondes au minimum pour 25 Mo à 100 Mbit/s ?", 2, "secondes")]) },
+  { id: "res-arpanet", app: "res", serie: "res-bases", rarete: "legendaire", nom: "Le premier message", icone: "📟",
+    theorie: "Le 29 octobre 1969, le réseau ARPANET envoie son premier message entre deux universités américaines. Il devait dire « LOGIN », mais tout plante après « LO ».",
+    exemple: { etapes: ["1969", "Deux universités", "Le message : « LO »"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quelles lettres a transmises le tout premier message d'ARPANET ?", ["LO", "OK", "HI"], [0])]) },
+  { id: "res-etoile", app: "res", serie: "res-topologies", rarete: "commune", nom: "L'étoile", icone: "⭐",
+    theorie: "Chaque appareil a son câble vers un switch central. Un câble casse : un seul poste coupé. Le switch tombe : tout s'arrête.",
+    exemple: { etapes: ["Un câble par poste", "Point central : le switch", "La forme des réseaux locaux"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Dans une étoile, si le câble d'un PC casse…", ["seul ce PC est coupé", "tout le réseau tombe"], [0])]) },
+  { id: "res-maille", app: "res", serie: "res-topologies", rarete: "commune", nom: "Le maillage", icone: "🕸️",
+    theorie: "Dans un réseau maillé, il existe plusieurs chemins : si un lien casse, les données passent ailleurs. Maillage complet de n appareils : n × (n − 1) ÷ 2 câbles.",
+    exemple: { etapes: ["Plusieurs chemins", "Redondance", "n × (n − 1) ÷ 2"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de câbles pour un maillage complet de 4 routeurs ?", 6, "")]) },
+  { id: "res-rj45", app: "res", serie: "res-topologies", rarete: "peu-commune", nom: "La prise RJ45", icone: "🔌",
+    theorie: "8 fils torsadés deux par deux, 8 broches. En norme T568B, on commence par blanc-orange, orange, blanc-vert.",
+    exemple: { etapes: ["8 fils, 4 paires", "100 m maximum", "T568A ou T568B"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets les 3 premières broches T568B dans l'ordre.", ["blanc-orange", "orange", "blanc-vert"], [2, 0, 1])]) },
+  { id: "res-croise", app: "res", serie: "res-topologies", rarete: "rare", nom: "Droit ou croisé", icone: "✖️",
+    theorie: "Familles différentes (PC ↔ switch) : câble droit. Même famille (switch ↔ switch, PC ↔ PC, PC ↔ routeur) : câble croisé.",
+    exemple: { etapes: ["Différentes : droit", "Même famille : croisé", "Auto-MDIX : détecté seul"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Quel câble ?", ["Droit", "Croisé"], [["PC ↔ switch", 0], ["Switch ↔ switch", 1], ["PC ↔ PC", 1]])]) },
+  { id: "res-fibre", app: "res", serie: "res-topologies", rarete: "epique", nom: "La fibre optique", icone: "💡",
+    theorie: "Un fil de verre plus fin qu'un cheveu où voyage la lumière : très haut débit, des kilomètres de portée, insensible aux perturbations électriques.",
+    exemple: { etapes: ["De la lumière", "Des kilomètres", "Insensible aux perturbations"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que transporte une fibre optique ?", ["De la lumière", "Du courant électrique", "Des ondes radio"], [0])]) },
+  { id: "res-cables-sous-marins", app: "res", serie: "res-topologies", rarete: "legendaire", nom: "Les câbles sous-marins", icone: "🌊",
+    theorie: "En 1858, un premier câble télégraphique traverse l'Atlantique, mais ne marche que trois semaines. Aujourd'hui, des centaines de câbles en fibre au fond des océans transportent presque tout l'Internet entre les continents.",
+    exemple: { etapes: ["1858 : l'Atlantique", "Trois semaines", "Aujourd'hui : fibre au fond des mers"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Par où passe presque tout l'Internet entre les continents ?", ["Des câbles au fond des océans", "Les satellites", "Les ondes Wi-Fi"], [0])]) },
+  { id: "res-bit", app: "res", serie: "res-adresses", rarete: "commune", nom: "Le bit", icone: "0️⃣",
+    theorie: "Un bit vaut 0 ou 1. 8 bits font un octet, qui va de 0 à 255. Avec n bits, on écrit 2 puissance n valeurs.",
+    exemple: { etapes: ["0 ou 1", "8 bits = 1 octet", "0 à 255"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de valeurs avec 8 bits ?", 256, "")]) },
+  { id: "res-binaire", app: "res", serie: "res-adresses", rarete: "commune", nom: "Compter en binaire", icone: "🧮",
+    theorie: "Chaque bit vaut le double de celui de droite : 128, 64, 32, 16, 8, 4, 2, 1. On additionne les bits à 1 : 10000001 = 129.",
+    exemple: { etapes: ["128 64 32 16 8 4 2 1", "On additionne les 1", "10000001 = 129"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien vaut 11000000 en décimal ?", 192, "")]) },
+  { id: "res-masque", app: "res", serie: "res-adresses", rarete: "peu-commune", nom: "Le masque", icone: "🎭",
+    theorie: "Le masque sépare la partie réseau (la rue) de la partie hôte (le numéro). 255.255.255.0 = /24 : 254 appareils possibles.",
+    exemple: { etapes: ["/24 = 255.255.255.0", "Réseau | hôte", "254 appareils"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Quel masque correspond à /24 ?", ["255.255.255.0", "255.255.0.0", "255.0.0.0"], [0])]) },
+  { id: "res-privee", app: "res", serie: "res-adresses", rarete: "rare", nom: "Les adresses privées", icone: "🏡",
+    theorie: "10.x.x.x, 172.16 à 172.31.x.x et 192.168.x.x ne circulent jamais sur Internet. La box traduit ces adresses privées en une adresse publique : c'est le NAT.",
+    exemple: { etapes: ["10.…", "172.16 à 172.31.…", "192.168.…", "NAT dans la box"] },
+    defi: defiTheorie_("Classe.", [tClasser_("Privée ou publique ?", ["Privée", "Publique"], [["192.168.1.20", 0], ["8.8.4.4", 1], ["10.0.0.7", 0]])]) },
+  { id: "res-mac", app: "res", serie: "res-adresses", rarete: "epique", nom: "L'adresse MAC", icone: "🏷️",
+    theorie: "Gravée dans la carte réseau : 48 bits, écrits en 6 nombres hexadécimaux. Les 3 premiers désignent le fabricant. Elle ne change pas, contrairement à l'IP.",
+    exemple: { etapes: ["48 bits", "6 octets en hexadécimal", "Physique, fixe"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Combien de bits compte une adresse MAC ?", 48, "")]) },
+  { id: "res-ipv4-epuise", app: "res", serie: "res-adresses", rarete: "legendaire", nom: "Plus d'adresses !", icone: "🪫",
+    theorie: "IPv4 offre environ 4,3 milliards d'adresses. En février 2011, l'organisme mondial distribue ses derniers grands blocs : c'est l'épuisement. IPv6 et ses 128 bits prennent le relais.",
+    exemple: { etapes: ["4,3 milliards", "Février 2011", "IPv6 : 128 bits"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("En quelle année les derniers grands blocs d'adresses IPv4 ont-ils été distribués ?", ["2011", "1991", "2021"], [0])]) },
+  { id: "res-osi", app: "res", serie: "res-services", rarete: "commune", nom: "Les couches", icone: "🥞",
+    theorie: "Le modèle OSI empile 7 couches. En bas : Physique (les bits), Liaison (les adresses MAC), Réseau (les adresses IP).",
+    exemple: { etapes: ["1 Physique", "2 Liaison", "3 Réseau", "… 7 Application"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets les 3 premières couches dans l'ordre (de 1 à 3).", ["Physique", "Liaison", "Réseau"], [1, 2, 0])]) },
+  { id: "res-ports", app: "res", serie: "res-services", rarete: "commune", nom: "Les ports", icone: "🚪",
+    theorie: "L'IP désigne l'appareil, le port désigne le programme. HTTP : 80, HTTPS : 443, DNS : 53.",
+    exemple: { etapes: ["HTTP 80", "HTTPS 443", "DNS 53"] },
+    defi: defiTheorie_("Associe.", [tAssocier_("Associe.", [["HTTP", "80"], ["HTTPS", "443"], ["DNS", "53"]])]) },
+  { id: "res-dhcp", app: "res", serie: "res-services", rarete: "peu-commune", nom: "Le DHCP", icone: "🎟️",
+    theorie: "Le serveur DHCP donne automatiquement l'adresse IP, le masque, la passerelle et le DNS. Sans lui : une adresse 169.254.x.x qui ne joint rien.",
+    exemple: { etapes: ["Discover", "Offer", "Request", "Ack"] },
+    defi: defiTheorie_("Dans l'ordre.", [tOrdonner_("Remets les messages DHCP dans l'ordre.", ["Discover", "Offer", "Request", "Ack"], [1, 3, 0, 2])]) },
+  { id: "res-dns", app: "res", serie: "res-services", rarete: "rare", nom: "Le DNS", icone: "🧭",
+    theorie: "L'annuaire d'Internet : il traduit un nom (www.station.astro) en adresse IP. Si le DNS tombe, les adresses marchent encore mais plus les noms.",
+    exemple: { etapes: ["Nom → adresse IP", "Port 53", "Sans lui : plus de noms"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Que fait le DNS ?", ["Il traduit un nom en adresse IP", "Il donne des adresses IP", "Il chiffre les pages"], [0])]) },
+  { id: "res-ping", app: "res", serie: "res-services", rarete: "epique", nom: "Le ping", icone: "🏓",
+    theorie: "ping envoie 4 petits messages et attend les réponses. TTL baisse de 1 à chaque routeur traversé, pour qu'un paquet perdu ne tourne pas sans fin.",
+    exemple: { etapes: ["4 messages", "Réponse ou délai dépassé", "TTL : −1 par routeur"] },
+    defi: defiTheorie_("Calcule.", [tNombre_("Un paquet part avec TTL = 128 et traverse 3 routeurs. Quel TTL à l'arrivée ?", 125, "")]) },
+  { id: "res-web", app: "res", serie: "res-services", rarete: "legendaire", nom: "La naissance du Web", icone: "🕸️",
+    theorie: "En 1989, au laboratoire européen de physique près de Genève, Tim Berners-Lee propose le Web : des pages reliées par des liens, avec HTTP et HTML. Le premier site ouvre en 1991.",
+    exemple: { etapes: ["1989 : l'idée", "HTTP + HTML", "1991 : le premier site"] },
+    defi: defiTheorie_("Quiz.", [tQcm_("Qui a inventé le Web ?", ["Tim Berners-Lee", "Ada Lovelace", "Alan Turing"], [0])]) }
+);
+
+
 // ===== Theorie.gs =====
 // Theorie.gs — Modules « Le matériel » (mat-…), « Logiciels et systèmes d'exploitation » (log-…), « Utiliser le clavier » (cla-…)
 // « Traitement de texte » (txt-…), « Présentations » (dia-…) et, pour la galaxie des 4e, « Blocs » (blo-…),
-// « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…) : correction côté serveur. Les activités « programme » sont exécutées par AstroPython.gs.
+// « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…) et, pour la galaxie des 6e, « Réseau » (res-…) : correction côté serveur.
+// Les activités « programme » sont exécutées par AstroPython.gs, les activités « reseau » simulées par AstroReseau.gs.
 // Activités : QCM, associer, classer, remettre dans l'ordre, légender un schéma, nombre, configurateur, explorateur de
 // fichiers simulé, gestionnaire des tâches simulé. Le moteur (TheorieEngine.gs) est une COPIE AUTOMATIQUE de
 // modules/theorie/js/moteur/theorie-engine.js (tools/sync-engine.js).
@@ -21134,8 +24200,8 @@ var THEORIE_FORMATIFS = {};
 var THEORIE_SOMMATIFS = {};
 var SOURCE_THEORIE = { source: "vide", erreurs: [] };
 
-var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec"];
-function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia|blo|mpy|pyt|sec)-/.test(String(exId || "")); }
+var APPS_THEORIE = ["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec", "res"];
+function estExerciceTheorie(exId) { return /^(mat|log|cla|txt|dia|blo|mpy|pyt|sec|res)-/.test(String(exId || "")); }
 function estAppTheorie(app) { return APPS_THEORIE.indexOf(String(app || "")) >= 0; }
 function ongletsTheorie(exId) { return ONGLETS_MODULES[moduleDe(exId)]; } // Code.gs
 
@@ -21180,7 +24246,7 @@ function importerCorrigesTheorie(formatifs, sommatifs) {
   var n = 0;
   [["formatif", formatifs || {}], ["sommatif", sommatifs || {}]].forEach(function (x) {
     Object.keys(x[1]).forEach(function (id) {
-      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-…, dia-…, blo-…, mpy-…, pyt-… ou sec-… attendu) : " + id);
+      if (!estExerciceTheorie(id)) throw new Error("Identifiant inattendu (mat-…, log-…, cla-…, txt-…, dia-…, blo-…, mpy-…, pyt-…, sec-… ou res-… attendu) : " + id);
       var nom = ongletsTheorie(id).corriges, sh = onglet(nom), existant = 0;
       lignes(nom).forEach(function (l, i) { if (String(l[0]) === id) existant = i + 2; });
       var ex = x[1][id];

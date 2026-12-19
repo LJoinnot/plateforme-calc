@@ -1,0 +1,151 @@
+{
+ "titre": "Câbles, ondes et switchs",
+ "sections": [
+  {
+   "titre": "La paire torsadée et la prise RJ45",
+   "html": "<p>Le câble réseau le plus courant contient <strong>8 fils de cuivre</strong> torsadés <strong>deux par deux</strong> (4 paires) : la torsade protège des perturbations. Il se termine par une prise <strong>RJ45</strong> à 8 broches.</p><table><tr><th>Catégorie</th><th>Débit</th><th>Longueur max.</th></tr><tr><td>Cat 5e</td><td>1 Gbit/s</td><td>100 m</td></tr><tr><td>Cat 6</td><td>1 Gbit/s (10 Gbit/s jusqu'à 55 m)</td><td>100 m</td></tr><tr><td>Cat 6a</td><td>10 Gbit/s</td><td>100 m</td></tr></table><p>Au-delà de <strong>100 mètres</strong>, le signal s'affaiblit trop : il faut un switch au milieu, ou de la fibre. Câble non blindé : UTP ; blindé : FTP ou STP.</p>"
+  },
+  {
+   "titre": "Les normes de câblage : T568A et T568B",
+   "html": "<p>L'ordre des fils dans la prise est normalisé. Norme <strong>T568B</strong> (broches 1 à 8, clip vers le bas) : blanc-orange, orange, blanc-vert, bleu, blanc-bleu, vert, blanc-marron, marron. La norme <strong>T568A</strong> échange les paires orange et verte : blanc-vert, vert, blanc-orange, bleu, blanc-bleu, orange, blanc-marron, marron.</p><ul><li><strong>Câble droit</strong> : même norme aux deux bouts. Il relie deux appareils de <strong>familles différentes</strong> : PC ↔ switch, routeur ↔ switch, point d'accès ↔ switch.</li><li><strong>Câble croisé</strong> : T568A d'un côté, T568B de l'autre. Il relie deux appareils de la <strong>même famille</strong> : PC ↔ PC, switch ↔ switch, routeur ↔ routeur, et aussi PC ↔ routeur.</li></ul><p>Bon à savoir : presque tout le matériel récent détecte et corrige tout seul le croisement (<strong>auto-MDIX</strong>). Le simulateur, lui, applique la règle comme le matériel ancien : un mauvais câble = lien éteint.</p>"
+  },
+  {
+   "titre": "La fibre optique",
+   "html": "<p>La fibre est un fil de verre plus fin qu'un cheveu où voyage de la <strong>lumière</strong>. Avantages : très haut débit, très longues distances (des kilomètres), insensible aux perturbations électriques et à la foudre. On l'utilise entre bâtiments, entre switchs, pour l'accès Internet (« fibre jusqu'à la maison ») et dans les câbles sous-marins.</p><ul><li><strong>Multimode</strong> : cœur plus large, quelques centaines de mètres, moins cher (dans les bâtiments).</li><li><strong>Monomode</strong> : cœur très fin, des dizaines de kilomètres (opérateurs).</li></ul>"
+  },
+  {
+   "titre": "Le Wi-Fi",
+   "html": "<p>Le <strong>Wi-Fi</strong> transporte les données par <strong>ondes radio</strong>, sur les bandes de <strong>2,4 GHz</strong> (porte plus loin, traverse mieux les murs, plus encombrée), <strong>5 GHz</strong> et <strong>6 GHz</strong> (plus rapides, portée plus courte). Un <strong>point d'accès</strong> annonce un nom de réseau, le <strong>SSID</strong>.</p><p>Les ondes traversent les murs… et arrivent chez les voisins : il faut <strong>chiffrer</strong> le réseau avec <strong>WPA2</strong> ou mieux <strong>WPA3</strong>, et un mot de passe solide. Le Wi-Fi est pratique mais partage le même « air » entre tous : il est en général moins rapide et moins stable qu'un câble.</p>"
+  },
+  {
+   "titre": "Hub ou switch : la commutation",
+   "html": "<ul><li>Le <strong>hub</strong> (couche 1) répète chaque signal reçu sur <strong>tous</strong> ses ports. Un seul appareil peut parler à la fois : si deux parlent en même temps, il y a <strong>collision</strong>.</li><li>Le <strong>switch</strong> (couche 2) lit l'<strong>adresse MAC</strong> de destination de chaque trame et l'envoie <strong>seulement</strong> sur le bon port. Pour ça, il <strong>apprend</strong> : chaque fois qu'une trame arrive, il note dans sa <strong>table MAC</strong> « telle adresse est derrière tel port ». Une adresse inconnue ? Il envoie partout une seule fois, puis apprend la réponse.</li></ul><p>Chaque port d'un switch est un <strong>domaine de collision</strong> à lui seul (plus de collisions). Mais tout le réseau local reste <strong>un seul domaine de diffusion</strong> : un message « à tous » passe tous les switchs. Seul un <strong>routeur</strong> arrête la diffusion.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Le câble RJ45, puis le switch qui apprend",
+  "fichier": "medias/rj45.svg",
+  "etapes": [
+   {
+    "texte": "Une prise RJ45 : 8 broches, 8 fils. Voici l'ordre de la norme T568B.",
+    "allumer": []
+   },
+   {
+    "texte": "1 et 2 : la paire orange (blanc-orange, orange).",
+    "montrer": [
+     "#fil1",
+     "#fil2"
+    ],
+    "allumer": [
+     "#fil1",
+     "#fil2"
+    ]
+   },
+   {
+    "texte": "3 : blanc-vert. 4 et 5 : la paire bleue, au milieu (bleu, blanc-bleu).",
+    "montrer": [
+     "#fil3",
+     "#fil4",
+     "#fil5"
+    ],
+    "allumer": [
+     "#fil3",
+     "#fil4",
+     "#fil5"
+    ]
+   },
+   {
+    "texte": "6 : vert. 7 et 8 : la paire marron.",
+    "montrer": [
+     "#fil6",
+     "#fil7",
+     "#fil8"
+    ],
+    "allumer": [
+     "#fil6",
+     "#fil7",
+     "#fil8"
+    ]
+   },
+   {
+    "texte": "Même norme aux deux bouts : câble droit. A d'un côté et B de l'autre (orange et vert échangés) : câble croisé.",
+    "allumer": [
+     "#fil1",
+     "#fil2",
+     "#fil3",
+     "#fil6"
+    ]
+   },
+   {
+    "fichier": "medias/switch-mac.svg",
+    "texte": "Un switch vient d'être allumé : sa table des adresses MAC est vide.",
+    "allumer": [
+     "#table"
+    ]
+   },
+   {
+    "texte": "PC A envoie une trame à PC C. Le switch lit l'expéditeur : « …:AA est derrière le port p1 ».",
+    "montrer": [
+     "#trame-a"
+    ],
+    "allumer": [
+     "#pcA",
+     "#trame-a"
+    ],
+    "texteDans": {
+     "#ligne1": "…:AA        p1"
+    }
+   },
+   {
+    "texte": "Mais il ne sait pas encore où est C : il envoie la trame sur tous les autres ports.",
+    "montrer": [
+     "#inondation"
+    ],
+    "allumer": [
+     "#inondation"
+    ]
+   },
+   {
+    "texte": "PC C répond. Le switch apprend : « …:CC est derrière p3 ».",
+    "cacher": [
+     "#inondation",
+     "#trame-a"
+    ],
+    "montrer": [
+     "#reponse-c"
+    ],
+    "allumer": [
+     "#pcC",
+     "#reponse-c"
+    ],
+    "texteDans": {
+     "#ligne2": "…:CC        p3"
+    }
+   },
+   {
+    "texte": "Maintenant, entre A et C, chaque trame va directement sur le bon port. Les autres ne reçoivent rien.",
+    "cacher": [
+     "#reponse-c"
+    ],
+    "montrer": [
+     "#direct"
+    ],
+    "allumer": [
+     "#pcA",
+     "#pcC",
+     "#direct"
+    ]
+   },
+   {
+    "texte": "Le hub, lui, n'apprend jamais : il répète tout, à tous.",
+    "montrer": [
+     "#hub-note"
+    ],
+    "allumer": [
+     "#hub-note"
+    ]
+   }
+  ]
+ }
+}

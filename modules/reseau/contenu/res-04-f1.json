@@ -1,0 +1,83 @@
+{
+ "titre": "Formatif : le voyage d'un message",
+ "enonce": "<p>Un message part du centre de contrôle vers un serveur web. Suis-le à travers les couches.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les 7 couches OSI dans l'ordre, de 1 à 7.",
+   "elements": [
+    "Présentation",
+    "Réseau",
+    "Application",
+    "Physique",
+    "Session",
+    "Liaison",
+    "Transport"
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque nom de morceau à sa couche.",
+   "gauche": [
+    "Segment",
+    "Paquet",
+    "Trame",
+    "Bits"
+   ],
+   "droite": [
+    "Transport",
+    "Réseau",
+    "Liaison",
+    "Physique"
+   ],
+   "points": 2
+  },
+  {
+   "id": "a2",
+   "type": "associer",
+   "consigne": "Associe le protocole au port.",
+   "gauche": [
+    "HTTPS",
+    "DNS",
+    "HTTP",
+    "SMTP"
+   ],
+   "droite": [
+    "443",
+    "53",
+    "80",
+    "25"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi un appel vidéo utilise-t-il plutôt UDP ?",
+   "choix": [
+    "Mieux vaut perdre un morceau que d'attendre qu'on le renvoie",
+    "UDP est plus sûr",
+    "TCP ne transporte pas d'images"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle couche s'occupe des adresses IP et du choix du chemin ?",
+   "choix": [
+    "Réseau (3)",
+    "Liaison (2)",
+    "Transport (4)",
+    "Physique (1)"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}
