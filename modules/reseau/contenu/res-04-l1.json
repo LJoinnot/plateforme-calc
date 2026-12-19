@@ -1,0 +1,117 @@
+{
+ "titre": "Les couches du réseau",
+ "sections": [
+  {
+   "titre": "Pourquoi des couches ?",
+   "html": "<p>Envoyer un message sur un réseau, c'est comme envoyer une lettre : tu écris (contenu), tu mets dans une enveloppe avec l'adresse, la poste trie, un camion transporte, le facteur livre. Chacun fait <strong>sa part</strong> sans s'occuper du reste.</p><p>Les réseaux sont organisés pareil, en <strong>couches</strong> : chaque couche rend un service à celle du dessus et utilise celle du dessous. On peut changer une couche (passer du câble au Wi-Fi) sans tout refaire.</p>"
+  },
+  {
+   "titre": "Le modèle OSI : 7 couches",
+   "html": "<table><tr><th>N°</th><th>Couche</th><th>Rôle</th><th>Exemples</th></tr><tr><td>7</td><td>Application</td><td>les services pour l'utilisateur</td><td>HTTP, DNS, courriel</td></tr><tr><td>6</td><td>Présentation</td><td>format, chiffrement, compression</td><td>TLS, JPEG</td></tr><tr><td>5</td><td>Session</td><td>ouvrir, garder, fermer un dialogue</td><td>connexion à un service</td></tr><tr><td>4</td><td>Transport</td><td>de programme à programme, découpe, ports</td><td>TCP, UDP</td></tr><tr><td>3</td><td>Réseau</td><td>adresses IP, routage entre réseaux</td><td>IP, routeur</td></tr><tr><td>2</td><td>Liaison</td><td>d'un appareil au voisin, adresses MAC</td><td>Ethernet, Wi-Fi, switch</td></tr><tr><td>1</td><td>Physique</td><td>les bits sur le support</td><td>câble, fibre, ondes, hub</td></tr></table><p>Pour retenir de 1 à 7 : « <strong>P</strong>our <strong>L</strong>e <strong>R</strong>éseau, <strong>T</strong>out <strong>S</strong>e <strong>P</strong>asse <strong>A</strong>utomatiquement ».</p>"
+  },
+  {
+   "titre": "Le modèle TCP/IP : celui d'Internet",
+   "html": "<p>Dans la pratique, Internet utilise un modèle en <strong>4 couches</strong> :</p><ul><li><strong>Application</strong> (= couches 5, 6 et 7 d'OSI) : HTTP, HTTPS, DNS, DHCP, SMTP…</li><li><strong>Transport</strong> (4) : TCP ou UDP ;</li><li><strong>Internet</strong> (3) : IP ;</li><li><strong>Accès réseau</strong> (1 et 2) : Ethernet, Wi-Fi.</li></ul>"
+  },
+  {
+   "titre": "L'encapsulation",
+   "html": "<p>En descendant les couches, chaque couche <strong>ajoute son en-tête</strong> (son « enveloppe ») autour des données : c'est l'<strong>encapsulation</strong>.</p><ol><li>Les <strong>données</strong> de l'application (la page demandée).</li><li>Transport : en-tête TCP (ports) → un <strong>segment</strong>.</li><li>Réseau : en-tête IP (adresses IP) → un <strong>paquet</strong>.</li><li>Liaison : en-tête et fin Ethernet (adresses MAC, contrôle d'erreurs) → une <strong>trame</strong>.</li><li>Physique : des <strong>bits</strong> sur le câble.</li></ol><p>À l'arrivée, on fait l'inverse : chaque couche retire son enveloppe (<strong>désencapsulation</strong>).</p>"
+  },
+  {
+   "titre": "TCP, UDP et les ports",
+   "html": "<ul><li><strong>TCP</strong> : fiable. Il établit une connexion, numérote les morceaux, demande d'en renvoyer si un se perd, les remet dans l'ordre. Pour les pages web, les courriels, les fichiers.</li><li><strong>UDP</strong> : rapide, sans vérification. Un morceau perdu est perdu. Pour les appels vidéo, les jeux en ligne, la diffusion en direct, le DNS.</li></ul><p>Un <strong>port</strong> (numéro de 0 à 65 535) indique à quel programme est destiné un message, comme le numéro d'appartement dans un immeuble (l'IP).</p><table><tr><th>Protocole</th><th>Rôle</th><th>Port</th></tr><tr><td>HTTP</td><td>pages web</td><td>80</td></tr><tr><td>HTTPS</td><td>pages web chiffrées</td><td>443</td></tr><tr><td>DNS</td><td>nom → adresse IP</td><td>53</td></tr><tr><td>DHCP</td><td>donner une adresse IP</td><td>67 et 68</td></tr><tr><td>SMTP</td><td>envoyer un courriel</td><td>25 (587)</td></tr><tr><td>IMAP</td><td>lire ses courriels</td><td>143 (993)</td></tr><tr><td>FTP</td><td>transférer des fichiers</td><td>21</td></tr><tr><td>SSH</td><td>administrer à distance, chiffré</td><td>22</td></tr></table>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Le voyage d'une page web à travers les couches",
+  "fichier": "medias/osi.svg",
+  "etapes": [
+   {
+    "texte": "Les 7 couches du modèle OSI, de l'application (en haut) au physique (en bas).",
+    "montrer": [
+     "#osi7",
+     "#osi6",
+     "#osi5",
+     "#osi4",
+     "#osi3",
+     "#osi2",
+     "#osi1"
+    ],
+    "allumer": [
+     "#osi7",
+     "#osi1"
+    ]
+   },
+   {
+    "texte": "Internet utilise le modèle TCP/IP, en 4 couches.",
+    "montrer": [
+     "#tcpip"
+    ],
+    "allumer": [
+     "#tcpip"
+    ]
+   },
+   {
+    "texte": "Ton navigateur prépare sa demande : ce sont les données de l'application.",
+    "montrer": [
+     "#enc-donnees"
+    ],
+    "allumer": [
+     "#enc-donnees",
+     "#osi7"
+    ]
+   },
+   {
+    "texte": "Transport : TCP ajoute son en-tête (ports, numéros) → un segment.",
+    "montrer": [
+     "#enc-segment"
+    ],
+    "allumer": [
+     "#enc-segment",
+     "#osi4"
+    ]
+   },
+   {
+    "texte": "Réseau : IP ajoute les adresses IP de départ et d'arrivée → un paquet.",
+    "montrer": [
+     "#enc-paquet"
+    ],
+    "allumer": [
+     "#enc-paquet",
+     "#osi3"
+    ]
+   },
+   {
+    "texte": "Liaison : Ethernet ajoute les adresses MAC et un contrôle d'erreurs (FCS) → une trame.",
+    "montrer": [
+     "#enc-trame"
+    ],
+    "allumer": [
+     "#enc-trame",
+     "#osi2"
+    ]
+   },
+   {
+    "texte": "Physique : la trame devient des bits sur le câble, la fibre ou les ondes.",
+    "montrer": [
+     "#enc-bits"
+    ],
+    "allumer": [
+     "#enc-bits",
+     "#osi1"
+    ]
+   },
+   {
+    "texte": "À l'arrivée, le serveur retire les enveloppes une à une, de bas en haut : la désencapsulation.",
+    "allumer": [
+     "#osi1",
+     "#osi2",
+     "#osi3",
+     "#osi4",
+     "#osi7"
+    ]
+   }
+  ]
+ }
+}

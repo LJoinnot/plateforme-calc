@@ -1,0 +1,103 @@
+/* reseau.css — Galaxie des 6e, planète « Réseau » : atelier AstroRéseau (plan, appareils, câbles, réglages, console),
+   paquets animés. Thème spatial ; aucun texte ne doit déborder (conteneurs en min-width: 0, mots longs coupés). */
+.atelier-reseau { --ar-fond: #07101f; --ar-bord: #24406b; --ar-ok: #22c55e; --ar-ko: #ef4444; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.atelier-reseau * { box-sizing: border-box; }
+.ar-barre { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.ar-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding: .3rem .45rem; border: 1px solid var(--ar-bord); border-radius: 8px; background: #0b1628; min-width: 0; }
+.ar-groupe-titre { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #7dd3fc; margin-right: .2rem; }
+.ar-barre .bouton { padding: .3rem .55rem; font-size: .88rem; white-space: normal; overflow-wrap: anywhere; }
+.ar-mode.actif { box-shadow: 0 0 0 2px #38bdf8, 0 0 10px #38bdf888; background: #0e3a5c; }
+.ar-type-cable { max-width: 100%; }
+.ar-aide { margin: 0; min-height: 1.3em; color: #a5b4fc; font-size: .9rem; overflow-wrap: anywhere; }
+.ar-corps { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: .6rem; align-items: start; }
+.ar-plan-hote { min-width: 0; }
+.ar-plan { display: block; width: 100%; height: auto; border: 2px solid var(--ar-bord); border-radius: 10px; background: radial-gradient(ellipse at 30% 20%, #0f2142 0%, var(--ar-fond) 70%); touch-action: none; user-select: none; }
+.ar-grille { fill: none; stroke: #13284a; stroke-width: 1; }
+.ar-fond { cursor: default; }
+.ar-droite { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+@media (max-width: 900px) { .ar-corps { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- Appareils ------------------------------------------------------------------------------------- */
+.ar-appareil { cursor: grab; outline: none; }
+.ar-lecture .ar-appareil { cursor: default; }
+.ar-halo { fill: transparent; stroke: transparent; stroke-width: 3; }
+.ar-appareil:hover .ar-halo, .ar-appareil:focus-visible .ar-halo { fill: #38bdf81a; stroke: #38bdf866; }
+.ar-appareil.selectionne .ar-halo { fill: #38bdf826; stroke: #38bdf8; }
+.ar-appareil.premier .ar-halo { fill: #facc1526; stroke: #facc15; stroke-dasharray: 6 4; }
+.ar-appareil.allume .ar-halo { fill: #22c55e26; stroke: #22c55e; }
+.ar-coque { fill: #1e2b45; stroke: #7dd3fc; stroke-width: 2; }
+.ar-sans-bord { stroke: none; }
+.ar-dessus { fill: #2b3e63; stroke: #7dd3fc; stroke-width: 2; }
+.ar-trait { stroke: #7dd3fc; stroke-width: 2; }
+.ar-ecran { fill: #0ea5e9; opacity: .55; }
+.ar-baie { fill: #0f172a; stroke: #475569; }
+.ar-led { fill: #22c55e; }
+.ar-port { fill: #0b1220; stroke: #64748b; stroke-width: .8; }
+.ar-fleche, .ar-onde { fill: none; stroke: #fde68a; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ar-icone-routeur .ar-fleche { stroke: #fff; }
+.ar-boite-hub { fill: #3b2a12; stroke: #fbbf24; }
+.ar-nom { fill: #f1f5f9; font: 700 15px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: #07101f; stroke-width: 4px; }
+.ar-ip { fill: #7dd3fc; font: 12px ui-monospace, monospace; text-anchor: middle; paint-order: stroke; stroke: #07101f; stroke-width: 4px; }
+.ar-ip-alerte { fill: #fbbf24; }
+
+/* --- Câbles ---------------------------------------------------------------------------------------- */
+.ar-lien { cursor: default; }
+.ar-lien-zone { stroke: transparent; stroke-width: 16; }
+.ar-lien-trait { stroke-width: 3.5; stroke-linecap: round; }
+.ar-cable-droit .ar-lien-trait { stroke: #cbd5e1; }
+.ar-cable-croise .ar-lien-trait { stroke: #cbd5e1; stroke-dasharray: 12 5 2 5; }
+.ar-cable-fibre .ar-lien-trait { stroke: #fb923c; stroke-width: 4.5; }
+.ar-cable-wifi .ar-lien-trait { stroke: #a78bfa; stroke-dasharray: 3 7; }
+.ar-lien-ko .ar-lien-trait { stroke: var(--ar-ko); }
+.ar-pastille { stroke: #07101f; stroke-width: 2; }
+.ar-lien-ok .ar-pastille { fill: var(--ar-ok); }
+.ar-lien-ko .ar-pastille { fill: var(--ar-ko); }
+.ar-port-txt { fill: #94a3b8; font: 11px ui-monospace, monospace; text-anchor: middle; paint-order: stroke; stroke: #07101f; stroke-width: 3px; }
+.ar-lien:hover .ar-lien-trait { filter: drop-shadow(0 0 4px #38bdf8); }
+
+/* --- Paquets animés -------------------------------------------------------------------------------- */
+.ar-paquet rect { fill: #fde047; stroke: #713f12; stroke-width: 1.5; }
+.ar-paquet path { fill: none; stroke: #713f12; stroke-width: 1.5; }
+.ar-paquet-retour rect { fill: #86efac; stroke: #14532d; }
+.ar-paquet-retour path { stroke: #14532d; }
+.ar-paquet { filter: drop-shadow(0 0 6px #fde047aa); }
+.ar-marque { font: 900 30px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: #07101f; stroke-width: 5px; }
+.ar-marque-ok { fill: var(--ar-ok); } .ar-marque-ko { fill: var(--ar-ko); }
+
+/* --- Panneau de réglages --------------------------------------------------------------------------- */
+.ar-panneau { border: 1px solid var(--ar-bord); border-radius: 10px; background: #0b1628; padding: .6rem .7rem; min-width: 0; max-height: 470px; overflow: auto; }
+.ar-panneau h4 { margin: 0 0 .4rem; font-size: 1rem; overflow-wrap: anywhere; }
+.ar-panneau h4 small { color: #94a3b8; font-weight: 400; }
+.ar-sous-titre { margin: .6rem 0 .25rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: #7dd3fc; }
+.ar-champ-reglage { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); align-items: center; gap: .35rem; margin: .2rem 0; min-width: 0; font-size: .9rem; }
+.ar-champ-reglage span { overflow-wrap: anywhere; color: #cbd5e1; }
+.ar-champ-reglage input { min-width: 0; width: 100%; font-family: ui-monospace, monospace; padding: .25rem .4rem; }
+.ar-ligne-double { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(0, .8fr); gap: .3rem; align-items: center; margin: .15rem 0; }
+.ar-ligne-double .ar-champ-reglage, .ar-ligne-route .ar-champ-reglage { grid-template-columns: minmax(0, 1fr); gap: .05rem; font-size: .8rem; }
+.ar-ligne-route { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1fr) auto; gap: .3rem; align-items: end; margin: .15rem 0; }
+.ar-service { margin: .3rem 0; border: 1px solid #1e3a5f; border-radius: 8px; padding: .3rem .5rem; }
+.ar-service summary { cursor: pointer; color: #e2e8f0; font-weight: 600; overflow-wrap: anywhere; }
+.ar-mode-ip { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin: .3rem 0; font-size: .9rem; }
+.ar-case { display: block; margin: .3rem 0; font-size: .9rem; overflow-wrap: anywhere; }
+.ar-liste-cables { list-style: none; margin: 0; padding: 0; font-size: .86rem; }
+.ar-liste-cables li { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .15rem 0; overflow-wrap: anywhere; min-width: 0; }
+.ar-suppr-app { margin-top: .6rem; }
+.ar-panneau .bouton.petit { padding: .15rem .45rem; font-size: .8rem; }
+
+/* --- Console --------------------------------------------------------------------------------------- */
+.ar-console { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ar-bord); border-radius: 10px; overflow: hidden; background: #03070f; }
+.ar-console-titre { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding: .3rem .6rem; background: #0e1a31; color: #7dd3fc; font: .85rem ui-monospace, monospace; }
+.ar-console-titre select { max-width: 100%; font: inherit; }
+.ar-sortie { margin: 0; padding: .5rem .7rem; height: 230px; overflow: auto; color: #d1d5db; font: 13px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ar-cmd { color: #fde68a; } .ar-ok { color: #86efac; } .ar-ko { color: #fca5a5; }
+.ar-saisie { display: flex; align-items: center; gap: .35rem; padding: .35rem .5rem; border-top: 1px solid var(--ar-bord); background: #07101f; min-width: 0; }
+.ar-prompt { color: #22c55e; font-family: ui-monospace, monospace; overflow-wrap: anywhere; max-width: 40%; }
+.ar-champ { flex: 1; min-width: 0; font-family: ui-monospace, monospace; background: #03070f; color: #e2e8f0; border: 1px solid #1e3a5f; border-radius: 6px; padding: .3rem .45rem; }
+.ar-console-vide .ar-saisie { opacity: .5; }
+.ar-verrouille .ar-plan { opacity: .85; }
+.ar-lecture .ar-saisie button { display: none; }
+@media (prefers-reduced-motion: reduce) { .ar-paquet { filter: none; } }
+
+/* --- Démonstrations des leçons : plan seul, plus grand ------------------------------------------- */
+.demo-reseau .atelier-reseau .ar-corps { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .demo-reseau .atelier-reseau .ar-corps { grid-template-columns: minmax(0, 1fr); } }

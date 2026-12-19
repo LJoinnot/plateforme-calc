@@ -11,12 +11,12 @@ const MODULES_ALBUM = {
   web: { titre: "HTML et CSS", retour: "#/web", libelleRetour: "← Parcours HTML et CSS", defi: (id) => "#/web/defi/" + id },
 };
 // Le matériel, Logiciels et systèmes : même album, défis dans le module (#/materiel/defi/<id>…)
-["mat", "log", "cla", "txt", "dia"].forEach((app) => { const a = ALBUMS[app]; MODULES_ALBUM[app] = { titre: a.titre, retour: a.parcours, libelleRetour: "← Parcours " + a.nom, defi: (id) => a.parcours + "/defi/" + id }; });
+["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec", "res"].forEach((app) => { const a = ALBUMS[app]; MODULES_ALBUM[app] = { titre: a.titre, retour: a.parcours, libelleRetour: "← Parcours " + a.nom, defi: (id) => a.parcours + "/defi/" + id }; });
 
 export async function vueAlbum(ctx, { app = "calc" } = {}) {
   const u = session.get();
   const mod = MODULES_ALBUM[app] || MODULES_ALBUM.calc;
-  if (["mat", "log", "cla", "txt", "dia"].includes(app)) await chargerCss("modules/theorie/css/theorie.css"); // schémas des exemples de cartes
+  if (["mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec", "res"].includes(app)) await chargerCss("modules/theorie/css/theorie.css"); // schémas des exemples de cartes
   const noeud = el("div", { className: "album", id: "vueAlbum", dataset: { app } });
   // L'état du serveur contient tous les albums : on ne garde que celui du module.
   const filtrer = (e) => e && Object.assign({}, e, {

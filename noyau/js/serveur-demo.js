@@ -50,7 +50,7 @@ async function creer() {
   sources.push(exercicesWeb, await fetch("apps-script/html-css/Web.gs", { cache: "no-cache" }).then((r) => r.text()));
   // Le matériel / Logiciels et systèmes : moteur, entraînements, cartes, corrigés privés (PC de développement seulement), serveur
   const exercicesTheorie = await fetch("apps-script/theorie/TheorieExercices.gs", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
-  sources.push(...(await Promise.all(["TheorieEngine.gs", "TheorieEntrainements.gs", "CartesTheorie.gs", "CartesClavierTexte.gs", "CartesPresentations.gs"].map((f) => fetch("apps-script/theorie/" + f, { cache: "no-cache" }).then((r) => r.text())))),
+  sources.push(...(await Promise.all(["TheorieEngine.gs", "AstroPython.gs", "AstroReseau.gs", "TheorieEntrainements.gs", "CartesTheorie.gs", "CartesClavierTexte.gs", "CartesPresentations.gs", "CartesGalaxie4.gs", "CartesReseau.gs"].map((f) => fetch("apps-script/theorie/" + f, { cache: "no-cache" }).then((r) => r.text())))),
     exercicesTheorie, await fetch("apps-script/theorie/Theorie.gs", { cache: "no-cache" }).then((r) => r.text()));
   const etat = charger();
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));

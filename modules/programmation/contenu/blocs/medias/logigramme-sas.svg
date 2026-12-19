@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="Segoe UI, Arial, sans-serif">
+<title>Logigramme du sas</title><defs><marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker></defs><rect width="800" height="500" fill="#f8fafc"/>
+<g id="debut"><rect class="s-contour" x="285.0" y="21.0" width="230" height="46" rx="23.0" fill="#0f766e" stroke="#0f172a" stroke-width="2"/><text x="400" y="50.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Bouton A pressé</text></g>
+<path d="M400 67 L400 104" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<g id="plus"><rect class="s-contour" x="270.0" y="105.0" width="260" height="58" rx="5" fill="#1d4ed8" stroke="#0f172a" stroke-width="2"/><text x="400" y="140.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">essais ← essais + 1</text></g>
+<path d="M400 163 L400 200" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<g id="test"><polygon class="s-contour" points="400,202.0 525.0,252 400,302.0 275.0,252" fill="#b45309" stroke="#0f172a" stroke-width="2"/><text x="400" y="258.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">essais ≥ 3 ?</text></g>
+<path d="M275 252 L170 252 L170 344" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<text x="222" y="240" font-size="17" font-weight="bold" fill="#15803d" text-anchor="middle">oui</text>
+<path d="M525 252 L630 252 L630 344" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<text x="578" y="240" font-size="17" font-weight="bold" fill="#b91c1c" text-anchor="middle">non</text>
+<g id="alarme"><polygon class="s-contour" points="60.0,344.0 300.0,344.0 280.0,406.0 40.0,406.0" fill="#7c3aed" stroke="#0f172a" stroke-width="2"/><text x="170" y="370.9" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Afficher l'icône</text><text x="170" y="391.3" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">« crâne »</text></g>
+<g id="afficher"><polygon class="s-contour" points="520.0,344.0 760.0,344.0 740.0,406.0 500.0,406.0" fill="#7c3aed" stroke="#0f172a" stroke-width="2"/><text x="630" y="370.9" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Afficher le nombre</text><text x="630" y="391.3" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">essais</text></g>
+<path d="M170 406 L170 456 L313 456" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<path d="M630 406 L630 456 L487 456" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#pointe)"/>
+<g id="fin"><rect class="s-contour" x="315.0" y="433.0" width="170" height="46" rx="23.0" fill="#0f766e" stroke="#0f172a" stroke-width="2"/><text x="400" y="462.1" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Fin</text></g>
+</svg>

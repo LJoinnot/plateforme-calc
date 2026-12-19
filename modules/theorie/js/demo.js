@@ -5,7 +5,9 @@
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué ;
 //   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
 //   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban) ;
-//   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations).
+//   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations) ;
+//   programme   : l'atelier de programmation (blocs ou Python) montre un programme, l'écrit, l'exécute, appuie sur les boutons de la carte ;
+//   reseau      : l'atelier AstroRéseau pose des appareils, tire des câbles, règle les adresses et tape des commandes (les paquets voyagent).
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
 import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
@@ -38,7 +40,7 @@ export class Demo {
     if (d.type === "schema") {
       await this.chargerSchema(d.fichier);
     } else if (d.type === "explorateur") {
-      this.sim = new Explorateur(this.scene, { depart: d.depart, extensions: !!d.extensions });
+      this.sim = new Explorateur(this.scene, { depart: d.depart, corbeille: d.corbeille, extensions: !!d.extensions });
       this.sim.verrouiller(true);
     } else if (d.type === "processus") {
       this.sim = new Gestionnaire(this.scene, { processus: d.processus });
@@ -60,6 +62,18 @@ export class Demo {
       await chargerCss("modules/presentations/css/astrodiapo.css");
       this.sim = new AstroDiapo(this.scene, { depart: d.depart || null, nom: d.nom || "Démonstration", demo: true });
       requestAnimationFrame(() => this.sim.ajuster());
+    } else if (d.type === "programme") {
+      await chargerCss("modules/programmation/css/programmation.css");
+      const { Atelier } = await import("../../programmation/js/atelier.js");
+      this.sim = new Atelier({ langage: d.langage || "blocs", depart: d.depart || "", monde: d.monde || {}, voirPython: d.voirPython !== false, capteurs: d.capteurs }, { lectureSeule: true });
+      this.scene.append(this.sim.noeud);
+      await this.sim.monter();
+    } else if (d.type === "reseau") {
+      await chargerCss("modules/reseau/css/reseau.css");
+      const { AtelierReseau, chargerMoteurReseau } = await import("../../reseau/js/astroreseau.js");
+      await chargerMoteurReseau();
+      this.sim = new AtelierReseau({ depart: d.depart || { appareils: [], cables: [] } }, { lectureSeule: true });
+      this.scene.append(this.sim.noeud);
     }
   }
 
@@ -89,6 +103,8 @@ export class Demo {
       else if (this.demo.type === "clavier") await this.actionClavier(pas, signal);
       else if (this.demo.type === "document") await this.actionDocument(pas, signal);
       else if (this.demo.type === "diaporama") await this.actionDiaporama(pas, signal);
+      else if (this.demo.type === "programme") await this.actionProgramme(pas, signal);
+      else if (this.demo.type === "reseau") await this.actionReseau(pas, signal);
       await attendre(pas.pause || 2600);
     }
     if (!signal.annule) this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
@@ -223,4 +239,68 @@ export class Demo {
     }
   }
 
+
+  // Réseau : { action: ajouter (type, id, x, y, nom, cfg) | relier (a, b, cable) | configurer (id, cfg) | selectionner (id)
+  //            | commande (de, valeur : « ping 192.168.1.2 »…) | debrancher (a, b) | allumer ([ids]) | deplacer (id, x, y) }
+  async actionReseau(p, signal) {
+    const a = this.sim;
+    if (!a || signal.annule) return;
+    a.calqueApp.querySelectorAll(".allume").forEach((n) => n.classList.remove("allume"));
+    switch (p.action) {
+      case "ajouter": a.ajouter(p.type, { id: p.id, x: p.x, y: p.y, nom: p.nom, cfg: p.cfg }); break;
+      case "relier": a.relier(p.a, p.b, p.cable || "droit"); break;
+      case "debrancher": a.etat.cables = a.etat.cables.filter((c) => !((c.a === p.a && c.b === p.b) || (c.a === p.b && c.b === p.a))); a.changer(); break;
+      case "configurer": a.configurer(p.id, p.cfg || {}); a.selectionner(p.id); break;
+      case "selectionner": a.selectionner(p.id || null); break;
+      case "deplacer": { const x = a.app(p.id); if (x) { x.x = p.x; x.y = p.y; a.dessiner(); } break; }
+      case "commande": {
+        if (p.de) { a.consoleDe = p.de; a.majConsole(); }
+        for (const car of [...String(p.valeur || "")]) { if (signal.annule) return; a.champ.value += car; await attendre(45); }
+        const c = a.champ.value; a.champ.value = "";
+        await a.executer(c);
+        break;
+      }
+    }
+    (p.allumer || []).forEach((id) => { const n = a.calqueApp.querySelector(`[data-id="${id}"]`); if (n) n.classList.add("allume"); });
+  }
+
+  async actionProgramme(p, signal) {
+    const a = this.sim;
+    const ev = (e) => a.execution && a.execution.evenement(e);
+    switch (p.action) {
+      case "executer": a.lancer(); break;
+      case "arreter": a.arreter(); break;
+      case "bouton": {
+        const b = p.valeur === "B" ? a.carte && a.carte.boutonB : a.carte && a.carte.boutonA;
+        if (b) { b.classList.add("presse"); setTimeout(() => b.classList.remove("presse"), 300); }
+        ev({ bouton: p.valeur, duree: 150 });
+        break;
+      }
+      case "secouer": ev({ geste: "secouer", duree: 300 }); break;
+      case "geste": ev({ geste: p.valeur || "secouer", duree: 300 }); break; // TILT_LEFT, LOGO_UP…
+      case "logo": ev({ logo: true, duree: 200 }); break;
+      case "radio": { // une autre carte envoie un nombre ou un texte (affiché dans le panneau radio)
+        if (a.radio && !a.radio.noeud.hidden) a.radio.recevoir(p.valeur); else ev({ radio: p.valeur });
+        break;
+      }
+      case "capteur": ev({ capteurs: { [p.nom]: p.valeur } }); break;
+      case "code": a.restaurer({ code: p.valeur }); break;
+      case "taper": { // écrit du code à la fin, caractère par caractère
+        if (!a.vue) break;
+        for (const car of [...String(p.valeur || "")]) {
+          if (signal.annule) return;
+          a.vue.dispatch({ changes: { from: a.vue.state.doc.length, insert: car } });
+          await attendre(car === "\n" ? 120 : 45);
+        }
+        break;
+      }
+      case "saisie": { // répond à un input() dans la console
+        for (let i = 0; i < 40 && !(a.console && a.console.surSaisie); i++) await attendre(100);
+        if (!a.console || !a.console.surSaisie) break;
+        for (const car of [...String(p.valeur)]) { if (signal.annule) return; a.console.champ.value += car; await attendre(120); }
+        a.console.ligneSaisie.requestSubmit();
+        break;
+      }
+    }
+  }
 }

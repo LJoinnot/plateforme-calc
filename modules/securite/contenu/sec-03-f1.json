@@ -1,0 +1,54 @@
+{
+ "titre": "Formatif : l'ordinateur infecté",
+ "enonce": "<p>L'ordinateur de la salle de contrôle se comporte bizarrement.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque situation au maliciel.",
+   "gauche": [
+    "Les fichiers ne s'ouvrent plus et un message réclame 500 €",
+    "Un « générateur de pièces gratuites » installé hier a ouvert une porte",
+    "Tous les ordinateurs du réseau sont infectés en une nuit",
+    "Quelqu'un connaît les mots de passe tapés"
+   ],
+   "droite": [
+    "Rançongiciel",
+    "Cheval de Troie",
+    "Ver",
+    "Logiciel espion"
+   ],
+   "points": 3
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Protège ou expose ?",
+   "categories": [
+    "Protège",
+    "Expose"
+   ],
+   "elements": [
+    "Les mises à jour automatiques",
+    "Un compte administrateur pour jouer",
+    "Une clé USB d'origine inconnue",
+    "Des sauvegardes régulières",
+    "Le pare-feu activé"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi installer les mises à jour ?",
+   "choix": [
+    "Elles bouchent des failles que les pirates connaissent",
+    "Pour changer la couleur des fenêtres",
+    "Elles sont obligatoires par la loi"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

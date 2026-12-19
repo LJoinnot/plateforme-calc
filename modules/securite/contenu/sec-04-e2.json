@@ -1,0 +1,152 @@
+{
+ "titre": "Sauvegarder",
+ "enonce": "<p>Applique la règle 3-2-1.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Sauvegarde le dossier Projet : COPIE-le sur la Clé et dans le Nuage, sans le retirer de Documents.",
+   "depart": {
+    "Documents/": "",
+    "Documents/Projet/": "",
+    "Documents/Projet/rapport.odt": "Rapport du projet",
+    "Documents/Projet/schema.png": "@schéma",
+    "Documents/Projet/notes.txt": "notes",
+    "Clé/": "",
+    "Nuage/": ""
+   },
+   "points": 3,
+   "astuce": "Clic sur le dossier Projet, Copier (Ctrl+C), ouvre Clé, Coller (Ctrl+V) ; puis pareil dans Nuage. Copier, pas couper !",
+   "verifs": [
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas sur la Clé.",
+     "chemin": "Clé/Projet/rapport.odt"
+    },
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas dans le Nuage.",
+     "chemin": "Nuage/Projet/rapport.odt"
+    },
+    {
+     "type": "existe",
+     "message": "Le schéma n'est pas sauvegardé sur la Clé.",
+     "chemin": "Clé/Projet/schema.png"
+    },
+    {
+     "type": "existe",
+     "message": "L'original doit rester dans Documents : il faut COPIER, pas déplacer.",
+     "chemin": "Documents/Projet/rapport.odt"
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Que veut dire chaque chiffre de la règle ?",
+   "schema": "medias/regle-321.svg",
+   "zones": [
+    {
+     "id": "trois",
+     "x": 18.75,
+     "y": 30
+    },
+    {
+     "id": "deux",
+     "x": 50,
+     "y": 30
+    },
+    {
+     "id": "un",
+     "x": 81.25,
+     "y": 30
+    }
+   ],
+   "etiquettes": [
+    "3 copies",
+    "2 supports différents",
+    "1 copie ailleurs",
+    "3 mots de passe"
+   ],
+   "solution": [
+    0,
+    1,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le dossier de ton ordinateur est synchronisé avec le nuage. Un rançongiciel chiffre tes fichiers. Que se passe-t-il ?",
+   "choix": [
+    "Le nuage garde les bons fichiers à coup sûr",
+    "Rien du tout",
+    "Les fichiers du nuage sont chiffrés aussi : la synchronisation n'est pas une sauvegarde"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "x2",
+   "type": "explorateur",
+   "consigne": "Catastrophe : le rapport du projet a été jeté par erreur ! Ouvre la Corbeille et restaure rapport.odt. Ensuite, supprime pour de bon le programme piégé qui s'y trouve aussi, en vidant la corbeille. Attention à l'ordre !",
+   "points": 3,
+   "depart": {
+    "Documents/": "",
+    "Documents/Projet/": "",
+    "Documents/Projet/schema.png": "@schéma",
+    "Documents/Projet/notes.txt": "notes",
+    "Téléchargements/": "",
+    "Clé/": ""
+   },
+   "corbeille": [
+    {
+     "nom": "rapport.odt",
+     "origine": "Documents/Projet/",
+     "contenu": "Rapport du projet"
+    },
+    {
+     "nom": "cadeau-gratuit.exe",
+     "origine": "Téléchargements/",
+     "contenu": "@programme"
+    }
+   ],
+   "astuce": "Ouvre la Corbeille dans le volet de gauche, clique sur rapport.odt, puis sur « ↩ Restaurer ». Ensuite seulement, « Vider la corbeille » : ce qui s'y trouve encore est supprimé pour de bon.",
+   "verifs": [
+    {
+     "type": "existe",
+     "message": "Le rapport n'est pas revenu dans Documents › Projet.",
+     "chemin": "Documents/Projet/rapport.odt"
+    },
+    {
+     "type": "pasCorbeille",
+     "message": "Le programme piégé est encore dans la corbeille : vide-la.",
+     "nom": "cadeau-gratuit.exe"
+    },
+    {
+     "type": "absent",
+     "message": "Le programme piégé ne doit pas revenir dans Téléchargements !",
+     "chemin": "Téléchargements/cadeau-gratuit.exe"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Hier, ton exposé partagé dans le nuage était parfait. Aujourd'hui, un camarade en a effacé la moitié par erreur. Que faire ?",
+   "choix": [
+    "Ouvrir l'historique des versions et restaurer celle d'hier",
+    "Tout retaper de mémoire",
+    "Vider la corbeille"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

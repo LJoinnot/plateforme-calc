@@ -1,0 +1,139 @@
+{
+ "titre": "La radio",
+ "enonce": "<p>Fais communiquer deux cartes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Règle la radio sur le groupe 12. Le bouton A envoie le nombre 1, le bouton B le nombre 2.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "radio",
+     "message": "A puis B doit envoyer 1 puis 2 sur le groupe 12.",
+     "envoye": [
+      "1",
+      "2"
+     ],
+     "groupe": 12,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       },
+       {
+        "t": 600,
+        "bouton": "B"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": "",
+   "radio": true
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Groupe 12 : quand un nombre est reçu, affiche-le ; si c'est 2, joue en plus la note Do pendant 1 temps.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Les nombres reçus 1 puis 2 doivent s'afficher.",
+     "attendu": [
+      "1",
+      "2"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 1,
+        "groupe": 12
+       },
+       {
+        "t": 2000,
+        "radio": 2,
+        "groupe": 12
+       }
+      ]
+     }
+    },
+    {
+     "type": "sons",
+     "message": "À la réception de 2, la note Do doit être jouée.",
+     "notes": [
+      262
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 2,
+        "groupe": 12
+       }
+      ]
+     }
+    },
+    {
+     "type": "sansErreur",
+     "message": "À la réception de 1, aucun son.",
+     "min": 1,
+     "garde": false,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 1,
+        "groupe": 12
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Un message d'un AUTRE groupe ne doit pas être reçu : il faut régler le groupe 12.",
+     "attendu": [
+      "5"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 9,
+        "groupe": 3
+       },
+       {
+        "t": 600,
+        "radio": 5,
+        "groupe": 12
+       }
+      ]
+     }
+    }
+   ],
+   "points": 4,
+   "depart": "",
+   "radio": true
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Deux équipes utilisent le groupe radio 1. Que se passe-t-il ?",
+   "choix": [
+    "Chaque carte reçoit aussi les messages de l'autre équipe",
+    "Rien de spécial",
+    "Les cartes s'éteignent"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

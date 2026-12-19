@@ -1,0 +1,127 @@
+{
+ "titre": "Ajouter du Wi-Fi",
+ "enonce": "<p>Les portables n'ont pas de câble : il faut un point d'accès.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Ajoute un point d'accès, relie-le au switch par un câble droit, puis connecte les deux portables en « Sans fil ». PC1 doit joindre les deux portables.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 30,
+      "y": 45,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 10,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.10",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "LAP1",
+      "type": "portable",
+      "nom": "LAP1",
+      "x": 75,
+      "y": 18,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.21",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "LAP2",
+      "type": "portable",
+      "nom": "LAP2",
+      "x": 88,
+      "y": 62,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.22",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "appareils",
+     "message": "Ajoute un point d'accès.",
+     "typeAppareil": "ap",
+     "min": 1
+    },
+    {
+     "type": "relie",
+     "message": "Le point d'accès doit être relié au switch.",
+     "a": "SW1",
+     "typeB": "ap"
+    },
+    {
+     "type": "relie",
+     "message": "LAP1 n'est pas connecté au point d'accès.",
+     "a": "LAP1",
+     "typeB": "ap"
+    },
+    {
+     "type": "relie",
+     "message": "LAP2 n'est pas connecté au point d'accès.",
+     "a": "LAP2",
+     "typeB": "ap"
+    },
+    {
+     "type": "joignables",
+     "message": "PC1 et les portables ne se joignent pas."
+    }
+   ],
+   "points": 5,
+   "palette": [
+    "ap",
+    "switch"
+   ],
+   "astuce": "Type de câble « Sans fil » pour les portables ; « Câble droit » entre le point d'accès et le switch."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle bande Wi-Fi porte le plus loin et traverse le mieux les murs ?",
+   "choix": [
+    "2,4 GHz",
+    "5 GHz",
+    "6 GHz"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "titre": "Formatif : le plan d'adressage du labo",
+ "enonce": "<p>Le labo de la station reçoit un petit réseau : 10.20.30.64 / 26.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien vaut 11000000 en décimal ?",
+   "points": 1
+  },
+  {
+   "id": "t1",
+   "type": "texte",
+   "consigne": "Écris 100 en binaire sur 8 bits.",
+   "points": 1
+  },
+  {
+   "id": "t2",
+   "type": "texte",
+   "consigne": "Écris le masque /26 en 4 nombres.",
+   "points": 1
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Combien d'appareils au maximum dans un réseau /26 ?",
+   "points": 1
+  },
+  {
+   "id": "t3",
+   "type": "texte",
+   "consigne": "Adresse de diffusion du réseau 10.20.30.64 / 26 ?",
+   "points": 1
+  },
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Donne aux trois PC une adresse utilisable du réseau 10.20.30.64 / 26 (masque 255.255.255.192), puis vérifie qu'ils se joignent.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 22,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 85,
+      "y": 22,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 15,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "points": 5
+  }
+ ]
+}

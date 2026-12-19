@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "pyt-01",
+   "titre": "Python 1 — Afficher, retenir, demander",
+   "description": "print, variables, types (int, float, str), input et conversions.",
+   "etapes": [
+    {
+     "id": "pyt-01-l1",
+     "type": "lecon",
+     "titre": "Mes premières lignes de Python"
+    },
+    {
+     "id": "pyt-01-e1",
+     "type": "entrainement",
+     "titre": "print et les variables"
+    },
+    {
+     "id": "pyt-01-e2",
+     "type": "entrainement",
+     "titre": "input et les calculs"
+    },
+    {
+     "id": "pyt-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le carnet de bord"
+    }
+   ]
+  },
+  {
+   "id": "pyt-02",
+   "titre": "Python 2 — Les conditions",
+   "description": "if, elif, else, comparaisons, and / or / not.",
+   "etapes": [
+    {
+     "id": "pyt-02-l1",
+     "type": "lecon",
+     "titre": "Décider avec if"
+    },
+    {
+     "id": "pyt-02-e1",
+     "type": "entrainement",
+     "titre": "if et else"
+    },
+    {
+     "id": "pyt-02-e2",
+     "type": "entrainement",
+     "titre": "Plusieurs cas"
+    },
+    {
+     "id": "pyt-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : le contrôle d'accès"
+    }
+   ]
+  },
+  {
+   "id": "pyt-03",
+   "titre": "Python 3 — Les boucles",
+   "description": "for et range, while, compteurs et accumulateurs.",
+   "etapes": [
+    {
+     "id": "pyt-03-l1",
+     "type": "lecon",
+     "titre": "Répéter avec for et while"
+    },
+    {
+     "id": "pyt-03-e1",
+     "type": "entrainement",
+     "titre": "La boucle for"
+    },
+    {
+     "id": "pyt-03-e2",
+     "type": "entrainement",
+     "titre": "La boucle while"
+    },
+    {
+     "id": "pyt-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : le jeu du nombre mystère"
+    }
+   ]
+  },
+  {
+   "id": "pyt-04",
+   "titre": "Python 4 — Les listes",
+   "description": "Créer, lire, modifier et parcourir une liste ; len, sum, max, min.",
+   "etapes": [
+    {
+     "id": "pyt-04-l1",
+     "type": "lecon",
+     "titre": "Ranger des valeurs dans une liste"
+    },
+    {
+     "id": "pyt-04-e1",
+     "type": "entrainement",
+     "titre": "Lire et modifier une liste"
+    },
+    {
+     "id": "pyt-04-e2",
+     "type": "entrainement",
+     "titre": "Parcourir une liste"
+    },
+    {
+     "id": "pyt-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : les relevés de la sonde"
+    }
+   ]
+  },
+  {
+   "id": "pyt-05",
+   "titre": "Python 5 — Fonctions et textes",
+   "description": "def, paramètres, return ; parcourir et transformer des chaînes ; le chiffre de César.",
+   "etapes": [
+    {
+     "id": "pyt-05-l1",
+     "type": "lecon",
+     "titre": "Fonctions et chaînes de caractères"
+    },
+    {
+     "id": "pyt-05-e1",
+     "type": "entrainement",
+     "titre": "Écrire des fonctions"
+    },
+    {
+     "id": "pyt-05-e2",
+     "type": "entrainement",
+     "titre": "Jouer avec les textes"
+    },
+    {
+     "id": "pyt-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : le message secret"
+    }
+   ]
+  },
+  {
+   "id": "pyt-06",
+   "titre": "Python 6 — Mini-projets",
+   "description": "Construire un programme complet : découper le problème, conditions imbriquées, menu, saisies vérifiées, tests.",
+   "etapes": [
+    {
+     "id": "pyt-06-l1",
+     "type": "lecon",
+     "titre": "Construire un programme complet"
+    },
+    {
+     "id": "pyt-06-e1",
+     "type": "entrainement",
+     "titre": "Mini-projet : le distributeur de la station"
+    },
+    {
+     "id": "pyt-06-e2",
+     "type": "entrainement",
+     "titre": "Mini-projet : le carnet de notes"
+    },
+    {
+     "id": "pyt-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : la billetterie de la navette"
+    }
+   ]
+  },
+  {
+   "id": "pyt-eval",
+   "titre": "Évaluation — Python",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "pyt-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : l'ordinateur de bord"
+    }
+   ]
+  }
+ ]
+}

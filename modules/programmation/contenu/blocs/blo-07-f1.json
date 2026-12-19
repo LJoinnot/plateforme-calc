@@ -1,0 +1,153 @@
+{
+ "titre": "Formatif : la patrouille du rover",
+ "enonce": "<p>Le rover part en patrouille autour de la base.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : avance d'environ 45 cm jusqu'au coin, tourne d'un quart de tour vers la gauche, avance d'environ 1 m jusqu'à la base, arrête-toi et allume les phares verts. Sans toucher de mur.",
+   "langage": "blocs",
+   "points": 5,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 240,
+     "h": 180,
+     "depart": {
+      "x": 30,
+      "y": 150,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 90,
+       "y": 0,
+       "l": 140,
+       "h": 110
+      }
+     ],
+     "zones": [
+      {
+       "id": "coin",
+       "nom": "Coin",
+       "x": 75,
+       "y": 150,
+       "r": 18
+      },
+      {
+       "id": "base",
+       "nom": "Base",
+       "x": 75,
+       "y": 50,
+       "r": 20
+      }
+     ]
+    },
+    "duree": 15000
+   },
+   "categories": [
+    "base",
+    "rover"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Le garde-barrière : le rover avance ; dès qu'un obstacle est à moins de 20 cm, il s'arrête et allume ses phares rouges. Il ne doit jamais toucher le mur, où qu'il soit.",
+   "langage": "blocs",
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "monde": {
+    "arene": {
+     "l": 220,
+     "h": 150,
+     "depart": {
+      "x": 20,
+      "y": 75,
+      "cap": 0
+     },
+     "murs": [
+      {
+       "x": 180,
+       "y": 20,
+       "l": 10,
+       "h": 110
+      }
+     ],
+     "zones": [
+      {
+       "id": "pres-du-mur",
+       "nom": "Stop ici",
+       "x": 155,
+       "y": 75,
+       "r": 14
+      }
+     ]
+    },
+    "duree": 12000
+   },
+   "categories": [
+    "base",
+    "logique",
+    "rover"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Le rover roule à 60 cm par seconde. Quelle distance parcourt-il en 2 secondes ?",
+   "choix": [
+    "120 cm",
+    "30 cm",
+    "62 cm"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Pourquoi un rover qui roule vite doit-il freiner plus tôt ?",
+   "choix": [
+    "Parce que ses capteurs voient moins loin",
+    "Parce que sa distance de freinage est plus longue",
+    "Parce que ses piles se vident"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

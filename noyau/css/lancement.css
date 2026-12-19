@@ -84,6 +84,7 @@ a.planete-active:hover::before, a.planete-active:focus-visible::before { box-sha
 a.planete-active:hover .planete-nom, a.planete-active:focus-visible .planete-nom { background: #0369a1; }
 a.planete:focus-visible { outline: none; }
 .planete-verrouillee { opacity: .8; }
+.planete-verrouillee.planete-apercu { opacity: 1; }
 a.planete-verrouillee .planete-sous { color: #fbbf24; }
 @media (max-width: 619px) { .planete { max-width: 46%; } .planete-nom { font-size: .78rem; margin-top: 1.3rem; } .planete::before { width: 2rem; height: 2rem; } }
 
@@ -106,3 +107,13 @@ a.planete-verrouillee .planete-sous { color: #fbbf24; }
 .lancement-diapo b + b { width: 60%; }
 @keyframes lancement-diapo { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lancement-touches span, .lancement-page span, .lancement-diapo { animation-duration: 1ms; animation-delay: 0s; } }
+
+/* Une galaxie par année (accueil) : onglets au-dessus de la carte stellaire */
+.galaxies { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 -.4rem; }
+.galaxie-onglet { font: inherit; font-weight: 700; padding: .45rem .9rem; border-radius: 999px; border: 2px solid #24406b; background: #0e1628; color: #cbd5e1; cursor: pointer; overflow-wrap: anywhere; }
+.galaxie-onglet:hover, .galaxie-onglet:focus-visible { border-color: #7dd3fc; color: #7dd3fc; outline: none; }
+.galaxie-onglet.actif { background: linear-gradient(90deg, #1d3d6b, #3b0764); border-color: #7dd3fc; color: #f1f5f9; box-shadow: 0 0 12px rgba(125, 211, 252, .35); }
+.galaxie-carte { position: relative; }
+/* Galaxie encore vide (5e) : message centré sur le ciel étoilé, jamais coupé */
+.galaxie-vide { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(90%, 28rem); margin: 0; padding: .8rem 1rem; text-align: center;
+  background: rgba(7, 11, 29, .85); border: 2px dashed #24406b; border-radius: 12px; color: #cbd5e1; font-weight: 600; overflow-wrap: anywhere; }

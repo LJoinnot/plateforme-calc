@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="300" fill="#f8fafc"/>
+<rect x="30" y="40" width="740" height="56" rx="28" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<g id="cadenas"><text x="58" y="77" font-size="24">🔒</text></g>
+<g id="protocole"><text x="96" y="76" font-size="22" fill="#15803d" font-family="monospace">https://</text></g>
+<g id="sous-domaine"><text x="230" y="76" font-size="22" fill="#7c3aed" font-family="monospace">www.</text></g>
+<g id="domaine"><text x="296" y="76" font-size="22" font-weight="bold" fill="#0f172a" font-family="monospace">astro-ecole.be</text></g>
+<g id="chemin"><text x="520" y="76" font-size="22" fill="#64748b" font-family="monospace">/inscription</text></g>
+<text x="30" y="150" font-size="16" fill="#0f172a">Le nom de domaine, c'est ce qui est juste avant le premier « / » seul :</text>
+<text x="30" y="176" font-size="16" fill="#0f172a">il dit vraiment CHEZ QUI on est.</text>
+<rect x="30" y="200" width="740" height="56" rx="28" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+<g id="piege"><text x="58" y="236" font-size="19" font-family="monospace" fill="#0f172a">https://astro-ecole.be.<tspan font-weight="bold" fill="#e11d48">inscription-gratuite.top</tspan>/login</text></g>
+</svg>

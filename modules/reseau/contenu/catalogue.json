@@ -1,0 +1,209 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "res-01",
+   "titre": "Réseau 1 — Qu'est-ce qu'un réseau ?",
+   "description": "À quoi sert un réseau, LAN, WAN, Internet, client-serveur, les équipements et les supports.",
+   "etapes": [
+    {
+     "id": "res-01-l1",
+     "type": "lecon",
+     "titre": "Les réseaux autour de nous"
+    },
+    {
+     "id": "res-01-e1",
+     "type": "entrainement",
+     "titre": "Le vocabulaire du réseau"
+    },
+    {
+     "id": "res-01-e2",
+     "type": "entrainement",
+     "titre": "Mon premier réseau local"
+    },
+    {
+     "id": "res-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : la salle informatique de la station"
+    }
+   ]
+  },
+  {
+   "id": "res-02",
+   "titre": "Réseau 2 — Les topologies",
+   "description": "Bus, anneau, étoile, arbre, maillée : la forme d'un réseau et sa résistance aux pannes.",
+   "etapes": [
+    {
+     "id": "res-02-l1",
+     "type": "lecon",
+     "titre": "La forme d'un réseau"
+    },
+    {
+     "id": "res-02-e1",
+     "type": "entrainement",
+     "titre": "Reconnaître les topologies"
+    },
+    {
+     "id": "res-02-e2",
+     "type": "entrainement",
+     "titre": "Construire une étoile"
+    },
+    {
+     "id": "res-02-e3",
+     "type": "entrainement",
+     "titre": "L'étoile étendue"
+    },
+    {
+     "id": "res-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : le réseau qui ne tombe jamais"
+    }
+   ]
+  },
+  {
+   "id": "res-03",
+   "titre": "Réseau 3 — Binaire et adresses IP",
+   "description": "Bits et octets, conversions, adresse IPv4, masque, adresse de réseau et de diffusion, adresses privées, MAC.",
+   "etapes": [
+    {
+     "id": "res-03-l1",
+     "type": "lecon",
+     "titre": "Parler binaire"
+    },
+    {
+     "id": "res-03-l2",
+     "type": "lecon",
+     "titre": "L'adresse IP et le masque"
+    },
+    {
+     "id": "res-03-e1",
+     "type": "entrainement",
+     "titre": "Convertir en binaire"
+    },
+    {
+     "id": "res-03-e2",
+     "type": "entrainement",
+     "titre": "Masques et réseaux"
+    },
+    {
+     "id": "res-03-e3",
+     "type": "entrainement",
+     "titre": "Adresser un réseau"
+    },
+    {
+     "id": "res-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : le plan d'adressage du labo"
+    }
+   ]
+  },
+  {
+   "id": "res-04",
+   "titre": "Réseau 4 — Modèles et protocoles",
+   "description": "Les couches OSI et TCP/IP, l'encapsulation, TCP et UDP, les protocoles et leurs ports.",
+   "etapes": [
+    {
+     "id": "res-04-l1",
+     "type": "lecon",
+     "titre": "Les couches du réseau"
+    },
+    {
+     "id": "res-04-e1",
+     "type": "entrainement",
+     "titre": "Les couches dans l'ordre"
+    },
+    {
+     "id": "res-04-e2",
+     "type": "entrainement",
+     "titre": "Protocoles et ports"
+    },
+    {
+     "id": "res-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : le voyage d'un message"
+    }
+   ]
+  },
+  {
+   "id": "res-05",
+   "titre": "Réseau 5 — Câbles, Wi-Fi et commutation",
+   "description": "Paire torsadée, RJ45, câble droit ou croisé, fibre, Wi-Fi, hub et switch, adresses MAC.",
+   "etapes": [
+    {
+     "id": "res-05-l1",
+     "type": "lecon",
+     "titre": "Câbles, ondes et switchs"
+    },
+    {
+     "id": "res-05-e1",
+     "type": "entrainement",
+     "titre": "Le bon câble"
+    },
+    {
+     "id": "res-05-e2",
+     "type": "entrainement",
+     "titre": "Câbler la salle"
+    },
+    {
+     "id": "res-05-e3",
+     "type": "entrainement",
+     "titre": "Ajouter du Wi-Fi"
+    },
+    {
+     "id": "res-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : le câblage du hangar"
+    }
+   ]
+  },
+  {
+   "id": "res-06",
+   "titre": "Réseau 6 — Routage, DHCP, DNS et dépannage",
+   "description": "Passerelle et routeur, routes, adresses automatiques, noms de domaine, ping, ipconfig, tracert, méthode de dépannage.",
+   "etapes": [
+    {
+     "id": "res-06-l1",
+     "type": "lecon",
+     "titre": "Relier les réseaux"
+    },
+    {
+     "id": "res-06-l2",
+     "type": "lecon",
+     "titre": "Dépanner un réseau"
+    },
+    {
+     "id": "res-06-e1",
+     "type": "entrainement",
+     "titre": "Le routeur et la passerelle"
+    },
+    {
+     "id": "res-06-e2",
+     "type": "entrainement",
+     "titre": "DHCP et DNS"
+    },
+    {
+     "id": "res-06-e3",
+     "type": "entrainement",
+     "titre": "La station en panne"
+    },
+    {
+     "id": "res-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'équipe de dépannage"
+    }
+   ]
+  },
+  {
+   "id": "res-eval",
+   "titre": "Évaluation — Réseau",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "res-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : le réseau de la base lunaire"
+    }
+   ]
+  }
+ ]
+}

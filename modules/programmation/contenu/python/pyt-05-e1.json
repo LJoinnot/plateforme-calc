@@ -1,0 +1,138 @@
+{
+ "titre": "Écrire des fonctions",
+ "enonce": "<p>Range ton code dans des fonctions qui renvoient un résultat.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris une fonction carre(n) qui renvoie n × n.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "carre ne renvoie pas le bon résultat.",
+     "nom": "carre",
+     "appels": [
+      {
+       "args": [
+        3
+       ],
+       "retour": 9
+      },
+      {
+       "args": [
+        0
+       ],
+       "retour": 0
+      },
+      {
+       "args": [
+        -4
+       ],
+       "retour": 16
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction est_majeur(age) qui renvoie True si age vaut au moins 18, sinon False.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "est_majeur ne renvoie pas le bon booléen.",
+     "nom": "est_majeur",
+     "appels": [
+      {
+       "args": [
+        18
+       ],
+       "retour": true
+      },
+      {
+       "args": [
+        17
+       ],
+       "retour": false
+      },
+      {
+       "args": [
+        40
+       ],
+       "retour": true
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Écris une fonction moyenne(liste) qui renvoie la moyenne des nombres de la liste.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "moyenne ne renvoie pas le bon résultat.",
+     "nom": "moyenne",
+     "appels": [
+      {
+       "args": [
+        [
+         10,
+         20
+        ]
+       ],
+       "retour": 15
+      },
+      {
+       "args": [
+        [
+         1,
+         2,
+         3,
+         4
+        ]
+       ],
+       "retour": {
+        "float": 2.5
+       }
+      },
+      {
+       "args": [
+        [
+         7
+        ]
+       ],
+       "retour": 7
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle est la différence entre print et return ?",
+   "choix": [
+    "print montre à l'écran ; return donne le résultat au programme",
+    "Aucune",
+    "return affiche en couleur"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

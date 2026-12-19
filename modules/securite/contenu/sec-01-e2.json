@@ -1,0 +1,94 @@
+{
+ "titre": "Combien de combinaisons ?",
+ "enonce": "<p>Calcule pourquoi la longueur compte tant.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Un code PIN de 4 chiffres (0 à 9). Combien de codes différents ?",
+   "attendu": 10000,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "10 possibilités pour le 1er chiffre, × 10 pour le 2e… soit 10 × 10 × 10 × 10."
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Un mot de passe de 3 lettres minuscules (26 lettres). Combien de possibilités ?",
+   "attendu": 17576,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "26 × 26 × 26."
+  },
+  {
+   "id": "n3",
+   "type": "nombre",
+   "consigne": "Un programme teste 1 milliard de mots de passe par seconde. Combien de SECONDES pour tester les 10 000 codes PIN ? (réponse décimale)",
+   "attendu": 1e-05,
+   "tolerance": 1e-06,
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Qu'est-ce qui rend un mot de passe le plus difficile à deviner ?",
+   "choix": [
+    "Le fait qu'il contienne mon prénom",
+    "Une majuscule au début",
+    "Sa longueur"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Programme un vérificateur : demande un mot de passe. S'il a au moins 12 caractères, affiche « solide », sinon « trop court ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "« azerty » est trop court.",
+     "attendu": [
+      "trop court"
+     ],
+     "scenario": {
+      "entrees": [
+       "azerty"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "« Girafe-Volcan-7 » est solide.",
+     "attendu": [
+      "solide"
+     ],
+     "scenario": {
+      "entrees": [
+       "Girafe-Volcan-7"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "12 caractères tout juste : solide.",
+     "attendu": [
+      "solide"
+     ],
+     "scenario": {
+      "entrees": [
+       "abcdefghijkl"
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": "",
+   "astuce": "len(texte) donne le nombre de caractères."
+  }
+ ]
+}

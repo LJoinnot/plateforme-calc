@@ -8,5 +8,14 @@ export const MODULES_THEORIE = {
   "traitement-texte": { id: "traitement-texte", app: "txt", route: "#/traitement-texte", titre: "Traitement de texte", contenu: "modules/traitement-texte/contenu/", ambiance: "traitement-texte" },
   // Logiciel de présentation AstroDiapo (diapositives, transitions, animations, diaporama)
   presentations: { id: "presentations", app: "dia", route: "#/presentations", titre: "Présentations", contenu: "modules/presentations/contenu/", ambiance: "presentations" },
+  // Galaxie des 4e : programmation (blocs → Python de l'éditeur → Python) avec la carte AstroBit, le rover et le drone simulés ;
+  // sécurité (comptes, fichiers, données). Activité « programme » : modules/programmation/js/atelier.js.
+  blocs: { id: "blocs", app: "blo", route: "#/blocs", titre: "Programmation par blocs", contenu: "modules/programmation/contenu/blocs/", ambiance: "blocs" },
+  "python-editeur": { id: "python-editeur", app: "mpy", route: "#/python-editeur", titre: "Python de l'éditeur", contenu: "modules/programmation/contenu/python-editeur/", ambiance: "python-editeur" },
+  python: { id: "python", app: "pyt", route: "#/python", titre: "Python", contenu: "modules/programmation/contenu/python/", ambiance: "python" },
+  securite: { id: "securite", app: "sec", route: "#/securite", titre: "Sécurité", contenu: "modules/securite/contenu/", ambiance: "securite" },
+  // Galaxie des 6e : réseau (vocabulaire, topologies, adressage, modèles, câbles, routage, dépannage) ; activité « reseau » : simulateur
+  // AstroRéseau (modules/reseau/js/astroreseau.js), corrigé par le moteur partagé AstroReseau.
+  reseau: { id: "reseau", app: "res", route: "#/reseau", titre: "Réseau", contenu: "modules/reseau/contenu/", ambiance: "reseau" },
 };
 export const moduleParApp = (app) => Object.values(MODULES_THEORIE).find((m) => m.app === app) || null;

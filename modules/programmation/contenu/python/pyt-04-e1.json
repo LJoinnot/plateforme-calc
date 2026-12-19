@@ -1,0 +1,51 @@
+{
+ "titre": "Lire et modifier une liste",
+ "enonce": "<p>Indices, ajouts, remplacements.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Avec la liste donnée, affiche le premier élément, le dernier, puis la longueur de la liste (3 lignes).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut Mercure, Neptune puis 8.",
+     "attendu": [
+      "Mercure",
+      "Neptune",
+      "8"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "planetes = [\"Mercure\", \"Vénus\", \"Terre\", \"Mars\", \"Jupiter\", \"Saturne\", \"Uranus\", \"Neptune\"]\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Ajoute « Pluton » à la fin de l'équipage, remplace « Zoé » par « Inès », puis affiche la liste.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "La liste finale doit être ['Lina', 'Inès', 'Noah', 'Pluton'].",
+     "attendu": [
+      "['Lina', 'Inès', 'Noah', 'Pluton']"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "equipage = [\"Lina\", \"Zoé\", \"Noah\"]\n"
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Dans liste = [5, 8, 13, 21], que vaut liste[2] ?",
+   "attendu": 13,
+   "tolerance": 0,
+   "points": 1
+  }
+ ]
+}

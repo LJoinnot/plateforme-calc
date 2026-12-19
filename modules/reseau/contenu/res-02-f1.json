@@ -1,0 +1,154 @@
+{
+ "titre": "Formatif : le réseau qui ne tombe jamais",
+ "enonce": "<p>Le centre de contrôle veut un réseau qui survit à la coupure d'un câble entre switchs.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "etiqueter",
+   "consigne": "Nomme chaque topologie.",
+   "schema": "medias/topologies.svg",
+   "zones": [
+    {
+     "id": "bus",
+     "x": 17,
+     "y": 25
+    },
+    {
+     "id": "etoile",
+     "x": 83,
+     "y": 24
+    },
+    {
+     "id": "maille",
+     "x": 50,
+     "y": 74
+    }
+   ],
+   "etiquettes": [
+    "Bus",
+    "Étoile",
+    "Maillée",
+    "Anneau"
+   ],
+   "points": 2
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Maillage complet de 8 équipements : combien de câbles ?",
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Pourquoi le maillage complet est-il rare dans un réseau local ?",
+   "choix": [
+    "Il coûte très cher en câbles et en ports",
+    "Il est trop lent",
+    "Il ne résiste pas aux pannes"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Relie les trois switchs entre eux en maillage : chaque switch relié aux deux autres. Les trois PC doivent se joindre.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 22,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "SW2",
+      "type": "switch",
+      "nom": "SW2",
+      "x": 22,
+      "y": 70,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "SW3",
+      "type": "switch",
+      "nom": "SW3",
+      "x": 78,
+      "y": 70,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 22,
+      "y": 18,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.2.0.1",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 8,
+      "y": 40,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.2.0.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 92,
+      "y": 40,
+      "cfg": {
+       "mode": "statique",
+       "ip": "10.2.0.3",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC2",
+      "b": "SW2",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW3",
+      "type": "droit"
+     },
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "points": 5
+  }
+ ]
+}

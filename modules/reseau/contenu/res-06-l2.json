@@ -1,0 +1,82 @@
+{
+ "titre": "Dépanner un réseau",
+ "sections": [
+  {
+   "titre": "Une méthode, pas de la chance",
+   "html": "<p>« Internet ne marche pas » : avant de tout redémarrer au hasard, on <strong>teste couche par couche, du bas vers le haut</strong>. Le premier test qui échoue montre où est la panne.</p><ol><li><strong>Physique</strong> : le câble est-il branché ? Le voyant de la prise clignote-t-il ? Le Wi-Fi est-il connecté ?</li><li><strong>ipconfig</strong> : ai-je une adresse ? Est-elle dans le bon réseau ? 169.254.x.x = pas de DHCP. Le masque et la passerelle sont-ils corrects ?</li><li><strong>ping 127.0.0.1</strong> : ma propre carte réseau répond-elle ?</li><li><strong>ping de la passerelle</strong> : mon réseau local fonctionne-t-il ?</li><li><strong>ping d'une adresse IP extérieure</strong> : le routage fonctionne-t-il ?</li><li><strong>ping d'un nom</strong> : le DNS fonctionne-t-il ?</li></ol>"
+  },
+  {
+   "titre": "Les pannes les plus courantes",
+   "html": "<table><tr><th>Symptôme</th><th>Cause probable</th></tr><tr><td>« Média déconnecté »</td><td>câble débranché, abîmé, ou mauvais type de câble</td></tr><tr><td>Adresse 169.254.x.x</td><td>serveur DHCP absent ou injoignable</td></tr><tr><td>Joint ses voisins mais pas l'extérieur</td><td>passerelle absente ou fausse ; masque faux</td></tr><tr><td>Joint les adresses IP mais pas les noms</td><td>serveur DNS absent ou faux</td></tr><tr><td>Marche puis coupe, message « conflit d'adresses »</td><td>deux appareils ont la même IP</td></tr><tr><td>Personne ne joint ce PC</td><td>adresse dans le mauvais réseau ; pare-feu qui bloque</td></tr></table>"
+  },
+  {
+   "titre": "Lire les réponses de ping",
+   "html": "<ul><li><code>Réponse de 192.168.1.2 : octets=32 temps&lt;1ms TTL=128</code> : tout va bien.</li><li><code>Délai d'attente de la demande dépassé.</code> : le message part mais personne ne répond (appareil éteint, mauvaise adresse, câble coupé plus loin, pare-feu).</li><li><code>Hôte de destination inaccessible.</code> : pas de chemin (passerelle absente, routeur sans route).</li><li><code>Échec de la transmission. Défaillance générale.</code> : ta carte n'est pas prête (câble, adresse).</li><li><code>La requête Ping n'a pas pu trouver l'hôte</code> : le nom n'a pas été traduit (DNS).</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Dépanner du bas vers le haut",
+  "fichier": "medias/depannage.svg",
+  "etapes": [
+   {
+    "texte": "La méthode : six questions, dans l'ordre. Au premier « non », on a trouvé la couche en panne.",
+    "allumer": []
+   },
+   {
+    "texte": "1. Le physique : câble, voyant, Wi-Fi.",
+    "montrer": [
+     "#d1"
+    ],
+    "allumer": [
+     "#d1"
+    ]
+   },
+   {
+    "texte": "2. ipconfig : une adresse correcte ? (169.254… = pas de DHCP).",
+    "montrer": [
+     "#d2"
+    ],
+    "allumer": [
+     "#d2"
+    ]
+   },
+   {
+    "texte": "3. ping 127.0.0.1 : la carte réseau elle-même.",
+    "montrer": [
+     "#d3"
+    ],
+    "allumer": [
+     "#d3"
+    ]
+   },
+   {
+    "texte": "4. ping de la passerelle : le réseau local.",
+    "montrer": [
+     "#d4"
+    ],
+    "allumer": [
+     "#d4"
+    ]
+   },
+   {
+    "texte": "5. ping d'une adresse extérieure : le routage.",
+    "montrer": [
+     "#d5"
+    ],
+    "allumer": [
+     "#d5"
+    ]
+   },
+   {
+    "texte": "6. ping d'un nom : le DNS. Si tout répond, le réseau va bien !",
+    "montrer": [
+     "#d6"
+    ],
+    "allumer": [
+     "#d6"
+    ]
+   }
+  ]
+ }
+}

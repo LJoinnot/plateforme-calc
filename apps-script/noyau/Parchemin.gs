@@ -17,10 +17,11 @@ function texteParchemin() {
 // Cartes du CMD (CARDS_CATALOG de modules/cmd/index.html)
 var CMD_CARTES = ["hub", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "astral",
   "c_cosmo", "c_bot7", "c_vega", "c_lyra", "c_kryx", "c_calmar", "c_tri", "c_joker", "c_tresor"];
-var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations" };
+var NOMS_ALBUMS = { calc: "Tableur", web: "HTML et CSS", word: "Traitement de texte", commun: "Cartes communes", cmd: "Invite de commande", mat: "Le matériel", log: "Logiciels et systèmes", cla: "Utiliser le clavier", txt: "Traitement de texte (AstroTexte)", dia: "Présentations", blo: "Programmation par blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité", res: "Réseau" };
 // Albums des modules encore MASQUÉS aux élèves (modules/modules.json) : ils ne comptent pas pour le parchemin.
 // À l'ouverture d'un module, retirer son album de cette liste (sinon le parchemin s'obtiendrait sans lui).
-var ALBUMS_HORS_PARCHEMIN = []; // albums des modules encore masqués (ne comptent pas pour le parchemin)
+var ALBUMS_HORS_PARCHEMIN = ["blo", "mpy", "pyt", "sec", "res"]; // albums des modules encore masqués (ne comptent pas pour le parchemin)
+// blo, mpy, pyt et sec appartiennent à la galaxie des 4e, res à celle des 6e : ils ne comptent jamais pour le parchemin des 3e.
 
 function cleParchemin(code) { return "parchemin_" + code; }
 function parcheminDebloque(u) {

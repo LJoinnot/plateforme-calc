@@ -1,0 +1,35 @@
+{
+ "titre": "Formatif : le niveau à bulle",
+ "enonce": "<p>Les astronautes doivent poser leur module bien à plat. Programme un niveau à bulle.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Toujours : lis x = input.acceleration(Dimension.X). Si x est plus petit que −200, affiche la flèche vers l'ouest ; sinon si x est plus grand que 200, la flèche vers l'est ; sinon, l'icône « oui ».",
+   "langage": "makecode",
+   "points": 5,
+   "depart": "def on_forever():\n    pass\nbasic.forever(on_forever)\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Bouton A : avec une boucle for, affiche les nombres de 1 à 5 (une seule ligne basic.show_number).",
+   "langage": "makecode",
+   "points": 3,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que donne range(3, 7) ?",
+   "choix": [
+    "3, 4, 5, 6, 7",
+    "3, 4, 5, 6",
+    "4, 5, 6, 7"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

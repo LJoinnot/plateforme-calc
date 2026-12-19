@@ -1,0 +1,89 @@
+{
+ "titre": "print et les variables",
+ "enonce": "<p>Tes premières lignes dans la console.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Affiche deux lignes : « Bonjour, équipage ! » puis « Décollage dans 3 minutes. »",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "La console doit afficher exactement ces deux lignes.",
+     "attendu": [
+      "Bonjour, équipage !",
+      "Décollage dans 3 minutes."
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "",
+   "astuce": "Un print par ligne ; le texte entre guillemets."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Les variables planete et distance sont données. Complète pour afficher : « Mars est à 225 millions de km. » en utilisant les variables (une f-string).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "La phrase affichée n'est pas la bonne.",
+     "attendu": [
+      "Mars est à 225 millions de km."
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Utilise une f-string : f\"…{planete}…\".",
+     "contient": "fstring",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "planete = \"Mars\"\ndistance = 225\n"
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque valeur à son type.",
+   "gauche": [
+    "42",
+    "3.14",
+    "\"Bonjour\"",
+    "True"
+   ],
+   "droite": [
+    "int",
+    "float",
+    "str",
+    "bool"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Que vaut 17 // 5 ?",
+   "attendu": 3,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Que vaut 17 % 5 ?",
+   "attendu": 2,
+   "tolerance": 0,
+   "points": 1
+  }
+ ]
+}

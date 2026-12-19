@@ -1,0 +1,167 @@
+{
+ "titre": "Relier les réseaux",
+ "sections": [
+  {
+   "titre": "La passerelle par défaut",
+   "html": "<p>Un appareil sait parler directement aux appareils de <strong>son</strong> réseau (même partie réseau). Pour tout le reste — un autre réseau, Internet — il envoie le paquet à sa <strong>passerelle par défaut</strong> : l'adresse du <strong>routeur</strong> de son réseau. C'est la « porte de sortie ».</p><p>Sans passerelle, ou avec une passerelle fausse, le PC parle à ses voisins mais pas au reste du monde : « Hôte de destination inaccessible ». La passerelle doit être <strong>dans le même réseau</strong> que le PC.</p>"
+  },
+  {
+   "titre": "Le routeur et sa table de routage",
+   "html": "<p>Un <strong>routeur</strong> a <strong>une interface par réseau</strong>, chacune avec une adresse de ce réseau (souvent la première : <code>.1</code>). Quand un paquet arrive, il lit l'adresse IP de destination et consulte sa <strong>table de routage</strong> :</p><ul><li>les réseaux <strong>directement connectés</strong> (ses interfaces) : il livre ;</li><li>des <strong>routes</strong> « pour aller au réseau X, passe par le routeur Y » : statiques (écrites à la main) ou apprises automatiquement (protocoles de routage) ;</li><li>une <strong>route par défaut</strong> (0.0.0.0/0) : « tout le reste, vers Internet ».</li></ul><p>À chaque routeur traversé, le paquet fait un <strong>saut</strong> ; son compteur <strong>TTL</strong> baisse de 1 pour qu'un paquet perdu ne tourne pas sans fin.</p>"
+  },
+  {
+   "titre": "DHCP : les adresses automatiques",
+   "html": "<p>Régler l'adresse de 500 PC à la main ? Impossible. Le <strong>serveur DHCP</strong> distribue automatiquement une adresse IP, le masque, la passerelle et le serveur DNS, pour une durée limitée (le <strong>bail</strong>). En 4 messages : <strong>D</strong>iscover (« y a-t-il un serveur DHCP ? », en diffusion), <strong>O</strong>ffer (« je te propose 192.168.1.100 »), <strong>R</strong>equest (« je la prends »), <strong>A</strong>ck (« c'est noté »).</p><p>La demande est une <strong>diffusion</strong> : elle ne traverse pas le routeur. Il faut donc un serveur DHCP dans chaque réseau local (souvent, c'est le routeur ou la box qui s'en charge). Sans réponse, l'ordinateur se donne une adresse 169.254.x.x et ne joint plus rien.</p>"
+  },
+  {
+   "titre": "DNS : l'annuaire des noms",
+   "html": "<p>Retenir <code>142.250.74.110</code> ? Personne. On tape un <strong>nom de domaine</strong> (<code>www.station.astro</code>) et le <strong>serveur DNS</strong> répond l'adresse IP correspondante, comme un annuaire. Si le DNS ne répond pas, Internet a l'air « en panne » alors que les adresses IP fonctionnent encore.</p><p>Les noms sont organisés en arbre, lus de droite à gauche : <code>.be</code> (domaine de premier niveau), <code>ecole.be</code>, <code>www.ecole.be</code>.</p>"
+  },
+  {
+   "titre": "Les commandes de diagnostic",
+   "html": "<table><tr><th>Commande</th><th>Ce qu'elle fait</th></tr><tr><td><code>ipconfig</code> (<code>/all</code>)</td><td>affiche l'adresse IP, le masque, la passerelle (et le DHCP, le DNS, l'adresse MAC)</td></tr><tr><td><code>ping adresse</code></td><td>envoie 4 petits messages (protocole ICMP) et attend les réponses : l'appareil est-il joignable ?</td></tr><tr><td><code>tracert adresse</code></td><td>montre la liste des routeurs traversés jusqu'à la destination</td></tr><tr><td><code>nslookup nom</code></td><td>demande au serveur DNS l'adresse d'un nom</td></tr></table><p>Elles existent dans l'invite de commandes de tous les systèmes (parfois sous un nom proche : <code>ip a</code>, <code>traceroute</code>).</p>"
+  }
+ ],
+ "demo": {
+  "type": "reseau",
+  "titre": "Deux réseaux, un routeur, une passerelle",
+  "depart": {
+   "appareils": [
+    {
+     "id": "PC1",
+     "type": "pc",
+     "nom": "PC1",
+     "x": 10,
+     "y": 25,
+     "cfg": {
+      "mode": "statique",
+      "ip": "192.168.1.10",
+      "masque": "255.255.255.0",
+      "passerelle": "",
+      "dns": ""
+     }
+    },
+    {
+     "id": "SW1",
+     "type": "switch",
+     "nom": "SW1",
+     "x": 30,
+     "y": 55,
+     "cfg": {}
+    },
+    {
+     "id": "R1",
+     "type": "routeur",
+     "nom": "R1",
+     "x": 50,
+     "y": 30,
+     "cfg": {
+      "interfaces": {
+       "g0": {
+        "ip": "192.168.1.1",
+        "masque": "255.255.255.0"
+       },
+       "g1": {
+        "ip": "192.168.2.1",
+        "masque": "255.255.255.0"
+       }
+      },
+      "routes": []
+     }
+    },
+    {
+     "id": "SW2",
+     "type": "switch",
+     "nom": "SW2",
+     "x": 70,
+     "y": 55,
+     "cfg": {}
+    },
+    {
+     "id": "SRV",
+     "type": "serveur",
+     "nom": "Serveur",
+     "x": 90,
+     "y": 25,
+     "cfg": {
+      "mode": "statique",
+      "ip": "192.168.2.20",
+      "masque": "255.255.255.0",
+      "passerelle": "192.168.2.1",
+      "dns": ""
+     }
+    }
+   ],
+   "cables": [
+    {
+     "a": "PC1",
+     "b": "SW1",
+     "type": "droit"
+    },
+    {
+     "a": "SW1",
+     "b": "R1",
+     "type": "droit"
+    },
+    {
+     "a": "R1",
+     "b": "SW2",
+     "type": "droit"
+    },
+    {
+     "a": "SW2",
+     "b": "SRV",
+     "type": "droit"
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "À gauche, le réseau 192.168.1.0/24 ; à droite, le réseau 192.168.2.0/24. Le routeur R1 a une patte dans chacun.",
+    "allumer": [
+     "R1"
+    ]
+   },
+   {
+    "texte": "PC1 essaie de joindre le serveur… mais il n'a pas de passerelle.",
+    "action": "commande",
+    "de": "PC1",
+    "valeur": "ping 192.168.2.20",
+    "pause": 3200
+   },
+   {
+    "texte": "« Hôte de destination inaccessible » : PC1 ne sait pas par où sortir de son réseau.",
+    "action": "commande",
+    "de": "PC1",
+    "valeur": "ipconfig",
+    "pause": 3200
+   },
+   {
+    "texte": "On lui donne la passerelle : l'adresse du routeur dans son réseau, 192.168.1.1.",
+    "action": "configurer",
+    "id": "PC1",
+    "cfg": {
+     "passerelle": "192.168.1.1"
+    },
+    "allumer": [
+     "PC1",
+     "R1"
+    ]
+   },
+   {
+    "texte": "Nouveau ping : le paquet traverse le switch, le routeur, l'autre switch… et revient !",
+    "action": "commande",
+    "de": "PC1",
+    "valeur": "ping 192.168.2.20",
+    "pause": 3800
+   },
+   {
+    "texte": "tracert montre le chemin : un saut par le routeur, puis le serveur.",
+    "action": "commande",
+    "de": "PC1",
+    "valeur": "tracert 192.168.2.20",
+    "pause": 3800
+   }
+  ]
+ }
+}

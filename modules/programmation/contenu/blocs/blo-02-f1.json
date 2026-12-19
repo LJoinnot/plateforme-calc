@@ -1,0 +1,41 @@
+{
+ "titre": "Formatif : la station météo",
+ "enonce": "<p>La base lunaire a besoin d'une petite station météo.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Bouton A : affiche la température. Bouton B : affiche le niveau de lumière. Secouer : joue la note Do pendant 1 temps et affiche l'icône « oui ».",
+   "langage": "blocs",
+   "points": 6,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique"
+   ]
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Entrée ou sortie ?",
+   "categories": [
+    "Entrée",
+    "Sortie"
+   ],
+   "elements": [
+    "Logo tactile",
+    "Haut-parleur",
+    "Boussole",
+    "LED"
+   ],
+   "points": 2
+  }
+ ]
+}

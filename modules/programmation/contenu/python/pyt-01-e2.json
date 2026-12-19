@@ -1,0 +1,99 @@
+{
+ "titre": "input et les calculs",
+ "enonce": "<p>Fais parler l'utilisateur.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande le prénom (input), puis affiche « Bienvenue à bord, <prénom> ! »",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Avec « Lina », il faut « Bienvenue à bord, Lina ! ».",
+     "attendu": [
+      "Bienvenue à bord, Lina !"
+     ],
+     "scenario": {
+      "entrees": [
+       "Lina"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Avec « Noah », il faut « Bienvenue à bord, Noah ! ».",
+     "attendu": [
+      "Bienvenue à bord, Noah !"
+     ],
+     "scenario": {
+      "entrees": [
+       "Noah"
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Demande un nombre de minutes, puis affiche le nombre de secondes, sous la forme « 180 secondes ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Avec 3 minutes, il faut « 180 secondes ».",
+     "attendu": [
+      "180 secondes"
+     ],
+     "scenario": {
+      "entrees": [
+       "3"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Avec 10 minutes, il faut « 600 secondes ».",
+     "attendu": [
+      "600 secondes"
+     ],
+     "scenario": {
+      "entrees": [
+       "10"
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": "",
+   "astuce": "input donne un texte : convertis-le avec int(…) avant de calculer."
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Ce programme plante. Corrige-le pour qu'il affiche l'âge dans 5 ans.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Avec 14, il faut « Dans 5 ans : 19 ».",
+     "attendu": [
+      "Dans 5 ans : 19"
+     ],
+     "scenario": {
+      "entrees": [
+       "14"
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": "age = input(\"Âge ? \")\nprint(\"Dans 5 ans :\", age + 5)\n",
+   "astuce": "Lis le message d'erreur : on ne peut pas ajouter un nombre à un texte."
+  }
+ ]
+}

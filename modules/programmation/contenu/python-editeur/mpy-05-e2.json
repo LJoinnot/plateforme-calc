@@ -1,0 +1,238 @@
+{
+ "titre": "Mission drone",
+ "enonce": "<p>Programme un vol complet.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Passe par les trois balises (en carré de 150 cm) et reviens atterrir sur la piste de départ. Utilise une boucle for et drone.pivoter(…).",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "drone",
+     "message": "Le drone ne passe pas par les balises dans l'ordre.",
+     "balises": [
+      "b1",
+      "b2",
+      "b3"
+     ],
+     "scenario": {
+      "espace": {
+       "l": 300,
+       "h": 300,
+       "depart": {
+        "x": 50,
+        "y": 250
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 200,
+         "y": 250,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 200,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b3",
+         "nom": "Balise 3",
+         "x": 50,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 50,
+        "y": 250,
+        "r": 30
+       }
+      },
+      "duree": 40000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone ne se pose pas sur la piste de départ.",
+     "pose": true,
+     "surPiste": {
+      "x": 50,
+      "y": 250,
+      "r": 30
+     },
+     "scenario": {
+      "espace": {
+       "l": 300,
+       "h": 300,
+       "depart": {
+        "x": 50,
+        "y": 250
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 200,
+         "y": 250,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 200,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b3",
+         "nom": "Balise 3",
+         "x": 50,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 50,
+        "y": 250,
+        "r": 30
+       }
+      },
+      "duree": 40000
+     }
+    },
+    {
+     "type": "drone",
+     "message": "Le drone s'est écrasé.",
+     "sansCrash": true,
+     "scenario": {
+      "espace": {
+       "l": 300,
+       "h": 300,
+       "depart": {
+        "x": 50,
+        "y": 250
+       },
+       "plafond": 220,
+       "balises": [
+        {
+         "id": "b1",
+         "nom": "Balise 1",
+         "x": 200,
+         "y": 250,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b2",
+         "nom": "Balise 2",
+         "x": 200,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        },
+        {
+         "id": "b3",
+         "nom": "Balise 3",
+         "x": 50,
+         "y": 100,
+         "z": 80,
+         "r": 25
+        }
+       ],
+       "piste": {
+        "x": 50,
+        "y": 250,
+        "r": 30
+       }
+      },
+      "duree": 40000
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    }
+   ],
+   "points": 4,
+   "depart": "drone.armer()\ndrone.decoller()\n",
+   "monde": {
+    "espace": {
+     "l": 300,
+     "h": 300,
+     "depart": {
+      "x": 50,
+      "y": 250
+     },
+     "plafond": 220,
+     "balises": [
+      {
+       "id": "b1",
+       "nom": "Balise 1",
+       "x": 200,
+       "y": 250,
+       "z": 80,
+       "r": 25
+      },
+      {
+       "id": "b2",
+       "nom": "Balise 2",
+       "x": 200,
+       "y": 100,
+       "z": 80,
+       "r": 25
+      },
+      {
+       "id": "b3",
+       "nom": "Balise 3",
+       "x": 50,
+       "y": 100,
+       "z": 80,
+       "r": 25
+      }
+     ],
+     "piste": {
+      "x": 50,
+      "y": 250,
+      "r": 30
+     }
+    },
+    "duree": 40000
+   },
+   "astuce": "Le drone regarde vers la droite au départ. Pour tourner à gauche : pivoter d'un angle négatif.",
+   "medailles": {
+    "or": 18300,
+    "argent": 19300
+   }
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "La batterie du drone est à 8 %. Que fait un bon programme ?",
+   "choix": [
+    "Il atterrit tout de suite",
+    "Il monte encore",
+    "Il continue la mission"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "titre": "Reconnaître les topologies",
+ "enonce": "<p>Formes, forces et faiblesses.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "t1",
+   "type": "etiqueter",
+   "consigne": "Quelle topologie dans chaque case ?",
+   "schema": "medias/topologies.svg",
+   "zones": [
+    {
+     "id": "bus",
+     "x": 17,
+     "y": 25
+    },
+    {
+     "id": "anneau",
+     "x": 50,
+     "y": 24
+    },
+    {
+     "id": "etoile",
+     "x": 83,
+     "y": 24
+    },
+    {
+     "id": "arbre",
+     "x": 17,
+     "y": 75
+    },
+    {
+     "id": "maille",
+     "x": 50,
+     "y": 74
+    }
+   ],
+   "etiquettes": [
+    "Bus",
+    "Anneau",
+    "Étoile",
+    "Arbre (étoile étendue)",
+    "Maillée",
+    "Pair-à-pair"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3,
+   "astuce": "Le bus a un câble principal ; la maillée a des liens dans tous les sens."
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Que se passe-t-il quand UN câble d'un poste casse ?",
+   "categories": [
+    "Tout le réseau tombe",
+    "Seul ce poste est coupé",
+    "Les données passent ailleurs"
+   ],
+   "elements": [
+    "Bus",
+    "Étoile",
+    "Maillée",
+    "Anneau simple"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    0
+   ],
+   "points": 2
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Maillage complet de 6 routeurs : combien de câbles ?",
+   "attendu": 15,
+   "tolerance": 0,
+   "points": 2,
+   "astuce": "n × (n − 1) ÷ 2 avec n = 6."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle est la topologie physique de presque tous les réseaux locaux actuels ?",
+   "choix": [
+    "L'étoile (ou l'arbre)",
+    "Le bus",
+    "L'anneau"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Point faible de l'étoile ?",
+   "choix": [
+    "Le switch central : s'il tombe, tout s'arrête",
+    "Chaque câble coupé arrête tout",
+    "On ne peut pas ajouter de poste"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

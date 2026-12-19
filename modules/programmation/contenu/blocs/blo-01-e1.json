@@ -1,0 +1,147 @@
+{
+ "titre": "Au démarrage et toujours",
+ "enonce": "<p>Découvre la carte et tes premiers blocs.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque élément de la carte à son rôle.",
+   "gauche": [
+    "Les 25 LED",
+    "Les boutons A et B",
+    "Le capteur de température",
+    "La radio"
+   ],
+   "droite": [
+    "Afficher des nombres et des dessins",
+    "Réagir quand on appuie",
+    "Mesurer la chaleur",
+    "Envoyer des messages à une autre carte"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que fait le bloc « au démarrage » ?",
+   "choix": [
+    "Il répète ses blocs sans fin",
+    "Il exécute ses blocs une seule fois, quand la carte s'allume",
+    "Il attend qu'on appuie sur A"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Combien de millisecondes dans 2 secondes ?",
+   "attendu": 2000,
+   "tolerance": 0,
+   "points": 1,
+   "unite": "ms"
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, affiche l'icône « cœur ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "La carte n'affiche pas le cœur.",
+     "attendu": [
+      "HEART"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ],
+   "astuce": "Base › « montrer l'icône », glissé DANS « au démarrage ». Choisis « cœur » dans la liste."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Au démarrage, affiche le nombre 42, puis le texte « OK ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "La carte doit afficher 42, puis OK.",
+     "attendu": [
+      "42",
+      "OK"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ],
+   "astuce": "Deux blocs l'un sous l'autre dans « au démarrage » : l'ordre des blocs est l'ordre d'exécution."
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets dans l'ordre le voyage d'un programme, de l'éditeur à la vraie carte.",
+   "elements": [
+    "Copier le fichier .hex sur la carte branchée en USB",
+    "Tester le programme dans le simulateur",
+    "Le programme démarre tout seul sur la carte",
+    "Cliquer sur « Télécharger » : on reçoit un fichier .hex"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  }
+ ]
+}

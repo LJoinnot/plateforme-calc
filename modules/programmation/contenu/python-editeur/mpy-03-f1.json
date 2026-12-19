@@ -1,0 +1,51 @@
+{
+ "titre": "Formatif : le journal de bord",
+ "enonce": "<p>Le journal de bord de la station garde les températures mesurées pendant la journée.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Bouton A : ajoute la température à la liste mesures, puis fait défiler « N= » suivi du nombre de mesures (par exemple « N=2 »). Bouton B : affiche la moyenne entière des mesures (leur somme divisée par leur nombre, avec //) ; si la liste est vide, affiche 0.",
+   "langage": "makecode",
+   "points": 6,
+   "depart": "mesures = []\n",
+   "capteurs": [
+    "temperature"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Un vol a duré 500 secondes (variable duree). Au démarrage, affiche les minutes entières, puis les secondes qui restent, avec // et %.",
+   "langage": "makecode",
+   "points": 2,
+   "depart": "duree = 500\n",
+   "capteurs": false
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que donne \"7\" + \"3\" ?",
+   "choix": [
+    "\"73\"",
+    "10",
+    "Une erreur"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Dans une liste, quel est l'indice du premier élément ?",
+   "choix": [
+    "1",
+    "0",
+    "−1"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

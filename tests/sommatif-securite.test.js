@@ -27,7 +27,7 @@ t("import des corrigés : seules les épreuves du classeur existent", () => {
   assert.strictEqual(nb, 2);
   const e = gas.post({ action: "admin.etat", code: prof });
   assert.strictEqual(e.corriges.source, "classeur");
-  assert.deepStrictEqual(e.sommatifs.filter(s => !/^(web|mat|log|cla|txt|dia)-/.test(s.id)).map(s => s.id), ["S9"]);
+  assert.deepStrictEqual(e.sommatifs.filter(s => !/^(web|mat|log|cla|txt|dia|blo|mpy|pyt|sec|res)-/.test(s.id)).map(s => s.id), ["S9"]);
   assert.deepStrictEqual(e.formatifs.map(s => s.id), ["calc-01-f1"]);
   assert.strictEqual(gas.post({ action: "formatif.soumettre", code: camille, exId: "calc-01-f2", reponses: {} }).ok, false, "formatif d'exemple absent du classeur");
 });

@@ -1,0 +1,204 @@
+{
+ "titre": "Mini-projet : le distributeur de la station",
+ "enonce": "<p>Tu programmes le distributeur de la cafétéria, étape par étape. Dans la liste prix, l'eau coûte 1 crédit, le jus 2 et la barre 3.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Étape 1, le prix. Demande le choix du client (1 = eau, 2 = jus, 3 = barre) et affiche le prix correspondant, pris dans la liste. Pour tout autre choix, affiche « Choix inconnu ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Pour le choix 1, il faut afficher 1.",
+     "attendu": [
+      "1"
+     ],
+     "scenario": {
+      "entrees": [
+       "1"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Pour le choix 3, il faut afficher 3.",
+     "attendu": [
+      "3"
+     ],
+     "scenario": {
+      "entrees": [
+       "3"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Pour le choix 7, il faut « Choix inconnu ».",
+     "attendu": [
+      "Choix inconnu"
+     ],
+     "scenario": {
+      "entrees": [
+       "7"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Pour le choix 0, il faut « Choix inconnu » (et pas le dernier prix de la liste !).",
+     "attendu": [
+      "Choix inconnu"
+     ],
+     "scenario": {
+      "entrees": [
+       "0"
+      ]
+     }
+    }
+   ],
+   "points": 4,
+   "depart": "prix = [1, 2, 3]   # eau, jus, barre\n",
+   "astuce": "Le choix 1 correspond à prix[0] : l'indice vaut choix - 1. Vérifie d'abord que le choix est entre 1 et 3."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Étape 2, le paiement. Si le choix existe, demande le nombre de crédits insérés. S'il y en a assez, affiche « Servi ! » puis la monnaie (par exemple « Monnaie : 3 ») ; sinon, affiche « Il manque 2 crédit(s) » (avec le bon nombre). Si le choix n'existe pas, affiche « Choix inconnu » sans rien demander d'autre.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Choix 2 avec 5 crédits : « Servi ! » puis « Monnaie : 3 ».",
+     "attendu": [
+      "Servi !",
+      "Monnaie : 3"
+     ],
+     "scenario": {
+      "entrees": [
+       "2",
+       "5"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Choix 3 avec 1 crédit : « Il manque 2 crédit(s) ».",
+     "attendu": [
+      "Il manque 2 crédit(s)"
+     ],
+     "scenario": {
+      "entrees": [
+       "3",
+       "1"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Choix 1 avec 1 crédit : « Servi ! » puis « Monnaie : 0 ».",
+     "attendu": [
+      "Servi !",
+      "Monnaie : 0"
+     ],
+     "scenario": {
+      "entrees": [
+       "1",
+       "1"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Choix 9 : « Choix inconnu », sans demander les crédits.",
+     "attendu": [
+      "Choix inconnu"
+     ],
+     "scenario": {
+      "entrees": [
+       "9"
+      ]
+     }
+    }
+   ],
+   "points": 4,
+   "depart": "prix = [1, 2, 3]   # eau, jus, barre\nchoix = int(input(\"Ton choix (1, 2 ou 3) ? \"))\n",
+   "astuce": "Un if dans un if : le test des crédits est à l'intérieur du test du choix. Dans une f-string, les calculs se mettent entre accolades."
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Étape 3, la boucle principale. Le distributeur sert les clients l'un après l'autre : redemande un choix jusqu'à ce qu'on tape 0. Pour chaque choix valable, ajoute son prix à la recette ; pour un choix inconnu, affiche « Choix inconnu ». À la fin, affiche « Recette : 6 » (avec le bon total).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Choix 1, 3, 2 puis 0 : « Recette : 6 ».",
+     "attendu": [
+      "Recette : 6"
+     ],
+     "scenario": {
+      "entrees": [
+       "1",
+       "3",
+       "2",
+       "0"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "0 tout de suite : « Recette : 0 ».",
+     "attendu": [
+      "Recette : 0"
+     ],
+     "scenario": {
+      "entrees": [
+       "0"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Choix 2, 8, 2 puis 0 : « Choix inconnu », puis « Recette : 4 ».",
+     "attendu": [
+      "Choix inconnu",
+      "Recette : 4"
+     ],
+     "scenario": {
+      "entrees": [
+       "2",
+       "8",
+       "2",
+       "0"
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle while.",
+     "contient": "while",
+     "min": 1
+    }
+   ],
+   "points": 4,
+   "depart": "prix = [1, 2, 3]   # eau, jus, barre\nrecette = 0\n",
+   "astuce": "Demande un premier choix avant la boucle, puis redemande-le à la fin de chaque tour : while choix != 0:"
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans ce programme, quand la question « Brevet ? » est-elle posée ?<br><code>if age >= 12:<br>&nbsp;&nbsp;&nbsp;&nbsp;brevet = input(\"Brevet ? \")</code>",
+   "choix": [
+    "Toujours",
+    "Seulement si age vaut au moins 12",
+    "Jamais"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

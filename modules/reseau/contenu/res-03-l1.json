@@ -1,0 +1,108 @@
+{
+ "titre": "Parler binaire",
+ "sections": [
+  {
+   "titre": "Le bit et l'octet",
+   "html": "<p>Un ordinateur ne connaît que deux états : courant ou pas, lumière ou pas. On les note <strong>1</strong> et <strong>0</strong>. Un chiffre binaire s'appelle un <strong>bit</strong> (<em>binary digit</em>).</p><p>8 bits forment un <strong>octet</strong>. Avec 1 bit on compte 2 valeurs, avec 2 bits 4 valeurs (00, 01, 10, 11), avec n bits <strong>2<sup>n</sup></strong> valeurs : un octet peut donc valoir de <strong>0 à 255</strong> (256 valeurs).</p>"
+  },
+  {
+   "titre": "Du binaire au décimal",
+   "html": "<p>En décimal, chaque chiffre vaut 10 fois plus que celui de droite (unités, dizaines, centaines). En binaire, chaque bit vaut <strong>2 fois plus</strong> que celui de droite :</p><table><tr><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table><p>On additionne les valeurs des bits à 1 : <code>10100001</code> = 128 + 32 + 1 = <strong>161</strong>.</p>"
+  },
+  {
+   "titre": "Du décimal au binaire",
+   "html": "<p>Méthode des <strong>soustractions</strong> : on part de 128 et on se demande à chaque fois « est-ce que ça rentre ? ».</p><p>Exemple : 200. 128 rentre → <strong>1</strong>, reste 72. 64 rentre → <strong>1</strong>, reste 8. 32 ? non → <strong>0</strong>. 16 ? non → <strong>0</strong>. 8 rentre → <strong>1</strong>, reste 0. Puis 4, 2, 1 → <strong>0 0 0</strong>. Donc 200 = <code>11001000</code>.</p><p>À retenir : 255 = <code>11111111</code> (tous les bits à 1) et 0 = <code>00000000</code>.</p>"
+  },
+  {
+   "titre": "Pourquoi c'est utile en réseau",
+   "html": "<p>Une adresse IPv4 est faite de <strong>32 bits</strong>, découpés en <strong>4 octets</strong> écrits en décimal et séparés par des points : <code>192.168.1.10</code>. En binaire, c'est <code>11000000.10101000.00000001.00001010</code>.</p><p>Le <strong>masque</strong> de sous-réseau, lui, est une suite de 1 puis de 0 : <code>255.255.255.0</code> = 24 bits à 1. C'est en binaire qu'on voit où s'arrête la partie « réseau » de l'adresse.</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Convertir 192 en binaire",
+  "fichier": "medias/binaire.svg",
+  "etapes": [
+   {
+    "texte": "On veut écrire 192 en binaire. Chaque case vaut le double de celle de droite.",
+    "allumer": [
+     "#col0",
+     "#col1",
+     "#col2",
+     "#col3",
+     "#col4",
+     "#col5",
+     "#col6",
+     "#col7"
+    ]
+   },
+   {
+    "texte": "128 rentre dans 192 ? Oui : bit à 1. Il reste 192 − 128 = 64.",
+    "allumer": [
+     "#col0"
+    ],
+    "texteDans": {
+     "#b0": "1",
+     "#calcul": "192 − 128 = 64"
+    }
+   },
+   {
+    "texte": "64 rentre dans 64 ? Oui : bit à 1. Il reste 0.",
+    "allumer": [
+     "#col1"
+    ],
+    "texteDans": {
+     "#b1": "1",
+     "#calcul": "64 − 64 = 0"
+    }
+   },
+   {
+    "texte": "Il ne reste rien : tous les autres bits sont à 0.",
+    "allumer": [
+     "#col2",
+     "#col3",
+     "#col4",
+     "#col5",
+     "#col6",
+     "#col7"
+    ],
+    "texteDans": {
+     "#b2": "0",
+     "#b3": "0",
+     "#b4": "0",
+     "#b5": "0",
+     "#b6": "0",
+     "#b7": "0"
+    }
+   },
+   {
+    "texte": "Résultat : 192 = 11000000. Vérification : 128 + 64 = 192.",
+    "texteDans": {
+     "#resultat": "192 = 11000000",
+     "#calcul": "128 + 64 = 192"
+    }
+   },
+   {
+    "texte": "Et dans l'autre sens ? 10101000 = 128 + 32 + 8 = 168.",
+    "texteDans": {
+     "#titre-nombre": "Lire 10101000",
+     "#b0": "1",
+     "#b1": "0",
+     "#b2": "1",
+     "#b3": "0",
+     "#b4": "1",
+     "#b5": "0",
+     "#b6": "0",
+     "#b7": "0",
+     "#calcul": "128 + 32 + 8",
+     "#resultat": "10101000 = 168"
+    },
+    "allumer": [
+     "#col0",
+     "#col2",
+     "#col4"
+    ]
+   }
+  ]
+ }
+}

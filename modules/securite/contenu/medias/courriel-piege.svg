@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="500" fill="#e2e8f0"/>
+<rect x="20" y="16" width="760" height="468" rx="10" fill="#fff" stroke="#94a3b8"/>
+<rect x="20" y="16" width="760" height="34" rx="10" fill="#1e3a8a"/><text x="40" y="38" fill="#fff" font-size="14">✉ Messagerie — Boîte de réception</text>
+<g id="expediteur"><text x="44" y="80" font-size="14" fill="#475569">De :</text><text x="90" y="80" font-size="14" font-weight="bold">Service Client AstroBanque</text><text x="306" y="80" font-size="14" fill="#b91c1c">&lt;securite@astrobanque-verif.xyz&gt;</text></g>
+<g id="objet"><text x="44" y="108" font-size="14" fill="#475569">Objet :</text><text x="100" y="108" font-size="14" font-weight="bold">⚠ URGENT : votre compte sera bloqué !!!</text></g>
+<line x1="40" y1="122" x2="760" y2="122" stroke="#cbd5e1"/>
+<g id="salutation"><text x="44" y="152" font-size="15">Cher client,</text></g>
+<g id="fautes"><text x="44" y="184" font-size="15">Nous avons détecter une activitée suspecte sur votre compte.</text></g>
+<g id="urgence"><text x="44" y="214" font-size="15">Vous devez confirmer vos identifiant <tspan font-weight="bold" fill="#b91c1c">dans les 24 heures</tspan>,</text><text x="44" y="236" font-size="15">sinon votre compte sera définitivement supprimé.</text></g>
+<g id="donnees"><text x="44" y="268" font-size="15">Merci d'indiquer votre mot de passe et votre code secret ici :</text></g>
+<g id="lien"><rect x="44" y="284" width="270" height="40" rx="6" fill="#2563eb"/><text x="179" y="309" font-size="15" fill="#fff" text-anchor="middle">Confirmer mon compte</text>
+<rect x="330" y="290" width="390" height="28" rx="4" fill="#fef9c3" stroke="#ca8a04"/><text x="340" y="309" font-size="13" fill="#713f12">↳ http://astrobanque.com.connexion-securite.xyz/login</text></g>
+<g id="piece-jointe"><rect x="44" y="346" width="300" height="44" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="58" y="373" font-size="14">📎 Formulaire_securite.pdf.exe</text></g>
+<g id="signature"><text x="44" y="430" font-size="14" fill="#475569">Le service sécuritée — Ne pas répondre à ce message.</text></g>
+</svg>

@@ -1,0 +1,251 @@
+{
+ "titre": "DHCP et DNS",
+ "enonce": "<p>Des adresses automatiques, des noms faciles à retenir.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Active le service DHCP sur le serveur SRV : il distribue les adresses de 192.168.1.100 à 192.168.1.150 (masque 255.255.255.0, passerelle 192.168.1.1, DNS 192.168.1.2). Mets ensuite les 3 PC en « Automatique (DHCP) » et vérifie avec ipconfig /all.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SRV",
+      "type": "serveur",
+      "nom": "SRV",
+      "x": 50,
+      "y": 15,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 50,
+      "y": 82,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 85,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "SRV",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "dhcp",
+     "message": "PC1 n'a pas reçu d'adresse du serveur DHCP.",
+     "appareil": "PC1"
+    },
+    {
+     "type": "dhcp",
+     "message": "PC2 n'a pas reçu d'adresse du serveur DHCP.",
+     "appareil": "PC2"
+    },
+    {
+     "type": "dhcp",
+     "message": "PC3 n'a pas reçu d'adresse du serveur DHCP.",
+     "appareil": "PC3"
+    },
+    {
+     "type": "joignables",
+     "message": "Les PC et le serveur doivent se joindre.",
+     "appareils": [
+      "PC1",
+      "PC2",
+      "PC3",
+      "SRV"
+     ]
+    }
+   ],
+   "points": 4,
+   "astuce": "Clique sur SRV, ouvre « DHCP », coche « Activer », remplis les champs. Puis, sur chaque PC, choisis « Automatique (DHCP) »."
+  },
+  {
+   "id": "r2",
+   "type": "reseau",
+   "consigne": "Le site de la station est sur le serveur WEB (192.168.1.80). Ajoute dans l'annuaire du serveur DNS le nom www.station.astro → 192.168.1.80, puis teste depuis PC1 : « ping www.station.astro ».",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 12,
+      "y": 30,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.10",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": "192.168.1.2"
+      },
+      "fixe": true
+     },
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 45,
+      "y": 55,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "DNS",
+      "type": "serveur",
+      "nom": "DNS",
+      "x": 80,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "WEB",
+      "type": "serveur",
+      "nom": "WEB",
+      "x": 80,
+      "y": 82,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.80",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": "",
+       "web": true
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "DNS",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "WEB",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "nomResolu",
+     "message": "PC1 n'obtient pas l'adresse de www.station.astro.",
+     "de": "PC1",
+     "nom": "www.station.astro"
+    },
+    {
+     "type": "ping",
+     "message": "Le ping par le nom ne marche pas encore.",
+     "de": "PC1",
+     "vers": "www.station.astro"
+    }
+   ],
+   "points": 2,
+   "astuce": "Clique sur DNS, ouvre « DNS (annuaire des noms) », « + Ajouter un nom »."
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les 4 messages du DHCP dans l'ordre.",
+   "elements": [
+    "Request",
+    "Discover",
+    "Ack",
+    "Offer"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  }
+ ]
+}

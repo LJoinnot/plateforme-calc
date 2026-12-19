@@ -1,0 +1,352 @@
+{
+ "titre": "La chasse aux bugs",
+ "enonce": "<p>Ces trois programmes ont chacun un bug. Exécute-les, observe, puis corrige.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Remets les étapes du débogage dans l'ordre.",
+   "elements": [
+    "Corriger une seule chose",
+    "Observer ce que fait le programme",
+    "Tester à nouveau",
+    "Chercher le bloc responsable",
+    "Comparer avec ce qui était prévu"
+   ],
+   "ordre": [
+    1,
+    4,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le compte à rebours de la fusée doit afficher 3, 2, 1, puis la flèche vers le nord. Les bons blocs sont là, mais dans le désordre : remets-les en ordre.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut 3, 2, 1 puis la flèche nord, dans cet ordre.",
+     "attendu": [
+      "3",
+      "2",
+      "1",
+      "NORTH"
+     ],
+     "exact": true
+    }
+   ],
+   "points": 1,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "mb_montrer_nombre",
+          "inputs": {
+           "NOMBRE": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 2
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "mb_montrer_fleche",
+            "fields": {
+             "FLECHE": "NORTH"
+            },
+            "next": {
+             "block": {
+              "type": "mb_montrer_nombre",
+              "inputs": {
+               "NOMBRE": {
+                "shadow": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "mb_montrer_nombre",
+                "inputs": {
+                 "NOMBRE": {
+                  "shadow": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 1
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "x": 20,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base"
+   ],
+   "astuce": "Attrape un bloc au milieu de la pile : ceux du dessous viennent avec lui. Détache-les un par un."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "L'alarme de surchauffe doit jouer la note Do quand la température dépasse 30 °C et afficher l'icône « oui » sinon. Teste-la avec le curseur de température : elle fait le contraire ! Corrige le bug.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "sons",
+     "message": "À 35 °C, l'alarme doit sonner (note Do).",
+     "notes": [
+      262
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 35
+      },
+      "duree": 1500
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 20 °C, il faut l'icône « oui ».",
+     "attendu": [
+      "YES"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 20
+      },
+      "duree": 1500
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 35 °C, la carte ne doit rien afficher : seulement sonner.",
+     "attendu": [],
+     "exact": true,
+     "scenario": {
+      "capteurs": {
+       "temperature": 35
+      },
+      "duree": 1500
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_toujours",
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "controls_if",
+          "inputs": {
+           "IF0": {
+            "block": {
+             "type": "logic_compare",
+             "fields": {
+              "OP": "LT"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "mb_temperature"
+               }
+              },
+              "B": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 30
+                }
+               }
+              }
+             }
+            }
+           },
+           "DO0": {
+            "block": {
+             "type": "mb_jouer_note",
+             "fields": {
+              "NOTE": "C",
+              "DUREE": "WHOLE"
+             }
+            }
+           },
+           "ELSE": {
+            "block": {
+             "type": "mb_montrer_icone",
+             "fields": {
+              "ICONE": "YES"
+             }
+            }
+           }
+          },
+          "extraState": {
+           "hasElse": true
+          }
+         }
+        }
+       },
+       "x": 20,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique",
+    "logique"
+   ],
+   "astuce": "Regarde le signe de la comparaison : < veut dire « plus petit que ».",
+   "capteurs": [
+    "temperature"
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Ce programme devrait allumer toute la ligne du milieu : 5 LED. Exécute-le : il en manque une ! Trouve le nombre à changer.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "leds",
+     "message": "La ligne du milieu n'est pas allumée en entier (5 LED, et seulement elles).",
+     "allumees": [
+      "0,2",
+      "1,2",
+      "2,2",
+      "3,2",
+      "4,2"
+     ],
+     "exactes": true
+    },
+    {
+     "type": "structure",
+     "message": "Garde la boucle « pour ».",
+     "contient": "for-range",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "mb_pour",
+          "fields": {
+           "VAR": {
+            "id": "index"
+           }
+          },
+          "inputs": {
+           "FIN": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 3
+             }
+            }
+           },
+           "CORPS": {
+            "block": {
+             "type": "mb_allumer",
+             "inputs": {
+              "X": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "index"
+                 }
+                }
+               }
+              },
+              "Y": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 2
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "x": 20,
+       "y": 20
+      }
+     ]
+    },
+    "variables": [
+     {
+      "name": "index",
+      "id": "index"
+     }
+    ]
+   },
+   "categories": [
+    "base",
+    "led",
+    "boucles",
+    "variables"
+   ],
+   "astuce": "« pour index de 0 à 3 » : index vaut 0, 1, 2, 3. Combien de LED ?"
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Ton programme ne fait pas ce que tu voulais. Quelle est la meilleure première réaction ?",
+   "choix": [
+    "Tout effacer et recommencer",
+    "Changer des blocs au hasard jusqu'à ce que ça marche",
+    "Observer précisément ce qu'il fait et le comparer à ce qui était prévu"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

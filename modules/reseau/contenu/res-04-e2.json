@@ -1,0 +1,125 @@
+{
+ "titre": "Protocoles et ports",
+ "enonce": "<p>Qui fait quoi, et sur quel port ?</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque protocole à son port habituel.",
+   "gauche": [
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "SSH",
+    "FTP"
+   ],
+   "droite": [
+    "80",
+    "443",
+    "53",
+    "22",
+    "21"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3,
+   "astuce": "Le web chiffré : 443. Les noms : 53."
+  },
+  {
+   "id": "a2",
+   "type": "associer",
+   "consigne": "Associe chaque protocole à son rôle.",
+   "gauche": [
+    "DHCP",
+    "DNS",
+    "SMTP",
+    "IMAP"
+   ],
+   "droite": [
+    "Donner une adresse IP automatiquement",
+    "Traduire un nom en adresse IP",
+    "Envoyer un courriel",
+    "Lire ses courriels sur le serveur"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "TCP ou UDP ?",
+   "categories": [
+    "Plutôt TCP (fiable)",
+    "Plutôt UDP (rapide)"
+   ],
+   "elements": [
+    "Télécharger un fichier",
+    "Appel vidéo en direct",
+    "Envoyer un courriel",
+    "Jeu en ligne rapide",
+    "Afficher une page web"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "points": 2
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Dans quelle couche du modèle TCP/IP ?",
+   "categories": [
+    "Application",
+    "Transport",
+    "Internet",
+    "Accès réseau"
+   ],
+   "elements": [
+    "HTTP",
+    "TCP",
+    "IP",
+    "Ethernet",
+    "DNS",
+    "UDP"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un port sert à…",
+   "choix": [
+    "désigner le programme destinataire sur l'appareil",
+    "désigner l'appareil sur le réseau",
+    "brancher le câble"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

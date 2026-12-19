@@ -1,0 +1,173 @@
+{
+ "titre": "Lire un logigramme",
+ "enonce": "<p>Lis, complète et traduis des logigrammes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque forme à son rôle.",
+   "gauche": [
+    "Ovale",
+    "Rectangle",
+    "Losange",
+    "Parallélogramme"
+   ],
+   "droite": [
+    "Le début ou la fin",
+    "Une action",
+    "Un test : oui ou non ?",
+    "Une entrée ou une sortie"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "La veilleuse s'allume quand il fait sombre. Complète son logigramme : que faut-il écrire dans chaque forme ?",
+   "schema": "medias/logigramme-veilleuse.svg",
+   "zones": [
+    {
+     "x": 50,
+     "y": 8.2
+    },
+    {
+     "x": 50,
+     "y": 24.6
+    },
+    {
+     "x": 50,
+     "y": 46
+    },
+    {
+     "x": 21.2,
+     "y": 68
+    },
+    {
+     "x": 78.8,
+     "y": 68
+    }
+   ],
+   "etiquettes": [
+    "Début",
+    "Lire le niveau de lumière",
+    "lumière < 50 ?",
+    "Allumer la veilleuse",
+    "Éteindre la veilleuse",
+    "Fin"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3,
+   "astuce": "La flèche « oui » part à gauche du losange : c'est le cas où il fait sombre."
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Suis ce logigramme avec ton doigt, en notant la valeur de n à chaque tour. Combien de bips entend-on ?",
+   "attendu": 4,
+   "tolerance": 0,
+   "points": 1,
+   "astuce": "n vaut 0, puis 1, 2, 3… Le test « n < 4 ? » devient faux quand n vaut 4.",
+   "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-bips.svg' alt='Logigramme : n reçoit 0. Tant que n est plus petit que 4 : jouer un bip, puis n reçoit n + 1. Sinon : fin.'></p>"
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Traduis ce logigramme en blocs : c'est l'alarme du frigo de la station.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "À 12 °C, il faut l'icône « triste ».",
+     "attendu": [
+      "SAD"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 12
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 4 °C, il faut l'icône « content ».",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 4
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 8 °C pile, la réponse au test « température > 8 ? » est non : il faut « content ».",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 8
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "structure",
+     "message": "La flèche qui remonte est une boucle sans fin : il faut « toujours ».",
+     "contient": "appel:basic.forever",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Le losange se traduit par un bloc « si… sinon ».",
+     "contient": "if",
+     "min": 1
+    }
+   ],
+   "points": 5,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique"
+   ],
+   "astuce": "Flèche « oui » : les blocs de « alors ». Flèche « non » : ceux de « sinon ». Teste avec le curseur de température.",
+   "capteurs": [
+    "temperature"
+   ],
+   "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-frigo.svg' alt='Logigramme : lire la température. Si elle est plus grande que 8 : afficher l'icône triste, sinon afficher l'icône content. Puis recommencer.'></p>"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "titre": "Ne pas mordre à l'hameçon",
+ "sections": [
+  {
+   "titre": "L'hameçonnage",
+   "html": "<p>L'<strong>hameçonnage</strong> (en anglais <em>phishing</em>) est un message piège — courriel, SMS, message privé, faux site — qui se fait passer pour une banque, un livreur, l'école, un jeu ou un ami, pour te faire <strong>cliquer</strong>, <strong>donner un mot de passe</strong> ou <strong>payer</strong>. Le pirate ne casse rien : il te <strong>manipule</strong>. C'est de l'<strong>ingénierie sociale</strong>.</p><p>Le piège ne vient pas que par courriel : faux <strong>SMS</strong> de livraison, message d'un ami dont le compte a été piraté, ou <strong>faux support technique</strong> : quelqu'un t'appelle (ou une fenêtre s'affiche) pour annoncer que ton ordinateur est infecté et te faire installer « son » programme de dépannage… qui lui donne la main sur ta machine.</p>"
+  },
+  {
+   "titre": "Les indices qui trahissent le piège",
+   "html": "<ul><li>L'<strong>adresse de l'expéditeur</strong> ne correspond pas à l'organisme (un nom de domaine bizarre).</li><li>L'<strong>urgence</strong> ou la <strong>peur</strong> : « compte bloqué dans 24 h », « dernier avertissement ».</li><li>Le cadeau trop beau : « Tu as gagné un téléphone ! ».</li><li>Une <strong>salutation impersonnelle</strong> : « Cher client ».</li><li>Des <strong>fautes</strong> d'orthographe.</li><li>On te demande un <strong>mot de passe</strong> ou un <strong>code</strong> : un vrai service ne le fait JAMAIS.</li><li>Un <strong>lien</strong> dont l'adresse réelle (survole-le sans cliquer !) mène ailleurs.</li><li>Une <strong>pièce jointe</strong> inattendue, surtout <code>.exe</code>, <code>.zip</code>, ou à double extension.</li></ul>"
+  },
+  {
+   "titre": "Lire une adresse web",
+   "html": "<p>Dans <code>https://www.astro-ecole.be/inscription</code>, le <strong>nom de domaine</strong> est <code>astro-ecole.be</code> : c'est la partie juste avant le premier <code>/</code> seul, lue <strong>depuis la droite</strong>. Dans <code>https://astro-ecole.be.inscription-gratuite.top/login</code>, le vrai domaine est <code>inscription-gratuite.top</code> : le début n'est qu'un déguisement !</p><p>Le <strong>cadenas</strong> (https) signifie que la connexion est chiffrée… pas que le site est honnête : les faux sites ont aussi un cadenas.</p>"
+  },
+  {
+   "titre": "Que faire ?",
+   "html": "<ol><li>Ne pas cliquer, ne pas répondre, ne rien télécharger.</li><li>En cas de doute, aller sur le site officiel <strong>en tapant soi-même l'adresse</strong>, ou appeler l'organisme.</li><li>Signaler le message (bouton « Signaler », ou en Belgique : le transférer à <code>suspect@safeonweb.be</code>), puis le supprimer.</li><li>Si tu as déjà cliqué ou donné ton mot de passe : change-le immédiatement et préviens un adulte.</li></ol>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Démasquer un message piège",
+  "fichier": "medias/courriel-piege.svg",
+  "etapes": [
+   {
+    "texte": "Un message qui semble venir d'une banque. Cherchons les indices…",
+    "pause": 2400
+   },
+   {
+    "texte": "1. L'expéditeur : le nom est rassurant, mais l'adresse finit par « astrobanque-verif.xyz ».",
+    "allumer": [
+     "#expediteur"
+    ]
+   },
+   {
+    "texte": "2. L'objet crie à l'urgence, avec des points d'exclamation.",
+    "allumer": [
+     "#objet"
+    ]
+   },
+   {
+    "texte": "3. « Cher client » : ils ne connaissent même pas ton nom.",
+    "allumer": [
+     "#salutation"
+    ]
+   },
+   {
+    "texte": "4. Des fautes d'orthographe.",
+    "allumer": [
+     "#fautes"
+    ]
+   },
+   {
+    "texte": "5. Un délai de 24 heures pour te faire paniquer.",
+    "allumer": [
+     "#urgence"
+    ]
+   },
+   {
+    "texte": "6. On demande ton mot de passe : un vrai service ne le fait jamais !",
+    "allumer": [
+     "#donnees"
+    ]
+   },
+   {
+    "texte": "7. Survolé, le bouton révèle sa vraie adresse : le domaine est « connexion-securite.xyz ».",
+    "allumer": [
+     "#lien"
+    ]
+   },
+   {
+    "texte": "8. La pièce jointe est un programme déguisé : « .pdf.exe ».",
+    "allumer": [
+     "#piece-jointe"
+    ]
+   },
+   {
+    "texte": "Verdict : hameçonnage. On signale et on supprime.",
+    "allumer": [
+     "#expediteur",
+     "#lien",
+     "#piece-jointe",
+     "#donnees"
+    ]
+   }
+  ]
+ }
+}

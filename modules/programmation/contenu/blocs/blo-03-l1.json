@@ -1,0 +1,240 @@
+{
+ "titre": "Retenir et décider",
+ "sections": [
+  {
+   "titre": "Les variables",
+   "html": "<p>Une <strong>variable</strong> est une boîte qui porte un <strong>nom</strong> et qui retient une <strong>valeur</strong>, par exemple un score. Catégorie <strong>Variables</strong> › « Créer une variable ».</p><ul><li><strong>définir</strong> score <strong>à</strong> 0 : met une valeur dans la boîte (on efface l'ancienne).</li><li><strong>modifier</strong> score <strong>de</strong> 1 : ajoute 1 à la valeur (−1 pour enlever).</li><li>le bloc rond <strong>score</strong> : donne la valeur actuelle, à glisser dans « montrer nombre ».</li></ul><p>On donne une valeur de départ à la variable dans « au démarrage ».</p>"
+  },
+  {
+   "titre": "Si… alors… sinon",
+   "html": "<p>Le bloc <strong>si</strong> (catégorie Logique) teste une <strong>condition</strong>, une question dont la réponse est <strong>vrai</strong> ou <strong>faux</strong> :</p><ul><li>si la condition est vraie → les blocs de « alors » s'exécutent ;</li><li>sinon → ceux de « <strong>sinon</strong> » (s'il y en a un).</li></ul><p>Le petit engrenage ⚙ du bloc ajoute des « sinon si » pour tester plusieurs cas l'un après l'autre.</p>"
+  },
+  {
+   "titre": "Comparer et combiner",
+   "html": "<table><tr><th>Bloc</th><th>Vrai si…</th></tr><tr><td>a <strong>=</strong> b</td><td>a est égal à b</td></tr><tr><td>a <strong>&lt;</strong> b, a <strong>&gt;</strong> b</td><td>a est plus petit, plus grand que b</td></tr><tr><td>a <strong>≤</strong> b, a <strong>≥</strong> b</td><td>plus petit ou égal, plus grand ou égal</td></tr><tr><td>… <strong>et</strong> …</td><td>les deux conditions sont vraies</td></tr><tr><td>… <strong>ou</strong> …</td><td>au moins une est vraie</td></tr><tr><td><strong>non</strong> …</td><td>la condition est fausse</td></tr></table>"
+  },
+  {
+   "titre": "Le hasard",
+   "html": "<p>« <strong>choisir au hasard de 1 à 6</strong> » (catégorie Maths) donne un nombre entier au hasard entre 1 et 6, bornes comprises : parfait pour un dé, un jeu de pile ou face ou un ennemi qui apparaît n'importe où.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Un compteur de points",
+  "langage": "blocs",
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_au_demarrage",
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "variables_set",
+         "fields": {
+          "VAR": {
+           "id": "score"
+          }
+         },
+         "inputs": {
+          "VALUE": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 0
+            }
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "mb_montrer_nombre",
+           "inputs": {
+            "NOMBRE": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "score"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     },
+     {
+      "type": "mb_quand_bouton",
+      "fields": {
+       "BOUTON": "A"
+      },
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "math_change",
+         "fields": {
+          "VAR": {
+           "id": "score"
+          }
+         },
+         "inputs": {
+          "DELTA": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 1
+            }
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "mb_montrer_nombre",
+           "inputs": {
+            "NOMBRE": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "score"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 320,
+      "y": 20
+     },
+     {
+      "type": "mb_quand_bouton",
+      "fields": {
+       "BOUTON": "B"
+      },
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "controls_if",
+         "inputs": {
+          "IF0": {
+           "block": {
+            "type": "logic_compare",
+            "fields": {
+             "OP": "GTE"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "score"
+                }
+               }
+              }
+             },
+             "B": {
+              "shadow": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 3
+               }
+              }
+             }
+            }
+           }
+          },
+          "DO0": {
+           "block": {
+            "type": "mb_montrer_icone",
+            "fields": {
+             "ICONE": "HAPPY"
+            }
+           }
+          },
+          "ELSE": {
+           "block": {
+            "type": "mb_montrer_icone",
+            "fields": {
+             "ICONE": "SAD"
+            }
+           }
+          }
+         },
+         "extraState": {
+          "hasElse": true
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 190
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "score",
+     "id": "score"
+    }
+   ]
+  },
+  "etapes": [
+   {
+    "texte": "Au démarrage, la variable score vaut 0.",
+    "pause": 2400
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1500
+   },
+   {
+    "texte": "A : score augmente de 1…",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 1500
+   },
+   {
+    "texte": "… encore…",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 1500
+   },
+   {
+    "texte": "B : si score ≥ 3, content ; sinon, triste.",
+    "action": "bouton",
+    "valeur": "B",
+    "pause": 2200
+   },
+   {
+    "texte": "Encore A : score vaut 3…",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 1500
+   },
+   {
+    "texte": "… et maintenant B donne le smiley content !",
+    "action": "bouton",
+    "valeur": "B",
+    "pause": 2600
+   },
+   {
+    "texte": "Fin.",
+    "action": "arreter",
+    "pause": 1000
+   }
+  ]
+ }
+}

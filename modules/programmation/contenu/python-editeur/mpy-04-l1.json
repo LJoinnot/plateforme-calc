@@ -1,0 +1,55 @@
+{
+ "titre": "Fonctions et messages radio",
+ "sections": [
+  {
+   "titre": "Écrire ses propres fonctions",
+   "html": "<p>Une <strong>fonction</strong> regroupe des instructions sous un <strong>nom</strong>. On l'écrit une fois, on l'<strong>appelle</strong> autant de fois qu'on veut :</p><pre class=\"code-lecon\"><code>def clignoter(fois):\n    for i in range(fois):\n        basic.show_icon(IconNames.HEART)\n        basic.pause(200)\n        basic.clear_screen()\n        basic.pause(200)\n\nclignoter(3)</code></pre><p><code>fois</code> est un <strong>paramètre</strong> : une valeur donnée à l'appel. Le programme est plus court et, s'il y a une erreur, on la corrige à un seul endroit.</p>"
+  },
+  {
+   "titre": "Renvoyer une valeur",
+   "html": "<p>Avec <code>return</code>, une fonction <strong>renvoie</strong> un résultat :</p><pre class=\"code-lecon\"><code>def double(n):\n    return n * 2\n\nbasic.show_number(double(21))   # affiche 42</code></pre><p>Après <code>return</code>, la fonction s'arrête.</p>"
+  },
+  {
+   "titre": "La radio",
+   "html": "<p>Deux cartes réglées sur le même <strong>groupe</strong> (de 0 à 255) peuvent s'envoyer des messages, jusqu'à quelques dizaines de mètres :</p><pre class=\"code-lecon\"><code>radio.set_group(7)\n\ndef on_button_pressed_a():\n    radio.send_number(1)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n\ndef on_received_number(receivedNumber):\n    basic.show_number(receivedNumber)\nradio.on_received_number(on_received_number)</code></pre><p>C'est ainsi qu'on pilote le drone en classe : une carte « télécommande » envoie des ordres, la carte du drone les reçoit.</p>"
+  },
+  {
+   "titre": "Radio et sécurité",
+   "html": "<p>Les messages radio de la carte ne sont <strong>pas chiffrés</strong> : n'importe quelle carte réglée sur le même groupe les reçoit. On choisit un groupe différent pour chaque équipe… et on n'envoie jamais rien de secret par ce moyen. Tu en sauras plus sur la planète Sécurité.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Une fonction qui clignote",
+  "langage": "makecode",
+  "depart": "def clignoter(fois):\n    for i in range(fois):\n        basic.show_icon(IconNames.HEART)\n        basic.pause(200)\n        basic.clear_screen()\n        basic.pause(200)\n\ndef on_button_pressed_a():\n    clignoter(2)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n\ndef on_button_pressed_b():\n    clignoter(5)\ninput.on_button_pressed(Button.B, on_button_pressed_b)\n",
+  "etapes": [
+   {
+    "texte": "Une seule fonction clignoter(fois), utilisée deux fois.",
+    "pause": 2600
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1200
+   },
+   {
+    "texte": "A : clignoter(2).",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 2200
+   },
+   {
+    "texte": "B : clignoter(5).",
+    "action": "bouton",
+    "valeur": "B",
+    "pause": 4500
+   },
+   {
+    "texte": "Fin.",
+    "action": "arreter",
+    "pause": 1000
+   }
+  ]
+ }
+}

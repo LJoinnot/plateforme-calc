@@ -1,0 +1,100 @@
+{
+ "titre": "Penser avant de programmer",
+ "sections": [
+  {
+   "titre": "Un algorithme, c'est quoi ?",
+   "html": "<p>Un <strong>algorithme</strong> est une suite d'<strong>étapes précises</strong>, dans un <strong>ordre précis</strong>, pour résoudre un problème. Une recette de cuisine, un itinéraire, la notice de montage d'un meuble sont des algorithmes. Un <strong>programme</strong>, c'est un algorithme écrit dans un langage que la machine comprend : des blocs, du Python…</p><p>Les bons programmeurs <strong>réfléchissent d'abord</strong> : que doit faire la carte ? Dans quel ordre ? Que faut-il tester ? Ensuite seulement, ils assemblent les blocs.</p>"
+  },
+  {
+   "titre": "Le logigramme",
+   "html": "<p>Un <strong>logigramme</strong> (ou organigramme) dessine l'algorithme avec des formes reliées par des <strong>flèches</strong>. On le lit en suivant les flèches depuis « Début ».</p><table><tr><th>Forme</th><th>Rôle</th><th>Exemple</th></tr><tr><td><strong>Ovale</strong></td><td>le début ou la fin</td><td>Début</td></tr><tr><td><strong>Rectangle</strong></td><td>une action, un calcul</td><td>score ← score + 1</td></tr><tr><td><strong>Parallélogramme</strong></td><td>une entrée ou une sortie</td><td>Lire la température ; afficher le score</td></tr><tr><td><strong>Losange</strong></td><td>un test : une question à laquelle on répond par oui ou par non</td><td>température &lt; 10 ?</td></tr></table><p>La flèche <code>←</code> se lit « reçoit » : <code>score ← 0</code> veut dire « la variable score reçoit 0 ».</p>"
+  },
+  {
+   "titre": "Du logigramme aux blocs",
+   "html": "<ul><li>Des formes l'une sous l'autre : des blocs <strong>empilés</strong>, exécutés dans l'ordre. C'est la <strong>séquence</strong>.</li><li>Un <strong>losange</strong> : un bloc « <strong>si… sinon</strong> ». La flèche « oui » mène aux blocs de « alors », la flèche « non » à ceux de « sinon ».</li><li>Une flèche qui <strong>remonte</strong> : une <strong>boucle</strong>. Si elle remonte toujours : « toujours ». Si elle dépend d'un test : « tant que » ou « répéter ».</li></ul><p>Tout programme, même très long, n'est fait que de ces trois briques : <strong>séquence, condition, boucle</strong>.</p>"
+  },
+  {
+   "titre": "Déboguer",
+   "html": "<p>Un <strong>bug</strong> (une « bestiole ») est une erreur dans un programme. Le mot est devenu célèbre en 1947, quand des ingénieurs ont trouvé un papillon de nuit coincé dans leur ordinateur ! <strong>Déboguer</strong>, c'est chercher et corriger les bugs. Tous les programmeurs en font, tous les jours.</p><ol><li><strong>Observer</strong> : que fait vraiment le programme ?</li><li><strong>Comparer</strong> avec ce qui était prévu : à partir de quel moment ça ne va plus ?</li><li><strong>Chercher</strong> le bloc responsable.</li><li><strong>Corriger une seule chose</strong> à la fois.</li><li><strong>Tester à nouveau</strong>, aussi avec des valeurs limites.</li></ol>"
+  },
+  {
+   "titre": "Les bugs les plus courants",
+   "html": "<table><tr><th>Bug</th><th>Symptôme</th></tr><tr><td>Blocs dans le <strong>mauvais ordre</strong></td><td>tout s'affiche, mais pas au bon moment</td></tr><tr><td><strong>Mauvaise valeur</strong></td><td>pause de 100 au lieu de 1000, boucle qui fait un tour de trop ou de moins</td></tr><tr><td><strong>Condition à l'envers</strong></td><td>&lt; au lieu de &gt; : la carte fait le contraire</td></tr><tr><td>Variable <strong>jamais remise à zéro</strong></td><td>le score continue là où il s'était arrêté</td></tr><tr><td>Bloc <strong>au mauvais endroit</strong></td><td>dans « toujours » au lieu de « au démarrage », ou en dehors de tout</td></tr></table><p>L'astuce des pros : <strong>afficher</strong> la valeur d'une variable avec « montrer nombre » pour voir ce que la carte a « en tête ».</p>"
+  }
+ ],
+ "demo": {
+  "type": "schema",
+  "titre": "Suivre un logigramme",
+  "fichier": "medias/logigramme-serre.svg",
+  "etapes": [
+   {
+    "texte": "Le chauffage de la serre. On part de « Début » et on suit les flèches.",
+    "allumer": [
+     "#debut"
+    ],
+    "texteDans": {
+     "#valeur": "température = ? °C"
+    }
+   },
+   {
+    "texte": "Parallélogramme : une entrée. On lit le capteur : il fait 6 °C.",
+    "allumer": [
+     "#lire"
+    ],
+    "texteDans": {
+     "#valeur": "température = 6 °C"
+    }
+   },
+   {
+    "texte": "Losange : un test. 6 est-il plus petit que 10 ? Oui.",
+    "allumer": [
+     "#test",
+     "#oui"
+    ]
+   },
+   {
+    "texte": "On suit la flèche « oui ». Rectangle : une action. On allume le chauffage.",
+    "allumer": [
+     "#action-oui"
+    ]
+   },
+   {
+    "texte": "La flèche remonte : c'est une boucle. On recommence.",
+    "allumer": [
+     "#boucle"
+    ]
+   },
+   {
+    "texte": "Nouvelle mesure : la serre s'est réchauffée, il fait 14 °C.",
+    "allumer": [
+     "#lire"
+    ],
+    "texteDans": {
+     "#valeur": "température = 14 °C"
+    }
+   },
+   {
+    "texte": "14 est-il plus petit que 10 ? Non.",
+    "allumer": [
+     "#test",
+     "#non"
+    ]
+   },
+   {
+    "texte": "On suit la flèche « non » : on éteint le chauffage. Et on recommence, sans fin.",
+    "allumer": [
+     "#action-non",
+     "#boucle"
+    ]
+   },
+   {
+    "texte": "En blocs : la flèche qui remonte devient « toujours », le losange devient « si… sinon ».",
+    "allumer": [
+     "#test",
+     "#boucle"
+    ],
+    "pause": 4200
+   }
+  ]
+ }
+}

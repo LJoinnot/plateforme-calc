@@ -1,0 +1,283 @@
+{
+ "titre": "Adresser un réseau",
+ "enonce": "<p>Plan d'adressage : à chacun son adresse, toutes dans le même réseau.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Les quatre PC sont câblés mais n'ont pas d'adresse. Donne à chacun une adresse du réseau 172.16.5.0 avec le masque 255.255.255.0.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 85,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 15,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC4",
+      "type": "pc",
+      "nom": "PC4",
+      "x": 85,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC4",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "ipDans",
+     "message": "PC1 : adresse ou masque incorrect.",
+     "appareil": "PC1",
+     "reseau": "172.16.5.0/24"
+    },
+    {
+     "type": "ipDans",
+     "message": "PC2 : adresse ou masque incorrect.",
+     "appareil": "PC2",
+     "reseau": "172.16.5.0/24"
+    },
+    {
+     "type": "ipDans",
+     "message": "PC3 : adresse ou masque incorrect.",
+     "appareil": "PC3",
+     "reseau": "172.16.5.0/24"
+    },
+    {
+     "type": "ipDans",
+     "message": "PC4 : adresse ou masque incorrect.",
+     "appareil": "PC4",
+     "reseau": "172.16.5.0/24"
+    },
+    {
+     "type": "ipUniques",
+     "message": "Deux PC ont la même adresse."
+    },
+    {
+     "type": "joignables",
+     "message": "Les PC ne se joignent pas tous."
+    }
+   ],
+   "points": 6,
+   "astuce": "172.16.5.1, 172.16.5.2… et toujours 255.255.255.0."
+  },
+  {
+   "id": "r2",
+   "type": "reseau",
+   "consigne": "Deux PC ne joignent personne. Trouve leurs erreurs d'adresse (avec ipconfig et ping) et corrige-les, sans changer PC1 et PC2.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 50,
+      "cfg": {},
+      "fixe": true
+     },
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.1",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 85,
+      "y": 20,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 15,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.255",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC4",
+      "type": "pc",
+      "nom": "PC4",
+      "x": 85,
+      "y": 80,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.2.4",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC4",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "ipDans",
+     "message": "PC3 a une adresse interdite : laquelle est réservée ?",
+     "appareil": "PC3",
+     "reseau": "192.168.1.0/24"
+    },
+    {
+     "type": "ipDans",
+     "message": "PC4 n'est pas dans le bon réseau.",
+     "appareil": "PC4",
+     "reseau": "192.168.1.0/24"
+    },
+    {
+     "type": "ipUniques",
+     "message": "Conflit d'adresses."
+    },
+    {
+     "type": "joignables",
+     "message": "Tous les PC doivent se joindre."
+    },
+    {
+     "type": "config",
+     "message": "Ne change pas l'adresse de PC1.",
+     "appareil": "PC1",
+     "champ": "ip",
+     "valeur": "192.168.1.1",
+     "garde": true
+    },
+    {
+     "type": "config",
+     "message": "Ne change pas l'adresse de PC2.",
+     "appareil": "PC2",
+     "champ": "ip",
+     "valeur": "192.168.1.2",
+     "garde": true
+    }
+   ],
+   "points": 4,
+   "astuce": "L'adresse qui finit par .255 sert à parler à tous ; et 192.168.2… n'est pas la même « rue »."
+  }
+ ]
+}

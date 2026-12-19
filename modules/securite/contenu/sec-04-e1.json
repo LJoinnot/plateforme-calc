@@ -1,0 +1,139 @@
+{
+ "titre": "Extensions et droits",
+ "enonce": "<p>Démasque les fichiers déguisés et partage avec les bons droits.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "x1",
+   "type": "explorateur",
+   "consigne": "Dans Téléchargements, mets à la corbeille les deux programmes dangereux (l'un est déguisé en photo) ; garde les vrais documents.",
+   "depart": {
+    "Bureau/": "",
+    "Documents/": "",
+    "Documents/expose-volcans.odt": "Les volcans",
+    "Téléchargements/": "",
+    "Téléchargements/photo-classe.jpg.exe": "@programme",
+    "Téléchargements/photo-sortie.jpg": "@1,8 Mo",
+    "Téléchargements/bulletin.pdf": "@120 Ko",
+    "Téléchargements/triche-jeu-gratuit.exe": "@programme",
+    "Images/": "",
+    "Clé/": ""
+   },
+   "points": 3,
+   "astuce": "Coche « Afficher les extensions » : regarde ce qu'il y a après le DERNIER point.",
+   "verifs": [
+    {
+     "type": "corbeille",
+     "message": "Le programme déguisé photo-classe.jpg.exe n'est pas à la corbeille.",
+     "nom": "photo-classe.jpg.exe"
+    },
+    {
+     "type": "corbeille",
+     "message": "Le programme triche-jeu-gratuit.exe n'est pas à la corbeille.",
+     "nom": "triche-jeu-gratuit.exe"
+    },
+    {
+     "type": "pasCorbeille",
+     "message": "photo-sortie.jpg est une vraie photo : ne la supprime pas.",
+     "nom": "photo-sortie.jpg"
+    },
+    {
+     "type": "pasCorbeille",
+     "message": "bulletin.pdf est un vrai document : ne le supprime pas.",
+     "nom": "bulletin.pdf"
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Quel droit donner ?",
+   "categories": [
+    "Lecture seule",
+    "Modification"
+   ],
+   "elements": [
+    "Le compte rendu que toute la classe doit lire",
+    "Le diaporama que tu prépares avec ton binôme",
+    "Les photos de ton exposé, montrées à ta famille",
+    "Le tableau des tâches de ton groupe de projet"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quel fichier peut lancer un programme sur l'ordinateur ?",
+   "choix": [
+    "vacances.jpg",
+    "musique.mp3",
+    "rapport.pdf.exe"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Tu quittes ton ordinateur à l'école pendant 2 minutes. Que fais-tu ?",
+   "choix": [
+    "Je verrouille ma session",
+    "Rien, je reviens vite",
+    "J'éteins l'écran seulement"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Quel droit faut-il pour… ?",
+   "categories": [
+    "Lecture",
+    "Modification",
+    "Exécution"
+   ],
+   "elements": [
+    "Regarder une photo",
+    "Corriger une faute dans un document",
+    "Lancer un jeu",
+    "Renommer un fichier",
+    "Écouter une musique",
+    "Démarrer un programme d'installation"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    1,
+    0,
+    2
+   ],
+   "points": 3
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Tu vends ton vieil ordinateur. Tu as supprimé tes fichiers et vidé la corbeille. Est-ce suffisant ?",
+   "choix": [
+    "Oui, tout a disparu pour toujours",
+    "Non : il faut réinitialiser l'appareil en effaçant toutes les données",
+    "Oui, si je change aussi le mot de passe"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

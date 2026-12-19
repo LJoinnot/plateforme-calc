@@ -1,0 +1,63 @@
+{
+ "titre": "Formatif : le coffre de l'équipage",
+ "enonce": "<p>L'équipage protège ses comptes. Aide-le à faire les bons choix.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range ces mots de passe.",
+   "categories": [
+    "Faible",
+    "Solide"
+   ],
+   "elements": [
+    "Mars2012",
+    "Comete!Tartine-42-Kayak",
+    "qwertz",
+    "7#Lp$2vQ!9mZx",
+    "Noah",
+    "Pingouin-Jaune-Orbite-88"
+   ],
+   "points": 3
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Un cadenas à 3 roues de 10 chiffres : combien de combinaisons ?",
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle double authentification est valable ?",
+   "choix": [
+    "Mot de passe + code reçu sur mon téléphone",
+    "Mot de passe + deuxième mot de passe",
+    "Mon prénom + ma date de naissance"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que protéger en premier par la double authentification ?",
+   "choix": [
+    "Mon compte de jeu",
+    "Ma messagerie, qui sert à réinitialiser les autres comptes",
+    "Le site météo"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Vérificateur : demande un mot de passe. Affiche « refusé » s'il a moins de 12 caractères OU s'il contient « 123 » ; sinon « accepté ».",
+   "langage": "python",
+   "points": 3,
+   "depart": ""
+  }
+ ]
+}

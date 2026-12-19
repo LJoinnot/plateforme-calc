@@ -1,0 +1,107 @@
+{
+ "titre": "Les boucles",
+ "enonce": "<p>Répète et compte avec for et while.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, avec une boucle for, affiche 10, 8, 6, 4, 2 (une seule ligne basic.show_number).",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut 10, 8, 6, 4, 2.",
+     "attendu": [
+      "10",
+      "8",
+      "6",
+      "4",
+      "2"
+     ],
+     "exact": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut for … in range(…).",
+     "contient": "for-range",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Une seule ligne basic.show_number.",
+     "contient": "appel:basic.show_number",
+     "min": 1,
+     "max": 1,
+     "garde": true
+    }
+   ],
+   "points": 2,
+   "depart": "",
+   "astuce": "range(début, fin, pas) : la fin n'est jamais comprise ; un pas négatif compte à rebours."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Au démarrage, allume tout le carré du bord (les 16 LED du tour) avec une boucle for.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "leds",
+     "message": "Le tour de l'écran n'est pas allumé (et seulement lui).",
+     "allumees": [
+      "0,0",
+      "0,1",
+      "0,2",
+      "0,3",
+      "0,4",
+      "1,0",
+      "1,4",
+      "2,0",
+      "2,4",
+      "3,0",
+      "3,4",
+      "4,0",
+      "4,1",
+      "4,2",
+      "4,3",
+      "4,4"
+     ],
+     "exactes": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "",
+   "astuce": "Dans un seul tour de boucle, tu peux allumer une LED sur chacun des 4 côtés."
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Au démarrage, une variable n vaut 1 ; tant que n est plus petit que 100, double n. Affiche ensuite n.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut afficher 128.",
+     "attendu": [
+      "128"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle while.",
+     "contient": "while",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": ""
+  }
+ ]
+}

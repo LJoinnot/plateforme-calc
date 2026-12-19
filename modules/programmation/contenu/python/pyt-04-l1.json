@@ -1,0 +1,38 @@
+{
+ "titre": "Ranger des valeurs dans une liste",
+ "sections": [
+  {
+   "titre": "Créer une liste",
+   "html": "<pre class=\"code-lecon\"><code>planetes = [\"Mercure\", \"Vénus\", \"Terre\", \"Mars\"]\nprint(planetes[0])     # Mercure\nprint(planetes[-1])    # Mars (le dernier)\nprint(len(planetes))   # 4</code></pre><p>Une <strong>liste</strong> range plusieurs valeurs dans l'ordre, entre crochets. Chaque élément a un <strong>indice</strong> : le premier est le numéro <strong>0</strong> !</p>"
+  },
+  {
+   "titre": "Modifier une liste",
+   "html": "<ul><li><code>planetes.append(\"Jupiter\")</code> : ajoute à la fin.</li><li><code>planetes[2] = \"Gaïa\"</code> : remplace l'élément d'indice 2.</li><li><code>planetes.remove(\"Vénus\")</code> : enlève cet élément.</li><li><code>\"Mars\" in planetes</code> : <code>True</code> si l'élément est dans la liste.</li><li><code>planetes[1:3]</code> : les éléments d'indice 1 et 2 (une <strong>tranche</strong>).</li></ul>"
+  },
+  {
+   "titre": "Parcourir une liste",
+   "html": "<pre class=\"code-lecon\"><code>temperatures = [12, -3, 8, 21, -7]\nfor t in temperatures:\n    if t &lt; 0:\n        print(t, \"gel !\")\nprint(\"Maximum :\", max(temperatures))\nprint(\"Moyenne :\", sum(temperatures) / len(temperatures))</code></pre><p><code>sum</code>, <code>max</code>, <code>min</code>, <code>len</code> et <code>sorted</code> (une copie triée) travaillent sur toute la liste d'un coup.</p>"
+  },
+  {
+   "titre": "Les erreurs classiques",
+   "html": "<ul><li><code>IndexError</code> : l'indice n'existe pas (une liste de 4 éléments va de 0 à 3).</li><li>Oublier les guillemets autour des textes de la liste.</li><li>Modifier la liste qu'on est en train de parcourir : on en construit plutôt une nouvelle.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Les relevés de température",
+  "langage": "python",
+  "depart": "releves = [12, -3, 8, 21, -7]\nreleves.append(15)\nprint(\"Relevés :\", releves)\nfor t in releves:\n    if t < 0:\n        print(t, \"→ gel !\")\nprint(\"Max :\", max(releves), \"Min :\", min(releves))\nprint(\"Moyenne :\", sum(releves) / len(releves))\n",
+  "etapes": [
+   {
+    "texte": "Une liste, un ajout, une boucle, quatre fonctions utiles.",
+    "pause": 2600
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 3500
+   }
+  ]
+ }
+}

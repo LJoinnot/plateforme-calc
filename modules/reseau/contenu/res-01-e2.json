@@ -1,0 +1,177 @@
+{
+ "titre": "Mon premier réseau local",
+ "enonce": "<p>Dans le simulateur : ajoute, relie, règle, puis teste avec la console (« ping »).</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "r1",
+   "type": "reseau",
+   "consigne": "Relie PC1 et PC2 grâce à un switch, avec des câbles droits. Teste ensuite dans la console : « ping 192.168.1.2 » depuis PC1.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 16,
+      "y": 28,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.1",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 84,
+      "y": 28,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     }
+    ],
+    "cables": []
+   },
+   "verifs": [
+    {
+     "type": "appareils",
+     "message": "Ajoute un switch (bouton « Switch »).",
+     "typeAppareil": "switch",
+     "min": 1
+    },
+    {
+     "type": "relie",
+     "message": "PC1 n'est pas relié au switch.",
+     "a": "PC1",
+     "typeB": "switch"
+    },
+    {
+     "type": "relie",
+     "message": "PC2 n'est pas relié au switch.",
+     "a": "PC2",
+     "typeB": "switch"
+    },
+    {
+     "type": "ping",
+     "message": "PC1 n'arrive pas à joindre PC2 (vérifie le type de câble : un lien rouge est éteint).",
+     "de": "PC1",
+     "vers": "192.168.1.2"
+    }
+   ],
+   "points": 4,
+   "palette": [
+    "switch",
+    "hub"
+   ],
+   "astuce": "Clique sur « 🔌 Relier » avec « Câble droit », puis sur PC1 et sur le switch."
+  },
+  {
+   "id": "r2",
+   "type": "reseau",
+   "consigne": "PC3 vient d'arriver mais n'a pas d'adresse. Clique sur PC3 et donne-lui une adresse du même réseau que PC1 et PC2, sans prendre la leur.",
+   "depart": {
+    "appareils": [
+     {
+      "id": "PC1",
+      "type": "pc",
+      "nom": "PC1",
+      "x": 15,
+      "y": 25,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.1",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC2",
+      "type": "pc",
+      "nom": "PC2",
+      "x": 50,
+      "y": 18,
+      "cfg": {
+       "mode": "statique",
+       "ip": "192.168.1.2",
+       "masque": "255.255.255.0",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "PC3",
+      "type": "pc",
+      "nom": "PC3",
+      "x": 85,
+      "y": 25,
+      "cfg": {
+       "mode": "statique",
+       "ip": "",
+       "masque": "",
+       "passerelle": "",
+       "dns": ""
+      },
+      "fixe": true
+     },
+     {
+      "id": "SW1",
+      "type": "switch",
+      "nom": "SW1",
+      "x": 50,
+      "y": 62,
+      "cfg": {},
+      "fixe": true
+     }
+    ],
+    "cables": [
+     {
+      "a": "PC1",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC2",
+      "b": "SW1",
+      "type": "droit"
+     },
+     {
+      "a": "PC3",
+      "b": "SW1",
+      "type": "droit"
+     }
+    ]
+   },
+   "verifs": [
+    {
+     "type": "ipDans",
+     "message": "PC3 doit avoir une adresse du réseau 192.168.1.0 avec le masque 255.255.255.0.",
+     "appareil": "PC3",
+     "reseau": "192.168.1.0/24"
+    },
+    {
+     "type": "ipUniques",
+     "message": "Deux appareils ont la même adresse IP : conflit !"
+    },
+    {
+     "type": "joignables",
+     "message": "Tous les PC doivent pouvoir se joindre (teste avec ping)."
+    }
+   ],
+   "points": 3,
+   "astuce": "Même début 192.168.1., un dernier nombre libre (ni 1 ni 2), et le même masque."
+  }
+ ]
+}

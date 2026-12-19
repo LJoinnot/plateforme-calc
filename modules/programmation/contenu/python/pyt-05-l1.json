@@ -1,0 +1,38 @@
+{
+ "titre": "Fonctions et chaînes de caractères",
+ "sections": [
+  {
+   "titre": "Fonctions",
+   "html": "<pre class=\"code-lecon\"><code>def aire_rectangle(longueur, largeur):\n    return longueur * largeur\n\nprint(aire_rectangle(4, 3))   # 12</code></pre><p>Une fonction a un <strong>nom</strong>, des <strong>paramètres</strong> et, souvent, <strong>renvoie</strong> un résultat avec <code>return</code>. Une bonne fonction fait <strong>une seule chose</strong> et porte un nom qui dit laquelle.</p><p>Différence importante : <code>print</code> <strong>montre</strong> une valeur à l'écran, <code>return</code> la <strong>donne</strong> au programme qui pourra s'en servir.</p>"
+  },
+  {
+   "titre": "Les chaînes de caractères",
+   "html": "<table><tr><th>Écriture</th><th>Résultat pour mot = \"Fusée\"</th></tr><tr><td><code>len(mot)</code></td><td>5</td></tr><tr><td><code>mot[0]</code>, <code>mot[-1]</code></td><td>\"F\", \"e\"</td></tr><tr><td><code>mot.upper()</code>, <code>mot.lower()</code></td><td>\"FUSÉE\", \"fusée\"</td></tr><tr><td><code>mot[1:3]</code></td><td>\"us\"</td></tr><tr><td><code>mot * 2</code></td><td>\"FuséeFusée\"</td></tr><tr><td><code>\"s\" in mot</code></td><td>True</td></tr></table><pre class=\"code-lecon\"><code>for lettre in \"Mars\":\n    print(lettre)</code></pre>"
+  },
+  {
+   "titre": "Les lettres sont des nombres",
+   "html": "<p>Pour l'ordinateur, chaque caractère est un <strong>nombre</strong> (son code) : <code>ord(\"A\")</code> donne 65, <code>ord(\"B\")</code> 66… et <code>chr(67)</code> redonne \"C\". C'est grâce à ces codes qu'on peut <strong>chiffrer</strong> un texte.</p>"
+  },
+  {
+   "titre": "Le chiffre de César",
+   "html": "<p>Jules César décalait chaque lettre de 3 dans l'alphabet : A → D, B → E… X → A. Pour le programmer :</p><pre class=\"code-lecon\"><code>def cesar(texte, cle):\n    resultat = \"\"\n    for c in texte:\n        if \"A\" &lt;= c &lt;= \"Z\":\n            resultat += chr((ord(c) - 65 + cle) % 26 + 65)\n        else:\n            resultat += c\n    return resultat\n\nprint(cesar(\"SALUT\", 3))    # VDOXW</code></pre><p>Le <code>% 26</code> fait recommencer au début de l'alphabet. Pour déchiffrer : la clé négative. C'est facile à casser (25 essais suffisent !) : les vrais chiffrements, vus sur la planète Sécurité, sont bien plus solides.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Le chiffre de César",
+  "langage": "python",
+  "depart": "def cesar(texte, cle):\n    resultat = \"\"\n    for c in texte.upper():\n        if \"A\" <= c <= \"Z\":\n            resultat += chr((ord(c) - 65 + cle) % 26 + 65)\n        else:\n            resultat += c\n    return resultat\n\nsecret = cesar(\"RENDEZ-VOUS SUR MARS\", 3)\nprint(secret)\nprint(cesar(secret, -3))\n",
+  "etapes": [
+   {
+    "texte": "Chaque lettre est décalée de 3 ; les autres caractères restent.",
+    "pause": 3000
+   },
+   {
+    "texte": "▶ Exécuter : on chiffre, puis on déchiffre avec −3.",
+    "action": "executer",
+    "pause": 3500
+   }
+  ]
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "titre": "Stop au cyberharcèlement",
+ "enonce": "<p>Victime ou témoin : les réflexes qui arrêtent la machine.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Tu reçois des messages d'insultes répétés. Remets les 5 étapes de la leçon dans l'ordre.",
+   "elements": [
+    "Bloquer l'auteur et signaler le contenu",
+    "Si c'est grave : porter plainte avec les preuves",
+    "Ne pas répondre",
+    "Montrer les captures à un adulte de confiance",
+    "Faire des captures d'écran"
+   ],
+   "ordre": [
+    2,
+    4,
+    0,
+    3,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Tu es témoin. Qui aides-tu ?",
+   "categories": [
+    "J'aide la victime",
+    "J'aide le harceleur"
+   ],
+   "elements": [
+    "Aimer la publication moqueuse",
+    "Envoyer un message de soutien à la victime",
+    "Partager la photo « pour rire »",
+    "Signaler la publication à la plateforme",
+    "Regarder sans rien dire",
+    "Prévenir un professeur ou un éducateur"
+   ],
+   "solution": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "points": 3
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "En Belgique, qui contacter ?",
+   "gauche": [
+    "J'ai besoin de parler, gratuitement et sans donner mon nom",
+    "Un inconnu me fait du chantage avec une photo",
+    "Quelqu'un est en danger immédiat",
+    "J'ai reçu un message d'hameçonnage"
+   ],
+   "droite": [
+    "103",
+    "116 000",
+    "101 ou 112",
+    "suspect@safeonweb.be"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un inconnu menace de publier une photo de toi si tu ne paies pas. Que fais-tu ? (plusieurs réponses)",
+   "choix": [
+    "J'en parle tout de suite à un adulte de confiance",
+    "Je paie une seule fois pour que ça s'arrête",
+    "Je ne paie pas et je n'envoie rien d'autre",
+    "Je garde des preuves et je coupe le contact"
+   ],
+   "bonnes": [
+    0,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Pourquoi faire les captures d'écran AVANT de bloquer ?",
+   "choix": [
+    "Les messages peuvent disparaître, et sans preuve il est plus difficile d'agir",
+    "La plateforme les exige pour créer un compte",
+    "Pour les montrer à toute la classe"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Le cyberharcèlement est-il puni par la loi ?",
+   "choix": [
+    "Non, tant que cela reste en ligne",
+    "Oui, même derrière un pseudonyme",
+    "Seulement si la victime est adulte"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

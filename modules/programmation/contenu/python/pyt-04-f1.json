@@ -1,0 +1,23 @@
+{
+ "titre": "Formatif : les relevés de la sonde",
+ "enonce": "<p>La sonde envoie ses relevés de température. Analyse-les.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Pour la liste releves donnée, affiche : le nombre de relevés, la température la plus basse, la plus haute, puis le nombre de relevés au-dessus de 0 (4 lignes).",
+   "langage": "python",
+   "points": 4,
+   "depart": "releves = [5, -12, 18, 0, 3, -2, 9]\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction positifs(liste) qui renvoie une NOUVELLE liste avec seulement les nombres strictement positifs.",
+   "langage": "python",
+   "points": 3,
+   "depart": ""
+  }
+ ]
+}

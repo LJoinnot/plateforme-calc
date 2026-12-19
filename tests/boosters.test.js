@@ -19,7 +19,7 @@ t("catalogue cohérent", () => {
     assert.ok(!ids.has(c.id), "doublon " + c.id); ids.add(c.id);
     assert.ok(C.SERIES_CARTES.some((s) => s.id === c.serie), "série inconnue " + c.id);
     assert.ok(C.RARETES.includes(c.rarete), "rareté " + c.id);
-    assert.ok(["calc", "word", "commun", "web", "mat", "log", "cla", "txt", "dia"].includes(c.app));
+    assert.ok(["calc", "word", "commun", "web", "mat", "log", "cla", "txt", "dia", "blo", "mpy", "pyt", "sec", "res"].includes(c.app));
     assert.ok(c.theorie && c.theorie.length < 260, "théorie trop longue (carte) : " + c.id);
     assert.ok(c.nom.length <= 32, "nom trop long : " + c.id);
     assert.ok(c.defi && c.defi.taches.length, "défi manquant " + c.id);

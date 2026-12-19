@@ -1,0 +1,27 @@
+{
+ "titre": "Formatif : le message secret",
+ "enonce": "<p>Un message chiffré est arrivé de la base martienne.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris la fonction cesar(texte, cle) qui décale chaque LETTRE MAJUSCULE de cle rangs (les autres caractères restent identiques) et renvoie le résultat.",
+   "langage": "python",
+   "points": 6,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien d'essais au maximum pour casser un chiffre de César par force brute ?",
+   "choix": [
+    "25",
+    "1000",
+    "Impossible"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}
