@@ -1,5 +1,6 @@
 // carte-stellaire.js — Menu de départ en pixel art : une planète par module du registre (modules/modules.json).
-// Module « actif » : planète en couleurs, cliquable. Autres : planète grisée et verrouillée (« Bientôt »).
+// Module « actif » : planète en couleurs, cliquable. Autres : planète grisée et verrouillée (« Bientôt »),
+// sauf pour le professeur quand un aperçu existe : la planète garde ses couleurs (« En préparation »).
 // Le professeur peut ouvrir l'aperçu d'un module en préparation (champ « apercu »).
 // Le dessin est fait en basse résolution sur un canvas agrandi sans lissage (vrais gros pixels) ; les noms et les
 // liens sont du HTML posé par-dessus (lisibles, accessibles au clavier, jamais coupés).
@@ -20,7 +21,7 @@ const PLANETES = {
   blocs: { nom: "Astéroïde Pixel", palette: ["#fef08a", "#facc15", "#ca8a04", "#422006"], motif: "blocs" },
   "python-editeur": { nom: "Lune Traduction", palette: ["#ccfbf1", "#5eead4", "#0f766e", "#042f2e"], motif: "lignes", anneau: "#fde68a" },
   python: { nom: "Planète Serpent", palette: ["#dbeafe", "#60a5fa", "#1d4ed8", "#172554"], motif: "bandes", anneau: "#facc15" },
-  securite: { nom: "Bouclier Quantique", palette: ["#e0e7ff", "#818cf8", "#4338ca", "#1e1b4b"], motif: "grille" },
+  securite: { nom: "Bouclier Quantique", palette: ["#ffe4e6", "#fb7185", "#be123c", "#4c0519"], motif: "grille" },
 };
 const GRIS = ["#cbd5e1", "#64748b", "#334155", "#111827"];
 
@@ -82,6 +83,7 @@ export function carteStellaire(registre, { prof = false, annee = "3e" } = {}) {
   const calque = el("div", { className: "carte-stellaire-calque" });
   conteneur.append(canvas, calque);
   let dispo = null, minuteur = null, etoiles = [], image = null;
+  const enCouleurs = (m) => m.etat === "actif" || (prof && !!m.apercu);
 
   function construire() {
     const nouvelle = conteneur.clientWidth && conteneur.clientWidth < 620 ? dispos.etroite : dispos.large;
@@ -112,14 +114,14 @@ export function carteStellaire(registre, { prof = false, annee = "3e" } = {}) {
       if (j < 0) return;
       const [ax, ay] = centres[j], [bx, by] = centres[i];
       const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) || 1;
-      const actif = modules[j].etat === "actif" && m.etat === "actif";
-      cx.fillStyle = actif ? "#7dd3fc" : "#334155";
+      const relie = enCouleurs(modules[j]) && enCouleurs(m);
+      cx.fillStyle = relie ? "#7dd3fc" : "#334155";
       for (let k = 0; k <= n; k += 3) cx.fillRect(Math.round(ax + (bx - ax) * k / n), Math.round(ay + (by - ay) * k / n), 1, 1);
     });
     // Planètes
     modules.forEach((m, i) => {
       const p = PLANETES[m.id] || { palette: GRIS, motif: "crateres" };
-      const actif = m.etat === "actif";
+      const actif = enCouleurs(m);
       const [x, y] = centres[i];
       const r = Math.round(dispo.rayon * (m.id === "blockly" ? 0.75 : m.id === "clavier" ? 1.1 : 1));
       if (p.anneau) dessinerAnneau(cx, x, y, r, actif ? p.anneau : "#475569", false);
@@ -140,7 +142,7 @@ export function carteStellaire(registre, { prof = false, annee = "3e" } = {}) {
         el("span", { className: "planete-sous" }, actif ? p.nom : (href ? "En préparation (aperçu prof)" : "🔒 Bientôt")),
       ];
       const props = {
-        className: "planete" + (actif ? " planete-active" : " planete-verrouillee"),
+        className: "planete" + (actif ? " planete-active" : " planete-verrouillee" + (href ? " planete-apercu" : "")),
         style: `left:${position(dispo, m, i)[0]}%;top:${position(dispo, m, i)[1]}%;--rayon:${(dispo.rayon * 2 / dispo.l) * 100}%`,
         dataset: { module: m.id },
       };
