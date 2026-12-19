@@ -1,0 +1,128 @@
+{
+ "titre": "Variables et conditions",
+ "enonce": "<p>Retiens et décide, en Python.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Compteur : score vaut 0 au départ ; A ajoute 1 et l'affiche ; B enlève 1 et l'affiche.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "A, A, B doit afficher 1, 2, 1.",
+     "attendu": [
+      "1",
+      "2",
+      "1"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 2000,
+        "bouton": "A"
+       },
+       {
+        "t": 3700,
+        "bouton": "B"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": "score = 0\ndef on_button_pressed_a():\n    score += 1\n    basic.show_number(score)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+   "astuce": "Le programme de départ s'arrête sur une erreur : il manque une ligne « global » dans la fonction."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Quand on appuie sur A : si la boussole indique moins de 45° ou plus de 315°, affiche « N » ; sinon, affiche la flèche vers le sud.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "À 10°, il faut N.",
+     "attendu": [
+      "N"
+     ],
+     "scenario": {
+      "capteurs": {
+       "boussole": 10
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 340°, il faut N.",
+     "attendu": [
+      "N"
+     ],
+     "scenario": {
+      "capteurs": {
+       "boussole": 340
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 180°, il faut la flèche sud.",
+     "attendu": [
+      "SOUTH"
+     ],
+     "scenario": {
+      "capteurs": {
+       "boussole": 180
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut « or » pour combiner les deux conditions.",
+     "contient": "or",
+     "min": 1
+    }
+   ],
+   "points": 4,
+   "depart": "",
+   "astuce": "input.compass_heading() donne la direction. ArrowNames.SOUTH = la flèche sud."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle ligne teste si x est égal à 3 ?",
+   "choix": [
+    "if x == 3:",
+    "if x = 3:",
+    "if x === 3"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "titre": "Textes et calculs",
+ "enonce": "<p>Assemble des textes et calcule avec // et %.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Le bouton A ajoute 1 à la variable score, puis fait défiler le texte « Score : » suivi du score (par exemple « Score : 1 »). Complète la fonction.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Deux appuis sur A doivent afficher « Score : 1 » puis « Score : 2 ».",
+     "attendu": [
+      "Score : 1",
+      "Score : 2"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 10000,
+        "bouton": "A"
+       }
+      ],
+      "duree": 20000
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut transformer le nombre en texte avec str(…).",
+     "contient": "appel:str",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "score = 0\n\ndef on_button_pressed_a():\n    global score\n    score += 1\n    \ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+   "astuce": "basic.show_string(\"Score : \" + str(score)) : le texte entre guillemets, le signe +, puis le nombre transformé en texte.",
+   "capteurs": false
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Pair ou impair ? Le bouton A ajoute 1 à la variable compteur. Si compteur est pair, affiche l'icône « oui » ; sinon, l'icône « non ». Utilise le reste de la division par 2.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Trois appuis sur A doivent afficher non (1), oui (2), non (3).",
+     "attendu": [
+      "NO",
+      "YES",
+      "NO"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 1500,
+        "bouton": "A"
+       },
+       {
+        "t": 2700,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Utilise le reste de la division : compteur % 2.",
+     "contient": "op:%",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "compteur = 0\n",
+   "astuce": "Un nombre est pair quand le reste de sa division par 2 vaut 0 : if compteur % 2 == 0:",
+   "capteurs": false
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "La mission a duré 135 secondes (variable duree). Au démarrage, affiche le nombre de minutes entières, puis le nombre de secondes qui restent. Utilise // et %.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut afficher 2 (minutes), puis 15 (secondes).",
+     "attendu": [
+      "2",
+      "15"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Utilise la division entière : duree // 60.",
+     "contient": "op://",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Utilise le reste : duree % 60.",
+     "contient": "op:%",
+     "min": 1
+    }
+   ],
+   "points": 3,
+   "depart": "duree = 135\n",
+   "capteurs": false
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Que vaut 17 // 5 ?",
+   "attendu": 3,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "n2",
+   "type": "nombre",
+   "consigne": "Que vaut 17 % 5 ?",
+   "attendu": 2,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Que donne \"12\" + \"3\" ?",
+   "choix": [
+    "\"123\"",
+    "15",
+    "Une erreur"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1,
+   "astuce": "Entre guillemets, ce sont des textes : le + les colle."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Que se passe-t-il avec basic.show_string(5) ?",
+   "choix": [
+    "Le 5 défile normalement",
+    "Une erreur de type : il faut un texte, par exemple str(5)",
+    "La carte affiche cinq LED"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

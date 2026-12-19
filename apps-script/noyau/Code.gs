@@ -13,7 +13,7 @@
  */
 
 // Version du script : à changer à chaque modification des .gs (le test de charge vérifie que la bonne version est déployée).
-var VERSION_API = "2026-12-17.2";
+var VERSION_API = "2026-12-19.1";
 
 // Un seul classeur pour toute la plateforme : onglets communs (Élèves, Configuration, Périodes, Journal)
 // et onglets préfixés par application (« Tableur - … », plus tard « Texte - … », « CMD - … »), « Cartes - … » commun à toutes.
@@ -73,6 +73,32 @@ var ONGLETS = {
   DIA_SOMMATIF: "Diapo - Sommatif",
   DIA_BROUILLONS: "Diapo - Brouillons",
   DIA_CONNEXIONS: "Diapo - Connexions sommatif",
+  // Galaxie des 4e : « Programmation par blocs » (blo-…), « Python de l'éditeur » (mpy-…), « Python » (pyt-…) et « Sécurité » (sec-…).
+  // Simulateurs AstroBit, rover et drone ; programmes corrigés par AstroPython.gs. Même serveur (Theorie.gs), mêmes colonnes.
+  BLO_FORMATIF: "Blocs - Formatif",
+  BLO_PROGRESSION: "Blocs - Progression",
+  BLO_CORRIGES: "Blocs - Corrigés",
+  BLO_SOMMATIF: "Blocs - Sommatif",
+  BLO_BROUILLONS: "Blocs - Brouillons",
+  BLO_CONNEXIONS: "Blocs - Connexions sommatif",
+  MPY_FORMATIF: "Python éditeur - Formatif",
+  MPY_PROGRESSION: "Python éditeur - Progression",
+  MPY_CORRIGES: "Python éditeur - Corrigés",
+  MPY_SOMMATIF: "Python éditeur - Sommatif",
+  MPY_BROUILLONS: "Python éditeur - Brouillons",
+  MPY_CONNEXIONS: "Python éditeur - Connexions sommatif",
+  PYT_FORMATIF: "Python - Formatif",
+  PYT_PROGRESSION: "Python - Progression",
+  PYT_CORRIGES: "Python - Corrigés",
+  PYT_SOMMATIF: "Python - Sommatif",
+  PYT_BROUILLONS: "Python - Brouillons",
+  PYT_CONNEXIONS: "Python - Connexions sommatif",
+  SEC_FORMATIF: "Sécurité - Formatif",
+  SEC_PROGRESSION: "Sécurité - Progression",
+  SEC_CORRIGES: "Sécurité - Corrigés",
+  SEC_SOMMATIF: "Sécurité - Sommatif",
+  SEC_BROUILLONS: "Sécurité - Brouillons",
+  SEC_CONNEXIONS: "Sécurité - Connexions sommatif",
 };
 
 var ENTETES = {};
@@ -94,7 +120,7 @@ ENTETES[ONGLETS.CONNEXIONS] = ["Horodatage", "Code", "Nom", "Prénom", "Classe",
 ENTETES[ONGLETS.WEB_SOMMATIF] = ENTETES[ONGLETS.SOMMATIF];
 ENTETES[ONGLETS.WEB_BROUILLONS] = ENTETES[ONGLETS.BROUILLONS];
 ENTETES[ONGLETS.WEB_CONNEXIONS] = ENTETES[ONGLETS.CONNEXIONS];
-["MAT", "LOG", "CLA", "TXT", "DIA"].forEach(function (p) {
+["MAT", "LOG", "CLA", "TXT", "DIA", "BLO", "MPY", "PYT", "SEC"].forEach(function (p) {
   ENTETES[ONGLETS[p + "_FORMATIF"]] = ENTETES[ONGLETS.FORMATIF];
   ENTETES[ONGLETS[p + "_PROGRESSION"]] = ENTETES[ONGLETS.PROGRESSION];
   ENTETES[ONGLETS[p + "_CORRIGES"]] = ENTETES[ONGLETS.CORRIGES];
@@ -110,6 +136,10 @@ var ONGLETS_MODULES = {
   log: { formatif: ONGLETS.LOG_FORMATIF, progression: ONGLETS.LOG_PROGRESSION, corriges: ONGLETS.LOG_CORRIGES, sommatif: ONGLETS.LOG_SOMMATIF, brouillons: ONGLETS.LOG_BROUILLONS, connexions: ONGLETS.LOG_CONNEXIONS },
   cla: { formatif: ONGLETS.CLA_FORMATIF, progression: ONGLETS.CLA_PROGRESSION, corriges: ONGLETS.CLA_CORRIGES, sommatif: ONGLETS.CLA_SOMMATIF, brouillons: ONGLETS.CLA_BROUILLONS, connexions: ONGLETS.CLA_CONNEXIONS },
   dia: { formatif: ONGLETS.DIA_FORMATIF, progression: ONGLETS.DIA_PROGRESSION, corriges: ONGLETS.DIA_CORRIGES, sommatif: ONGLETS.DIA_SOMMATIF, brouillons: ONGLETS.DIA_BROUILLONS, connexions: ONGLETS.DIA_CONNEXIONS },
+  blo: { formatif: ONGLETS.BLO_FORMATIF, progression: ONGLETS.BLO_PROGRESSION, corriges: ONGLETS.BLO_CORRIGES, sommatif: ONGLETS.BLO_SOMMATIF, brouillons: ONGLETS.BLO_BROUILLONS, connexions: ONGLETS.BLO_CONNEXIONS },
+  mpy: { formatif: ONGLETS.MPY_FORMATIF, progression: ONGLETS.MPY_PROGRESSION, corriges: ONGLETS.MPY_CORRIGES, sommatif: ONGLETS.MPY_SOMMATIF, brouillons: ONGLETS.MPY_BROUILLONS, connexions: ONGLETS.MPY_CONNEXIONS },
+  pyt: { formatif: ONGLETS.PYT_FORMATIF, progression: ONGLETS.PYT_PROGRESSION, corriges: ONGLETS.PYT_CORRIGES, sommatif: ONGLETS.PYT_SOMMATIF, brouillons: ONGLETS.PYT_BROUILLONS, connexions: ONGLETS.PYT_CONNEXIONS },
+  sec: { formatif: ONGLETS.SEC_FORMATIF, progression: ONGLETS.SEC_PROGRESSION, corriges: ONGLETS.SEC_CORRIGES, sommatif: ONGLETS.SEC_SOMMATIF, brouillons: ONGLETS.SEC_BROUILLONS, connexions: ONGLETS.SEC_CONNEXIONS },
   txt: { formatif: ONGLETS.TXT_FORMATIF, progression: ONGLETS.TXT_PROGRESSION, corriges: ONGLETS.TXT_CORRIGES, sommatif: ONGLETS.TXT_SOMMATIF, brouillons: ONGLETS.TXT_BROUILLONS, connexions: ONGLETS.TXT_CONNEXIONS },
 };
 function moduleDe(exId) { var m = /^([a-z]+)-/.exec(String(exId || "")); return m && ONGLETS_MODULES[m[1]] ? m[1] : "calc"; }
@@ -225,6 +255,7 @@ var ACTIONS = {
   "admin.publication": actionAdminPublication,
   // Cartes à collectionner (Boosters.gs) : appel différé, car Boosters.gs peut être chargé après ce fichier
   "entrainement.valider": function (r) { return estExerciceWeb(r.exId) ? actionWebEntrainementValider(r) : estExerciceTheorie(r.exId) ? actionTheorieEntrainementValider(r) : actionEntrainementValider(r); },
+  "mission.medaille": function (r) { return actionMissionMedaille(r); }, // Theorie.gs : missions chronométrées (rover, drone)
   "boosters.etat": function (r) { return actionBoostersEtat(r); },
   "boosters.ouvrir": function (r) { return actionBoostersOuvrir(r); },
   "carte.defi": function (r) { return actionCarteDefi(r); },
@@ -305,6 +336,14 @@ ONGLETS_INDEXES[ONGLETS.TXT_FORMATIF] = "tf";
 ONGLETS_INDEXES[ONGLETS.TXT_PROGRESSION] = "tp";
 ONGLETS_INDEXES[ONGLETS.DIA_FORMATIF] = "df";
 ONGLETS_INDEXES[ONGLETS.DIA_PROGRESSION] = "dp";
+ONGLETS_INDEXES[ONGLETS.BLO_FORMATIF] = "bf";
+ONGLETS_INDEXES[ONGLETS.BLO_PROGRESSION] = "bp";
+ONGLETS_INDEXES[ONGLETS.MPY_FORMATIF] = "yf";
+ONGLETS_INDEXES[ONGLETS.MPY_PROGRESSION] = "yp";
+ONGLETS_INDEXES[ONGLETS.PYT_FORMATIF] = "qf";
+ONGLETS_INDEXES[ONGLETS.PYT_PROGRESSION] = "qp";
+ONGLETS_INDEXES[ONGLETS.SEC_FORMATIF] = "sf";
+ONGLETS_INDEXES[ONGLETS.SEC_PROGRESSION] = "sp";
 var INDEX_TTL_S = 600, LECTURE_FRAICHE = false, GENERATION_INDEX = null;
 
 function generationIndex() {
@@ -1573,7 +1612,7 @@ function formatifConnu(exId) {
   return !!(FORMATIFS[exId] || (typeof WEB_FORMATIFS !== "undefined" && WEB_FORMATIFS[exId]) || (typeof THEORIE_FORMATIFS !== "undefined" && THEORIE_FORMATIFS[exId]));
 }
 function tousLesFormatifs() {
-  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations" };
+  var noms = { calc: "Tableur", web: "HTML/CSS", mat: "Matériel", log: "Logiciels", cla: "Clavier", txt: "Traitement de texte", dia: "Présentations", blo: "Blocs", mpy: "Python de l'éditeur", pyt: "Python", sec: "Sécurité" };
   var sources = [FORMATIFS, typeof WEB_FORMATIFS !== "undefined" ? WEB_FORMATIFS : {}, typeof THEORIE_FORMATIFS !== "undefined" ? THEORIE_FORMATIFS : {}];
   var liste = [];
   sources.forEach(function (src) {

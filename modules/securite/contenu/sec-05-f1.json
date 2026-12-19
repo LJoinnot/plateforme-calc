@@ -1,0 +1,59 @@
+{
+ "titre": "Formatif : le profil de Léo",
+ "enonce": "<p>Léo, 13 ans, ouvre un compte sur un réseau social. Conseille-le.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Léo peut-il publier sans risque ?",
+   "categories": [
+    "Sans risque",
+    "À éviter"
+   ],
+   "elements": [
+    "Un dessin qu'il a fait",
+    "Sa position en direct au skatepark",
+    "La photo de son ami sans lui demander",
+    "Le nom de son école et son horaire",
+    "Son avis sur un livre"
+   ],
+   "points": 3
+  },
+  {
+   "id": "t1",
+   "type": "texte",
+   "consigne": "Déchiffre le conseil de Léo (César, clé 1) : « QSJWF »",
+   "points": 1
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe.",
+   "gauche": [
+    "RGPD",
+    "Empreinte numérique",
+    "Cookie"
+   ],
+   "droite": [
+    "Règlement européen qui protège les données personnelles",
+    "Les traces que je laisse en ligne",
+    "Petit fichier qui retient ma visite sur un site"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelqu'un publie une photo humiliante de Léo. Que doit-il faire ? (plusieurs réponses)",
+   "choix": [
+    "Faire des captures d'écran",
+    "Signaler et bloquer",
+    "En parler à un adulte de confiance",
+    "Répondre par des insultes"
+   ],
+   "points": 2,
+   "multiple": true
+  }
+ ]
+}

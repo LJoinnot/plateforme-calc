@@ -5,7 +5,8 @@
 //   processus   : le gestionnaire des tâches simulé trouve et arrête le programme bloqué ;
 //   clavier     : le clavier AZERTY belge allume des touches, montre les doigts et tape un texte à l'écran ;
 //   document    : le traitement de texte AstroTexte joue une suite d'actions (taper, sélectionner, cliquer dans le ruban) ;
-//   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations).
+//   diaporama   : le logiciel de présentation AstroDiapo joue une suite d'actions (diapositives, texte, ruban, transitions, animations) ;
+//   programme   : l'atelier de programmation (blocs ou Python) montre un programme, l'écrit, l'exécute, appuie sur les boutons de la carte.
 // Mouvement réduit (réglage du système) : pauses raccourcies, pas d'animation CSS.
 import { el, chargerCss } from "../../../noyau/js/outils.js";
 import { ClavierVirtuel, touchesPour, doigtDe, NOMS_DOIGTS, RANGEE_DE_REPOS } from "../../clavier/js/clavier-virtuel.js";
@@ -38,7 +39,7 @@ export class Demo {
     if (d.type === "schema") {
       await this.chargerSchema(d.fichier);
     } else if (d.type === "explorateur") {
-      this.sim = new Explorateur(this.scene, { depart: d.depart, extensions: !!d.extensions });
+      this.sim = new Explorateur(this.scene, { depart: d.depart, corbeille: d.corbeille, extensions: !!d.extensions });
       this.sim.verrouiller(true);
     } else if (d.type === "processus") {
       this.sim = new Gestionnaire(this.scene, { processus: d.processus });
@@ -60,6 +61,12 @@ export class Demo {
       await chargerCss("modules/presentations/css/astrodiapo.css");
       this.sim = new AstroDiapo(this.scene, { depart: d.depart || null, nom: d.nom || "Démonstration", demo: true });
       requestAnimationFrame(() => this.sim.ajuster());
+    } else if (d.type === "programme") {
+      await chargerCss("modules/programmation/css/programmation.css");
+      const { Atelier } = await import("../../programmation/js/atelier.js");
+      this.sim = new Atelier({ langage: d.langage || "blocs", depart: d.depart || "", monde: d.monde || {}, voirPython: d.voirPython !== false, capteurs: d.capteurs }, { lectureSeule: true });
+      this.scene.append(this.sim.noeud);
+      await this.sim.monter();
     }
   }
 
@@ -89,6 +96,7 @@ export class Demo {
       else if (this.demo.type === "clavier") await this.actionClavier(pas, signal);
       else if (this.demo.type === "document") await this.actionDocument(pas, signal);
       else if (this.demo.type === "diaporama") await this.actionDiaporama(pas, signal);
+      else if (this.demo.type === "programme") await this.actionProgramme(pas, signal);
       await attendre(pas.pause || 2600);
     }
     if (!signal.annule) this.scene.querySelectorAll(".demo-allume").forEach((n) => n.classList.remove("demo-allume"));
@@ -223,4 +231,44 @@ export class Demo {
     }
   }
 
+
+  async actionProgramme(p, signal) {
+    const a = this.sim;
+    const ev = (e) => a.execution && a.execution.evenement(e);
+    switch (p.action) {
+      case "executer": a.lancer(); break;
+      case "arreter": a.arreter(); break;
+      case "bouton": {
+        const b = p.valeur === "B" ? a.carte && a.carte.boutonB : a.carte && a.carte.boutonA;
+        if (b) { b.classList.add("presse"); setTimeout(() => b.classList.remove("presse"), 300); }
+        ev({ bouton: p.valeur, duree: 150 });
+        break;
+      }
+      case "secouer": ev({ geste: "secouer", duree: 300 }); break;
+      case "geste": ev({ geste: p.valeur || "secouer", duree: 300 }); break; // TILT_LEFT, LOGO_UP…
+      case "logo": ev({ logo: true, duree: 200 }); break;
+      case "radio": { // une autre carte envoie un nombre ou un texte (affiché dans le panneau radio)
+        if (a.radio && !a.radio.noeud.hidden) a.radio.recevoir(p.valeur); else ev({ radio: p.valeur });
+        break;
+      }
+      case "capteur": ev({ capteurs: { [p.nom]: p.valeur } }); break;
+      case "code": a.restaurer({ code: p.valeur }); break;
+      case "taper": { // écrit du code à la fin, caractère par caractère
+        if (!a.vue) break;
+        for (const car of [...String(p.valeur || "")]) {
+          if (signal.annule) return;
+          a.vue.dispatch({ changes: { from: a.vue.state.doc.length, insert: car } });
+          await attendre(car === "\n" ? 120 : 45);
+        }
+        break;
+      }
+      case "saisie": { // répond à un input() dans la console
+        for (let i = 0; i < 40 && !(a.console && a.console.surSaisie); i++) await attendre(100);
+        if (!a.console || !a.console.surSaisie) break;
+        for (const car of [...String(p.valeur)]) { if (signal.annule) return; a.console.champ.value += car; await attendre(120); }
+        a.console.ligneSaisie.requestSubmit();
+        break;
+      }
+    }
+  }
 }

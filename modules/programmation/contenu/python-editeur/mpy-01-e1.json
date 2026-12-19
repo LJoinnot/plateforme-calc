@@ -1,0 +1,105 @@
+{
+ "titre": "Lire un programme en Python",
+ "enonce": "<p>Passe des blocs au Python.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque bloc à sa ligne de Python.",
+   "gauche": [
+    "montrer nombre 7",
+    "pause (ms) 200",
+    "effacer l'écran",
+    "allumer x 1 y 4"
+   ],
+   "droite": [
+    "basic.show_number(7)",
+    "basic.pause(200)",
+    "basic.clear_screen()",
+    "led.plot(1, 4)"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans ce programme, que fait la ligne « basic.forever(on_forever) » ?<br><code>def on_forever():<br>&nbsp;&nbsp;&nbsp;&nbsp;basic.show_icon(IconNames.HEART)<br>basic.forever(on_forever)</code>",
+   "choix": [
+    "Elle affiche le mot forever",
+    "Elle arrête le programme",
+    "Elle demande à la carte de répéter on_forever sans fin"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  },
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris en Python : au démarrage, affiche l'icône « content », puis le nombre 2026.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "La carte doit afficher content, puis 2026.",
+     "attendu": [
+      "HAPPY",
+      "2026"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "# Écris ton programme ici\n",
+   "astuce": "Tape basic. : la liste des commandes apparaît. IconNames.HAPPY = l'icône content."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Ajoute l'évènement du bouton B : il affiche le texte « B ».",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Le bouton B n'affiche pas « B ».",
+     "attendu": [
+      "B"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "B"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Le bouton A doit continuer à afficher « A ».",
+     "attendu": [
+      "A"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": "def on_button_pressed_a():\n    basic.show_string(\"A\")\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+   "astuce": "Recopie les 3 lignes de A et change ce qui doit l'être : le nom de la fonction, Button.B et le texte."
+  }
+ ]
+}

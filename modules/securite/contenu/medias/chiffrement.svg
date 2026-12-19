@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" font-family="Segoe UI, Arial, sans-serif">
+<rect width="800" height="360" fill="#f8fafc"/>
+<g id="clair"><rect x="30" y="120" width="170" height="90" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="115" y="160" font-size="16" text-anchor="middle">Texte clair</text><text x="115" y="188" font-size="15" text-anchor="middle" font-family="monospace">RDV 18H</text></g>
+<g id="cle-chiffrer"><text x="260" y="110" font-size="32">🔑</text><text x="250" y="140" font-size="13">clé</text></g>
+<g id="algorithme"><rect x="240" y="150" width="130" height="40" rx="8" fill="#1e3a8a"/><text x="305" y="176" fill="#fff" font-size="14" text-anchor="middle">chiffrer</text></g>
+<path d="M200 165 L240 170 M370 170 L420 165" stroke="#334155" stroke-width="3"/>
+<g id="chiffre"><rect x="420" y="120" width="170" height="90" rx="10" fill="#fee2e2" stroke="#dc2626"/><text x="505" y="160" font-size="16" text-anchor="middle">Texte chiffré</text><text x="505" y="188" font-size="15" text-anchor="middle" font-family="monospace">X7#qa!9Z</text></g>
+<g id="pirate"><text x="505" y="270" font-size="34" text-anchor="middle">🕵️</text><text x="505" y="300" font-size="13" text-anchor="middle">sans la clé : illisible</text></g>
+<g id="dechiffrer"><path d="M590 165 L640 165" stroke="#334155" stroke-width="3"/><rect x="640" y="145" width="130" height="40" rx="8" fill="#065f46"/><text x="705" y="171" fill="#fff" font-size="14" text-anchor="middle">déchiffrer 🔑</text></g>
+<text x="400" y="40" font-size="20" text-anchor="middle" font-weight="bold">Chiffrer = rendre illisible sans la clé</text>
+</svg>

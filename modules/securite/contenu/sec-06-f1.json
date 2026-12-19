@@ -1,0 +1,90 @@
+{
+ "titre": "Formatif : alerte sur la station",
+ "enonce": "<p>Plusieurs incidents sont signalés à bord. À toi de garder la tête froide.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Quel pilier est attaqué ?",
+   "categories": [
+    "Confidentialité",
+    "Intégrité",
+    "Disponibilité"
+   ],
+   "elements": [
+    "Une panne efface le journal de bord, sans sauvegarde",
+    "Un intrus lit les messages privés de l'équipage",
+    "Quelqu'un falsifie les mesures d'oxygène du rapport",
+    "Le code du sas est affiché sur un papier collé à la porte",
+    "Un rançongiciel bloque l'ordinateur de bord",
+    "Un faux message est envoyé au nom du commandant"
+   ],
+   "points": 3
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Mila reçoit chaque soir des moqueries dans le groupe de la classe. Remets ses réactions dans l'ordre.",
+   "elements": [
+    "Faire des captures d'écran",
+    "Montrer les captures à un adulte de confiance",
+    "Ne pas répondre aux moqueries",
+    "Bloquer l'auteur et signaler"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Sur le Wi-Fi gratuit d'un fast-food, que vaut-il mieux éviter ?",
+   "choix": [
+    "Lire les horaires de bus",
+    "Regarder la météo",
+    "Se connecter au compte en banque"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Une photo humiliante d'un camarade tourne dans un groupe. Que fais-tu ?",
+   "choix": [
+    "Je ne la partage pas, je signale et je préviens un adulte",
+    "Je la partage seulement à mes meilleurs amis",
+    "Je l'aime pour ne pas être le prochain"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Qui contacter ?",
+   "gauche": [
+    "Besoin de parler, gratuitement et anonymement",
+    "Chantage à la photo par un inconnu",
+    "Danger immédiat"
+   ],
+   "droite": [
+    "103",
+    "116 000",
+    "101 ou 112"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q3",
+   "type": "qcm",
+   "consigne": "Un VPN sert à…",
+   "choix": [
+    "supprimer les virus",
+    "chiffrer ta connexion sur un réseau qui n'est pas sûr",
+    "retenir tes mots de passe"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

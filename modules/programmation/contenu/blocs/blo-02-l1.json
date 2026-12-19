@@ -1,0 +1,108 @@
+{
+ "titre": "Réagir à ce qui se passe",
+ "sections": [
+  {
+   "titre": "Les évènements",
+   "html": "<p>Un <strong>évènement</strong>, c'est quelque chose qui arrive : on appuie sur un bouton, on secoue la carte, on touche le logo, un message radio arrive… Les blocs <strong>« lorsque… »</strong> (catégorie Entrées) attendent cet évènement : ce qu'ils contiennent s'exécute <strong>à chaque fois</strong> qu'il se produit.</p><ul><li>lorsque le bouton <strong>A</strong> est pressé</li><li>lorsque le bouton <strong>A+B</strong> est pressé (les deux ensemble)</li><li>lorsque <strong>secouer</strong> (et aussi : incliner, logo vers le haut…)</li><li>lorsque le <strong>logo</strong> est touché</li></ul>"
+  },
+  {
+   "titre": "Les capteurs",
+   "html": "<p>Un <strong>capteur</strong> mesure quelque chose et donne un <strong>nombre</strong> au programme :</p><table><tr><th>Bloc</th><th>Valeur</th></tr><tr><td>niveau d'intensité lumineuse</td><td>de 0 (noir) à 255 (très lumineux)</td></tr><tr><td>température (°C)</td><td>la température autour de la carte</td></tr><tr><td>accélération (mg)</td><td>mouvement et inclinaison</td></tr><tr><td>direction de la boussole</td><td>de 0 à 359° (0 = nord)</td></tr><tr><td>niveau sonore</td><td>de 0 (silence) à 255 (très fort), mesuré par le microphone</td></tr></table><p>Ces blocs sont <strong>ronds</strong> : ils se glissent dans un autre bloc, par exemple « montrer nombre ».</p>"
+  },
+  {
+   "titre": "Entrée → traitement → sortie",
+   "html": "<p>Presque tous les programmes suivent ce schéma :</p><ol><li><strong>Entrée</strong> : le programme reçoit une information (bouton, capteur).</li><li><strong>Traitement</strong> : il décide ou calcule.</li><li><strong>Sortie</strong> : il agit (LED, son, moteur, radio).</li></ol><p>Exemple : « lorsque A est pressé » (entrée) → lire la température (traitement) → l'afficher (sortie).</p>"
+  },
+  {
+   "titre": "Les sons",
+   "html": "<p>La catégorie <strong>Musique</strong> joue une note pendant un certain nombre de temps, un silence ou une mélodie toute faite. En classe, le haut-parleur de la carte joue vraiment le son ; dans le simulateur, active le son de ton ordinateur.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Les boutons et le thermomètre",
+  "langage": "blocs",
+  "depart": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "mb_quand_bouton",
+      "fields": {
+       "BOUTON": "A"
+      },
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_montrer_icone",
+         "fields": {
+          "ICONE": "HAPPY"
+         }
+        }
+       }
+      },
+      "x": 20,
+      "y": 20
+     },
+     {
+      "type": "mb_quand_bouton",
+      "fields": {
+       "BOUTON": "B"
+      },
+      "inputs": {
+       "CORPS": {
+        "block": {
+         "type": "mb_montrer_nombre",
+         "inputs": {
+          "NOMBRE": {
+           "block": {
+            "type": "mb_temperature"
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 320,
+      "y": 20
+     }
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "texte": "Deux évènements : un pour le bouton A, un pour le bouton B.",
+    "pause": 2400
+   },
+   {
+    "texte": "▶ Exécuter : rien ne se passe… la carte attend !",
+    "action": "executer",
+    "pause": 2000
+   },
+   {
+    "texte": "On appuie sur A : un smiley.",
+    "action": "bouton",
+    "valeur": "A",
+    "pause": 2000
+   },
+   {
+    "texte": "On réchauffe la carte à 28 °C (curseur du simulateur)…",
+    "action": "capteur",
+    "nom": "temperature",
+    "valeur": 28,
+    "pause": 1200
+   },
+   {
+    "texte": "… et on appuie sur B : la température s'affiche.",
+    "action": "bouton",
+    "valeur": "B",
+    "pause": 3500
+   },
+   {
+    "texte": "Fin de la démonstration.",
+    "action": "arreter",
+    "pause": 1200
+   }
+  ]
+ }
+}

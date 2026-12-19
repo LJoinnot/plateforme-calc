@@ -1,0 +1,70 @@
+{
+ "titre": "Formatif : le talkie-walkie de la base",
+ "enonce": "<p>Deux astronautes communiquent avec leurs cartes, d'un module à l'autre.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Groupe 21. Bouton A : envoie le nombre 1. Bouton B : envoie le nombre 2. Quand un nombre est reçu : s'il vaut 1, affiche l'icône « oui » et joue le Do aigu pendant 1 temps ; sinon, affiche l'icône « non ».",
+   "langage": "blocs",
+   "points": 6,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "musique",
+    "logique",
+    "radio"
+   ],
+   "radio": true
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Une mélodie joue 4 notes d'1 temps chacune, à 120 temps par minute. Combien de millisecondes dure-t-elle ?",
+   "points": 1,
+   "unite": "ms"
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "À quoi sert le groupe radio ?",
+   "choix": [
+    "À régler le volume du haut-parleur",
+    "À chiffrer les messages",
+    "À choisir avec quelles cartes on communique"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Plus la fréquence d'une note est grande…",
+   "choix": [
+    "plus le son est aigu",
+    "plus le son est grave",
+    "plus le son est fort"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

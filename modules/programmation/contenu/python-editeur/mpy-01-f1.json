@@ -1,0 +1,39 @@
+{
+ "titre": "Formatif : le signal de détresse",
+ "enonce": "<p>Le module lunaire est en panne. Programme le signal de détresse en Python.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage : fais défiler « SOS ». Toujours : l'icône « non », pause 300, efface l'écran, pause 300. Bouton A : affiche le nombre 112.",
+   "langage": "makecode",
+   "points": 6,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelle ligne est correcte ?",
+   "choix": [
+    "def on_forever:",
+    "def on_forever():",
+    "def on_forever()"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "À quoi sert un commentaire (# …) ?",
+   "choix": [
+    "À afficher un texte sur les LED",
+    "À arrêter le programme",
+    "À expliquer le programme aux humains ; la carte l'ignore"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

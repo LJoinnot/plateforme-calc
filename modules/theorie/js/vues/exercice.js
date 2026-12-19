@@ -8,9 +8,20 @@ import { appeler } from "../../../../noyau/js/api.js";
 import { fileEnvoi } from "../../../../noyau/js/file-envoi.js";
 import { progression } from "../../../../noyau/js/progression.js";
 import { annoncerGains } from "../../../../noyau/js/boosters.js";
+import { academie } from "../../../../noyau/js/academie.js";
 import { blocActivite } from "../activites.js";
 
-export const chargerMoteur = () => chargerScript("modules/theorie/js/moteur/theorie-engine.js");
+// Le moteur Python (AstroPython) corrige les activités « programme » : chargé avec le moteur des activités.
+export const chargerMoteur = () => Promise.all([chargerScript("modules/theorie/js/moteur/theorie-engine.js"), chargerScript("modules/programmation/js/moteur/astro-python.js")]);
+
+// Missions chronométrées (rover, drone) : la correction donne le temps de la mission et une médaille
+const MEDAILLES = { bronze: { rang: 1, icone: "🥉", nom: "de bronze" }, argent: { rang: 2, icone: "🥈", nom: "d'argent" }, or: { rang: 3, icone: "🥇", nom: "d'or" } };
+const enSecondes = (ms) => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+function texteMedaille(d, t) {
+  const m = MEDAILLES[d.medaille], seuils = t.medailles || {};
+  const suite = d.medaille === "or" ? " Le meilleur niveau : bravo, pilote !" : d.medaille === "argent" ? ` Pour l'or : moins de ${enSecondes(seuils.or)}.` : ` Pour l'argent : moins de ${enSecondes(seuils.argent)}.`;
+  return `${m.icone} Médaille ${m.nom} : mission accomplie en ${enSecondes(d.temps)}.${suite}`;
+}
 
 /** Zone d'activités : un bloc par tâche ; valeurs() → { idTâche: réponse }. */
 export function zoneActivites(taches, { base, onChange, points = false } = {}) {
@@ -30,6 +41,7 @@ export function zoneActivites(taches, { base, onChange, points = false } = {}) {
         b.noeud.classList.toggle("tache-ok", !!d.ok);
         b.noeud.classList.toggle("tache-faux", !d.ok);
         b.retour.replaceChildren(d.ok ? el("p", { className: "retour-ok" }, "✔ Juste !") : el("p", { className: "retour-faux" }, "✘ " + (d.message || "À revoir.")),
+          d.ok && d.medaille && MEDAILLES[d.medaille] ? el("p", { className: "retour-medaille medaille-" + d.medaille }, texteMedaille(d, b.tache)) : "",
           d.astuce ? el("p", { className: "astuce" }, "💡 " + d.astuce) : "");
       });
     },
@@ -77,6 +89,32 @@ export async function vueExercice(id, ctx, mod) {
     zone.noeud,
     el("section", { className: "carte barre-verifier" }, el("div", { className: "actions" }, boutonVerifier, boutonIndice, boutonReinit), compteurEssais, zoneIndice, retour));
 
+  // Médailles des missions : la meilleure déjà gagnée (classeur) s'affiche dans le bandeau de la mission ; une meilleure
+  // médaille est envoyée au serveur, qui rejoue le programme avant de l'inscrire au profil (crédits, cristal pour l'or).
+  const medaillesIci = {};
+  function majRecords() {
+    const connues = (academie.etat() || {}).medailles || {};
+    zone.blocs.forEach((b) => {
+      const a = b.activite && b.activite.atelier;
+      if (!a || !b.tache.medailles) return;
+      const serveur = connues[id + "/" + b.tache.id], ici = medaillesIci[b.tache.id];
+      a.montrerRecord(serveur && (!ici || MEDAILLES[serveur].rang >= MEDAILLES[ici].rang) ? serveur : ici || "");
+    });
+  }
+  function traiterMedailles(details, reponses) {
+    details.forEach((d) => {
+      if (!d.ok || !MEDAILLES[d.medaille]) return;
+      const connue = ((academie.etat() || {}).medailles || {})[id + "/" + d.id];
+      if (!medaillesIci[d.id] || MEDAILLES[d.medaille].rang > MEDAILLES[medaillesIci[d.id]].rang) medaillesIci[d.id] = d.medaille;
+      if (u.role !== "eleve" || (connue && MEDAILLES[connue].rang >= MEDAILLES[d.medaille].rang)) return;
+      fileEnvoi.envoyer("mission.medaille", { exId: id, tache: d.id, reponse: reponses[d.id] }, { libelle: "médaille:" + id + "/" + d.id })
+        .then((r) => (r.statut === "enregistre" ? r.reponse : r.confirmation))
+        .then((rep) => { if (rep && rep.medaille) notifier(`${MEDAILLES[rep.medaille].icone} Médaille ${MEDAILLES[rep.medaille].nom} enregistrée dans ton profil !`, "succes"); return academie.charger(true); })
+        .then(majRecords).catch(() => {});
+    });
+    majRecords();
+  }
+
   function bilan(details, opts = {}) {
     retour.innerHTML = "";
     const ok = details.filter((d) => d.ok).length;
@@ -114,6 +152,7 @@ export async function vueExercice(id, ctx, mod) {
       });
       zone.marquer(details);
       bilan(details);
+      traiterMedailles(details, reponses);
       const reussi = res.score === res.max;
       const actuel = progression.lire(id);
       if (u.role !== "eleve") return;
@@ -165,6 +204,7 @@ export async function vueExercice(id, ctx, mod) {
     Object.assign(zone, nouvelle);
     await zone.monter();
     retour.innerHTML = "";
+    majRecords();
   }
 
   boutonVerifier.addEventListener("click", () => verifier().catch((e) => notifier(e.message, "erreur")));
@@ -180,6 +220,7 @@ export async function vueExercice(id, ctx, mod) {
       if (b && b.reponses) zone.restaurer(b.reponses);
       if (formatif && prog.valide) { zone.verrouiller(true); boutonVerifier.disabled = true; boutonVerifier.textContent = `Déjà réussi : ${nombre(prog.score)} / ${prog.max}`; }
       if (formatif) majEssais(prog.essais || 0, prog.essaisMax !== undefined ? prog.essaisMax : (u.essaisMax || 0), !!prog.valide);
+      if (ex.taches.some((t) => t.medailles)) { majRecords(); academie.charger().then(majRecords).catch(() => {}); }
     },
     quitter() { clearTimeout(sauvegarde); sauverMaintenant(); zone.detruire(); },
   };

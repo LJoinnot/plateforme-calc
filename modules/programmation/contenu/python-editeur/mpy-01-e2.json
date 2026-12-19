@@ -1,0 +1,78 @@
+{
+ "titre": "Corriger les erreurs",
+ "enonce": "<p>Ces programmes ne démarrent pas : trouve et corrige l'erreur.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Corrige ce programme pour qu'il affiche le cœur en boucle.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Le cœur ne s'affiche pas.",
+     "attendu": [
+      "HEART"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut garder basic.forever.",
+     "contient": "appel:basic.forever",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "def on_forever()\n    basic.show_icon(IconNames.HEART)\nbasic.forever(on_forever)\n",
+   "astuce": "Lis le message d'erreur : il manque quelque chose à la fin de la ligne du def."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Corrige ce programme : au démarrage, il doit afficher « Salut » puis 5.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Il faut « Salut » puis 5.",
+     "attendu": [
+      "SALUT",
+      "5"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "basic.show_string(\"Salut)\nBasic.show_number(5)\n",
+   "astuce": "Deux erreurs : un guillemet et une majuscule."
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Corrige le retrait : le bouton A doit afficher 1, PUIS 2.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Le bouton A doit afficher 1 puis 2.",
+     "attendu": [
+      "1",
+      "2"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 1,
+   "depart": "def on_button_pressed_a():\n    basic.show_number(1)\nbasic.show_number(2)\ninput.on_button_pressed(Button.A, on_button_pressed_a)\n",
+   "astuce": "Une ligne qui n'est pas décalée ne fait plus partie de la fonction : elle s'exécute au démarrage."
+  }
+ ]
+}

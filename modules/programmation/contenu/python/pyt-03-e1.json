@@ -1,0 +1,120 @@
+{
+ "titre": "La boucle for",
+ "enonce": "<p>Répète avec for … in range.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Affiche la table de 9 de « 9 x 1 = 9 » à « 9 x 10 = 90 ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "La table de 9 n'est pas correcte.",
+     "attendu": [
+      "9 x 1 = 9",
+      "9 x 2 = 18",
+      "9 x 3 = 27",
+      "9 x 4 = 36",
+      "9 x 5 = 45",
+      "9 x 6 = 54",
+      "9 x 7 = 63",
+      "9 x 8 = 72",
+      "9 x 9 = 81",
+      "9 x 10 = 90"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Calcule et affiche la somme des nombres de 1 à n (n est demandé).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Pour 100, il faut 5050.",
+     "attendu": [
+      "5050"
+     ],
+     "scenario": {
+      "entrees": [
+       "100"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "Pour 5, il faut 15.",
+     "attendu": [
+      "15"
+     ],
+     "scenario": {
+      "entrees": [
+       "5"
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Sans la fonction sum : utilise un accumulateur.",
+     "contient": "appel:sum",
+     "min": 0,
+     "max": 0,
+     "garde": true
+    }
+   ],
+   "points": 3,
+   "depart": ""
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Affiche un compte à rebours de 10 à 1, puis « Décollage ! ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut 10, 9, … 1 puis « Décollage ! ».",
+     "attendu": [
+      "10",
+      "9",
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1",
+      "Décollage !"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Utilise range avec un pas de −1.",
+     "contient": "for-range",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": ""
+  }
+ ]
+}

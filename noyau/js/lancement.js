@@ -49,6 +49,10 @@ const SCENES = {
     scene: "ecran",
     messages: ["Allumage du projecteur…", "Chargement des thèmes…", "Mise au point de l'écran…", "Diaporama prêt !"],
   },
+  blocs: { titre: "Astéroïde Pixel", icone: "🧩", scene: "code", messages: ["Branchement de la carte AstroBit…", "Allumage des 25 LED…", "Assemblage des blocs…", "Prêt à programmer !"] },
+  "python-editeur": { titre: "Lune Traduction", icone: "🔁", scene: "code", messages: ["Traduction des blocs en Python…", "Vérification de l'indentation…", "Connexion au rover…", "Éditeur prêt !"] },
+  python: { titre: "Planète Serpent", icone: "🐍", scene: "code", messages: ["Réveil de l'interpréteur…", "Chargement de la console…", "Échauffement des boucles…", "Python prêt !"] },
+  securite: { titre: "Bouclier Quantique", icone: "🛡️", scene: "orbite", messages: ["Activation du bouclier…", "Analyse des mots de passe…", "Chiffrement des communications…", "Station sécurisée !"] },
 };
 
 const DUREE_MS = 1800;

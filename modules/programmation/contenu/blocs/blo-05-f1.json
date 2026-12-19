@@ -1,0 +1,153 @@
+{
+ "titre": "Formatif : le sas de la station",
+ "enonce": "<p>Le sas de la station compte les essais de code et donne l'alerte. Lis bien le logigramme avant de programmer.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Programme le sas d'après ce logigramme. Au démarrage, la variable « essais » vaut 0.",
+   "langage": "blocs",
+   "points": 5,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique",
+    "variables"
+   ],
+   "html": "<p><img class='schema-consigne' src='modules/programmation/contenu/blocs/medias/logigramme-sas.svg' alt='Logigramme : quand le bouton A est pressé, essais reçoit essais + 1. Si essais est supérieur ou égal à 3 : afficher l'icône crâne, sinon afficher le nombre essais.'></p>"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Ce programme devrait faire clignoter le cœur 4 fois, puis afficher une seule fois l'icône « oui ». Il a deux bugs : corrige-les.",
+   "langage": "blocs",
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "inputs": {
+        "CORPS": {
+         "block": {
+          "type": "mb_repeter",
+          "inputs": {
+           "N": {
+            "shadow": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 3
+             }
+            }
+           },
+           "CORPS": {
+            "block": {
+             "type": "mb_montrer_icone",
+             "fields": {
+              "ICONE": "HEART"
+             },
+             "next": {
+              "block": {
+               "type": "mb_pause",
+               "inputs": {
+                "MS": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 200
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "mb_effacer",
+                 "next": {
+                  "block": {
+                   "type": "mb_pause",
+                   "inputs": {
+                    "MS": {
+                     "shadow": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 200
+                      }
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "mb_montrer_icone",
+                     "fields": {
+                      "ICONE": "YES"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "x": 20,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "boucles"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Dans un logigramme, que représente un losange ?",
+   "choix": [
+    "Un test : une question à laquelle on répond par oui ou par non",
+    "Une action",
+    "La fin du programme"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Une flèche qui remonte vers une étape précédente, c'est…",
+   "choix": [
+    "une erreur de dessin",
+    "une boucle",
+    "une variable"
+   ],
+   "points": 1,
+   "multiple": false
+  }
+ ]
+}

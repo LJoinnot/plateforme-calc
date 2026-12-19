@@ -1,0 +1,65 @@
+{
+ "titre": "Le bestiaire des maliciels",
+ "enonce": "<p>Reconnais chaque famille de logiciels malveillants.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "a1",
+   "type": "associer",
+   "consigne": "Associe chaque maliciel à ce qu'il fait.",
+   "gauche": [
+    "Rançongiciel",
+    "Cheval de Troie",
+    "Ver",
+    "Logiciel espion",
+    "Virus"
+   ],
+   "droite": [
+    "Chiffre tes fichiers et réclame de l'argent",
+    "Se cache dans un programme qui a l'air utile",
+    "Se propage tout seul par le réseau",
+    "Observe en secret ce que tu tapes",
+    "S'accroche à un fichier et se recopie quand on l'ouvre"
+   ],
+   "paires": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un site propose une « version gratuite » d'un jeu payant. Quel risque ?",
+   "choix": [
+    "Un cheval de Troie caché dans le programme",
+    "Aucun risque",
+    "Le jeu sera plus lent"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quels signes peuvent indiquer une infection ? (plusieurs réponses)",
+   "choix": [
+    "Mes amis reçoivent des messages que je n'ai pas envoyés",
+    "L'écran est plus lumineux le matin",
+    "Mes fichiers ont une extension inconnue et ne s'ouvrent plus",
+    "Des publicités s'ouvrent toutes seules"
+   ],
+   "bonnes": [
+    0,
+    2,
+    3
+   ],
+   "points": 2
+  }
+ ]
+}

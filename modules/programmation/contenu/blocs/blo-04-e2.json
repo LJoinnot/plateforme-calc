@@ -1,0 +1,117 @@
+{
+ "titre": "Dessiner avec les LED",
+ "enonce": "<p>Allume des LED par leurs coordonnées x et y.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, allume toute la colonne du milieu (x = 2, y de 0 à 4) avec une boucle « pour ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "leds",
+     "message": "La colonne du milieu n'est pas allumée (et seulement elle).",
+     "allumees": [
+      "2,0",
+      "2,1",
+      "2,2",
+      "2,3",
+      "2,4"
+     ],
+     "exactes": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle « pour ».",
+     "contient": "for-range",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "led",
+    "boucles",
+    "variables"
+   ],
+   "astuce": "LED › « allumer x … y … » : 2 dans x, le bloc « index » dans y."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Au démarrage, allume la diagonale de (0 ; 0) à (4 ; 4) avec une boucle « pour ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "leds",
+     "message": "La diagonale n'est pas allumée (et seulement elle).",
+     "allumees": [
+      "0,0",
+      "1,1",
+      "2,2",
+      "3,3",
+      "4,4"
+     ],
+     "exactes": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle « pour ».",
+     "contient": "for-range",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "led",
+    "boucles",
+    "variables"
+   ],
+   "astuce": "Sur la diagonale, x et y ont la même valeur."
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Quelle est la coordonnée y de la LED tout en bas à droite ?",
+   "attendu": 4,
+   "tolerance": 0,
+   "points": 1
+  }
+ ]
+}

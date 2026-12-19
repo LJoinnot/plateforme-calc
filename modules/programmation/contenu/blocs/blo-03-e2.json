@@ -1,0 +1,289 @@
+{
+ "titre": "Si… sinon",
+ "enonce": "<p>Fais décider ta carte.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Toujours : si la lumière est plus petite que 50, affiche l'icône « endormi » ; sinon, l'icône « content ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Dans le noir (lumière 10), il faut l'icône endormi.",
+     "attendu": [
+      "ASLEEP"
+     ],
+     "scenario": {
+      "capteurs": {
+       "lumiere": 10
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "En pleine lumière (200), il faut l'icône content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "lumiere": 200
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 50 tout juste, ce n'est plus « plus petit que 50 » : il faut content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "lumiere": 50
+      },
+      "duree": 2000
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique"
+   ],
+   "astuce": "Logique › « si … alors … sinon » ; dedans, la comparaison « 0 < 0 » avec le bloc « niveau d'intensité lumineuse » à gauche."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Quand on appuie sur A : si la température est d'au moins 30 °C, affiche « CHAUD » ; sinon si elle est sous 5 °C, « FROID » ; sinon, « OK ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "À 35 °C, il faut CHAUD.",
+     "attendu": [
+      "CHAUD"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 35
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 30 °C pile, il faut CHAUD (au moins 30).",
+     "attendu": [
+      "CHAUD"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 30
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 2 °C, il faut FROID.",
+     "attendu": [
+      "FROID"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 2
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 20 °C, il faut OK.",
+     "attendu": [
+      "OK"
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 20
+      },
+      "evenements": [
+       {
+        "t": 200,
+        "bouton": "A"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 4,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": []
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique",
+    "texte"
+   ],
+   "astuce": "L'engrenage ⚙ du bloc « si » ajoute « sinon si » et « sinon ». « au moins 30 » s'écrit ≥ 30."
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le détecteur de bruit de la bibliothèque : toujours, si le niveau sonore dépasse 100, affiche l'icône « fâché » ; sinon, l'icône « content ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Dans le calme (bruit 20), il faut l'icône content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 20
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Dans le vacarme (bruit 200), il faut l'icône fâché.",
+     "attendu": [
+      "ANGRY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 200
+      },
+      "duree": 2000
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Le calme, du bruit, puis le calme : il faut content, fâché, puis content.",
+     "attendu": [
+      "HAPPY",
+      "ANGRY",
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 20
+      },
+      "duree": 6000,
+      "evenements": [
+       {
+        "t": 2000,
+        "capteurs": {
+         "son": 200
+        }
+       },
+       {
+        "t": 4000,
+        "capteurs": {
+         "son": 20
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À 100 tout juste, le bruit ne « dépasse » pas 100 : il faut content.",
+     "attendu": [
+      "HAPPY"
+     ],
+     "scenario": {
+      "capteurs": {
+       "son": 100
+      },
+      "duree": 2000
+     }
+    }
+   ],
+   "points": 4,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "logique"
+   ],
+   "astuce": "Comme pour la lumière, mais avec le bloc « niveau sonore » et la comparaison « > ». Bouge le curseur 🎤 Bruit pendant que le programme tourne !",
+   "capteurs": [
+    "son"
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "La condition « température > 20 et lumière < 100 » est vraie quand…",
+   "choix": [
+    "il fait plus de 20 °C OU il fait sombre",
+    "il fait 20 °C pile",
+    "il fait plus de 20 °C ET il fait sombre"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}

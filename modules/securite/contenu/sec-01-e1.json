@@ -1,0 +1,94 @@
+{
+ "titre": "Fort ou faible ?",
+ "enonce": "<p>Juge la solidité des mots de passe et les bonnes habitudes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Range chaque mot de passe.",
+   "categories": [
+    "Faible",
+    "Solide"
+   ],
+   "elements": [
+    "azerty",
+    "Lina2011",
+    "Girafe-Volcan-7-Parapluie!",
+    "123456789",
+    "T9#vq!Lm2$xR8p",
+    "soleil",
+    "Mon-chat-mange-3-croissants-bleus"
+   ],
+   "solution": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Quelles habitudes sont bonnes ? (plusieurs réponses)",
+   "choix": [
+    "Donner son mot de passe à son meilleur ami",
+    "Activer la double authentification",
+    "Écrire son mot de passe sur un post-it collé à l'écran",
+    "Utiliser un gestionnaire de mots de passe",
+    "Un mot de passe différent pour chaque compte"
+   ],
+   "bonnes": [
+    1,
+    3,
+    4
+   ],
+   "points": 2
+  },
+  {
+   "id": "c2",
+   "type": "classer",
+   "consigne": "Quel type de preuve ?",
+   "categories": [
+    "Ce que je sais",
+    "Ce que j'ai",
+    "Ce que je suis"
+   ],
+   "elements": [
+    "Un code PIN",
+    "Mon empreinte digitale",
+    "Un code reçu sur mon téléphone",
+    "Mon mot de passe",
+    "Mon visage",
+    "Une clé de sécurité"
+   ],
+   "solution": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    1
+   ],
+   "points": 2
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Pourquoi ne pas réutiliser le même mot de passe partout ?",
+   "choix": [
+    "Parce que c'est interdit par la loi",
+    "Si un site se fait voler ses mots de passe, tous mes comptes sont ouverts",
+    "Parce que les sites le refusent"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

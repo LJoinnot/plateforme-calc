@@ -4,7 +4,8 @@ const parentDe = (ch) => { const p = ch.replace(/\/$/, "").split("/"); p.pop(); 
 const nomDe = (ch) => ch.replace(/\/$/, "").split("/").pop();
 
 function etatExplorateur(t) {
-  const f = Object.assign({}, t.depart), corbeille = [];
+  const f = Object.assign({}, t.depart);
+  let corbeille = (t.corbeille || []).map((x) => ({ nom: x.nom, origine: x.origine || "", dossier: !!x.dossier })); // éléments déjà jetés au départ
   const verifs = t.verifs || [];
   const deplacer = (ch, dossier) => { const v = f[ch]; delete f[ch]; f[dossier + nomDe(ch)] = v; };
   // 1. regrouper les fichiers d'une extension dans leur dossier
@@ -17,9 +18,11 @@ function etatExplorateur(t) {
     const ch = Object.keys(f).find((c) => nomDe(c) === v.nom);
     if (ch) { delete f[ch]; corbeille.push({ nom: v.nom, origine: parentDe(ch), dossier: ch.endsWith("/") }); }
   });
-  // 3. faire exister : déplacer un fichier du même nom ou créer
+  // 3. faire exister : restaurer depuis la corbeille, déplacer un fichier du même nom ou créer
   verifs.filter((v) => v.type === "existe").forEach((v) => {
     if (v.chemin in f) return;
+    const jete = corbeille.findIndex((x) => x.origine + x.nom === v.chemin);
+    if (jete >= 0) { corbeille.splice(jete, 1); f[v.chemin] = ""; return; }
     if (v.chemin.endsWith("/")) { f[v.chemin] = ""; return; }
     const meme = Object.keys(f).find((c) => nomDe(c) === nomDe(v.chemin) && !verifs.some((w) => w.type === "existe" && w.chemin === c));
     if (meme) deplacer(meme, parentDe(v.chemin)); else f[v.chemin] = "";
@@ -27,6 +30,8 @@ function etatExplorateur(t) {
   // 4. faire disparaître (renommage : l'ancien nom n'existe plus)
   verifs.filter((v) => v.type === "absent").forEach((v) => { delete f[v.chemin]; });
   verifs.filter((v) => v.type === "contenu").forEach((v) => { f[v.chemin] = (f[v.chemin] || "") + " " + v.contient; });
+  // 5. vider la corbeille de ce qui ne doit plus s'y trouver (élément jeté au départ, à supprimer pour de bon)
+  verifs.filter((v) => v.type === "pasCorbeille").forEach((v) => { corbeille = corbeille.filter((x) => x.nom !== v.nom); });
   return { fichiers: f, corbeille };
 }
 function choixConfigurateur(t, E) {
@@ -185,5 +190,11 @@ function reponseParfaite(t, E) {
   }
   throw new Error("type inconnu " + t.type);
 }
-function reponsesParfaites(taches, E) { return Object.fromEntries(taches.map((t) => [t.id, reponseParfaite(t, E)])); }
-module.exports = { reponseParfaite, reponsesParfaites, documentParfait, diaporamaParfait };
+// Programmes (galaxie des 4e) : la réponse ne se déduit pas des critères. Les programmes de référence viennent du générateur
+// PRIVÉ (tests/.solutions-programmes.json, ignoré par Git) ; sans ce fichier, les activités « programme » ne sont pas vérifiées.
+const fichierSolutions = require("path").join(__dirname, ".solutions-programmes.json");
+const SOLUTIONS_PROGRAMMES = require("fs").existsSync(fichierSolutions) ? JSON.parse(require("fs").readFileSync(fichierSolutions, "utf8")) : null;
+function reponsesParfaites(taches, E, exId) {
+  return Object.fromEntries(taches.map((t) => [t.id, t.type === "programme" ? { code: (SOLUTIONS_PROGRAMMES || {})[exId + "/" + t.id] || "" } : reponseParfaite(t, E)]));
+}
+module.exports = { reponseParfaite, reponsesParfaites, documentParfait, diaporamaParfait, SOLUTIONS_PROGRAMMES };

@@ -1,0 +1,88 @@
+{
+ "titre": "Formatif : la boîte de réception piégée",
+ "enonce": "<p>Trie la boîte de réception de la station.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Nomme chaque indice du message piège.",
+   "schema": "medias/courriel-piege.svg",
+   "zones": [
+    {
+     "id": "expediteur",
+     "x": 40,
+     "y": 16
+    },
+    {
+     "id": "objet",
+     "x": 30,
+     "y": 21.6
+    },
+    {
+     "id": "urgence",
+     "x": 50,
+     "y": 44
+    },
+    {
+     "id": "lien",
+     "x": 66,
+     "y": 61.8
+    },
+    {
+     "id": "piece-jointe",
+     "x": 28,
+     "y": 73.6
+    }
+   ],
+   "etiquettes": [
+    "Adresse d'expéditeur suspecte",
+    "Objet alarmiste",
+    "Pression du délai",
+    "Lien qui mène ailleurs",
+    "Programme déguisé"
+   ],
+   "points": 3
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Piège ou normal ?",
+   "categories": [
+    "Piège",
+    "Normal"
+   ],
+   "elements": [
+    "SMS : « Votre colis attend, payez 2 € : livr-colis.top »",
+    "Rappel de l'école sur sa plateforme habituelle",
+    "« Ton compte sera supprimé, envoie ton mot de passe »",
+    "Ton club t'envoie le calendrier sur son site officiel"
+   ],
+   "points": 2
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Vrai domaine de https://securite.astro-ecole.be.verifier-compte.info/ ?",
+   "choix": [
+    "astro-ecole.be",
+    "securite",
+    "verifier-compte.info"
+   ],
+   "points": 1,
+   "multiple": false
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Tu as cliqué et tapé ton mot de passe sur un faux site. Dans l'ordre :",
+   "elements": [
+    "Le changer aussi partout où il était réutilisé",
+    "Prévenir un adulte",
+    "Changer tout de suite le mot de passe",
+    "Activer la double authentification"
+   ],
+   "points": 2
+  }
+ ]
+}

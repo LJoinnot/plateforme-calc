@@ -1,0 +1,113 @@
+{
+ "titre": "if et else",
+ "enonce": "<p>Fais décider ton programme.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Demande un nombre entier et affiche « pair » ou « impair ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "8 est pair.",
+     "attendu": [
+      "pair"
+     ],
+     "scenario": {
+      "entrees": [
+       "8"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "7 est impair.",
+     "attendu": [
+      "impair"
+     ],
+     "scenario": {
+      "entrees": [
+       "7"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "0 est pair.",
+     "attendu": [
+      "pair"
+     ],
+     "scenario": {
+      "entrees": [
+       "0"
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": "",
+   "astuce": "Le reste de la division par 2 : n % 2."
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Demande l'âge. Si l'âge est d'au moins 12 ans, affiche « Embarquement autorisé », sinon « Trop jeune pour la navette ».",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "À 12 ans, l'embarquement est autorisé.",
+     "attendu": [
+      "Embarquement autorisé"
+     ],
+     "scenario": {
+      "entrees": [
+       "12"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "À 9 ans, c'est trop jeune.",
+     "attendu": [
+      "Trop jeune pour la navette"
+     ],
+     "scenario": {
+      "entrees": [
+       "9"
+      ]
+     }
+    },
+    {
+     "type": "sortie",
+     "message": "À 30 ans, c'est autorisé.",
+     "attendu": [
+      "Embarquement autorisé"
+     ],
+     "scenario": {
+      "entrees": [
+       "30"
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": ""
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "x vaut 5. Que vaut « x > 3 and x < 5 » ?",
+   "choix": [
+    "True",
+    "False"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

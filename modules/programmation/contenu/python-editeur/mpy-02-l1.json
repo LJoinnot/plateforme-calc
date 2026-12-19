@@ -1,0 +1,57 @@
+{
+ "titre": "Variables, conditions et boucles en Python",
+ "sections": [
+  {
+   "titre": "Les variables et global",
+   "html": "<p>On crée une variable en lui donnant une valeur : <code>score = 0</code>. Pour la modifier : <code>score = score + 1</code>, ou plus court <code>score += 1</code>.</p><p>Piège : à l'intérieur d'une fonction (<code>def</code>), pour <strong>modifier</strong> une variable créée en dehors, il faut d'abord écrire <code>global score</code>. Sans cette ligne, Python croit que c'est une nouvelle variable de la fonction et affiche une erreur.</p><pre class=\"code-lecon\"><code>score = 0\ndef on_button_pressed_a():\n    global score\n    score += 1\n    basic.show_number(score)\ninput.on_button_pressed(Button.A, on_button_pressed_a)</code></pre>"
+  },
+  {
+   "titre": "if, elif, else",
+   "html": "<pre class=\"code-lecon\"><code>if input.temperature() &lt; 10:\n    basic.show_string(\"FROID\")\nelif input.temperature() &gt; 30:\n    basic.show_string(\"CHAUD\")\nelse:\n    basic.show_icon(IconNames.HAPPY)</code></pre><ul><li>Comparer : <code>==</code> (égal : DEUX signes « = » !), <code>!=</code> (différent), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</li><li>Combiner : <code>and</code>, <code>or</code>, <code>not</code>.</li><li>Un seul <code>=</code> sert à <strong>remplir</strong> une variable, jamais à comparer.</li></ul>"
+  },
+  {
+   "titre": "for et while",
+   "html": "<table><tr><th>Bloc</th><th>Python</th></tr><tr><td>répéter 4 fois</td><td><code>for index in range(4):</code></td></tr><tr><td>pour index de 0 à 4</td><td><code>for index in range(5):</code> (5 tours : 0 à 4)</td></tr><tr><td>tant que …</td><td><code>while condition:</code></td></tr></table><p><code>range(2, 6)</code> donne 2, 3, 4, 5 : le dernier nombre n'est jamais compris. <code>range(10, 0, -2)</code> compte à rebours de 2 en 2 : 10, 8, 6, 4, 2.</p>"
+  },
+  {
+   "titre": "Le hasard et les calculs",
+   "html": "<ul><li><code>randint(1, 6)</code> : un entier au hasard de 1 à 6 compris.</li><li><code>+ - * /</code> : les 4 opérations ; <code>//</code> division entière ; <code>%</code> le reste (pair si <code>n % 2 == 0</code>).</li><li><code>abs(x)</code> : la valeur sans le signe.</li></ul>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Un thermomètre à trois niveaux",
+  "langage": "makecode",
+  "depart": "def on_forever():\n    t = input.temperature()\n    if t < 10:\n        basic.show_icon(IconNames.SAD)\n    elif t > 30:\n        basic.show_icon(IconNames.ANGRY)\n    else:\n        basic.show_icon(IconNames.HAPPY)\n    basic.pause(200)\nbasic.forever(on_forever)\n",
+  "etapes": [
+   {
+    "texte": "if / elif / else : trois cas, testés l'un après l'autre.",
+    "pause": 2600
+   },
+   {
+    "texte": "▶ Exécuter : à 21 °C, tout va bien.",
+    "action": "executer",
+    "pause": 2500
+   },
+   {
+    "texte": "On refroidit la carte à 3 °C…",
+    "action": "capteur",
+    "nom": "temperature",
+    "valeur": 3,
+    "pause": 2500
+   },
+   {
+    "texte": "… puis on la chauffe à 38 °C.",
+    "action": "capteur",
+    "nom": "temperature",
+    "valeur": 38,
+    "pause": 2500
+   },
+   {
+    "texte": "Fin.",
+    "action": "arreter",
+    "pause": 1000
+   }
+  ]
+ }
+}

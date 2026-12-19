@@ -73,9 +73,38 @@ const AMBIANCES = {
     accords: [[0, 2, 4], [3, 5, 7], [1, 4, 6], [2, 4, 8]],
     dureeAccord: 4, notesParAccord: 8, filtre: 1600, forme: "square", arpege: true,
   },
+  // --- Galaxie des 4e : vraies boucles 8 bits (chiptune) — mélodie en créneau, basse en triangle, arpège, petit « tchk » de bruit.
+  // chip : { tempo (noires/min), melodies: [16 pas par mesure : indice dans la gamme ou -1], basse: [indices], bruit: [0/1] }
+  "pixel-orbite": { // Programmation par blocs : joyeux, majeur
+    gamme: [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25],
+    accords: [[0, 2, 4], [3, 5, 7], [4, 6, 8], [0, 2, 4]], filtre: 2400,
+    chip: { tempo: 112, basse: [0, 3, 4, 0],
+      melodies: [[4, -1, 4, 5, 4, -1, 2, -1, 0, -1, 2, 4, 5, -1, -1, -1], [5, -1, 7, -1, 5, 4, -1, 3, 2, -1, 3, 5, 4, -1, -1, -1], [4, 5, 7, -1, 8, -1, 7, 5, 4, -1, 2, -1, 4, -1, -1, -1], [2, -1, 1, -1, 2, 4, -1, 2, 0, -1, -1, -1, 0, -1, -1, -1]],
+      bruit: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1] } },
+  "code-cosmique": { // Python de l'éditeur : mineur, posé
+    gamme: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25],
+    accords: [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]], filtre: 2000,
+    chip: { tempo: 100, basse: [0, 5, 3, 4],
+      melodies: [[7, -1, -1, 4, -1, 7, 9, -1, 7, -1, 4, -1, 2, -1, -1, -1], [5, -1, 7, -1, 9, -1, 7, 5, 4, -1, -1, -1, 2, 4, -1, -1], [3, -1, 5, -1, 7, -1, 5, 3, 2, -1, 0, -1, 2, -1, -1, -1], [4, -1, 6, -1, 8, -1, 6, -1, 4, -1, -1, -1, -1, -1, -1, -1]],
+      bruit: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0] } },
+  "serpent-stellaire": { // Python : dorien, ondulant comme un serpent
+    gamme: [146.83, 164.81, 174.61, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63, 349.23],
+    accords: [[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], filtre: 2200,
+    chip: { tempo: 96, basse: [0, 3, 1, 4],
+      melodies: [[7, 8, 7, -1, 4, -1, 5, 4, 2, -1, 4, -1, 7, -1, -1, -1], [8, -1, 9, 8, 7, -1, 5, -1, 3, -1, 5, -1, 7, -1, -1, -1], [5, 4, 5, -1, 7, -1, 4, -1, 1, -1, 2, 4, 5, -1, -1, -1], [6, -1, 5, -1, 4, -1, 2, -1, 4, -1, -1, -1, -1, -1, -1, -1]],
+      bruit: [1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0] } },
+  "bouclier-quantique": { // Sécurité : mineur, tendu mais calme (mission d'infiltration)
+    gamme: [164.81, 185.0, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63, 369.99, 392.0],
+    accords: [[0, 2, 4], [5, 7, 9], [2, 4, 6], [4, 6, 8]], filtre: 1800,
+    chip: { tempo: 88, basse: [0, 5, 2, 4],
+      melodies: [[7, -1, -1, -1, 6, -1, 7, -1, 4, -1, -1, -1, -1, -1, -1, -1], [9, -1, -1, 7, -1, -1, 6, -1, 5, -1, -1, -1, 4, -1, -1, -1], [4, -1, 5, -1, 6, -1, 7, -1, 6, -1, 4, -1, 2, -1, -1, -1], [6, -1, 4, -1, 3, -1, 4, -1, -1, -1, -1, -1, -1, -1, -1, -1]],
+      bruit: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0] } },
 };
+// Les boucles 8 bits ont la durée d'une mesure de 16 doubles-croches
+Object.values(AMBIANCES).forEach((a) => { if (a.chip) a.dureeAccord = 16 * 60 / a.chip.tempo / 4; });
 // Ambiance par défaut de chaque contexte (si l'élève n'a pas choisi la sienne dans la boutique)
-const PAR_DEFAUT = { tableur: "station-calme", web: "atelier-orbital", materiel: "forge-douce", logiciels: "flux-systeme", clavier: "touches-lunaires", "traitement-texte": "plume-calme", presentations: "projecteur-doux", boutique: "station-calme" };
+const PAR_DEFAUT = { tableur: "station-calme", web: "atelier-orbital", materiel: "forge-douce", logiciels: "flux-systeme", clavier: "touches-lunaires", "traitement-texte": "plume-calme", presentations: "projecteur-doux", boutique: "station-calme",
+  blocs: "pixel-orbite", "python-editeur": "code-cosmique", python: "serpent-stellaire", securite: "bouclier-quantique" };
 
 let ctx = null, sortie = null, filtre = null, echo = null;
 let ambianceVoulue = null, ambianceJouee = null, minuteur = null, pas = 0;
@@ -120,12 +149,44 @@ function note(freq, debut, duree, volume, forme = "sine", versEcho = false) {
   o.stop(debut + duree + 0.05);
 }
 
+let bruitTampon = null;
+function tchk(debut, volume) { // petit coup de bruit blanc (charleston 8 bits)
+  if (!bruitTampon) {
+    bruitTampon = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const d = bruitTampon.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  }
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = bruitTampon; g.gain.value = volume;
+  s.connect(g); g.connect(filtre); s.start(debut);
+}
+function puce(freq, debut, duree, volume, forme) { // note 8 bits : attaque sèche, pas de fondu lent
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = forme; o.frequency.value = freq;
+  g.gain.setValueAtTime(volume, debut); g.gain.setValueAtTime(volume, debut + duree * 0.8); g.gain.linearRampToValueAtTime(0, debut + duree);
+  o.connect(g); g.connect(filtre);
+  o.start(debut); o.stop(debut + duree + 0.02);
+}
+function jouerMesureChip(a, t, mesure) {
+  const c = a.chip, pasDuree = 60 / c.tempo / 4, accord = a.accords[mesure % a.accords.length];
+  const mel = c.melodies[mesure % c.melodies.length], racine = a.gamme[c.basse[mesure % c.basse.length]] / 2;
+  for (let i = 0; i < 16; i++) {
+    const d = t + i * pasDuree;
+    if (i % 4 === 0) puce(racine, d, pasDuree * 3, 0.22, "triangle");               // basse sur les temps
+    if (i % 4 === 2) puce(racine * 1.5, d, pasDuree * 1.5, 0.12, "triangle");       // contre-temps (quinte)
+    if (mel[i] >= 0) puce(a.gamme[mel[i]] * 2, d, pasDuree * (mel[i + 1] === -1 ? 1.8 : 0.9), 0.05, "square");
+    else puce(a.gamme[accord[i % accord.length]] * 4, d, pasDuree * 0.4, 0.012, "square"); // arpège très discret
+    if (c.bruit[i]) tchk(d, 0.05);
+  }
+}
+
 function jouerMesure() {
   const a = AMBIANCES[ambianceJouee];
   if (!a || !ctx) return;
   const t = ctx.currentTime + 0.05;
   const accord = a.accords[pas % a.accords.length];
   pas++;
+  if (a.chip) { jouerMesureChip(a, t, pas - 1); return; }
   // Nappe : chaque note de l'accord, très lente, une octave plus bas pour la première
   accord.forEach((i, k) => note(a.gamme[i] / (k === 0 ? 2 : 1), t, a.dureeAccord + 1.5, k === 0 ? 0.22 : 0.12, k % 2 ? "triangle" : "sine"));
   if (a.arpege) {

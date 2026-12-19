@@ -14,7 +14,7 @@ console.log("Engine.gs mis à jour.");
 
 const dir = path.join(__dirname, "..", "apps-script");
 // Sous-dossier de chaque fichier serveur : noyau/ (commun à tous les modules) ou tableur/ (module Tableur)
-const SOUS_DOSSIER = { "TheorieEngine.gs": "theorie", "TheorieEntrainements.gs": "theorie", "CartesTheorie.gs": "theorie", "CartesClavierTexte.gs": "theorie", "CartesPresentations.gs": "theorie", "Theorie.gs": "theorie", "WebEngine.gs": "html-css", "WebEntrainements.gs": "html-css", "Web.gs": "html-css", "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau", "Cmd.gs": "cmd", "Academie.gs": "noyau", "Equipage.gs": "noyau", "Parchemin.gs": "noyau" };
+const SOUS_DOSSIER = { "TheorieEngine.gs": "theorie", "TheorieEntrainements.gs": "theorie", "CartesTheorie.gs": "theorie", "CartesClavierTexte.gs": "theorie", "CartesPresentations.gs": "theorie", "AstroPython.gs": "theorie", "CartesGalaxie4.gs": "theorie", "Theorie.gs": "theorie", "WebEngine.gs": "html-css", "WebEntrainements.gs": "html-css", "Web.gs": "html-css", "Engine.gs": "tableur", "Exercices.exemple.gs": "tableur", "Exercices.gs": "tableur", "Entrainements.gs": "tableur", "Cartes.gs": "noyau", "Crypto.gs": "noyau", "Code.gs": "noyau", "Boosters.gs": "noyau", "Remediation.gs": "noyau", "Cmd.gs": "cmd", "Academie.gs": "noyau", "Equipage.gs": "noyau", "Parchemin.gs": "noyau" };
 
 // Entraînements (publics, sans enjeu) recopiés pour que le serveur les recorrige avant de donner un booster
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", "tableur", "contenu", "catalogue.json"), "utf8"));
@@ -48,24 +48,29 @@ console.log("WebEngine.gs et WebEntrainements.gs mis à jour (" + Object.keys(en
 fs.writeFileSync(path.join(dir, "theorie", "TheorieEngine.gs"),
   "// TheorieEngine.gs — COPIE AUTOMATIQUE de modules/theorie/js/moteur/theorie-engine.js (ne pas modifier ici : lancer node tools/sync-engine.js)\n" +
   fs.readFileSync(path.join(__dirname, "..", "modules", "theorie", "js", "moteur", "theorie-engine.js"), "utf8"));
+// Galaxie des 4e : interpréteur Python + simulateurs (corrige les activités « programme »)
+fs.writeFileSync(path.join(dir, "theorie", "AstroPython.gs"),
+  "// AstroPython.gs — COPIE AUTOMATIQUE de modules/programmation/js/moteur/astro-python.js (ne pas modifier ici : lancer node tools/sync-engine.js)\n" +
+  fs.readFileSync(path.join(__dirname, "..", "modules", "programmation", "js", "moteur", "astro-python.js"), "utf8"));
 const entrTheorie = {};
-["materiel", "logiciels", "clavier", "traitement-texte", "presentations"].forEach((dossier) => {
-  const cat = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", dossier, "contenu", "catalogue.json"), "utf8"));
+["materiel", "logiciels", "clavier", "traitement-texte", "presentations", "programmation/contenu/blocs", "programmation/contenu/python-editeur", "programmation/contenu/python", "securite"].forEach((dossier) => {
+  const rep = dossier.includes("/") ? path.join(__dirname, "..", "modules", dossier) : path.join(__dirname, "..", "modules", dossier, "contenu");
+  const cat = JSON.parse(fs.readFileSync(path.join(rep, "catalogue.json"), "utf8"));
   cat.modules.forEach((m) => m.etapes.filter((e) => e.type === "entrainement").forEach((e) => {
-    const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "modules", dossier, "contenu", e.id + ".json"), "utf8"));
+    const ex = JSON.parse(fs.readFileSync(path.join(rep, e.id + ".json"), "utf8"));
     entrTheorie[e.id] = { titre: ex.titre, module: m.id, taches: ex.taches.map(({ astuce, consigne, ...t }) => t) };
   }));
 });
 fs.writeFileSync(path.join(dir, "theorie", "TheorieEntrainements.gs"),
   "// TheorieEntrainements.gs — COPIE AUTOMATIQUE des entraînements publics (modules/materiel et modules/logiciels). Ne pas modifier : lancer node tools/sync-engine.js\n" +
   "var THEORIE_ENTRAINEMENTS = " + JSON.stringify(entrTheorie, null, 1) + ";\n");
-console.log("TheorieEngine.gs et TheorieEntrainements.gs mis à jour (" + Object.keys(entrTheorie).length + " entraînements Matériel / Logiciels / Clavier / Texte / Présentations).");
+console.log("TheorieEngine.gs et TheorieEntrainements.gs mis à jour (" + Object.keys(entrTheorie).length + " entraînements Matériel / Logiciels / Clavier / Texte / Présentations / galaxie des 4e).");
 
 // Fichier unique à coller dans Apps Script (installation simplifiée) : moteur + exercices d'exemple + serveur
-const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs", "Cmd.gs", "Academie.gs", "Equipage.gs", "Parchemin.gs", "WebEngine.gs", "WebEntrainements.gs", "Web.gs", "TheorieEngine.gs", "TheorieEntrainements.gs", "CartesTheorie.gs", "CartesClavierTexte.gs", "CartesPresentations.gs", "Theorie.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"));
+const morceaux = ["Engine.gs", "Exercices.exemple.gs", "Entrainements.gs", "Cartes.gs", "Crypto.gs", "Code.gs", "Boosters.gs", "Remediation.gs", "Cmd.gs", "Academie.gs", "Equipage.gs", "Parchemin.gs", "WebEngine.gs", "WebEntrainements.gs", "Web.gs", "TheorieEngine.gs", "AstroPython.gs", "TheorieEntrainements.gs", "CartesTheorie.gs", "CartesClavierTexte.gs", "CartesPresentations.gs", "CartesGalaxie4.gs", "Theorie.gs"].map((f) => `// ===== ${f} =====\n` + fs.readFileSync(path.join(dir, SOUS_DOSSIER[f], f), "utf8"));
 fs.writeFileSync(path.join(dir, "Plateforme-tout-en-un.gs"),
   "// Plateforme-tout-en-un.gs — À COLLER TEL QUEL dans Apps Script (fichier Code.gs). Généré par tools/sync-engine.js.\n" +
-  "// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo) (jamais ici) :\n" +
+  "// Les vraies épreuves et leurs corrigés vivent dans les onglets cachés « … - Corrigés » du classeur (Tableur, Web, Matériel, Logiciels, Clavier, Texte, Diapo, Blocs, Python éditeur, Python, Sécurité) (jamais ici) :\n" +
   "// ce fichier peut donc être recollé à chaque mise à jour sans rien perdre. Les exercices ci-dessous sont des exemples publics,\n" +
   "// utilisés seulement tant que l'onglet Corrigés est vide (le panneau enseignant le signale).\n\n" +
   morceaux.join("\n\n"));

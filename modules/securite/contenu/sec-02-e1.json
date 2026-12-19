@@ -1,0 +1,97 @@
+{
+ "titre": "Les indices d'un message piège",
+ "enonce": "<p>Repère les signes de l'hameçonnage.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "e1",
+   "type": "etiqueter",
+   "consigne": "Quel indice de piège se cache à chaque repère ?",
+   "schema": "medias/courriel-piege.svg",
+   "zones": [
+    {
+     "id": "expediteur",
+     "x": 40,
+     "y": 16
+    },
+    {
+     "id": "objet",
+     "x": 30,
+     "y": 21.6
+    },
+    {
+     "id": "urgence",
+     "x": 50,
+     "y": 44
+    },
+    {
+     "id": "lien",
+     "x": 66,
+     "y": 61.8
+    },
+    {
+     "id": "piece-jointe",
+     "x": 28,
+     "y": 73.6
+    }
+   ],
+   "etiquettes": [
+    "Adresse d'expéditeur suspecte",
+    "Objet alarmiste",
+    "Pression du délai",
+    "Lien qui mène ailleurs",
+    "Programme déguisé",
+    "Signature officielle"
+   ],
+   "solution": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": 3,
+   "astuce": "Le lien est le bouton bleu et son adresse jaune ; la pièce jointe est le trombone."
+  },
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Piège ou message normal ?",
+   "categories": [
+    "Probablement un piège",
+    "Normal"
+   ],
+   "elements": [
+    "« Ton colis est bloqué, paie 1,99 € de frais ici : bit.ly/… »",
+    "Ton professeur te rappelle l'interro de lundi sur la plateforme de l'école",
+    "« Félicitations ! Tu as gagné un téléphone, clique vite ! »",
+    "« Je suis bloqué à l'étranger, envoie-moi de l'argent » (de l'adresse d'un ami)",
+    "Le club de foot annonce l'horaire du match sur son site habituel",
+    "Un « technicien » t'appelle : ton ordinateur serait infecté, il faut vite installer son programme"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "points": 3
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Tu reçois : « Ton compte de jeu sera supprimé, donne-nous ton mot de passe pour le vérifier ». Que fais-tu ?",
+   "choix": [
+    "Je ne réponds pas, je signale et je supprime",
+    "Je donne mon mot de passe vite",
+    "Je réponds pour demander si c'est vrai"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  }
+ ]
+}

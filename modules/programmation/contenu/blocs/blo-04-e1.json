@@ -1,0 +1,148 @@
+{
+ "titre": "Répéter et compter",
+ "enonce": "<p>Utilise les boucles au lieu de recopier les blocs.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Au démarrage, fais clignoter le cœur 3 fois (cœur, pause 300, effacer, pause 300) avec UN SEUL bloc « montrer l'icône » et une boucle « répéter ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Le cœur ne s'affiche pas trois fois.",
+     "attendu": [
+      "HEART",
+      "HEART",
+      "HEART"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle « répéter ».",
+     "contient": "for",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Un seul bloc « montrer l'icône » : c'est la boucle qui répète !",
+     "contient": "appel:basic.show_icon",
+     "min": 1,
+     "max": 1,
+     "garde": true
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "boucles"
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Au démarrage, avec « pour index de 0 à … », affiche 0, 1, 2, 3, 4 et 5.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "La carte doit afficher 0, 1, 2, 3, 4, 5.",
+     "attendu": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "exact": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle « pour ».",
+     "contient": "for-range",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Un seul bloc « montrer nombre ».",
+     "contient": "appel:basic.show_number",
+     "min": 1,
+     "max": 1,
+     "garde": true
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "boucles",
+    "variables"
+   ],
+   "astuce": "« pour index de 0 à 5 » fait 6 tours. Glisse le bloc rond « index » dans « montrer nombre »."
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Combien de tours fait « pour index de 0 à 4 » ?",
+   "choix": [
+    "5",
+    "4",
+    "0"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1,
+   "astuce": "0, 1, 2, 3, 4 : compte-les !"
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Quelle boucle choisir pour « avancer tant que le mur est loin » ?",
+   "choix": [
+    "répéter 10 fois",
+    "tant que",
+    "pour index de 0 à 4"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

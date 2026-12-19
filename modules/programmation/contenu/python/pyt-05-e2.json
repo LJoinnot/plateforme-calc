@@ -1,0 +1,91 @@
+{
+ "titre": "Jouer avec les textes",
+ "enonce": "<p>Parcours et transforme des chaînes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Écris une fonction compter_voyelles(mot) qui renvoie le nombre de voyelles (a, e, i, o, u, y) du mot, en minuscules ou majuscules.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "compter_voyelles ne renvoie pas le bon nombre.",
+     "nom": "compter_voyelles",
+     "appels": [
+      {
+       "args": [
+        "fusee"
+       ],
+       "retour": 3
+      },
+      {
+       "args": [
+        "ASTRONAUTE"
+       ],
+       "retour": 5
+      },
+      {
+       "args": [
+        "rythme"
+       ],
+       "retour": 2
+      },
+      {
+       "args": [
+        ""
+       ],
+       "retour": 0
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction inverser(mot) qui renvoie le mot à l'envers (« Mars » → « sraM »).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "fonction",
+     "message": "inverser ne renvoie pas le mot à l'envers.",
+     "nom": "inverser",
+     "appels": [
+      {
+       "args": [
+        "Mars"
+       ],
+       "retour": "sraM"
+      },
+      {
+       "args": [
+        "a"
+       ],
+       "retour": "a"
+      },
+      {
+       "args": [
+        "kayak"
+       ],
+       "retour": "kayak"
+      }
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": ""
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Que vaut ord(\"C\") si ord(\"A\") vaut 65 ?",
+   "attendu": 67,
+   "tolerance": 0,
+   "points": 1
+  }
+ ]
+}

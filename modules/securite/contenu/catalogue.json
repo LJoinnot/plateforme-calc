@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "id": "sec-01",
+   "titre": "Sécurité 1 — Mots de passe et connexion",
+   "description": "Un mot de passe solide, la phrase de passe, le gestionnaire, la double authentification.",
+   "etapes": [
+    {
+     "id": "sec-01-l1",
+     "type": "lecon",
+     "titre": "Protéger ses comptes"
+    },
+    {
+     "id": "sec-01-e1",
+     "type": "entrainement",
+     "titre": "Fort ou faible ?"
+    },
+    {
+     "id": "sec-01-e2",
+     "type": "entrainement",
+     "titre": "Combien de combinaisons ?"
+    },
+    {
+     "id": "sec-01-f1",
+     "type": "formatif",
+     "titre": "Formatif : le coffre de l'équipage"
+    }
+   ]
+  },
+  {
+   "id": "sec-02",
+   "titre": "Sécurité 2 — Hameçonnage et arnaques",
+   "description": "Reconnaître un message piège, lire une adresse web, résister à la manipulation.",
+   "etapes": [
+    {
+     "id": "sec-02-l1",
+     "type": "lecon",
+     "titre": "Ne pas mordre à l'hameçon"
+    },
+    {
+     "id": "sec-02-e1",
+     "type": "entrainement",
+     "titre": "Les indices d'un message piège"
+    },
+    {
+     "id": "sec-02-e2",
+     "type": "entrainement",
+     "titre": "Lire une adresse web"
+    },
+    {
+     "id": "sec-02-f1",
+     "type": "formatif",
+     "titre": "Formatif : la boîte de réception piégée"
+    }
+   ]
+  },
+  {
+   "id": "sec-03",
+   "titre": "Sécurité 3 — Logiciels malveillants et mises à jour",
+   "description": "Virus, vers, chevaux de Troie, rançongiciels, logiciels espions ; se protéger.",
+   "etapes": [
+    {
+     "id": "sec-03-l1",
+     "type": "lecon",
+     "titre": "Les logiciels malveillants"
+    },
+    {
+     "id": "sec-03-e1",
+     "type": "entrainement",
+     "titre": "Le bestiaire des maliciels"
+    },
+    {
+     "id": "sec-03-e2",
+     "type": "entrainement",
+     "titre": "Les bons réflexes"
+    },
+    {
+     "id": "sec-03-f1",
+     "type": "formatif",
+     "titre": "Formatif : l'ordinateur infecté"
+    }
+   ]
+  },
+  {
+   "id": "sec-04",
+   "titre": "Sécurité 4 — Fichiers, droits et sauvegardes",
+   "description": "Extensions trompeuses, droits d'accès, partage, la règle 3-2-1.",
+   "etapes": [
+    {
+     "id": "sec-04-l1",
+     "type": "lecon",
+     "titre": "Protéger ses fichiers"
+    },
+    {
+     "id": "sec-04-e1",
+     "type": "entrainement",
+     "titre": "Extensions et droits"
+    },
+    {
+     "id": "sec-04-e2",
+     "type": "entrainement",
+     "titre": "Sauvegarder"
+    },
+    {
+     "id": "sec-04-f1",
+     "type": "formatif",
+     "titre": "Formatif : le grand ménage de sécurité"
+    }
+   ]
+  },
+  {
+   "id": "sec-05",
+   "titre": "Sécurité 5 — Chiffrement et vie privée",
+   "description": "Chiffrer, le cadenas du site, les données personnelles, ses droits, l'empreinte numérique.",
+   "etapes": [
+    {
+     "id": "sec-05-l1",
+     "type": "lecon",
+     "titre": "Garder ses secrets"
+    },
+    {
+     "id": "sec-05-e1",
+     "type": "entrainement",
+     "titre": "Chiffrer et déchiffrer"
+    },
+    {
+     "id": "sec-05-e2",
+     "type": "entrainement",
+     "titre": "Mes données, mes droits"
+    },
+    {
+     "id": "sec-05-f1",
+     "type": "formatif",
+     "titre": "Formatif : le profil de Léo"
+    }
+   ]
+  },
+  {
+   "id": "sec-06",
+   "titre": "Sécurité 6 — Réseaux, harcèlement et bons réflexes",
+   "description": "Les trois piliers de la sécurité, le Wi-Fi public, le cyberharcèlement, qui appeler.",
+   "etapes": [
+    {
+     "id": "sec-06-l1",
+     "type": "lecon",
+     "titre": "Réagir comme un pro"
+    },
+    {
+     "id": "sec-06-e1",
+     "type": "entrainement",
+     "titre": "Les trois piliers et le Wi-Fi"
+    },
+    {
+     "id": "sec-06-e2",
+     "type": "entrainement",
+     "titre": "Stop au cyberharcèlement"
+    },
+    {
+     "id": "sec-06-f1",
+     "type": "formatif",
+     "titre": "Formatif : alerte sur la station"
+    }
+   ]
+  },
+  {
+   "id": "sec-eval",
+   "titre": "Évaluation — Sécurité",
+   "description": "Le sommatif, ouvert par ton professeur.",
+   "etapes": [
+    {
+     "id": "sec-eval-s1",
+     "type": "sommatif",
+     "titre": "Évaluation sommative : l'agent de sécurité"
+    }
+   ]
+  }
+ ]
+}

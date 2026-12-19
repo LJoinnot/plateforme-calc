@@ -1,0 +1,24 @@
+{
+ "titre": "Formatif : la télécommande",
+ "enonce": "<p>La carte télécommande du drone envoie ses ordres par radio.</p>",
+ "type": "formatif",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Groupe 42. Écris une fonction envoyer(ordre) qui envoie le texte ordre par radio et affiche sa première lettre (ordre[0]). A appelle envoyer(\"AVANCE\"), B envoie(\"RECULE\"), secouer envoie(\"STOP\").",
+   "langage": "makecode",
+   "points": 6,
+   "depart": "",
+   "radio": true
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Écris une fonction plus_grand(a, b) qui renvoie le plus grand des deux nombres (sans utiliser max).",
+   "langage": "makecode",
+   "points": 2,
+   "depart": ""
+  }
+ ]
+}

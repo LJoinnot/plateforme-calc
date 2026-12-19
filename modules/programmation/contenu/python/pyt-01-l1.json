@@ -1,0 +1,50 @@
+{
+ "titre": "Mes premières lignes de Python",
+ "sections": [
+  {
+   "titre": "Python, le langage des pros… et des débutants",
+   "html": "<p><strong>Python</strong> est l'un des langages les plus utilisés au monde : sites web, sciences, intelligence artificielle, robots… Il a été créé en 1991 par Guido van Rossum, qui lui a donné le nom d'une troupe de comiques anglais. Sa force : il se lit presque comme de l'anglais.</p><p>Jusqu'ici, ton Python pilotait une carte. Maintenant, il parle dans une <strong>console</strong> : il <strong>écrit</strong> des lignes et te <strong>pose des questions</strong>.</p>"
+  },
+  {
+   "titre": "print et les variables",
+   "html": "<pre class=\"code-lecon\"><code>print(\"Bonjour, équipage !\")\nnom = \"Lina\"\nage = 14\nprint(\"Je m'appelle\", nom, \"et j'ai\", age, \"ans.\")\nprint(f\"Dans 10 ans, {nom} aura {age + 10} ans.\")</code></pre><ul><li><code>print(…)</code> écrit une ligne ; les virgules ajoutent des espaces.</li><li>Une <strong>f-string</strong> (<code>f\"…\"</code>) remplace ce qui est entre <code>{ }</code> par sa valeur.</li><li>Un nom de variable : des lettres sans accent, des chiffres, des <code>_</code> ; il ne commence pas par un chiffre.</li></ul>"
+  },
+  {
+   "titre": "Les types",
+   "html": "<table><tr><th>Type</th><th>Exemple</th><th>C'est…</th></tr><tr><td><code>int</code></td><td><code>14</code></td><td>un nombre entier</td></tr><tr><td><code>float</code></td><td><code>1.75</code></td><td>un nombre à virgule (avec un POINT)</td></tr><tr><td><code>str</code></td><td><code>\"Lina\"</code></td><td>un texte (une chaîne de caractères)</td></tr><tr><td><code>bool</code></td><td><code>True</code></td><td>vrai ou faux</td></tr></table><p><code>7 / 2</code> donne <code>3.5</code> ; <code>7 // 2</code> donne <code>3</code> (division entière) ; <code>7 % 2</code> donne <code>1</code> (le reste) ; <code>2 ** 10</code> donne <code>1024</code> (puissance).</p>"
+  },
+  {
+   "titre": "input : poser une question",
+   "html": "<pre class=\"code-lecon\"><code>prenom = input(\"Ton prénom ? \")\nage = int(input(\"Ton âge ? \"))\nprint(f\"Salut {prenom} ! L'an prochain tu auras {age + 1} ans.\")</code></pre><p><code>input</code> renvoie <strong>toujours un texte</strong>. Pour calculer, on le <strong>convertit</strong> : <code>int(…)</code> pour un entier, <code>float(…)</code> pour un nombre à virgule. Sans conversion, <code>\"14\" + 1</code> provoque une erreur.</p>"
+  }
+ ],
+ "demo": {
+  "type": "programme",
+  "titre": "Une conversation avec Python",
+  "langage": "python",
+  "depart": "prenom = input(\"Ton prénom ? \")\nage = int(input(\"Ton âge ? \"))\nprint(f\"Salut {prenom} !\")\nprint(f\"Dans 10 ans, tu auras {age + 10} ans.\")\n",
+  "etapes": [
+   {
+    "texte": "Deux questions, une conversion avec int, deux réponses.",
+    "pause": 2600
+   },
+   {
+    "texte": "▶ Exécuter.",
+    "action": "executer",
+    "pause": 1200
+   },
+   {
+    "texte": "On répond au prénom…",
+    "action": "saisie",
+    "valeur": "Lina",
+    "pause": 1200
+   },
+   {
+    "texte": "… puis à l'âge.",
+    "action": "saisie",
+    "valeur": "14",
+    "pause": 3000
+   }
+  ]
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "titre": "Parcourir une liste",
+ "enonce": "<p>Boucles sur les listes.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "Affiche seulement les températures négatives de la liste, une par ligne, puis leur nombre.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut −3, −7, −1 puis 3.",
+     "attendu": [
+      "-3",
+      "-7",
+      "-1",
+      "3"
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": "releves = [12, -3, 8, -7, 21, -1]\n"
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Construis une nouvelle liste doubles qui contient le double de chaque nombre, puis affiche-la.",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut [2, 8, 18, 32].",
+     "attendu": [
+      "[2, 8, 18, 32]"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "nombres = [1, 4, 9, 16]\n"
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Affiche la plus grande note et la moyenne (sur 2 lignes).",
+   "langage": "python",
+   "verifs": [
+    {
+     "type": "sortie",
+     "message": "Il faut 18 puis 13.5.",
+     "attendu": [
+      "18",
+      "13.5"
+     ]
+    }
+   ],
+   "points": 1,
+   "depart": "notes = [12, 18, 9, 15]\n"
+  }
+ ]
+}

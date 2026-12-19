@@ -1,0 +1,247 @@
+{
+ "titre": "Deux cartes qui se parlent",
+ "enonce": "<p>Programme l'émetteur, puis le récepteur. Le panneau 📡 Radio joue le rôle de l'autre carte.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "L'émetteur. Au démarrage, règle la radio sur le groupe 7. Le bouton A envoie le nombre 1, le bouton B envoie le nombre 2.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "radio",
+     "message": "A puis B doit envoyer 1 puis 2, sur le groupe 7.",
+     "envoye": [
+      "1",
+      "2"
+     ],
+     "groupe": 7,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 900,
+        "bouton": "B"
+       }
+      ]
+     }
+    },
+    {
+     "type": "structure",
+     "message": "Il faut régler le groupe radio au démarrage.",
+     "contient": "appel:radio.set_group",
+     "min": 1
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "radio"
+   ],
+   "astuce": "Radio › « radio définir groupe », dans « au démarrage ». Regarde le panneau Radio : chaque envoi s'y inscrit.",
+   "radio": true
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Le récepteur. Groupe 7 aussi. Quand un nombre est reçu : s'il vaut 1, affiche l'icône « cœur » ; sinon, l'icône « non ».",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "À la réception de 1, il faut le cœur.",
+     "attendu": [
+      "HEART"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 1,
+        "groupe": 7
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "À la réception de 2, il faut l'icône « non ».",
+     "attendu": [
+      "NO"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 2,
+        "groupe": 7
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Un message d'un AUTRE groupe ne doit pas être reçu : règle bien le groupe 7.",
+     "attendu": [
+      "HEART"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": 2,
+        "groupe": 3
+       },
+       {
+        "t": 900,
+        "radio": 1,
+        "groupe": 7
+       }
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "logique",
+    "radio"
+   ],
+   "astuce": "Le bloc rond « nombre reçu » se glisse dans la comparaison « … = 1 ». Pour tester : tape 1 dans « L'autre carte envoie ».",
+   "radio": true
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le messager, sur le groupe 7. Quand on secoue la carte, elle envoie le texte « SOS ». Quand elle reçoit un texte, elle le fait défiler.",
+   "langage": "blocs",
+   "verifs": [
+    {
+     "type": "radio",
+     "message": "Secouer doit envoyer le texte SOS.",
+     "envoye": [
+      "SOS"
+     ],
+     "groupe": 7,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "geste": "secouer"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "Un texte reçu (« ALLO ») doit défiler sur la carte.",
+     "attendu": [
+      "ALLO"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "radio": "ALLO",
+        "groupe": 7
+       }
+      ]
+     }
+    }
+   ],
+   "points": 2,
+   "depart": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "mb_au_demarrage",
+       "x": 20,
+       "y": 20
+      },
+      {
+       "type": "mb_toujours",
+       "x": 320,
+       "y": 20
+      }
+     ]
+    }
+   },
+   "categories": [
+    "base",
+    "entrees",
+    "radio"
+   ],
+   "astuce": "Il y a deux blocs de réception : un pour les nombres, un pour les textes. Le bloc rond « texte reçu » va dans « montrer texte ».",
+   "radio": true
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Deux équipes voisines ont choisi le même groupe radio. Que se passe-t-il ?",
+   "choix": [
+    "Chaque carte reçoit aussi les messages de l'autre équipe",
+    "Rien de spécial",
+    "Les cartes s'éteignent"
+   ],
+   "bonnes": [
+    0
+   ],
+   "points": 1
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Un message radio envoyé par la carte est-il secret ?",
+   "choix": [
+    "Oui, seul le destinataire peut le lire",
+    "Non : toute carte réglée sur le même groupe peut l'écouter",
+    "Oui, grâce au numéro de groupe"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

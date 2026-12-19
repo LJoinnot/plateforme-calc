@@ -1,0 +1,149 @@
+{
+ "titre": "Les bons réflexes",
+ "enonce": "<p>Prévenir vaut mieux que guérir.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "c1",
+   "type": "classer",
+   "consigne": "Bon réflexe ou danger ?",
+   "categories": [
+    "Bon réflexe",
+    "Danger"
+   ],
+   "elements": [
+    "Installer les mises à jour dès qu'elles arrivent",
+    "Brancher une clé USB trouvée dans la cour",
+    "Télécharger une appli seulement depuis le magasin officiel",
+    "Désactiver l'antivirus parce qu'il ralentit un jeu",
+    "Utiliser un compte standard au quotidien",
+    "Accepter qu'une appli lampe de poche lise mes contacts"
+   ],
+   "solution": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "points": 3
+  },
+  {
+   "id": "o1",
+   "type": "ordonner",
+   "consigne": "Ton ordinateur semble infecté. Dans quel ordre agir ?",
+   "elements": [
+    "Lancer une analyse antivirus",
+    "Débrancher l'ordinateur du réseau",
+    "Changer ses mots de passe depuis un autre appareil sain",
+    "Prévenir un adulte ou le responsable informatique"
+   ],
+   "ordre": [
+    1,
+    3,
+    0,
+    2
+   ],
+   "points": 2
+  },
+  {
+   "id": "p1",
+   "type": "processus",
+   "consigne": "L'ordinateur de la salle rame depuis qu'un « accélérateur de jeu gratuit » a été installé. Dans le gestionnaire des tâches, arrête le programme suspect, et seulement lui.",
+   "points": 3,
+   "astuce": "Regarde la colonne État et la ligne qui occupe presque tout le processeur. Les lignes ⚙️ sont le système ; l'antivirus te protège.",
+   "processus": [
+    {
+     "id": "noyau",
+     "nom": "Noyau du système",
+     "systeme": true,
+     "cpu": 1.2,
+     "memoire": 310
+    },
+    {
+     "id": "reseau",
+     "nom": "Service réseau",
+     "systeme": true,
+     "cpu": 0.3,
+     "memoire": 60
+    },
+    {
+     "id": "antivirus",
+     "nom": "Antivirus",
+     "icone": "🛡️",
+     "cpu": 0.7,
+     "memoire": 230
+    },
+    {
+     "id": "texte",
+     "nom": "Traitement de texte",
+     "icone": "📝",
+     "cpu": 0.5,
+     "memoire": 250
+    },
+    {
+     "id": "turbo",
+     "nom": "turbo-jeu-gratuit.exe",
+     "icone": "❓",
+     "cpu": 91,
+     "memoire": 1600,
+     "etat": "Éditeur inconnu"
+    },
+    {
+     "id": "navigateur",
+     "nom": "Navigateur web",
+     "icone": "🌐",
+     "cpu": 3.8,
+     "memoire": 880
+    }
+   ],
+   "verifs": [
+    {
+     "type": "ferme",
+     "message": "Le programme suspect tourne toujours.",
+     "id": "turbo"
+    },
+    {
+     "type": "garde",
+     "message": "Tu as arrêté l'antivirus : l'ordinateur n'est plus protégé !",
+     "id": "antivirus"
+    },
+    {
+     "type": "garde",
+     "message": "Tu as arrêté un processus du système !",
+     "id": "noyau"
+    },
+    {
+     "type": "garde",
+     "message": "Tu as arrêté un processus du système !",
+     "id": "reseau"
+    },
+    {
+     "type": "garde",
+     "message": "Le traitement de texte fonctionnait : le travail non enregistré est perdu.",
+     "id": "texte"
+    },
+    {
+     "type": "garde",
+     "message": "Le navigateur fonctionnait normalement.",
+     "id": "navigateur"
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "Un rançongiciel a chiffré tous tes fichiers. Quelle est la meilleure parade ?",
+   "choix": [
+    "Payer la rançon",
+    "Restaurer les fichiers depuis une sauvegarde",
+    "Redémarrer dix fois"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1
+  }
+ ]
+}

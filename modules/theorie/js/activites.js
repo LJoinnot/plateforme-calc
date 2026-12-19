@@ -9,6 +9,7 @@ import { Explorateur } from "./explorateur.js";
 import { frappe, raccourci, touche } from "../../clavier/js/activites-clavier.js";
 import { activiteDocument } from "../../traitement-texte/js/astrotexte.js";
 import { activiteDiaporama } from "../../presentations/js/astrodiapo.js";
+import { activiteProgramme } from "../../programmation/js/atelier.js";
 import { Gestionnaire } from "./processus.js";
 
 // Mélange stable (même ordre à chaque affichage pour une même graine)
@@ -246,8 +247,15 @@ function configurateur(t, opts) {
 // -------------------------------------------------------------------------------------- Simulateurs (fenêtres)
 function explorateur(t, opts) {
   const hote = el("div", { className: "activite-simulateur" });
-  const ex = new Explorateur(hote, { depart: t.depart, onChange: opts.onChange, extensions: !!t.extensions });
-  return { noeud: hote, valeur: () => ex.etat(), restaurer: (v) => ex.restaurer(v), verrouiller: (oui) => ex.verrouiller(oui), reinitialiser: () => ex.restaurer({ fichiers: t.depart, corbeille: [] }), explorateur: ex };
+  const ex = new Explorateur(hote, { depart: t.depart, corbeille: t.corbeille, onChange: opts.onChange, extensions: !!t.extensions });
+  const reinitialiser = () => ex.restaurer({ fichiers: t.depart, corbeille: t.corbeille || [] });
+  let noeud = hote, remise = null;
+  if (t.corbeille) {
+    // Une corbeille vidée trop tôt ne se rattrape pas (c'est la leçon) : ce bouton remet cette seule activité comme au départ.
+    remise = el("button", { type: "button", className: "bouton secondaire remise-depart", onclick: () => { reinitialiser(); ex.dire("Les fichiers sont revenus comme au départ."); if (opts.onChange) opts.onChange(); } }, "↺ Remettre les fichiers comme au départ");
+    noeud = el("div", { className: "activite-avec-remise" }, hote, remise);
+  }
+  return { noeud, valeur: () => ex.etat(), restaurer: (v) => ex.restaurer(v), verrouiller: (oui) => { ex.verrouiller(oui); if (remise) remise.disabled = !!oui; }, reinitialiser, explorateur: ex };
 }
 function processus(t, opts) {
   const hote = el("div", { className: "activite-simulateur" });
@@ -255,9 +263,9 @@ function processus(t, opts) {
   return { noeud: hote, valeur: () => g.etat(), restaurer: (v) => g.restaurer(v), verrouiller: (oui) => g.verrouiller(oui), gestionnaire: g };
 }
 
-const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus, frappe, raccourci, touche, document: activiteDocument, diaporama: activiteDiaporama };
+const TYPES = { qcm, associer, classer, ordonner, etiqueter, nombre: saisie, texte: saisie, configurateur, explorateur, processus, frappe, raccourci, touche, document: activiteDocument, diaporama: activiteDiaporama, programme: activiteProgramme };
 // Feuilles de style propres aux activités du clavier et du traitement de texte (chargées seulement si besoin)
-const CSS_TYPES = { frappe: "modules/clavier/css/clavier.css", raccourci: "modules/clavier/css/clavier.css", touche: "modules/clavier/css/clavier.css", document: "modules/traitement-texte/css/astrotexte.css", diaporama: "modules/presentations/css/astrodiapo.css" };
+const CSS_TYPES = { frappe: "modules/clavier/css/clavier.css", raccourci: "modules/clavier/css/clavier.css", touche: "modules/clavier/css/clavier.css", document: "modules/traitement-texte/css/astrotexte.css", diaporama: "modules/presentations/css/astrodiapo.css", programme: "modules/programmation/css/programmation.css" };
 
 /** opts : { onChange, base (dossier des schémas : « modules/materiel/contenu/ ») } */
 export function creerActivite(t, opts = {}) {

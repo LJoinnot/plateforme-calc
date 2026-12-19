@@ -8,4 +8,5 @@ export { foldGutter, foldKeymap, indentOnInput, bracketMatching, syntaxHighlight
 export { lintGutter, linter, lintKeymap, setDiagnostics } from "@codemirror/lint";
 export { html } from "@codemirror/lang-html";
 export { css } from "@codemirror/lang-css";
+export { python } from "@codemirror/lang-python";
 export { tags } from "@lezer/highlight";

@@ -1,0 +1,193 @@
+{
+ "titre": "Les listes",
+ "enonce": "<p>Range des valeurs dans une liste et parcours-la.</p>",
+ "type": "entrainement",
+ "taches": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "consigne": "La liste notes contient quatre fréquences. Joue-les toutes, chacune pendant 1 temps, avec une boucle for : un seul music.play_tone dans ton programme.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "sons",
+     "message": "Il faut jouer 262, 294, 330 puis 349.",
+     "notes": [
+      262,
+      294,
+      330,
+      349
+     ]
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Un seul music.play_tone : c'est la boucle qui répète.",
+     "contient": "appel:music.play_tone",
+     "min": 1,
+     "max": 1,
+     "garde": true
+    }
+   ],
+   "points": 2,
+   "depart": "notes = [262, 294, 330, 349]\n",
+   "astuce": "for n in notes: puis, avec un retrait, music.play_tone(n, music.beat(BeatFraction.WHOLE))",
+   "capteurs": false
+  },
+  {
+   "id": "p2",
+   "type": "programme",
+   "consigne": "Le carnet de mesures. La liste mesures est vide au départ. Bouton A : ajoute la température à la fin de la liste. Bouton B : affiche le nombre de mesures.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "globale",
+     "message": "Après deux appuis sur A à 21 °C, la liste mesures doit valoir [21, 21].",
+     "nom": "mesures",
+     "valeur": [
+      21,
+      21
+     ],
+     "scenario": {
+      "capteurs": {
+       "temperature": 21
+      },
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 900,
+        "bouton": "A"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "A, A, A puis B doit afficher 3.",
+     "attendu": [
+      "3"
+     ],
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "A"
+       },
+       {
+        "t": 900,
+        "bouton": "A"
+       },
+       {
+        "t": 1500,
+        "bouton": "A"
+       },
+       {
+        "t": 2100,
+        "bouton": "B"
+       }
+      ]
+     }
+    },
+    {
+     "type": "affichages",
+     "message": "B tout seul doit afficher 0.",
+     "attendu": [
+      "0"
+     ],
+     "exact": true,
+     "scenario": {
+      "evenements": [
+       {
+        "t": 300,
+        "bouton": "B"
+       }
+      ]
+     }
+    }
+   ],
+   "points": 3,
+   "depart": "mesures = []\n",
+   "astuce": "mesures.append(input.temperature()) ajoute la mesure ; len(mesures) donne leur nombre.",
+   "capteurs": [
+    "temperature"
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "programme",
+   "consigne": "Le drone a noté ses altitudes dans une liste. Compte combien d'entre elles dépassent 90 cm, puis affiche ce nombre. Il faut une boucle for et un if.",
+   "langage": "makecode",
+   "verifs": [
+    {
+     "type": "affichages",
+     "message": "Trois altitudes dépassent 90 : il faut afficher 3.",
+     "attendu": [
+      "3"
+     ],
+     "exact": true
+    },
+    {
+     "type": "structure",
+     "message": "Il faut une boucle for.",
+     "contient": "for",
+     "min": 1
+    },
+    {
+     "type": "structure",
+     "message": "Il faut un if dans la boucle.",
+     "contient": "if",
+     "min": 1
+    }
+   ],
+   "points": 3,
+   "depart": "altitudes = [80, 120, 95, 140, 60]\n",
+   "astuce": "Un compteur n à 0 ; dans la boucle, if a > 90: n += 1 ; après la boucle (sans retrait), on affiche n.",
+   "capteurs": false
+  },
+  {
+   "id": "n1",
+   "type": "nombre",
+   "consigne": "Que vaut len([4, 8, 15, 16]) ?",
+   "attendu": 4,
+   "tolerance": 0,
+   "points": 1
+  },
+  {
+   "id": "q1",
+   "type": "qcm",
+   "consigne": "notes = [262, 294, 330]. Que vaut notes[1] ?",
+   "choix": [
+    "262",
+    "294",
+    "330"
+   ],
+   "bonnes": [
+    1
+   ],
+   "points": 1,
+   "astuce": "Les indices commencent à 0."
+  },
+  {
+   "id": "q2",
+   "type": "qcm",
+   "consigne": "Une liste contient 5 éléments. Quel est l'indice du dernier ?",
+   "choix": [
+    "5",
+    "1",
+    "4"
+   ],
+   "bonnes": [
+    2
+   ],
+   "points": 1
+  }
+ ]
+}
